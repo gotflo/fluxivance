@@ -1,0 +1,582 @@
+{
+  "verified_http_files": 20,
+  "swob_sample_features": 1462,
+  "swob_sample_ids": 1462,
+  "swob_unique_timestamps_combined": 1438,
+  "swob_coordinates_lon_lat_elevation_m": [
+    [
+      -70.986437,
+      48.329714,
+      159.51
+    ]
+  ],
+  "station_metadata": [
+    {
+      "type": "Feature",
+      "properties": {
+        "STN_ID": 5889,
+        "STATION_NAME": "BAGOTVILLE A",
+        "PROV_STATE_TERR_CODE": "QC",
+        "ENG_PROV_NAME": "QUEBEC",
+        "FRE_PROV_NAME": "QUÉBEC",
+        "COUNTRY": "CAN",
+        "LATITUDE": 482000000,
+        "LONGITUDE": -710000000,
+        "TIMEZONE": "EST",
+        "ELEVATION": "159.10",
+        "CLIMATE_IDENTIFIER": "7060400",
+        "TC_IDENTIFIER": "YBG",
+        "WMO_IDENTIFIER": "71727",
+        "STATION_TYPE": "N/A",
+        "NORMAL_CODE": "A",
+        "PUBLICATION_CODE": 1,
+        "DISPLAY_CODE": 1,
+        "ENG_STN_OPERATOR_ACRONYM": "DND",
+        "FRE_STN_OPERATOR_ACRONYM": "MDN",
+        "ENG_STN_OPERATOR_NAME": "Department of National Defence",
+        "FRE_STN_OPERATOR_NAME": "Ministère de la Défense nationale",
+        "FIRST_DATE": "1942-01-01 00:00:00",
+        "LAST_DATE": "2026-11-30 12:30:10",
+        "HLY_FIRST_DATE": "1953-01-01 00:00:00",
+        "HLY_LAST_DATE": "2026-11-30 12:30:10",
+        "DLY_FIRST_DATE": "1942-09-01 00:00:00",
+        "DLY_LAST_DATE": "2026-11-30 00:00:00",
+        "MLY_FIRST_DATE": "1942-01-01 00:00:00",
+        "MLY_LAST_DATE": "2017-12-01 00:00:00",
+        "HAS_MONTHLY_SUMMARY": "Y",
+        "HAS_NORMALS_DATA": "Y",
+        "HAS_HOURLY_DATA": "Y"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.0,
+          48.333333333333336
+        ]
+      },
+      "id": "7060400"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "STN_ID": 55359,
+        "STATION_NAME": "BAGOTVILLE AIRPORT",
+        "PROV_STATE_TERR_CODE": "QC",
+        "ENG_PROV_NAME": "QUEBEC",
+        "FRE_PROV_NAME": "QUÉBEC",
+        "COUNTRY": "CAN",
+        "LATITUDE": 481950000,
+        "LONGITUDE": -705947000,
+        "TIMEZONE": "EST",
+        "ELEVATION": "150.00",
+        "CLIMATE_IDENTIFIER": "7060390",
+        "TC_IDENTIFIER": "MBE",
+        "WMO_IDENTIFIER": "73035",
+        "STATION_TYPE": "Climate-Auto",
+        "NORMAL_CODE": null,
+        "PUBLICATION_CODE": null,
+        "DISPLAY_CODE": null,
+        "ENG_STN_OPERATOR_ACRONYM": null,
+        "FRE_STN_OPERATOR_ACRONYM": null,
+        "ENG_STN_OPERATOR_NAME": null,
+        "FRE_STN_OPERATOR_NAME": null,
+        "FIRST_DATE": "2022-10-27 00:00:00",
+        "LAST_DATE": "2026-11-30 12:30:10",
+        "HLY_FIRST_DATE": "2022-10-27 06:00:00",
+        "HLY_LAST_DATE": "2026-11-30 12:30:10",
+        "DLY_FIRST_DATE": "2022-10-27 00:00:00",
+        "DLY_LAST_DATE": "2026-11-30 00:00:00",
+        "MLY_FIRST_DATE": null,
+        "MLY_LAST_DATE": null,
+        "HAS_MONTHLY_SUMMARY": "Y",
+        "HAS_NORMALS_DATA": "N",
+        "HAS_HOURLY_DATA": "N"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -70.99638888888889,
+          48.330555555555556
+        ]
+      },
+      "id": "7060390"
+    }
+  ],
+  "swob_last_observed_at": "2026-12-03T06:04:00.000Z",
+  "swob_provider_processed_at": "2026-12-03T06:04:43.312Z",
+  "climate_last_observed_at": "2026-12-02T04:00:00Z",
+  "hydro_server_groups": [
+    {
+      "station": "BAGOTVILLE",
+      "first_date": "2021-01-01T00:00:00+00:00",
+      "last_date": "2026-07-02T00:00:00+00:00",
+      "rows": 39433
+    },
+    {
+      "station": "JONQUIERE",
+      "first_date": "2021-01-01T00:00:00+00:00",
+      "last_date": "2026-07-02T00:00:00+00:00",
+      "rows": 39433
+    }
+  ],
+  "flag_counts_per_station_and_variable": {
+    "7060390": {
+      "TEMP": {
+        "None": 720
+      },
+      "PRECIP_AMOUNT": {
+        "None": 720
+      },
+      "RELATIVE_HUMIDITY": {
+        "None": 720
+      },
+      "STATION_PRESSURE": {
+        "None": 720
+      },
+      "WIND_SPEED": {
+        "None": 720
+      },
+      "WIND_DIRECTION": {
+        "None": 720
+      },
+      "VISIBILITY": {
+        "None": 720
+      },
+      "DEW_POINT_TEMP": {
+        "None": 720
+      },
+      "WINDCHILL": {
+        "None": 720
+      },
+      "HUMIDEX": {
+        "None": 720
+      }
+    },
+    "7060400": {
+      "TEMP": {
+        "None": 720
+      },
+      "PRECIP_AMOUNT": {
+        "None": 720
+      },
+      "RELATIVE_HUMIDITY": {
+        "None": 720
+      },
+      "STATION_PRESSURE": {
+        "None": 720
+      },
+      "WIND_SPEED": {
+        "None": 720
+      },
+      "WIND_DIRECTION": {
+        "None": 720
+      },
+      "VISIBILITY": {
+        "None": 720
+      },
+      "DEW_POINT_TEMP": {
+        "None": 720
+      },
+      "WINDCHILL": {
+        "None": 720
+      },
+      "HUMIDEX": {
+        "None": 720
+      }
+    },
+    "BAGOTVILLE": {
+      "t": {
+        "0": 50
+      },
+      "td": {
+        "0": 50
+      },
+      "hr": {
+        "0": 50
+      },
+      "vv": {
+        "0": 50
+      },
+      "vd": {
+        "0": 50
+      },
+      "psta": {
+        "0": 50
+      },
+      "rf1e": {
+        "8": 16,
+        "5.k=4.LEMIEUX": 34
+      }
+    },
+    "JONQUIERE": {
+      "t": {
+        "0": 49,
+        "4.lineaire": 1
+      },
+      "td": {
+        "0": 49,
+        "4.lineaire": 1
+      },
+      "hr": {
+        "0": 49,
+        "4.lineaire": 1
+      },
+      "vv": {
+        "0": 49,
+        "4.lineaire": 1
+      },
+      "vd": {
+        "0": 49,
+        "4.lineaire": 1
+      },
+      "psta": {
+        "0": 49,
+        "4.lineaire": 1
+      },
+      "rf1e": {
+        "8": 16,
+        "5.k=4.L'ASSOMPTION": 32,
+        "5.k=1.FRELIGHSBURG": 2
+      }
+    }
+  },
+  "fields_received": {
+    "eccc_swob_sample_latest": [
+      "_is-minutely_obs-value",
+      "air_temp",
+      "air_temp-qa",
+      "air_temp-uom",
+      "air_temp_1",
+      "air_temp_1-uom",
+      "air_temp_2",
+      "air_temp_2-uom",
+      "air_temp_3",
+      "air_temp_3-uom",
+      "avg_air_temp_pst1hr",
+      "avg_air_temp_pst1hr-data_flag-code_src",
+      "avg_air_temp_pst1hr-data_flag-uom",
+      "avg_air_temp_pst1hr-data_flag-value",
+      "avg_air_temp_pst1hr-uom",
+      "avg_cum_pcpn_gag_wt_fltrd_pst5mts",
+      "avg_cum_pcpn_gag_wt_fltrd_pst5mts-qa",
+      "avg_cum_pcpn_gag_wt_fltrd_pst5mts-uom",
+      "avg_cum_pcpn_gag_wt_fltrd_pst5mts_1",
+      "avg_cum_pcpn_gag_wt_fltrd_pst5mts_1-uom",
+      "avg_cum_pcpn_gag_wt_fltrd_pst5mts_2",
+      "avg_cum_pcpn_gag_wt_fltrd_pst5mts_2-uom",
+      "avg_cum_pcpn_gag_wt_fltrd_pst5mts_3",
+      "avg_cum_pcpn_gag_wt_fltrd_pst5mts_3-uom",
+      "avg_dwpt_temp_pst1hr",
+      "avg_dwpt_temp_pst1hr-data_flag-code_src",
+      "avg_dwpt_temp_pst1hr-data_flag-uom",
+      "avg_dwpt_temp_pst1hr-data_flag-value",
+      "avg_dwpt_temp_pst1hr-uom",
+      "avg_globl_solr_radn_pst1hr",
+      "avg_globl_solr_radn_pst1hr-data_flag-code_src",
+      "avg_globl_solr_radn_pst1hr-data_flag-uom",
+      "avg_globl_solr_radn_pst1hr-data_flag-value",
+      "avg_globl_solr_radn_pst1hr-uom",
+      "avg_globl_solr_radn_pst1mt",
+      "avg_globl_solr_radn_pst1mt-data_flag-code_src",
+      "avg_globl_solr_radn_pst1mt-data_flag-uom",
+      "avg_globl_solr_radn_pst1mt-data_flag-value",
+      "avg_globl_solr_radn_pst1mt-uom",
+      "avg_rel_hum_pst1hr",
+      "avg_rel_hum_pst1hr-data_flag-code_src",
+      "avg_rel_hum_pst1hr-data_flag-uom",
+      "avg_rel_hum_pst1hr-data_flag-value",
+      "avg_rel_hum_pst1hr-uom",
+      "avg_snw_dpth_pst5mts",
+      "avg_snw_dpth_pst5mts-qa",
+      "avg_snw_dpth_pst5mts-uom",
+      "avg_snw_dpth_pst5mts_1",
+      "avg_snw_dpth_pst5mts_1-qa",
+      "avg_snw_dpth_pst5mts_1-uom",
+      "avg_snw_dpth_pst5mts_2",
+      "avg_snw_dpth_pst5mts_2-qa",
+      "avg_snw_dpth_pst5mts_2-uom",
+      "avg_snw_dpth_pst5mts_3",
+      "avg_snw_dpth_pst5mts_3-qa",
+      "avg_snw_dpth_pst5mts_3-uom",
+      "avg_wnd_dir_10m_pst10mts",
+      "avg_wnd_dir_10m_pst10mts-data_flag-code_src",
+      "avg_wnd_dir_10m_pst10mts-data_flag-uom",
+      "avg_wnd_dir_10m_pst10mts-data_flag-value",
+      "avg_wnd_dir_10m_pst10mts-uom",
+      "avg_wnd_dir_10m_pst1hr",
+      "avg_wnd_dir_10m_pst1hr-data_flag-code_src",
+      "avg_wnd_dir_10m_pst1hr-data_flag-uom",
+      "avg_wnd_dir_10m_pst1hr-data_flag-value",
+      "avg_wnd_dir_10m_pst1hr-uom",
+      "avg_wnd_dir_10m_pst1mt",
+      "avg_wnd_dir_10m_pst1mt-qa",
+      "avg_wnd_dir_10m_pst1mt-uom",
+      "avg_wnd_dir_10m_pst2mts",
+      "avg_wnd_dir_10m_pst2mts-data_flag-code_src",
+      "avg_wnd_dir_10m_pst2mts-data_flag-uom",
+      "avg_wnd_dir_10m_pst2mts-data_flag-value",
+      "avg_wnd_dir_10m_pst2mts-uom",
+      "avg_wnd_spd_10m_pst10mts",
+      "avg_wnd_spd_10m_pst10mts-data_flag-code_src",
+      "avg_wnd_spd_10m_pst10mts-data_flag-uom",
+      "avg_wnd_spd_10m_pst10mts-data_flag-value",
+      "avg_wnd_spd_10m_pst10mts-uom",
+      "avg_wnd_spd_10m_pst1hr",
+      "avg_wnd_spd_10m_pst1hr-data_flag-code_src",
+      "avg_wnd_spd_10m_pst1hr-data_flag-uom",
+      "avg_wnd_spd_10m_pst1hr-data_flag-value",
+      "avg_wnd_spd_10m_pst1hr-uom",
+      "avg_wnd_spd_10m_pst1mt",
+      "avg_wnd_spd_10m_pst1mt-qa",
+      "avg_wnd_spd_10m_pst1mt-uom",
+      "avg_wnd_spd_10m_pst2mts",
+      "avg_wnd_spd_10m_pst2mts-data_flag-code_src",
+      "avg_wnd_spd_10m_pst2mts-data_flag-uom",
+      "avg_wnd_spd_10m_pst2mts-data_flag-value",
+      "avg_wnd_spd_10m_pst2mts-uom",
+      "avg_wnd_spd_pcpn_gag_pst10mts",
+      "avg_wnd_spd_pcpn_gag_pst10mts-data_flag-code_src",
+      "avg_wnd_spd_pcpn_gag_pst10mts-data_flag-uom",
+      "avg_wnd_spd_pcpn_gag_pst10mts-data_flag-value",
+      "avg_wnd_spd_pcpn_gag_pst10mts-uom",
+      "avg_wnd_spd_pcpn_gag_pst1mt",
+      "avg_wnd_spd_pcpn_gag_pst1mt-qa",
+      "avg_wnd_spd_pcpn_gag_pst1mt-uom",
+      "clim_id-uom",
+      "clim_id-value",
+      "data_avail_pst1hr",
+      "data_avail_pst1hr-data_flag-code_src",
+      "data_avail_pst1hr-data_flag-uom",
+      "data_avail_pst1hr-data_flag-value",
+      "data_avail_pst1hr-uom",
+      "data_avail_pst1mt",
+      "data_avail_pst1mt-qa",
+      "data_avail_pst1mt-uom",
+      "data_pvdr-uom",
+      "data_pvdr-value",
+      "dataset",
+      "date_tm-uom",
+      "date_tm-value",
+      "dwpt_temp",
+      "dwpt_temp-data_flag-code_src",
+      "dwpt_temp-data_flag-uom",
+      "dwpt_temp-data_flag-value",
+      "dwpt_temp-uom",
+      "id",
+      "logr_panl_temp",
+      "logr_panl_temp-qa",
+      "logr_panl_temp-uom",
+      "max_air_temp_pst1hr",
+      "max_air_temp_pst1hr-data_flag-code_src",
+      "max_air_temp_pst1hr-data_flag-uom",
+      "max_air_temp_pst1hr-data_flag-value",
+      "max_air_temp_pst1hr-uom",
+      "max_batry_volt_pst1hr",
+      "max_batry_volt_pst1hr-data_flag-code_src",
+      "max_batry_volt_pst1hr-data_flag-uom",
+      "max_batry_volt_pst1hr-data_flag-value",
+      "max_batry_volt_pst1hr-uom",
+      "max_batry_volt_pst1mt",
+      "max_batry_volt_pst1mt-qa",
+      "max_batry_volt_pst1mt-uom",
+      "max_rel_hum_pst1hr",
+      "max_rel_hum_pst1hr-data_flag-code_src",
+      "max_rel_hum_pst1hr-data_flag-uom",
+      "max_rel_hum_pst1hr-data_flag-value",
+      "max_rel_hum_pst1hr-uom",
+      "max_rel_hum_pst1mt",
+      "max_rel_hum_pst1mt-qa",
+      "max_rel_hum_pst1mt-uom",
+      "max_wnd_spd_10m_pst10mts",
+      "max_wnd_spd_10m_pst10mts-data_flag-code_src",
+      "max_wnd_spd_10m_pst10mts-data_flag-uom",
+      "max_wnd_spd_10m_pst10mts-data_flag-value",
+      "max_wnd_spd_10m_pst10mts-uom",
+      "max_wnd_spd_10m_pst1hr",
+      "max_wnd_spd_10m_pst1hr-data_flag-code_src",
+      "max_wnd_spd_10m_pst1hr-data_flag-uom",
+      "max_wnd_spd_10m_pst1hr-data_flag-value",
+      "max_wnd_spd_10m_pst1hr-uom",
+      "max_wnd_spd_10m_pst1mt",
+      "max_wnd_spd_10m_pst1mt-qa",
+      "max_wnd_spd_10m_pst1mt-uom",
+      "max_wnd_spd_pst1hr_tm",
+      "max_wnd_spd_pst1hr_tm-data_flag-code_src",
+      "max_wnd_spd_pst1hr_tm-data_flag-uom",
+      "max_wnd_spd_pst1hr_tm-data_flag-value",
+      "max_wnd_spd_pst1hr_tm-uom",
+      "min_air_temp_pst1hr",
+      "min_air_temp_pst1hr-data_flag-code_src",
+      "min_air_temp_pst1hr-data_flag-uom",
+      "min_air_temp_pst1hr-data_flag-value",
+      "min_air_temp_pst1hr-uom",
+      "min_batry_volt_pst1hr",
+      "min_batry_volt_pst1hr-data_flag-code_src",
+      "min_batry_volt_pst1hr-data_flag-uom",
+      "min_batry_volt_pst1hr-data_flag-value",
+      "min_batry_volt_pst1hr-uom",
+      "min_batry_volt_pst1mt",
+      "min_batry_volt_pst1mt-qa",
+      "min_batry_volt_pst1mt-uom",
+      "min_rel_hum_pst1hr",
+      "min_rel_hum_pst1hr-data_flag-code_src",
+      "min_rel_hum_pst1hr-data_flag-uom",
+      "min_rel_hum_pst1hr-data_flag-value",
+      "min_rel_hum_pst1hr-uom",
+      "min_rel_hum_pst1mt",
+      "min_rel_hum_pst1mt-qa",
+      "min_rel_hum_pst1mt-uom",
+      "msc_id-uom",
+      "msc_id-value",
+      "obs_date_tm",
+      "pcpn_amt_pst10mts",
+      "pcpn_amt_pst10mts-data_flag-code_src",
+      "pcpn_amt_pst10mts-data_flag-uom",
+      "pcpn_amt_pst10mts-data_flag-value",
+      "pcpn_amt_pst10mts-uom",
+      "pcpn_amt_pst1hr",
+      "pcpn_amt_pst1hr-data_flag-code_src",
+      "pcpn_amt_pst1hr-data_flag-uom",
+      "pcpn_amt_pst1hr-data_flag-value",
+      "pcpn_amt_pst1hr-uom",
+      "pcpn_amt_snc_top_of_hr",
+      "pcpn_amt_snc_top_of_hr-data_flag-code_src",
+      "pcpn_amt_snc_top_of_hr-data_flag-uom",
+      "pcpn_amt_snc_top_of_hr-data_flag-value",
+      "pcpn_amt_snc_top_of_hr-uom",
+      "processed_date_tm",
+      "rel_hum",
+      "rel_hum-qa",
+      "rel_hum-uom",
+      "rnfl_amt_pst1hr",
+      "rnfl_amt_pst1hr-data_flag-code_src",
+      "rnfl_amt_pst1hr-data_flag-uom",
+      "rnfl_amt_pst1hr-data_flag-value",
+      "rnfl_amt_pst1hr-uom",
+      "rnfl_amt_pst1mt",
+      "rnfl_amt_pst1mt-qa",
+      "rnfl_amt_pst1mt-uom",
+      "snw_dpth",
+      "snw_dpth-qa",
+      "snw_dpth-uom",
+      "snw_dpth_1",
+      "snw_dpth_1-uom",
+      "snw_dpth_2",
+      "snw_dpth_2-uom",
+      "snw_dpth_3",
+      "snw_dpth_3-uom",
+      "stn_nam-uom",
+      "stn_nam-value",
+      "stn_pres",
+      "stn_pres-qa",
+      "stn_pres-uom",
+      "tc_id-uom",
+      "tc_id-value",
+      "tot_globl_solr_radn_pst1hr",
+      "tot_globl_solr_radn_pst1hr-data_flag-code_src",
+      "tot_globl_solr_radn_pst1hr-data_flag-uom",
+      "tot_globl_solr_radn_pst1hr-data_flag-value",
+      "tot_globl_solr_radn_pst1hr-uom",
+      "tot_globl_solr_radn_pst1mt",
+      "tot_globl_solr_radn_pst1mt-qa",
+      "tot_globl_solr_radn_pst1mt-uom",
+      "url",
+      "wetblb_temp",
+      "wetblb_temp-data_flag-code_src",
+      "wetblb_temp-data_flag-uom",
+      "wetblb_temp-data_flag-value",
+      "wetblb_temp-uom",
+      "wmo_synop_id-uom",
+      "wmo_synop_id-value",
+      "wnd_dir_10m_pst10mts_max_spd",
+      "wnd_dir_10m_pst10mts_max_spd-data_flag-code_src",
+      "wnd_dir_10m_pst10mts_max_spd-data_flag-uom",
+      "wnd_dir_10m_pst10mts_max_spd-data_flag-value",
+      "wnd_dir_10m_pst10mts_max_spd-uom",
+      "wnd_dir_10m_pst1hr_max_spd",
+      "wnd_dir_10m_pst1hr_max_spd-data_flag-code_src",
+      "wnd_dir_10m_pst1hr_max_spd-data_flag-uom",
+      "wnd_dir_10m_pst1hr_max_spd-data_flag-value",
+      "wnd_dir_10m_pst1hr_max_spd-uom",
+      "wnd_dir_10m_pst1mt_max_spd",
+      "wnd_dir_10m_pst1mt_max_spd-qa",
+      "wnd_dir_10m_pst1mt_max_spd-uom"
+    ],
+    "eccc_swob_sample_day_projection": [
+      "air_temp",
+      "air_temp-qa",
+      "air_temp-uom",
+      "clim_id-value",
+      "data_pvdr-value",
+      "date_tm-value",
+      "pcpn_amt_pst1hr",
+      "pcpn_amt_pst1hr-uom",
+      "rel_hum",
+      "rel_hum-uom",
+      "stn_nam-value",
+      "tc_id-value"
+    ],
+    "eccc_climate_sample": [
+      "CLIMATE_IDENTIFIER",
+      "DEW_POINT_TEMP",
+      "DEW_POINT_TEMP_FLAG",
+      "FLAG",
+      "HUMIDEX",
+      "HUMIDEX_FLAG",
+      "ID",
+      "LATITUDE_DECIMAL_DEGREES",
+      "LOCAL_DATE",
+      "LOCAL_DAY",
+      "LOCAL_HOUR",
+      "LOCAL_MONTH",
+      "LOCAL_YEAR",
+      "LONGITUDE_DECIMAL_DEGREES",
+      "PRECIP_AMOUNT",
+      "PRECIP_AMOUNT_FLAG",
+      "PROVINCE_CODE",
+      "RELATIVE_HUMIDITY",
+      "RELATIVE_HUMIDITY_FLAG",
+      "STATION_NAME",
+      "STATION_PRESSURE",
+      "STATION_PRESSURE_FLAG",
+      "STN_ID",
+      "TEMP",
+      "TEMP_FLAG",
+      "UTC_DATE",
+      "UTC_DAY",
+      "UTC_MONTH",
+      "UTC_YEAR",
+      "VISIBILITY",
+      "VISIBILITY_FLAG",
+      "WEATHER_ENG_DESC",
+      "WEATHER_FRE_DESC",
+      "WINDCHILL",
+      "WINDCHILL_FLAG",
+      "WIND_DIRECTION",
+      "WIND_DIRECTION_FLAG",
+      "WIND_SPEED",
+      "WIND_SPEED_FLAG"
+    ],
+    "hydro_meteo": [
+      "date_locale",
+      "date_utc",
+      "err_hr",
+      "err_psta",
+      "err_rf1e",
+      "err_t",
+      "err_td",
+      "err_vd",
+      "err_vv",
+      "heure_locale",
+      "heure_utc",
+      "hr",
+      "psta",
+      "rf1e",
+      "station",
+      "t",
+      "td",
+      "vd",
+      "vv"
+    ]
+  }
+}

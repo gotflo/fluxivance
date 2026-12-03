@@ -1,0 +1,14 @@
+patient_quebec: parsed_not_qualified
+msss_stretchers: parsed_not_qualified
+msss_people: parsed_not_qualified
+boussole_archive: parsed_not_qualified
+boussole_sites: parsed_not_qualified
+github_archive: parsed_not_qualified
+github_sites: parsed_not_qualified
+eccc_swob_sample: parsed_not_qualified
+eccc_climate_sample: parsed_not_qualified
+hydro_meteo: catalog_only
+saaq: catalog_only
+mtmd: catalog_only
+saguenay_road: catalog_only
+Rapport : reports\data_audit\20261203T060351511184Z

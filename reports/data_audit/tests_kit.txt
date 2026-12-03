@@ -1,0 +1,12 @@
+test_bad_csv (test_audit_sources.AuditPayloadTests) ... ok
+test_catalog_not_fetched (test_audit_sources.AuditPayloadTests) ... ok
+test_csv (test_audit_sources.AuditPayloadTests) ... ok
+test_html_rejected (test_audit_sources.AuditPayloadTests) ... ok
+test_json (test_audit_sources.AuditPayloadTests) ... ok
+test_missing_keys (test_audit_sources.AuditPayloadTests) ... ok
+test_non_https_rejected (test_audit_sources.AuditPayloadTests) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.006s
+
+OK

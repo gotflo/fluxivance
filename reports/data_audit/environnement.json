@@ -1,0 +1,639 @@
+{
+  "started_at": "2026-12-03T10:11:10.829622+00:00",
+  "commands": {
+    "os_memory": {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-Command",
+        "$r=@(Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,BuildNumber,TotalVisibleMemorySize,FreePhysicalMemory); ConvertTo-Json -InputObject $r -Compress"
+      ],
+      "started_at": "2026-12-03T10:11:10.829622+00:00",
+      "exit_code": 0,
+      "stdout": "[{\"Caption\":\"Microsoft Windows 11 Famille\",\"Version\":\"10.0.26300\",\"BuildNumber\":\"26300\",\"TotalVisibleMemorySize\":16473596,\"FreePhysicalMemory\":1226104}]",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:12.612453+00:00"
+    },
+    "cpu": {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-Command",
+        "$r=@(Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors); ConvertTo-Json -InputObject $r -Compress"
+      ],
+      "started_at": "2026-12-03T10:11:12.612453+00:00",
+      "exit_code": 0,
+      "stdout": "[{\"Name\":\"13th Gen Intel(R) Core(TM) i7-13620H\",\"NumberOfCores\":10,\"NumberOfLogicalProcessors\":16}]",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:14.840879+00:00"
+    },
+    "docker_service": {
+      "argv": [
+        "pwsh",
+        "-NoProfile",
+        "-Command",
+        "$r=@(Get-Service com.docker.service,docker -ErrorAction SilentlyContinue | Select-Object Name,Status); ConvertTo-Json -InputObject $r -Compress"
+      ],
+      "started_at": "2026-12-03T10:11:14.840879+00:00",
+      "exit_code": 0,
+      "stdout": "[]",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:15.716727+00:00"
+    },
+    "py_launcher": {
+      "argv": [
+        "py",
+        "-0"
+      ],
+      "started_at": "2026-12-03T10:11:15.722246+00:00",
+      "exit_code": 0,
+      "stdout": "-V:3.13 *        Python 3.13 (64-bit)\r\n -V:3.11          Python 3.11 (64-bit)\r\n -V:3.10          Python 3.10 (64-bit)\r\n -V:Astral/CPython3.12.16 CPython 3.12.16 (64-bit)",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:15.802623+00:00"
+    },
+    "git": {
+      "argv": [
+        "git",
+        "--version"
+      ],
+      "started_at": "2026-12-03T10:11:15.802623+00:00",
+      "exit_code": 0,
+      "stdout": "git version 2.47.0.windows.1",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:15.910513+00:00"
+    },
+    "node": {
+      "argv": [
+        "node",
+        "--version"
+      ],
+      "started_at": "2026-12-03T10:11:15.910513+00:00",
+      "exit_code": 0,
+      "stdout": "v20.18.0",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:16.057658+00:00"
+    },
+    "npm": {
+      "argv": [
+        "npm.cmd",
+        "--version"
+      ],
+      "started_at": "2026-12-03T10:11:16.057658+00:00",
+      "exit_code": 0,
+      "stdout": "11.3.0",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:16.807128+00:00"
+    },
+    "docker": {
+      "argv": [
+        "docker",
+        "version"
+      ],
+      "started_at": "2026-12-03T10:11:16.807128+00:00",
+      "error": "Exécutable absent du PATH ou du chemin local indiqué.",
+      "finished_at": "2026-12-03T10:11:16.812149+00:00"
+    },
+    "compose": {
+      "argv": [
+        "docker",
+        "compose",
+        "version"
+      ],
+      "started_at": "2026-12-03T10:11:16.812149+00:00",
+      "error": "Exécutable absent du PATH ou du chemin local indiqué.",
+      "finished_at": "2026-12-03T10:11:16.816154+00:00"
+    },
+    "compose_legacy": {
+      "argv": [
+        "docker-compose",
+        "version"
+      ],
+      "started_at": "2026-12-03T10:11:16.816154+00:00",
+      "error": "Exécutable absent du PATH ou du chemin local indiqué.",
+      "finished_at": "2026-12-03T10:11:16.819302+00:00"
+    },
+    "uv": {
+      "argv": [
+        "data/tooling/uv/bin/uv.exe",
+        "--version"
+      ],
+      "started_at": "2026-12-03T10:11:16.819302+00:00",
+      "exit_code": 0,
+      "stdout": "uv 0.13.12 (093e301bd 2026-12-01 x86_64-pc-windows-msvc)",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:16.878328+00:00"
+    },
+    "nvcc": {
+      "argv": [
+        "nvcc",
+        "--version"
+      ],
+      "started_at": "2026-12-03T10:11:16.878328+00:00",
+      "exit_code": 0,
+      "stdout": "nvcc: NVIDIA (R) Cuda compiler driver\r\nCopyright (c) 2005-2022 NVIDIA Corporation\r\nBuilt on Wed_Sep_21_10:41:10_Pacific_Daylight_Time_2022\r\nCuda compilation tools, release 11.8, V11.8.89\r\nBuild cuda_11.8.r11.8/compiler.31833905_0",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:16.910683+00:00"
+    },
+    "pg_client": {
+      "argv": [
+        "data/tooling/pgsql/bin/psql.exe",
+        "--version"
+      ],
+      "started_at": "2026-12-03T10:11:16.910683+00:00",
+      "exit_code": 0,
+      "stdout": "psql (PostgreSQL) 16.16",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:16.944247+00:00"
+    },
+    "pg_ready": {
+      "argv": [
+        "data/tooling/pgsql/bin/pg_isready.exe",
+        "-h",
+        "127.0.0.1",
+        "-p",
+        "55432"
+      ],
+      "started_at": "2026-12-03T10:11:16.944247+00:00",
+      "exit_code": 0,
+      "stdout": "127.0.0.1:55432 - accepting connections",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:17.021039+00:00"
+    },
+    "gpu": {
+      "argv": [
+        "nvidia-smi",
+        "--query-gpu=name,driver_version,memory.total,memory.used,compute_cap",
+        "--format=csv"
+      ],
+      "started_at": "2026-12-03T10:11:17.021039+00:00",
+      "exit_code": 0,
+      "stdout": "name, driver_version, memory.total [MiB], memory.used [MiB], compute_cap\r\nNVIDIA GeForce RTX 4060 Laptop GPU, 610.78, 8188 MiB, 111 MiB, 8.9",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:17.135520+00:00"
+    },
+    "native_cuda_test": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-X",
+        "utf8",
+        "scripts/audit_cuda.py"
+      ],
+      "started_at": "2026-12-03T10:11:17.135520+00:00",
+      "exit_code": 0,
+      "stdout": "{\"status\": \"PASS\", \"driver_api\": 13030, \"device_ordinal\": 0, \"inputs\": [17, 25], \"expected\": 42, \"copied_from_device\": 42, \"ptx\": \"7.8\", \"target\": \"sm_89\", \"bytes_allocated\": 4, \"finished_at\": \"2026-12-03T10:11:17.795318+00:00\"}",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:17.840295+00:00"
+    },
+    "ollama": {
+      "argv": [
+        "ollama",
+        "--version"
+      ],
+      "started_at": "2026-12-03T10:11:17.840295+00:00",
+      "error": "Exécutable absent du PATH ou du chemin local indiqué.",
+      "finished_at": "2026-12-03T10:11:17.845293+00:00"
+    },
+    "llama_cpp": {
+      "argv": [
+        "llama-cli",
+        "--version"
+      ],
+      "started_at": "2026-12-03T10:11:17.845293+00:00",
+      "error": "Exécutable absent du PATH ou du chemin local indiqué.",
+      "finished_at": "2026-12-03T10:11:17.854301+00:00"
+    },
+    "wsl_status": {
+      "argv": [
+        "wsl",
+        "--status"
+      ],
+      "started_at": "2026-12-03T10:11:17.854301+00:00",
+      "exit_code": 0,
+      "stdout": "Version par défaut : 2",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:18.033256+00:00"
+    },
+    "wsl_distributions": {
+      "argv": [
+        "wsl",
+        "--list",
+        "--verbose"
+      ],
+      "started_at": "2026-12-03T10:11:18.033256+00:00",
+      "exit_code": 4294967295,
+      "stdout": "Le sous-système Windows pour Linux n'a pas de distribution installée.\r\n\r\nUtilisez 'wsl.exe --list --online' pour lister les distributions disponibles.\r\net 'wsl.exe --install <Distro>' pour l'installer.\r\n\r\nLes distributions peuvent également être installées en visitant le Microsoft Store :\r\nhttps://aka.ms/wslstore\r\nCode d’erreur : Wsl/WSL_E_DEFAULT_DISTRO_NOT_FOUND",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:18.138780+00:00"
+    },
+    "path_python": {
+      "argv": [
+        "python",
+        "-c",
+        "import sys,json,importlib.metadata as m\nds = {d.metadata.get('Name', '').lower().replace('_','-'):d.version for d in m.distributions()}\nprint(json.dumps({'python':sys.version.split()[0],'packages':{k:ds.get(k) for k in sys.argv[1:]}}))",
+        "alembic",
+        "apscheduler",
+        "psycopg",
+        "psycopg-binary",
+        "sqlalchemy",
+        "fastapi",
+        "httpx",
+        "pydantic",
+        "pandas",
+        "tzdata",
+        "pytest",
+        "torch",
+        "chronos-forecasting",
+        "timesfm",
+        "peft",
+        "scikit-learn",
+        "lightgbm",
+        "xgboost",
+        "mlflow",
+        "transformers",
+        "langgraph",
+        "llama-cpp-python",
+        "playwright"
+      ],
+      "started_at": "2026-12-03T10:11:18.138780+00:00",
+      "exit_code": 0,
+      "stdout": "{\"python\": \"3.10.11\", \"packages\": {\"alembic\": null, \"apscheduler\": null, \"psycopg\": null, \"psycopg-binary\": null, \"sqlalchemy\": null, \"fastapi\": \"0.135.2\", \"httpx\": \"0.28.1\", \"pydantic\": \"2.12.5\", \"pandas\": \"2.2.3\", \"tzdata\": \"2025.2\", \"pytest\": \"9.2.0\", \"torch\": \"2.13.0+cpu\", \"chronos-forecasting\": null, \"timesfm\": null, \"peft\": null, \"scikit-learn\": \"1.6.1\", \"lightgbm\": null, \"xgboost\": null, \"mlflow\": null, \"transformers\": null, \"langgraph\": null, \"llama-cpp-python\": null, \"playwright\": \"1.65.2\"}}",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:18.813593+00:00"
+    },
+    "system_310": {
+      "argv": [
+        "py",
+        "-3.10",
+        "-c",
+        "import sys,json,importlib.metadata as m\nds = {d.metadata.get('Name', '').lower().replace('_','-'):d.version for d in m.distributions()}\nprint(json.dumps({'python':sys.version.split()[0],'packages':{k:ds.get(k) for k in sys.argv[1:]}}))",
+        "alembic",
+        "apscheduler",
+        "psycopg",
+        "psycopg-binary",
+        "sqlalchemy",
+        "fastapi",
+        "httpx",
+        "pydantic",
+        "pandas",
+        "tzdata",
+        "pytest",
+        "torch",
+        "chronos-forecasting",
+        "timesfm",
+        "peft",
+        "scikit-learn",
+        "lightgbm",
+        "xgboost",
+        "mlflow",
+        "transformers",
+        "langgraph",
+        "llama-cpp-python",
+        "playwright"
+      ],
+      "started_at": "2026-12-03T10:11:18.813593+00:00",
+      "exit_code": 0,
+      "stdout": "{\"python\": \"3.10.11\", \"packages\": {\"alembic\": null, \"apscheduler\": null, \"psycopg\": null, \"psycopg-binary\": null, \"sqlalchemy\": null, \"fastapi\": \"0.135.2\", \"httpx\": \"0.28.1\", \"pydantic\": \"2.12.5\", \"pandas\": \"2.2.3\", \"tzdata\": \"2025.2\", \"pytest\": \"9.2.0\", \"torch\": \"2.13.0+cpu\", \"chronos-forecasting\": null, \"timesfm\": null, \"peft\": null, \"scikit-learn\": \"1.6.1\", \"lightgbm\": null, \"xgboost\": null, \"mlflow\": null, \"transformers\": null, \"langgraph\": null, \"llama-cpp-python\": null, \"playwright\": \"1.65.2\"}}",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:19.220315+00:00"
+    },
+    "system_311": {
+      "argv": [
+        "py",
+        "-3.11",
+        "-c",
+        "import sys,json,importlib.metadata as m\nds = {d.metadata.get('Name', '').lower().replace('_','-'):d.version for d in m.distributions()}\nprint(json.dumps({'python':sys.version.split()[0],'packages':{k:ds.get(k) for k in sys.argv[1:]}}))",
+        "alembic",
+        "apscheduler",
+        "psycopg",
+        "psycopg-binary",
+        "sqlalchemy",
+        "fastapi",
+        "httpx",
+        "pydantic",
+        "pandas",
+        "tzdata",
+        "pytest",
+        "torch",
+        "chronos-forecasting",
+        "timesfm",
+        "peft",
+        "scikit-learn",
+        "lightgbm",
+        "xgboost",
+        "mlflow",
+        "transformers",
+        "langgraph",
+        "llama-cpp-python",
+        "playwright"
+      ],
+      "started_at": "2026-12-03T10:11:19.220315+00:00",
+      "exit_code": 0,
+      "stdout": "{\"python\": \"3.11.9\", \"packages\": {\"alembic\": null, \"apscheduler\": null, \"psycopg\": null, \"psycopg-binary\": null, \"sqlalchemy\": null, \"fastapi\": null, \"httpx\": null, \"pydantic\": null, \"pandas\": null, \"tzdata\": null, \"pytest\": null, \"torch\": null, \"chronos-forecasting\": null, \"timesfm\": null, \"peft\": null, \"scikit-learn\": null, \"lightgbm\": null, \"xgboost\": null, \"mlflow\": null, \"transformers\": null, \"langgraph\": null, \"llama-cpp-python\": null, \"playwright\": null}}",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:19.664995+00:00"
+    },
+    "system_313": {
+      "argv": [
+        "py",
+        "-3.13",
+        "-c",
+        "import sys,json,importlib.metadata as m\nds = {d.metadata.get('Name', '').lower().replace('_','-'):d.version for d in m.distributions()}\nprint(json.dumps({'python':sys.version.split()[0],'packages':{k:ds.get(k) for k in sys.argv[1:]}}))",
+        "alembic",
+        "apscheduler",
+        "psycopg",
+        "psycopg-binary",
+        "sqlalchemy",
+        "fastapi",
+        "httpx",
+        "pydantic",
+        "pandas",
+        "tzdata",
+        "pytest",
+        "torch",
+        "chronos-forecasting",
+        "timesfm",
+        "peft",
+        "scikit-learn",
+        "lightgbm",
+        "xgboost",
+        "mlflow",
+        "transformers",
+        "langgraph",
+        "llama-cpp-python",
+        "playwright"
+      ],
+      "started_at": "2026-12-03T10:11:19.664995+00:00",
+      "exit_code": 0,
+      "stdout": "{\"python\": \"3.13.0\", \"packages\": {\"alembic\": null, \"apscheduler\": null, \"psycopg\": null, \"psycopg-binary\": null, \"sqlalchemy\": null, \"fastapi\": null, \"httpx\": \"0.27.2\", \"pydantic\": null, \"pandas\": null, \"tzdata\": null, \"pytest\": null, \"torch\": null, \"chronos-forecasting\": null, \"timesfm\": null, \"peft\": null, \"scikit-learn\": null, \"lightgbm\": null, \"xgboost\": null, \"mlflow\": null, \"transformers\": null, \"langgraph\": null, \"llama-cpp-python\": null, \"playwright\": null}}",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:20.238529+00:00"
+    },
+    "project_venv": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-c",
+        "import sys,json,importlib.metadata as m\nds = {d.metadata.get('Name', '').lower().replace('_','-'):d.version for d in m.distributions()}\nprint(json.dumps({'python':sys.version.split()[0],'packages':{k:ds.get(k) for k in sys.argv[1:]}}))",
+        "alembic",
+        "apscheduler",
+        "psycopg",
+        "psycopg-binary",
+        "sqlalchemy",
+        "fastapi",
+        "httpx",
+        "pydantic",
+        "pandas",
+        "tzdata",
+        "pytest",
+        "torch",
+        "chronos-forecasting",
+        "timesfm",
+        "peft",
+        "scikit-learn",
+        "lightgbm",
+        "xgboost",
+        "mlflow",
+        "transformers",
+        "langgraph",
+        "llama-cpp-python",
+        "playwright"
+      ],
+      "started_at": "2026-12-03T10:11:20.238529+00:00",
+      "exit_code": 0,
+      "stdout": "{\"python\": \"3.12.16\", \"packages\": {\"alembic\": \"1.20.1\", \"apscheduler\": \"3.11.3\", \"psycopg\": \"3.3.9\", \"psycopg-binary\": \"3.3.9\", \"sqlalchemy\": \"2.1.9\", \"fastapi\": null, \"httpx\": \"0.28.1\", \"pydantic\": \"2.14.4\", \"pandas\": null, \"tzdata\": \"2026.6\", \"pytest\": null, \"torch\": null, \"chronos-forecasting\": null, \"timesfm\": null, \"peft\": null, \"scikit-learn\": null, \"lightgbm\": null, \"xgboost\": null, \"mlflow\": null, \"transformers\": null, \"langgraph\": null, \"llama-cpp-python\": null, \"playwright\": null}}",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:20.723293+00:00"
+    },
+    "torch_cpu_test": {
+      "argv": [
+        "py",
+        "-3.10",
+        "-c",
+        "import torch,json; v=torch.tensor([17,25],device='cpu'); s=v.sum().item(); assert s==42; print(json.dumps(dict(torch=torch.__version__, device=str(v.device), result=s, cuda_build=torch.version.cuda,cuda_available=torch.cuda.is_available())))"
+      ],
+      "started_at": "2026-12-03T10:11:20.723293+00:00",
+      "exit_code": 0,
+      "stdout": "{\"torch\": \"2.13.0+cpu\", \"device\": \"cpu\", \"result\": 42, \"cuda_build\": null, \"cuda_available\": false}",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:25.936565+00:00"
+    },
+    "venv_imports": {
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-c",
+        "import alembic,apscheduler,httpx,psycopg,pydantic,sqlalchemy; from zoneinfo import ZoneInfo; print(ZoneInfo('America/Toronto').key)"
+      ],
+      "started_at": "2026-12-03T10:11:25.936565+00:00",
+      "exit_code": 0,
+      "stdout": "America/Toronto",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:27.999961+00:00"
+    },
+    "pg_server": {
+      "argv": [
+        "data/tooling/pgsql/bin/psql.exe",
+        "-XAt",
+        "-w",
+        "-h",
+        "127.0.0.1",
+        "-p",
+        "55432",
+        "-U",
+        "fluxivance_worker",
+        "-d",
+        "fluxivance",
+        "-c",
+        "SELECT current_setting('server_version'), current_setting('server_encoding'), current_setting('TimeZone'), current_setting('listen_addresses');"
+      ],
+      "started_at": "2026-12-03T10:11:27.999961+00:00",
+      "exit_code": 0,
+      "stdout": "16.16|UTF8|America/New_York|127.0.0.1",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:11:28.227445+00:00"
+    },
+    "pg_utc_after_correction": {
+      "argv": [
+        "data/tooling/pgsql/bin/psql.exe",
+        "-XAt",
+        "-w",
+        "-h",
+        "127.0.0.1",
+        "-p",
+        "55432",
+        "-U",
+        "fluxivance_worker",
+        "-d",
+        "fluxivance",
+        "-c",
+        "SELECT current_setting('server_version'), current_setting('server_encoding'), current_setting('TimeZone'), current_setting('listen_addresses'); SELECT setting, source FROM pg_settings WHERE lower(name)='timezone';"
+      ],
+      "started_at": "2026-12-03T10:13:45.326696+00:00",
+      "exit_code": 0,
+      "stdout": "16.16|UTF8|UTC|127.0.0.1\r\nUTC|database",
+      "stderr": "",
+      "finished_at": "2026-12-03T10:13:45.475973+00:00"
+    }
+  },
+  "project_volume_bytes": {
+    "total": 73399267328,
+    "used": 33587937280,
+    "free": 39811330048
+  },
+  "frontend_manifest_at_root": false,
+  "pypi_windows_amd64_python_312": {
+    "torch": {
+      "url": "https://pypi.org/pypi/torch/json",
+      "checked_at": "2026-12-03T10:11:28.228459+00:00",
+      "http": 200,
+      "metadata_sha256": "d701ff3e0226814ef0fcdf5a4e8f8cb6167aead26ae304a90631bb5bad9b3289",
+      "version": "2.15.0",
+      "requires_python": ">=3.11",
+      "target_python_accepted": true,
+      "windows_312_wheels": [
+        "torch-2.15.0-cp312-cp312-win_amd64.whl"
+      ],
+      "versioned_metadata_url": "https://pypi.org/pypi/torch/2.15.0/json"
+    },
+    "chronos-forecasting": {
+      "url": "https://pypi.org/pypi/chronos-forecasting/json",
+      "checked_at": "2026-12-03T10:11:28.724347+00:00",
+      "http": 200,
+      "metadata_sha256": "a01cd3b9307c7ecdc151a72de70eb61db49b550f670e0da5341bc66e6af52e4a",
+      "version": "2.3.2",
+      "requires_python": ">=3.10",
+      "target_python_accepted": true,
+      "windows_312_wheels": [
+        "chronos_forecasting-2.3.2-py3-none-any.whl"
+      ],
+      "versioned_metadata_url": "https://pypi.org/pypi/chronos-forecasting/2.3.2/json"
+    },
+    "timesfm": {
+      "url": "https://pypi.org/pypi/timesfm/json",
+      "checked_at": "2026-12-03T10:11:28.936553+00:00",
+      "http": 200,
+      "metadata_sha256": "543fe62047bfd2d356ee5b432ff4cfcc162783ba3b1f64a901b658273e2b5b8b",
+      "version": "3.0.2",
+      "requires_python": ">=3.10",
+      "target_python_accepted": true,
+      "windows_312_wheels": [
+        "timesfm-3.0.2-py3-none-any.whl"
+      ],
+      "versioned_metadata_url": "https://pypi.org/pypi/timesfm/3.0.2/json"
+    },
+    "peft": {
+      "url": "https://pypi.org/pypi/peft/json",
+      "checked_at": "2026-12-03T10:11:29.079560+00:00",
+      "http": 200,
+      "metadata_sha256": "2dce10da105d98a4cf4f6a14767aeeec6a56535456704254ed55304f2d273dc5",
+      "version": "0.22.0",
+      "requires_python": ">=3.11.0",
+      "target_python_accepted": true,
+      "windows_312_wheels": [
+        "peft-0.22.0-py3-none-any.whl"
+      ],
+      "versioned_metadata_url": "https://pypi.org/pypi/peft/0.22.0/json"
+    },
+    "scikit-learn": {
+      "url": "https://pypi.org/pypi/scikit-learn/json",
+      "checked_at": "2026-12-03T10:11:29.252326+00:00",
+      "http": 200,
+      "metadata_sha256": "d98dae4a8e8d9eefd6566b00b4662d07a10898de90425eb340996a6fe94b2215",
+      "version": "1.9.1",
+      "requires_python": ">=3.11",
+      "target_python_accepted": true,
+      "windows_312_wheels": [
+        "scikit_learn-1.9.1-cp312-cp312-win_amd64.whl"
+      ],
+      "versioned_metadata_url": "https://pypi.org/pypi/scikit-learn/1.9.1/json"
+    },
+    "lightgbm": {
+      "url": "https://pypi.org/pypi/lightgbm/json",
+      "checked_at": "2026-12-03T10:11:29.579002+00:00",
+      "http": 200,
+      "metadata_sha256": "3f88832fc84f3c60ed899c9b5a8a09e5ebeac8c1e5ecf5ff3f16ad3ae5802411",
+      "version": "4.7.0",
+      "requires_python": ">=3.10",
+      "target_python_accepted": true,
+      "windows_312_wheels": [
+        "lightgbm-4.7.0-py3-none-win_amd64.whl"
+      ],
+      "versioned_metadata_url": "https://pypi.org/pypi/lightgbm/4.7.0/json"
+    },
+    "xgboost": {
+      "url": "https://pypi.org/pypi/xgboost/json",
+      "checked_at": "2026-12-03T10:11:29.773295+00:00",
+      "http": 200,
+      "metadata_sha256": "30db0ef07631afd20182558b382914fd39d17b1b94d98ad49586a03ec8b13680",
+      "version": "3.4.1",
+      "requires_python": ">=3.12",
+      "target_python_accepted": true,
+      "windows_312_wheels": [
+        "xgboost-3.4.1-py3-none-win_amd64.whl"
+      ],
+      "versioned_metadata_url": "https://pypi.org/pypi/xgboost/3.4.1/json"
+    },
+    "mlflow": {
+      "url": "https://pypi.org/pypi/mlflow/json",
+      "checked_at": "2026-12-03T10:11:29.969584+00:00",
+      "http": 200,
+      "metadata_sha256": "45bb24ce6a2dfc79bbddd7bb85ea9d84b6a20aecf6c69217cd4dc849508b6430",
+      "version": "3.18.0",
+      "requires_python": ">=3.10",
+      "target_python_accepted": true,
+      "windows_312_wheels": [
+        "mlflow-3.18.0-py3-none-any.whl"
+      ],
+      "versioned_metadata_url": "https://pypi.org/pypi/mlflow/3.18.0/json"
+    },
+    "transformers": {
+      "url": "https://pypi.org/pypi/transformers/json",
+      "checked_at": "2026-12-03T10:11:30.163223+00:00",
+      "http": 200,
+      "metadata_sha256": "915a26abf84d33963496937a4ba6e7d7d4ad2b947710569bd7b0d62be53ea567",
+      "version": "5.25.1",
+      "requires_python": ">=3.11.0",
+      "target_python_accepted": true,
+      "windows_312_wheels": [
+        "transformers-5.25.1-py3-none-any.whl"
+      ],
+      "versioned_metadata_url": "https://pypi.org/pypi/transformers/5.25.1/json"
+    },
+    "langgraph": {
+      "url": "https://pypi.org/pypi/langgraph/json",
+      "checked_at": "2026-12-03T10:11:30.400651+00:00",
+      "http": 200,
+      "metadata_sha256": "5d2d86233a571e8ceb8d22740627b86ad38b7141c3df851c685a67d41e7c7cb8",
+      "version": "1.2.25",
+      "requires_python": ">=3.10",
+      "target_python_accepted": true,
+      "windows_312_wheels": [
+        "langgraph-1.2.25-py3-none-any.whl"
+      ],
+      "versioned_metadata_url": "https://pypi.org/pypi/langgraph/1.2.25/json"
+    },
+    "llama-cpp-python": {
+      "url": "https://pypi.org/pypi/llama-cpp-python/json",
+      "checked_at": "2026-12-03T10:11:30.646954+00:00",
+      "http": 200,
+      "metadata_sha256": "3d41c0e493c3842141a389c932e9623b625872c2e514da2a967a27515d9a2418",
+      "version": "0.3.38",
+      "requires_python": ">=3.8",
+      "target_python_accepted": true,
+      "windows_312_wheels": [],
+      "versioned_metadata_url": "https://pypi.org/pypi/llama-cpp-python/0.3.38/json"
+    }
+  },
+  "finished_at": "2026-12-03T10:13:45.475973+00:00",
+  "timesfm_25_client": {
+    "url": "https://pypi.org/pypi/timesfm/2.0.2/json",
+    "checked_at": "2026-12-03T10:12:44.629549+00:00",
+    "http": 200,
+    "metadata_sha256": "3f68388e2efd18f62e879bd1261898f9dfd6b600c22b020059fc34d3c30cec68",
+    "version": "2.0.2",
+    "requires_python": ">=3.10",
+    "target_python_accepted": true,
+    "windows_312_wheels": [
+      "timesfm-2.0.2-py3-none-any.whl"
+    ],
+    "versioned_metadata_url": "https://pypi.org/pypi/timesfm/2.0.2/json"
+  }
+}

@@ -1,0 +1,32 @@
+test_bad_csv (test_audit_sources.AuditPayloadTests.test_bad_csv) ... ok
+test_catalog_not_fetched (test_audit_sources.AuditPayloadTests.test_catalog_not_fetched) ... ok
+test_csv (test_audit_sources.AuditPayloadTests.test_csv) ... ok
+test_html_rejected (test_audit_sources.AuditPayloadTests.test_html_rejected) ... ok
+test_json (test_audit_sources.AuditPayloadTests.test_json) ... ok
+test_missing_keys (test_audit_sources.AuditPayloadTests.test_missing_keys) ... ok
+test_non_https_rejected (test_audit_sources.AuditPayloadTests.test_non_https_rejected) ... ok
+test_download_deadline_cancels_slow_async_transport (test_collector.SyntheticContractTests.test_download_deadline_cancels_slow_async_transport) ... ok
+test_fetch_refuses_insecure_redirect_html_and_oversized_body (test_collector.SyntheticContractTests.test_fetch_refuses_insecure_redirect_html_and_oversized_body) ... ok
+test_freshness_boundary_and_future_provider_timestamps (test_collector.SyntheticContractTests.test_freshness_boundary_and_future_provider_timestamps) ... ok
+test_gzip_roundtrip_content_addressing_and_corruption (test_collector.SyntheticContractTests.test_gzip_roundtrip_content_addressing_and_corruption) ... ok
+test_missing_or_duplicate_site_and_schema_drift (test_collector.SyntheticContractTests.test_missing_or_duplicate_site_and_schema_drift) ... ok
+test_second_scheduler_process_skips_and_lock_is_released (test_collector.SyntheticContractTests.test_second_scheduler_process_skips_and_lock_is_released) ... ok
+test_three_configured_sites_and_extra_site (test_collector.SyntheticContractTests.test_three_configured_sites_and_extra_site) ... ok
+test_zero_denominator_and_inconsistent_measurements (test_collector.SyntheticContractTests.test_zero_denominator_and_inconsistent_measurements) ... ok
+test_429_retry_after_is_honoured_and_retry_budget_bounded (test_collector.SyntheticPostgresTests.test_429_retry_after_is_honoured_and_retry_budget_bounded) ... ok
+test_advisory_lock_and_disabled_source_prevent_http (test_collector.SyntheticPostgresTests.test_advisory_lock_and_disabled_source_prevent_http) ... ok
+test_database_failure_mid_batch_rolls_back_records (test_collector.SyntheticPostgresTests.test_database_failure_mid_batch_rolls_back_records) ... ok
+test_finishing_transaction_failure_rolls_back_and_records_failure (test_collector.SyntheticPostgresTests.test_finishing_transaction_failure_rolls_back_and_records_failure) ... ok
+test_invalid_batch_quarantined_stale_batch_preserved (test_collector.SyntheticPostgresTests.test_invalid_batch_quarantined_stale_batch_preserved) ... ok
+test_invalid_representation_preserves_http_200_in_job (test_collector.SyntheticPostgresTests.test_invalid_representation_preserves_http_200_in_job) ... ok
+test_snapshots_and_revisions_a_a_b_a (test_collector.SyntheticPostgresTests.test_snapshots_and_revisions_a_a_b_a) ... ok
+test_timeout_then_forbidden_suspends_access (test_collector.SyntheticPostgresTests.test_timeout_then_forbidden_suspends_access) ... ok
+test_truncated_existing_archive_finishes_job_without_new_observations (test_collector.SyntheticPostgresTests.test_truncated_existing_archive_finishes_job_without_new_observations) ... ok
+test_conflict_zero_missing_and_overflow (test_hospital_profile.HospitalProfileTests.test_conflict_zero_missing_and_overflow) ... ok
+test_dst_fold_is_excluded (test_hospital_profile.HospitalProfileTests.test_dst_fold_is_excluded) ... ok
+test_ministry_publication_after_midnight (test_hospital_profile.HospitalProfileTests.test_ministry_publication_after_midnight) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 3.590s
+
+OK

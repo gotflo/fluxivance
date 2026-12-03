@@ -1,0 +1,41 @@
+source,station,group,variable,unit,from_utc,to_utc,step_minutes,rows,timestamps,expected_slots,missing_slots,nonnull_slots,coverage_pct,duplicate_timestamps,conflicting_timestamps,nulls,zeroes,minimum,maximum
+eccc_swob_sample,7060390,AUTO horaire,air_temp,°C,2026-12-02T00:00:00Z,2026-12-02T23:00:00Z,60,24,24,24,0,24,100.0,0,0,0,0,-11.4,-2.7
+eccc_swob_sample,7060390,AUTO horaire,rel_hum,%,2026-12-02T00:00:00Z,2026-12-02T23:00:00Z,60,24,24,24,0,24,100.0,0,0,0,0,68,96
+eccc_swob_sample,7060390,AUTO horaire,pcpn_amt_pst1hr,mm,2026-12-02T00:00:00Z,2026-12-02T23:00:00Z,60,24,24,24,0,24,100.0,0,0,0,20,0,0.3
+eccc_swob_sample,7060390,AUTO-minute,air_temp,°C,2026-12-02T00:00:00Z,2026-12-02T23:59:00Z,1,1438,1438,1440,2,1438,99.861,0,0,0,0,-11.7,-2.5
+eccc_swob_sample,7060390,AUTO-minute,rel_hum,%,2026-12-02T00:00:00Z,2026-12-02T23:59:00Z,1,1438,1438,1440,2,1438,99.861,0,0,0,0,67,97
+eccc_swob_sample,7060390,AUTO-minute,pcpn_amt_pst1hr,mm,2026-12-02T00:00:00Z,2026-12-02T23:59:00Z,1,1438,1438,1440,2,1438,99.861,0,0,0,1200,0,0.4
+eccc_climate_sample,7060390,novembre 2026 (heure normale locale),TEMP,°C,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,720,100.0,0,0,0,7,-12.7,15.2
+eccc_climate_sample,7060390,novembre 2026 (heure normale locale),PRECIP_AMOUNT,mm,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,720,100.0,0,0,0,625,0,3.4
+eccc_climate_sample,7060390,novembre 2026 (heure normale locale),RELATIVE_HUMIDITY,%,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,720,100.0,0,0,0,0,40,99
+eccc_climate_sample,7060390,novembre 2026 (heure normale locale),STATION_PRESSURE,kPa,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,720,100.0,0,0,0,0,97.44,102.18
+eccc_climate_sample,7060390,novembre 2026 (heure normale locale),WIND_SPEED,km/h,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,720,100.0,0,0,0,41,0,48
+eccc_climate_sample,7060390,novembre 2026 (heure normale locale),WIND_DIRECTION,dizaines de degrés,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,720,100.0,0,0,0,41,0,35
+eccc_climate_sample,7060390,novembre 2026 (heure normale locale),VISIBILITY,km,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,0,0.0,0,0,720,0,,
+eccc_climate_sample,7060390,novembre 2026 (heure normale locale),DEW_POINT_TEMP,°C,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,720,100.0,0,0,0,15,-14.5,10.6
+eccc_climate_sample,7060390,novembre 2026 (heure normale locale),WINDCHILL,indice,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,118,16.389,0,0,602,0,-17,-2
+eccc_climate_sample,7060390,novembre 2026 (heure normale locale),HUMIDEX,indice,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,0,0.0,0,0,720,0,,
+eccc_climate_sample,7060400,novembre 2026 (heure normale locale),TEMP,°C,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,720,100.0,0,0,0,8,-12.6,15.3
+eccc_climate_sample,7060400,novembre 2026 (heure normale locale),PRECIP_AMOUNT,mm,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,0,0.0,0,0,720,0,,
+eccc_climate_sample,7060400,novembre 2026 (heure normale locale),RELATIVE_HUMIDITY,%,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,720,100.0,0,0,0,0,40,100
+eccc_climate_sample,7060400,novembre 2026 (heure normale locale),STATION_PRESSURE,kPa,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,720,100.0,0,0,0,0,97.47,102.2
+eccc_climate_sample,7060400,novembre 2026 (heure normale locale),WIND_SPEED,km/h,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,720,100.0,0,0,0,24,0,52
+eccc_climate_sample,7060400,novembre 2026 (heure normale locale),WIND_DIRECTION,dizaines de degrés,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,720,100.0,0,0,0,24,0,35
+eccc_climate_sample,7060400,novembre 2026 (heure normale locale),VISIBILITY,km,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,720,100.0,0,0,0,0,0.2,40.2
+eccc_climate_sample,7060400,novembre 2026 (heure normale locale),DEW_POINT_TEMP,°C,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,720,100.0,0,0,0,18,-13.7,10.1
+eccc_climate_sample,7060400,novembre 2026 (heure normale locale),WINDCHILL,indice,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,128,17.778,0,0,592,0,-18,-1
+eccc_climate_sample,7060400,novembre 2026 (heure normale locale),HUMIDEX,indice,2026-11-01T05:00:00Z,2026-12-01T04:00:00Z,60,720,720,720,0,0,0.0,0,0,720,0,,
+hydro_meteo,BAGOTVILLE,50 dernières observations reçues,t,°C,2026-06-30T04:00:00Z,2026-07-02T05:00:00Z,60,50,50,50,0,50,100.0,0,0,0,0,14.1,32.6
+hydro_meteo,BAGOTVILLE,50 dernières observations reçues,td,°C,2026-06-30T04:00:00Z,2026-07-02T05:00:00Z,60,50,50,50,0,50,100.0,0,0,0,0,11.5,22.6
+hydro_meteo,BAGOTVILLE,50 dernières observations reçues,hr,%,2026-06-30T04:00:00Z,2026-07-02T05:00:00Z,60,50,50,50,0,50,100.0,0,0,0,0,42.0,94.0
+hydro_meteo,BAGOTVILLE,50 dernières observations reçues,vv,km/h,2026-06-30T04:00:00Z,2026-07-02T05:00:00Z,60,50,50,50,0,50,100.0,0,0,0,1,0.0,30.0
+hydro_meteo,BAGOTVILLE,50 dernières observations reçues,vd,degrés,2026-06-30T04:00:00Z,2026-07-02T05:00:00Z,60,50,50,50,0,50,100.0,0,0,0,1,0.0,300.0
+hydro_meteo,BAGOTVILLE,50 dernières observations reçues,psta,hPa,2026-06-30T04:00:00Z,2026-07-02T05:00:00Z,60,50,50,50,0,50,100.0,0,0,0,0,985.0,998.0
+hydro_meteo,BAGOTVILLE,50 dernières observations reçues,rf1e,kJ/m²/h,2026-06-30T04:00:00Z,2026-07-02T05:00:00Z,60,50,50,50,0,50,100.0,0,0,0,20,0.0,2806.6
+hydro_meteo,JONQUIERE,50 dernières observations reçues,t,°C,2026-06-30T04:00:00Z,2026-07-02T05:00:00Z,60,50,50,50,0,50,100.0,0,0,0,0,15.6,32.3
+hydro_meteo,JONQUIERE,50 dernières observations reçues,td,°C,2026-06-30T04:00:00Z,2026-07-02T05:00:00Z,60,50,50,50,0,50,100.0,0,0,0,0,12.2,22.5
+hydro_meteo,JONQUIERE,50 dernières observations reçues,hr,%,2026-06-30T04:00:00Z,2026-07-02T05:00:00Z,60,50,50,50,0,50,100.0,0,0,0,0,41.0,87.0
+hydro_meteo,JONQUIERE,50 dernières observations reçues,vv,km/h,2026-06-30T04:00:00Z,2026-07-02T05:00:00Z,60,50,50,50,0,50,100.0,0,0,0,0,1.0,23.0
+hydro_meteo,JONQUIERE,50 dernières observations reçues,vd,degrés,2026-06-30T04:00:00Z,2026-07-02T05:00:00Z,60,50,50,50,0,50,100.0,0,0,0,0,50.0,290.0
+hydro_meteo,JONQUIERE,50 dernières observations reçues,psta,hPa,2026-06-30T04:00:00Z,2026-07-02T05:00:00Z,60,50,50,50,0,50,100.0,0,0,0,0,988.0,1001.0
+hydro_meteo,JONQUIERE,50 dernières observations reçues,rf1e,kJ/m²/h,2026-06-30T04:00:00Z,2026-07-02T05:00:00Z,60,50,50,50,0,50,100.0,0,0,0,20,0.0,2015.6

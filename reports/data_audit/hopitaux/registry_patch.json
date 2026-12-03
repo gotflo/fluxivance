@@ -1,0 +1,223 @@
+{
+  "patient_quebec": {
+    "qualification_status": "qualified",
+    "enabled": true,
+    "qualified_scope": "Collecte et archivage du JSON agrégé des trois permis. Heure déclarée pour le lot.",
+    "licence_hint": "CC BY 4.0 (données MSSS) ; attribution complémentaire avec lien vers patient.quebec",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "rights_evidence": [
+      "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+      "https://patient.quebec/donnees"
+    ],
+    "attribution": "Temps aux Urgences (patient.quebec), agrégation et jointure géographique. Source des indicateurs : MSSS, via Données Québec.",
+    "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
+    "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
+    "sample_sha256": "284ea8d43a51a45b9dd104bfdb2a3424b26cc700e92a55664089c2219cc6bb79",
+    "rows_downloaded": 120,
+    "audited_interval_utc": [
+      "2026-12-03T04:50:00Z",
+      "2026-12-03T04:50:00Z"
+    ],
+    "expected_keys": [
+      "schemaVersion",
+      "generatedAt",
+      "dataUpdatedAt",
+      "msssUpdatedAt",
+      "stale",
+      "source",
+      "attribution",
+      "count",
+      "hospitals"
+    ],
+    "min_interval_seconds": 300,
+    "poll_interval_seconds": 900
+  },
+  "msss_stretchers": {
+    "qualification_status": "qualified",
+    "enabled": false,
+    "qualified_scope": "Instantané officiel pour les civières et le taux calculé. Pas de cibles attente ou présents.",
+    "licence_hint": "CC BY 4.0 (données MSSS)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "rights_evidence": [
+      "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence"
+    ],
+    "attribution": "Ministère de la Santé, de la Prévention et des Aînés du Québec, Fichier horaire des données de la situation à l’urgence, Données Québec. Taux calculé par Fluxivance.",
+    "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
+    "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
+    "sample_sha256": "7138342b3cd25cb772a0708c400447f5f74688952fd2859c83ef7367e3b98eb8",
+    "rows_downloaded": 118,
+    "audited_interval_utc": [
+      "2026-12-03T05:00:00Z",
+      "2026-12-03T05:00:00Z"
+    ],
+    "expected_keys": [
+      "Nom_etablissement",
+      "Nom_installation",
+      "No_permis_installation",
+      "Nombre_de_civieres_fonctionnelles",
+      "Nombre_de_civieres_occupees",
+      "Nombre_de_patients_sur_civiere_plus_de_24_heures",
+      "Nombre_de_patients_sur_civiere_plus_de_48_heures",
+      "Heure_de_l_extraction_image",
+      "Mise_a_jour"
+    ]
+  },
+  "msss_people": {
+    "qualification_status": "rejected",
+    "enabled": false,
+    "qualified_scope": "Écarté du pilote sur cet échantillon : une ligne provinciale sans permis ni mesure. Réévaluable sur un futur lot.",
+    "licence_hint": "CC BY 4.0 (données MSSS)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "rights_evidence": [
+      "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence"
+    ],
+    "attribution": "Ministère de la Santé, de la Prévention et des Aînés du Québec, Fichier horaire des données de la situation à l’urgence, Données Québec.",
+    "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
+    "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
+    "sample_sha256": "fd62c979c3cab820bcfe5761a602238ef5757d8281d3f0ec8436556558308fa2",
+    "rows_downloaded": 1,
+    "audited_interval_utc": [
+      "2026-12-03T05:00:00Z",
+      "2026-12-03T05:00:00Z"
+    ],
+    "expected_keys": [
+      "RSS",
+      "Region",
+      "Nom_etablissement",
+      "Nom_installation",
+      "No_permis_installation",
+      "Nombre_de_civieres_fonctionnelles",
+      "Nombre_de_civieres_occupees",
+      "Nombre_de_patients_sur_civiere_plus_de_24_heures",
+      "Nombre_de_patients_sur_civiere_plus_de_48_heures",
+      "Nombre_total_de_patients_presents_a_lurgence",
+      "Nombre_total_de_patients_en_attente_de_PEC",
+      "DMS_sur_civiere",
+      "DMS_ambulatoire",
+      "DMS_sur_civiere_horaire",
+      "DMS_ambulatoire_horaire",
+      "Heure_de_l'extraction_(image)",
+      "Mise_a_jour"
+    ]
+  },
+  "boussole_archive": {
+    "qualification_status": "qualified",
+    "enabled": false,
+    "qualified_scope": "Historique rétrospectif sur les heures UTC non ambiguës ; known_at historique absent.",
+    "licence_hint": "CC BY 4.0 (données MSSS)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "rights_evidence": [
+      "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+      "https://sante.handled.tools/donnees"
+    ],
+    "attribution": "Ministère de la Santé et des Services sociaux (MSSS), Données Québec ; archive republiée par Boussole Santé.",
+    "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
+    "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
+    "sample_sha256": "e63d96a438fb7eb142209fdb4562697c796d773c15de3e116eafe0076dfdd6d1",
+    "rows_downloaded": 243806,
+    "audited_interval_utc": [
+      "2026-08-10T18:00:00Z",
+      "2026-11-04T03:00:00Z"
+    ],
+    "expected_keys": [
+      "facility_id",
+      "ts",
+      "civ_fonct",
+      "civ_occ",
+      "occ_pct",
+      "p24h",
+      "p48h",
+      "present",
+      "waiting",
+      "dms_amb_min",
+      "dms_civ_min"
+    ]
+  },
+  "boussole_sites": {
+    "qualification_status": "qualified",
+    "enabled": false,
+    "qualified_scope": "Référentiel de correspondance des permis et régions. Aucun horodatage de validité historique.",
+    "licence_hint": "CC BY 4.0 (données MSSS)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "rights_evidence": [
+      "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+      "https://sante.handled.tools/donnees"
+    ],
+    "attribution": "Ministère de la Santé et des Services sociaux (MSSS), Données Québec ; référentiel publié par Boussole Santé.",
+    "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
+    "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
+    "sample_sha256": "54ebc85c4fe1286aa8eef53172104b6a4abf03e26044ca08155c0f56bf275020",
+    "rows_downloaded": 120,
+    "audited_interval_utc": null,
+    "expected_keys": [
+      "facility_id",
+      "name",
+      "establishment",
+      "region_code",
+      "region_name"
+    ]
+  },
+  "github_archive": {
+    "qualification_status": "qualified",
+    "enabled": false,
+    "qualified_scope": "Historique rétrospectif épinglé. Complément à dédupliquer par permis et heure ; known_at historique absent.",
+    "licence_hint": "CC BY 4.0 (données MSSS)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "rights_evidence": [
+      "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+      "https://github.com/Arephan/quebec-er-wait-times/blob/0761254ea7c4ca0957cb90d066ed8e92e0547009/README.md#source-and-licence"
+    ],
+    "attribution": "Ministère de la Santé et des Services sociaux (MSSS), via Boussole Santé et Arephan/quebec-er-wait-times.",
+    "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
+    "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
+    "sample_sha256": "ef1d703a332a42770a31badffffafc1b269405dd1226ee0d6e359744cf422387",
+    "rows_downloaded": 255782,
+    "audited_interval_utc": [
+      "2026-09-02T10:00:00Z",
+      "2026-12-02T04:00:00Z"
+    ],
+    "expected_keys": [
+      "ts_local",
+      "facility_id",
+      "facility_name",
+      "region_code",
+      "region_name",
+      "slug",
+      "stretcher_occupancy_pct",
+      "waiting",
+      "present"
+    ],
+    "revision": "0761254ea7c4ca0957cb90d066ed8e92e0547009",
+    "url": "https://raw.githubusercontent.com/Arephan/quebec-er-wait-times/0761254ea7c4ca0957cb90d066ed8e92e0547009/data/er-hourly.csv"
+  },
+  "github_sites": {
+    "qualification_status": "qualified",
+    "enabled": false,
+    "qualified_scope": "Référentiel épinglé des permis et coordonnées. Date de validité des géométries absente.",
+    "licence_hint": "CC BY 4.0 (données MSSS)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "rights_evidence": [
+      "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+      "https://github.com/Arephan/quebec-er-wait-times/blob/0761254ea7c4ca0957cb90d066ed8e92e0547009/README.md#source-and-licence"
+    ],
+    "attribution": "Ministère de la Santé et des Services sociaux (MSSS), via Boussole Santé et Arephan/quebec-er-wait-times.",
+    "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
+    "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
+    "sample_sha256": "49dec7affe5225762cfe2037476f5145b2727ffcd50a0b2651b0553a89fc4edf",
+    "rows_downloaded": 120,
+    "audited_interval_utc": null,
+    "expected_keys": [
+      "id",
+      "name",
+      "establishment",
+      "region_code",
+      "region_name",
+      "address",
+      "lat",
+      "lng",
+      "slug"
+    ],
+    "revision": "0761254ea7c4ca0957cb90d066ed8e92e0547009",
+    "url": "https://raw.githubusercontent.com/Arephan/quebec-er-wait-times/0761254ea7c4ca0957cb90d066ed8e92e0547009/data/facilities.csv"
+  }
+}

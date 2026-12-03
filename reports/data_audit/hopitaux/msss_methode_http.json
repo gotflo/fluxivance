@@ -1,0 +1,13 @@
+{
+  "id": "msss_methode",
+  "url": "https://www.donneesquebec.ca/recherche/dataset/d4541afe-9391-44bf-a78f-dae3c9cf1217/resource/968af2e2-8c0f-43d4-9f34-100bd8d295a7/download/listevariables_notesmetho_relevehoraireurgence_20230202.pdf",
+  "requested_at": "2026-12-03T06:05:26.713653+00:00",
+  "http": 200,
+  "final_url": "https://www.donneesquebec.ca/recherche/dataset/d4541afe-9391-44bf-a78f-dae3c9cf1217/resource/968af2e2-8c0f-43d4-9f34-100bd8d295a7/download/listevariables_notesmetho_relevehoraireurgence_20230202.pdf",
+  "mime": "application/pdf",
+  "server_date": "Thu, 03 Dec 2026 06:05:26 GMT",
+  "fetched_at": "2026-12-03T06:05:27.055108+00:00",
+  "size": 223079,
+  "sha256": "c559346652f5c955a0fdfbe51bacf6df23eea3d730fa8606e8032a1ec0c916b3",
+  "path": "provenance/msss_methode_c559346652f5.pdf"
+}

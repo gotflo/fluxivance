@@ -1,0 +1,71 @@
+{
+  "eccc_swob_sample": {
+    "url": "https://api.weather.gc.ca/collections/swob-realtime/items?f=json&clim_id-value=7060390&sortby=-date_tm-value&limit=1",
+    "format": "json",
+    "expected_keys": [
+      "features",
+      "type"
+    ],
+    "documentation": "https://api.weather.gc.ca/collections/swob-realtime?f=json",
+    "licence_hint": "Licence d’utilisation finale des services de données d’ECCC, version affichée 2.1.1 (août 2026)",
+    "license_url": "https://eccc-msc.github.io/open-data/licence/readme_fr/",
+    "attribution": "Environnement et Changement climatique Canada. Pour la station YBG, créditer également le ministère de la Défense nationale.",
+    "enabled": false,
+    "qualification_status": "rights_verified",
+    "decision_reason": "Relevés à Bagotville sur une journée complète. Recette du connecteur sur sept jours en exploitation à effectuer.",
+    "evidence": {
+      "report": "reports/data_audit/meteo/qualification.md",
+      "manifest": "reports/data_audit/meteo/requests.jsonl",
+      "coverage": "reports/data_audit/meteo/coverage.csv",
+      "sample_sha256": "0174279e42b3955fd48c8b6d1c131fc49e5d690fb2e94dbba45e0b14f22cf634",
+      "retrieved_at": "2026-12-03T06:05:17.662553+00:00"
+    },
+    "known_at_policy": "Heure de fin de la première réception locale pour la version exacte. Disponibilité historique antérieure inconnue."
+  },
+  "eccc_climate_sample": {
+    "url": "https://api.weather.gc.ca/collections/climate-hourly/items?f=json&CLIMATE_IDENTIFIER=7060390&sortby=-UTC_DATE&limit=1",
+    "format": "json",
+    "expected_keys": [
+      "features",
+      "type"
+    ],
+    "documentation": "https://api.weather.gc.ca/collections/climate-hourly?f=json",
+    "licence_hint": "Licence d’utilisation finale des services de données d’ECCC, version affichée 2.1.1 (août 2026)",
+    "license_url": "https://eccc-msc.github.io/open-data/licence/readme_fr/",
+    "attribution": "Environnement et Changement climatique Canada. Pour la station YBG, créditer également le ministère de la Défense nationale.",
+    "enabled": false,
+    "qualification_status": "rights_verified",
+    "decision_reason": "Archive de novembre contrôlée aux deux stations de Bagotville. Disponibilité historique au cutoff inconnue. Recette de sept jours à effectuer.",
+    "evidence": {
+      "report": "reports/data_audit/meteo/qualification.md",
+      "manifest": "reports/data_audit/meteo/requests.jsonl",
+      "coverage": "reports/data_audit/meteo/coverage.csv",
+      "sample_sha256": "5f4933bfef39625c958627a1d53cbea499958b3c025751f9363ed7cb3b6085a2",
+      "retrieved_at": "2026-12-03T06:05:40.142062+00:00"
+    },
+    "known_at_policy": "Heure de fin de la première réception locale pour la version exacte. Disponibilité historique antérieure inconnue."
+  },
+  "hydro_meteo": {
+    "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-donnees-meteo/records?where=station%20in%20(%22BAGOTVILLE%22%2C%22JONQUIERE%22)&order_by=date_utc%20desc%2Cheure_utc%20desc%2Cstation&limit=100",
+    "format": "json",
+    "expected_keys": [
+      "results",
+      "total_count"
+    ],
+    "documentation": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-donnees-meteo",
+    "licence_hint": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "attribution": "Hydro-Québec, données issues de stations d’Environnement Canada. Indiquer la licence et les modifications.",
+    "enabled": false,
+    "qualification_status": "rejected",
+    "decision_reason": "Usage commercial exclu par la licence. Archive locale arrêtée en juillet 2026 et variables reconstruites. Écartée du produit.",
+    "evidence": {
+      "report": "reports/data_audit/meteo/qualification.md",
+      "manifest": "reports/data_audit/meteo/requests.jsonl",
+      "coverage": "reports/data_audit/meteo/coverage.csv",
+      "sample_sha256": "7f76d140d5be2b3fff70c4fe7e30172195b1ae38af93f1eb3d7366701f2a09b4",
+      "retrieved_at": "2026-12-03T06:04:26.956003+00:00"
+    },
+    "known_at_policy": "Heure de fin de la première réception locale pour la version exacte. Disponibilité historique antérieure inconnue."
+  }
+}

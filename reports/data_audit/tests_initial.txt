@@ -1,0 +1,20 @@
+test_audit_sources (unittest.loader._FailedTest) ... ERROR
+
+======================================================================
+ERROR: test_audit_sources (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_audit_sources
+Traceback (most recent call last):
+  File "C:\Users\fgotl\AppData\Local\Programs\Python\Python310\lib\unittest\loader.py", line 436, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\fgotl\AppData\Local\Programs\Python\Python310\lib\unittest\loader.py", line 377, in _get_module_from_name
+    __import__(name)
+  File "D:\projets\Fluxivance\tests\test_audit_sources.py", line 2, in <module>
+    from scripts.audit_sources import inspect_payload, probe
+ModuleNotFoundError: No module named 'scripts.audit_sources'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

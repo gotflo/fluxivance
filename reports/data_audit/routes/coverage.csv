@@ -1,0 +1,33 @@
+source,geographie,indicateur,debut,fin,precision,effectif,limite
+saaq,Québec,rapports d'accident,2011-01,2011-12,mois,182915,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Saguenay–Lac-Saint-Jean (02),rapports d'accident,2011-01,2011-12,mois,9200,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Québec,rapports d'accident,2012-01,2012-12,mois,170284,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Saguenay–Lac-Saint-Jean (02),rapports d'accident,2012-01,2012-12,mois,9025,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Québec,rapports d'accident,2013-01,2013-12,mois,172725,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Saguenay–Lac-Saint-Jean (02),rapports d'accident,2013-01,2013-12,mois,8964,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Québec,rapports d'accident,2014-01,2014-12,mois,153756,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Saguenay–Lac-Saint-Jean (02),rapports d'accident,2014-01,2014-12,mois,8273,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Québec,rapports d'accident,2015-01,2015-12,mois,150932,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Saguenay–Lac-Saint-Jean (02),rapports d'accident,2015-01,2015-12,mois,8248,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Québec,rapports d'accident,2016-01,2016-12,mois,150060,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Saguenay–Lac-Saint-Jean (02),rapports d'accident,2016-01,2016-12,mois,8490,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Québec,rapports d'accident,2017-01,2017-12,mois,152846,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Saguenay–Lac-Saint-Jean (02),rapports d'accident,2017-01,2017-12,mois,8416,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Québec,rapports d'accident,2018-01,2018-12,mois,145108,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Saguenay–Lac-Saint-Jean (02),rapports d'accident,2018-01,2018-12,mois,6101,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Québec,rapports d'accident,2019-01,2019-12,mois,134809,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Saguenay–Lac-Saint-Jean (02),rapports d'accident,2019-01,2019-12,mois,4740,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Québec,rapports d'accident,2020-01,2020-12,mois,95183,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Saguenay–Lac-Saint-Jean (02),rapports d'accident,2020-01,2020-12,mois,3277,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Québec,rapports d'accident,2021-01,2021-12,mois,100603,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Saguenay–Lac-Saint-Jean (02),rapports d'accident,2021-01,2021-12,mois,3183,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Québec,rapports d'accident,2022-01,2022-12,mois,108186,Douze mois pour la région 02. Unité de la source : un rapport.
+saaq,Saguenay–Lac-Saint-Jean (02),rapports d'accident,2022-01,2022-12,mois,3363,Douze mois pour la région 02. Unité de la source : un rapport.
+mtmd,Québec,objets routiers retournés,2026-12-03T06:04:17.454571+00:00,2026-12-03T06:04:17.454571+00:00,instantané UTC,232,Inclut les événements planifiés ; aucune mesure du trafic hospitalier.
+mtmd,mention Saguenay ou ses trois arrondissements pilotes,objets routiers retournés,2026-12-03T06:04:17.454571+00:00,2026-12-03T06:04:17.454571+00:00,instantané UTC,2,Inclut les événements planifiés ; aucune mesure du trafic hospitalier.
+saguenay_road,Ville de Saguenay (94068),objets routiers retournés,2026-12-03T06:04:17.971643+00:00,2026-12-03T06:04:17.971643+00:00,instantané UTC,13,Inclut les événements planifiés ; aucune mesure du trafic hospitalier.
+saguenay_road,Jonquière,objets routiers retournés,2026-12-03T06:04:17.971643+00:00,2026-12-03T06:04:17.971643+00:00,instantané UTC,2,Inclut les événements planifiés ; aucune mesure du trafic hospitalier.
+saguenay_road,Chicoutimi,objets routiers retournés,2026-12-03T06:04:17.971643+00:00,2026-12-03T06:04:17.971643+00:00,instantané UTC,3,Inclut les événements planifiés ; aucune mesure du trafic hospitalier.
+saguenay_road,Shipshaw,objets routiers retournés,2026-12-03T06:04:17.971643+00:00,2026-12-03T06:04:17.971643+00:00,instantané UTC,1,Inclut les événements planifiés ; aucune mesure du trafic hospitalier.
+saguenay_road,Lac-Kénogami,objets routiers retournés,2026-12-03T06:04:17.971643+00:00,2026-12-03T06:04:17.971643+00:00,instantané UTC,1,Inclut les événements planifiés ; aucune mesure du trafic hospitalier.
+saguenay_road,La Baie,objets routiers retournés,2026-12-03T06:04:17.971643+00:00,2026-12-03T06:04:17.971643+00:00,instantané UTC,6,Inclut les événements planifiés ; aucune mesure du trafic hospitalier.

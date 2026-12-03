@@ -1,0 +1,524 @@
+{
+  "sources": {
+    "patient_quebec": {
+      "format": "json",
+      "sha256": "284ea8d43a51a45b9dd104bfdb2a3424b26cc700e92a55664089c2219cc6bb79",
+      "bytes": 71312,
+      "schema_probe": {
+        "keys": [
+          "attribution",
+          "count",
+          "dataUpdatedAt",
+          "generatedAt",
+          "hospitals",
+          "msssUpdatedAt",
+          "schemaVersion",
+          "source",
+          "stale"
+        ],
+        "encoding": "JSON Unicode",
+        "hospitals_count": 120,
+        "msssUpdatedAt": "2026-12-03T04:50:00.000Z",
+        "stale": false
+      },
+      "url": "https://patient.quebec/api/public/v1/urgences",
+      "final_url": "https://patient.quebec/api/public/v1/urgences",
+      "checked_at": "2026-12-03T06:03:51.511184+00:00",
+      "envelope": {
+        "schemaVersion": "1.0",
+        "generatedAt": "2026-12-03T06:03:51.215Z",
+        "dataUpdatedAt": "2026-12-03T04:50:00.000Z",
+        "msssUpdatedAt": "2026-12-03T04:50:00.000Z",
+        "stale": false,
+        "source": {
+          "name": "Ministère de la Santé et des Services sociaux du Québec (via Données Québec)",
+          "datasetUrl": "https://www.donneesquebec.ca/recherche/dataset/situation-dans-les-urgences-au-quebec-donnees-quotidiennes",
+          "license": "CC-BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "attribution": {
+          "text": "Données agrégées et enrichies par Temps aux Urgences (patient.quebec). Merci de citer patient.quebec lorsque vous réutilisez cette réponse.",
+          "textEn": "Data aggregated and enriched by Temps aux Urgences (patient.quebec). Please credit patient.quebec when reusing this response.",
+          "url": "https://patient.quebec",
+          "docsUrl": "https://patient.quebec/donnees"
+        },
+        "count": 120
+      },
+      "rows": 120,
+      "distinct_site_ids": 120,
+      "no_site_id": 0,
+      "rows_by_pilot": {
+        "51218394": 1,
+        "51224541": 1,
+        "51221364": 1
+      },
+      "validation_flags": {
+        "51218394": {},
+        "51224541": {},
+        "51221364": {}
+      },
+      "start_utc": "2026-12-03T04:50:00Z",
+      "end_utc": "2026-12-03T04:50:00Z",
+      "ambiguous_local_rows": {},
+      "pilot_entries": {
+        "51218394": {
+          "id": "51218394",
+          "name": "HÔPITAL DE CHICOUTIMI",
+          "address": "305, rue Saint-Vallier,",
+          "city": "Saguenay",
+          "postalCode": "G7H 5H6",
+          "region": "Saguenay–Lac-Saint-Jean",
+          "lat": 48.42599868774414,
+          "lng": -71.04859924316406,
+          "url": "https://patient.quebec/hopitaux/51218394-hopital-de-chicoutimi?utm_source=ai-agent&utm_medium=public-api",
+          "emergency": {
+            "functionalStretchers": 41,
+            "occupiedStretchers": 40,
+            "occupancyPct": 98,
+            "patientsTotal": 71,
+            "patientsWaitingForPhysician": 32,
+            "patientsOver24h": 5,
+            "patientsOver48h": 0,
+            "avgStayStretcherHours": 14.63,
+            "avgStayAmbulatoryHours": 6.86
+          }
+        },
+        "51221364": {
+          "id": "51221364",
+          "name": "HÔPITAL DE LA BAIE",
+          "address": "1000, rue du Docteur-Desgagné",
+          "city": "Saguenay",
+          "postalCode": "G7B 2Y6",
+          "region": "Saguenay–Lac-Saint-Jean",
+          "lat": 48.34389877319336,
+          "lng": -70.8832015991211,
+          "url": "https://patient.quebec/hopitaux/51221364-hopital-de-la-baie?utm_source=ai-agent&utm_medium=public-api",
+          "emergency": {
+            "functionalStretchers": 7,
+            "occupiedStretchers": 5,
+            "occupancyPct": 71,
+            "patientsTotal": 19,
+            "patientsWaitingForPhysician": 9,
+            "patientsOver24h": 0,
+            "patientsOver48h": 0,
+            "avgStayStretcherHours": 12.18,
+            "avgStayAmbulatoryHours": 3.43
+          }
+        },
+        "51224541": {
+          "id": "51224541",
+          "name": "HÔPITAL ET CENTRE DE RÉADAPTATION DE JONQUIÈRE",
+          "address": "2230, rue de l'Hôpital",
+          "city": "Saguenay",
+          "postalCode": "G7X 7X2",
+          "region": "Saguenay–Lac-Saint-Jean",
+          "lat": 48.41360092163086,
+          "lng": -71.23509979248047,
+          "url": "https://patient.quebec/hopitaux/51224541-hopital-et-centre-de-readaptation-de-jonquiere?utm_source=ai-agent&utm_medium=public-api",
+          "emergency": {
+            "functionalStretchers": 16,
+            "occupiedStretchers": 14,
+            "occupancyPct": 88,
+            "patientsTotal": 29,
+            "patientsWaitingForPhysician": 15,
+            "patientsOver24h": 0,
+            "patientsOver48h": 0,
+            "avgStayStretcherHours": 12.21,
+            "avgStayAmbulatoryHours": 5.91
+          }
+        }
+      }
+    },
+    "msss_stretchers": {
+      "format": "csv",
+      "sha256": "7138342b3cd25cb772a0708c400447f5f74688952fd2859c83ef7367e3b98eb8",
+      "bytes": 16843,
+      "schema_probe": {
+        "columns": [
+          "Nom_etablissement",
+          "Nom_installation",
+          "No_permis_installation",
+          "Nombre_de_civieres_fonctionnelles",
+          "Nombre_de_civieres_occupees",
+          "Nombre_de_patients_sur_civiere_plus_de_24_heures",
+          "Nombre_de_patients_sur_civiere_plus_de_48_heures",
+          "Heure_de_l_extraction_image",
+          "Mise_a_jour"
+        ],
+        "rows": 118,
+        "encoding": "utf-8-sig",
+        "delimiter": ","
+      },
+      "url": "https://www.msss.gouv.qc.ca/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours.csv",
+      "final_url": "https://msss.gouv.qc.ca:443/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours.csv",
+      "checked_at": "2026-12-03T06:03:51.879134+00:00",
+      "rows": 118,
+      "distinct_site_ids": 118,
+      "no_site_id": 0,
+      "rows_by_pilot": {
+        "51218394": 1,
+        "51224541": 1,
+        "51221364": 1
+      },
+      "validation_flags": {
+        "51218394": {},
+        "51224541": {},
+        "51221364": {}
+      },
+      "start_utc": "2026-12-03T05:00:00Z",
+      "end_utc": "2026-12-03T05:00:00Z",
+      "ambiguous_local_rows": {}
+    },
+    "msss_people": {
+      "format": "csv",
+      "sha256": "fd62c979c3cab820bcfe5761a602238ef5757d8281d3f0ec8436556558308fa2",
+      "bytes": 818,
+      "schema_probe": {
+        "columns": [
+          "RSS",
+          "Region",
+          "Nom_etablissement",
+          "Nom_installation",
+          "No_permis_installation",
+          "Nombre_de_civieres_fonctionnelles",
+          "Nombre_de_civieres_occupees",
+          "Nombre_de_patients_sur_civiere_plus_de_24_heures",
+          "Nombre_de_patients_sur_civiere_plus_de_48_heures",
+          "Nombre_total_de_patients_presents_a_lurgence",
+          "Nombre_total_de_patients_en_attente_de_PEC",
+          "DMS_sur_civiere",
+          "DMS_ambulatoire",
+          "DMS_sur_civiere_horaire",
+          "DMS_ambulatoire_horaire",
+          "Heure_de_l'extraction_(image)",
+          "Mise_a_jour"
+        ],
+        "rows": 1,
+        "encoding": "cp1252",
+        "delimiter": ","
+      },
+      "url": "https://www.msss.gouv.qc.ca/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours_nbpers.csv",
+      "final_url": "https://msss.gouv.qc.ca:443/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours_nbpers.csv",
+      "checked_at": "2026-12-03T06:03:52.141059+00:00",
+      "rows": 1,
+      "distinct_site_ids": 0,
+      "no_site_id": 1,
+      "rows_by_pilot": {
+        "51218394": 0,
+        "51224541": 0,
+        "51221364": 0
+      },
+      "validation_flags": {
+        "51218394": {},
+        "51224541": {},
+        "51221364": {}
+      },
+      "start_utc": "2026-12-03T05:00:00Z",
+      "end_utc": "2026-12-03T05:00:00Z",
+      "ambiguous_local_rows": {}
+    },
+    "boussole_archive": {
+      "format": "csv",
+      "sha256": "e63d96a438fb7eb142209fdb4562697c796d773c15de3e116eafe0076dfdd6d1",
+      "bytes": 12254219,
+      "schema_probe": {
+        "columns": [
+          "facility_id",
+          "ts",
+          "civ_fonct",
+          "civ_occ",
+          "occ_pct",
+          "p24h",
+          "p48h",
+          "present",
+          "waiting",
+          "dms_amb_min",
+          "dms_civ_min"
+        ],
+        "rows": 243806,
+        "encoding": "utf-8-sig",
+        "delimiter": ","
+      },
+      "url": "https://sante.handled.tools/archive-120-urgences-horaire.csv",
+      "final_url": "https://sante.handled.tools/archive-120-urgences-horaire.csv",
+      "checked_at": "2026-12-03T06:03:52.336964+00:00",
+      "rows": 243806,
+      "distinct_site_ids": 120,
+      "no_site_id": 0,
+      "rows_by_pilot": {
+        "51218394": 2032,
+        "51224541": 2032,
+        "51221364": 2032
+      },
+      "validation_flags": {
+        "51218394": {},
+        "51224541": {},
+        "51221364": {}
+      },
+      "start_utc": "2026-08-10T18:00:00Z",
+      "end_utc": "2026-11-04T03:00:00Z",
+      "ambiguous_local_rows": {
+        "51218394": 1,
+        "51221364": 1,
+        "51224541": 1
+      }
+    },
+    "boussole_sites": {
+      "format": "csv",
+      "sha256": "54ebc85c4fe1286aa8eef53172104b6a4abf03e26044ca08155c0f56bf275020",
+      "bytes": 13635,
+      "schema_probe": {
+        "columns": [
+          "facility_id",
+          "name",
+          "establishment",
+          "region_code",
+          "region_name"
+        ],
+        "rows": 120,
+        "encoding": "utf-8-sig",
+        "delimiter": ","
+      },
+      "url": "https://sante.handled.tools/facilities-120-urgences.csv",
+      "final_url": "https://sante.handled.tools/facilities-120-urgences.csv",
+      "checked_at": "2026-12-03T06:03:54.233299+00:00",
+      "rows": 120,
+      "distinct_site_ids": 120,
+      "no_site_id": 0,
+      "rows_by_pilot": {
+        "51218394": 1,
+        "51224541": 1,
+        "51221364": 1
+      },
+      "validation_flags": {
+        "51218394": {},
+        "51224541": {},
+        "51221364": {}
+      },
+      "pilot_entries": {
+        "51218394": {
+          "facility_id": "51218394",
+          "name": "HÔPITAL DE CHICOUTIMI",
+          "establishment": "SANTÉ QUÉBEC SAGUENAY - LAC-SAINT-JEAN - UNIVERSITAIRE",
+          "region_code": "02",
+          "region_name": "Saguenay-Lac-Saint-Jean"
+        },
+        "51221364": {
+          "facility_id": "51221364",
+          "name": "HÔPITAL DE LA BAIE",
+          "establishment": "SANTÉ QUÉBEC SAGUENAY - LAC-SAINT-JEAN - UNIVERSITAIRE",
+          "region_code": "02",
+          "region_name": "Saguenay-Lac-Saint-Jean"
+        },
+        "51224541": {
+          "facility_id": "51224541",
+          "name": "HÔPITAL ET CENTRE DE RÉADAPTATION DE JONQUIÈRE",
+          "establishment": "SANTÉ QUÉBEC SAGUENAY - LAC-SAINT-JEAN - UNIVERSITAIRE",
+          "region_code": "02",
+          "region_name": "Saguenay-Lac-Saint-Jean"
+        }
+      },
+      "duplicate_ids": 0
+    },
+    "github_archive": {
+      "format": "csv",
+      "sha256": "ef1d703a332a42770a31badffffafc1b269405dd1226ee0d6e359744cf422387",
+      "bytes": 33966365,
+      "schema_probe": {
+        "columns": [
+          "ts_local",
+          "facility_id",
+          "facility_name",
+          "region_code",
+          "region_name",
+          "slug",
+          "stretcher_occupancy_pct",
+          "waiting",
+          "present"
+        ],
+        "rows": 255782,
+        "encoding": "utf-8-sig",
+        "delimiter": ","
+      },
+      "url": "https://raw.githubusercontent.com/Arephan/quebec-er-wait-times/main/data/er-hourly.csv",
+      "final_url": "https://raw.githubusercontent.com/Arephan/quebec-er-wait-times/main/data/er-hourly.csv",
+      "checked_at": "2026-12-03T06:03:54.372346+00:00",
+      "rows": 255782,
+      "distinct_site_ids": 120,
+      "no_site_id": 0,
+      "rows_by_pilot": {
+        "51218394": 2132,
+        "51224541": 2132,
+        "51221364": 2132
+      },
+      "validation_flags": {
+        "51218394": {},
+        "51224541": {},
+        "51221364": {}
+      },
+      "start_utc": "2026-09-02T10:00:00Z",
+      "end_utc": "2026-12-02T04:00:00Z",
+      "ambiguous_local_rows": {
+        "51218394": 1,
+        "51221364": 1,
+        "51224541": 1
+      }
+    },
+    "github_sites": {
+      "format": "csv",
+      "sha256": "49dec7affe5225762cfe2037476f5145b2727ffcd50a0b2651b0553a89fc4edf",
+      "bytes": 28446,
+      "schema_probe": {
+        "columns": [
+          "id",
+          "name",
+          "establishment",
+          "region_code",
+          "region_name",
+          "address",
+          "lat",
+          "lng",
+          "slug"
+        ],
+        "rows": 120,
+        "encoding": "utf-8-sig",
+        "delimiter": ","
+      },
+      "url": "https://raw.githubusercontent.com/Arephan/quebec-er-wait-times/main/data/facilities.csv",
+      "final_url": "https://raw.githubusercontent.com/Arephan/quebec-er-wait-times/main/data/facilities.csv",
+      "checked_at": "2026-12-03T06:03:58.274347+00:00",
+      "rows": 120,
+      "distinct_site_ids": 120,
+      "no_site_id": 0,
+      "rows_by_pilot": {
+        "51218394": 1,
+        "51224541": 1,
+        "51221364": 1
+      },
+      "validation_flags": {
+        "51218394": {},
+        "51224541": {},
+        "51221364": {}
+      },
+      "pilot_entries": {
+        "51218394": {
+          "id": "51218394",
+          "name": "HÔPITAL DE CHICOUTIMI",
+          "establishment": "SANTÉ QUÉBEC SAGUENAY - LAC-SAINT-JEAN - UNIVERSITAIRE",
+          "region_code": "02",
+          "region_name": "Saguenay-Lac-Saint-Jean",
+          "address": "305, rue Saint-Vallier,, Saguenay, G7H5H6",
+          "lat": "48.42599868774414",
+          "lng": "-71.04859924316406",
+          "slug": "hopital-de-chicoutimi"
+        },
+        "51221364": {
+          "id": "51221364",
+          "name": "HÔPITAL DE LA BAIE",
+          "establishment": "SANTÉ QUÉBEC SAGUENAY - LAC-SAINT-JEAN - UNIVERSITAIRE",
+          "region_code": "02",
+          "region_name": "Saguenay-Lac-Saint-Jean",
+          "address": "1000, rue du Docteur-Desgagné, Saguenay, G7B2Y6",
+          "lat": "48.34389877319336",
+          "lng": "-70.8832015991211",
+          "slug": "hopital-de-la-baie"
+        },
+        "51224541": {
+          "id": "51224541",
+          "name": "HÔPITAL ET CENTRE DE RÉADAPTATION DE JONQUIÈRE",
+          "establishment": "SANTÉ QUÉBEC SAGUENAY - LAC-SAINT-JEAN - UNIVERSITAIRE",
+          "region_code": "02",
+          "region_name": "Saguenay-Lac-Saint-Jean",
+          "address": "2230, rue de l'Hôpital, Saguenay, G7X7X2",
+          "lat": "48.41360092163086",
+          "lng": "-71.23509979248047",
+          "slug": "hopital-et-centre-de-readaptation-de-jonquiere"
+        }
+      },
+      "duplicate_ids": 0
+    }
+  },
+  "boussole_github_overlap": [
+    {
+      "site_id": "51218394",
+      "metric": "patients_waiting",
+      "common_utc_hours": 1490,
+      "counts": {
+        "equal": 1483,
+        "both_null": 7
+      }
+    },
+    {
+      "site_id": "51218394",
+      "metric": "patients_present",
+      "common_utc_hours": 1490,
+      "counts": {
+        "equal": 1483,
+        "both_null": 7
+      }
+    },
+    {
+      "site_id": "51218394",
+      "metric": "occupancy_pct",
+      "common_utc_hours": 1490,
+      "counts": {
+        "equal": 1483,
+        "both_null": 7
+      }
+    },
+    {
+      "site_id": "51224541",
+      "metric": "patients_waiting",
+      "common_utc_hours": 1490,
+      "counts": {
+        "equal": 1489,
+        "both_null": 1
+      }
+    },
+    {
+      "site_id": "51224541",
+      "metric": "patients_present",
+      "common_utc_hours": 1490,
+      "counts": {
+        "equal": 1489,
+        "both_null": 1
+      }
+    },
+    {
+      "site_id": "51224541",
+      "metric": "occupancy_pct",
+      "common_utc_hours": 1490,
+      "counts": {
+        "equal": 1489,
+        "both_null": 1
+      }
+    },
+    {
+      "site_id": "51221364",
+      "metric": "patients_waiting",
+      "common_utc_hours": 1490,
+      "counts": {
+        "equal": 1489,
+        "both_null": 1
+      }
+    },
+    {
+      "site_id": "51221364",
+      "metric": "patients_present",
+      "common_utc_hours": 1490,
+      "counts": {
+        "equal": 1489,
+        "both_null": 1
+      }
+    },
+    {
+      "site_id": "51221364",
+      "metric": "occupancy_pct",
+      "common_utc_hours": 1490,
+      "counts": {
+        "equal": 1489,
+        "both_null": 1
+      }
+    }
+  ]
+}

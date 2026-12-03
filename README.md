@@ -1,12 +1,29 @@
-# Fluxivance : kit de démarrage V6.0
+# Fluxivance
 **Predictive Healthcare Intelligence**
 *L’intelligence qui anticipe les flux hospitaliers.*
 
 Observer · Comprendre · Anticiper · Vérifier.
 
-Projet indépendant, générique, avec Saguenay comme premier cas d'application. Ce ZIP est un **kit de spécifications et de diagnostic**, pas une application déjà développée. Aucun modèle n'est entraîné et aucune collecte n'est lancée par ce kit seul.
+Le collecteur S1 archive les relevés publics des urgences de Chicoutimi, Jonquière et La Baie. Le [rapport d’audit](reports/data_audit/qualification.md) présente les sources qualifiées, la couverture et les essais. Les mesures proviennent du MSSS via [Temps aux Urgences](https://patient.quebec/donnees). Les droits et attributions figurent dans le [registre](config/sources.yaml).
 
-## Démarrage (Windows, PowerShell ou terminal)
+## Archive locale
+
+Dans PowerShell 7, depuis la racine du projet, ces commandes affichent les derniers passages et vérifient les observations par relecture des fichiers compressés.
+
+```powershell
+.\scripts\local_archive.ps1 status
+.\.venv\Scripts\python.exe -B -X utf8 -m scripts.verify_archive --out reports/data_audit
+```
+
+Le planificateur utilise le Python 3.12 du projet et PostgreSQL 16 sur `127.0.0.1:55432`. Il programme une lecture toutes les quinze minutes. Les révisions et les réceptions de lots sont conservées séparément. Les fichiers gzip se trouvent sous `data/archive/patient_quebec/`, la base et les journaux sous `data/local/`. Ces chemins sont exclus de Git.
+
+- `.\scripts\local_archive.ps1 start` relance la base et le planificateur. `restart` recharge le code du planificateur.
+- `.\scripts\local_archive.ps1 once` exécute un passage en respectant la prochaine échéance autorisée.
+- `.\scripts\local_archive.ps1 stop` arrête le collecteur et le serveur PostgreSQL de ce projet. La tâche Windows `Fluxivance-Collecte-Saguenay` prévoit leur reprise à l’ouverture de session. Pour maintenir un arrêt aux prochaines ouvertures, utiliser `Disable-ScheduledTask -TaskName Fluxivance-Collecte-Saguenay`.
+
+Une machine éteinte ou en veille ne reçoit aucun relevé. Après une réponse HTTP 401, 403, 410 ou 451, le worker suspend les appels. Réexaminer les conditions d’accès avant toute réactivation. [Installation locale et journal des commandes](reports/data_audit/commandes.md)
+
+## Procédure du kit de référence V6.0
 1. Extraire le dossier ZIP, ouvrir sa racine dans VS Code. Vérifier Python 3.12 ou une version compatible. Si besoin initialiser un dépôt Git local (`git init`). Lire `CONTRIBUTING.md` et `docs/CAHIER_DES_CHARGES.md`.
 2. Exécuter les tests locaux du script :
    ```powershell
@@ -23,9 +40,9 @@ Projet indépendant, générique, avec Saguenay comme premier cas d'application.
 - `CONTRIBUTING.md` : règles permanentes de travail, à la racine.
 - `docs/CAHIER_DES_CHARGES.md` : transcription complète de la V6 (référence).
 - Guides spécialisés : architecture, sources, roadmap, entraînement, agent, validation, recette, identité.
-- `config/sources.yaml` : YAML compatible JSON, URLs, attentes de format, sources désactivées par défaut ; aucun champ de licence ne vaut une décision juridique.
+- `config/sources.yaml` : registre compatible JSON, décisions d’activation et périmètres d’utilisation.
 - `scripts/audit_sources.py` : diagnostic initial de téléchargement et de structure.
-- `tests/test_audit_sources.py` : tests hors réseau ; `reports/data_audit/` : emplacement des preuves (aucun relevé réel préchargé).
+- `tests/` : essais hors réseau et tests PostgreSQL en base synthétique isolée. `reports/data_audit/` contient les preuves.
 - `assets/fluxivance-mark.svg` : proposition de symbole vectoriel interne, pas une marque déposée.
 
 ## Limites

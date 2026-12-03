@@ -1,0 +1,41 @@
+[
+  {
+    "id": "boussole_history_51218394",
+    "url": "https://sante.handled.tools/api/facility/51218394/history",
+    "requested_at": "2026-12-03T08:45:40.827949+00:00",
+    "http": 200,
+    "final_url": "https://sante.handled.tools/api/facility/51218394/history",
+    "mime": "application/json",
+    "server_date": "Thu, 03 Dec 2026 08:45:40 GMT",
+    "fetched_at": "2026-12-03T08:45:41.109087+00:00",
+    "size": 8158,
+    "sha256": "e92ca7e5957527b42b60bf8ad977c69a0c4696643c9dddc638f5b40572697eff",
+    "path": "provenance/boussole_history_51218394_e92ca7e59575.json"
+  },
+  {
+    "id": "boussole_history_51224541",
+    "url": "https://sante.handled.tools/api/facility/51224541/history",
+    "requested_at": "2026-12-03T08:45:40.828980+00:00",
+    "http": 200,
+    "final_url": "https://sante.handled.tools/api/facility/51224541/history",
+    "mime": "application/json",
+    "server_date": "Thu, 03 Dec 2026 08:45:40 GMT",
+    "fetched_at": "2026-12-03T08:45:41.102085+00:00",
+    "size": 8198,
+    "sha256": "8a7ecb8f5c515a1d3a28578f78caf23877886d8a7217139212b3a8b5bd589a48",
+    "path": "provenance/boussole_history_51224541_8a7ecb8f5c51.json"
+  },
+  {
+    "id": "boussole_history_51221364",
+    "url": "https://sante.handled.tools/api/facility/51221364/history",
+    "requested_at": "2026-12-03T08:45:40.830013+00:00",
+    "http": 200,
+    "final_url": "https://sante.handled.tools/api/facility/51221364/history",
+    "mime": "application/json",
+    "server_date": "Thu, 03 Dec 2026 08:45:40 GMT",
+    "fetched_at": "2026-12-03T08:45:41.114083+00:00",
+    "size": 8105,
+    "sha256": "78e4fd9e396b4b9211a9b7ac0c67da14d0ab70cd5f9acf0ed54f3d4b02a8104b",
+    "path": "provenance/boussole_history_51221364_78e4fd9e396b.json"
+  }
+]

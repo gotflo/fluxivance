@@ -13,164 +13,527 @@
       "url": "https://patient.quebec/api/public/v1/urgences",
       "format": "json",
       "documentation": "https://patient.quebec/donnees",
-      "licence_hint": "CC BY 4.0 source MSSS ; attribution patient.quebec",
+      "licence_hint": "CC BY 4.0 (données MSSS) ; attribution complémentaire avec lien vers patient.quebec",
       "priority": "P0",
       "prior_evidence": "JSON consulté le 2026-12-03",
-      "enabled": false,
-      "qualification_status": "pending",
+      "enabled": true,
+      "qualification_status": "qualified",
       "expected_keys": [
         "schemaVersion",
+        "generatedAt",
+        "dataUpdatedAt",
         "msssUpdatedAt",
+        "stale",
+        "source",
+        "attribution",
+        "count",
         "hospitals"
-      ]
+      ],
+      "attribution": "Source : MSSS, Données Québec (CC BY 4.0). Agrégation et géolocalisation : Temps aux Urgences, https://patient.quebec. Transformations : Fluxivance.",
+      "qualified_scope": "Collecte et archivage du JSON agrégé des trois permis. Heure déclarée pour le lot.",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "rights_evidence": [
+        "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+        "https://patient.quebec/donnees"
+      ],
+      "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
+      "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
+      "sample_sha256": "284ea8d43a51a45b9dd104bfdb2a3424b26cc700e92a55664089c2219cc6bb79",
+      "rows_downloaded": 120,
+      "audited_interval_utc": [
+        "2026-12-03T04:50:00Z",
+        "2026-12-03T04:50:00Z"
+      ],
+      "min_interval_seconds": 300,
+      "poll_interval_seconds": 900,
+      "checked_at": "2026-12-03T06:03:51.511184Z",
+      "rights_scope": {
+        "training": "Analyse et adaptation des données couvertes permises, y compris à des fins commerciales.",
+        "deployment": "Utilisation dans un service, y compris commercial, sous les conditions de la licence.",
+        "redistribution": "Les données MSSS peuvent être partagées sous CC BY 4.0. Le fournisseur demande un lien vers patient.quebec pour toute réutilisation de son agrégation. La licence distincte d’une redistribution autonome de tous ses enrichissements géographiques n’est pas explicitée.",
+        "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées. Pour les données de l’API, créditer Temps aux Urgences et lier https://patient.quebec. L’évaluation porte sur les indicateurs agrégés et leur archivage dans Fluxivance."
+      },
+      "qualified_url": "https://patient.quebec/api/public/v1/urgences"
     },
     {
       "id": "msss_stretchers",
       "url": "https://www.msss.gouv.qc.ca/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours.csv",
       "format": "csv",
       "documentation": "https://www.donneesquebec.ca/recherche/dataset/fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
-      "licence_hint": "CC BY 4.0 à vérifier",
+      "licence_hint": "CC BY 4.0 (données MSSS)",
       "priority": "P0",
       "prior_evidence": "catalogue vérifié ; fichier non récupéré",
       "enabled": false,
-      "qualification_status": "pending",
-      "expected_keys": []
+      "qualification_status": "qualified",
+      "expected_keys": [
+        "Nom_etablissement",
+        "Nom_installation",
+        "No_permis_installation",
+        "Nombre_de_civieres_fonctionnelles",
+        "Nombre_de_civieres_occupees",
+        "Nombre_de_patients_sur_civiere_plus_de_24_heures",
+        "Nombre_de_patients_sur_civiere_plus_de_48_heures",
+        "Heure_de_l_extraction_image",
+        "Mise_a_jour"
+      ],
+      "qualified_scope": "Instantané officiel pour les civières et le taux calculé. Pas de cibles attente ou présents.",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "rights_evidence": [
+        "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence"
+      ],
+      "attribution": "Ministère de la Santé, de la Prévention et des Aînés du Québec, Fichier horaire des données de la situation à l’urgence, Données Québec. Taux calculé par Fluxivance.",
+      "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
+      "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
+      "sample_sha256": "7138342b3cd25cb772a0708c400447f5f74688952fd2859c83ef7367e3b98eb8",
+      "rows_downloaded": 118,
+      "audited_interval_utc": [
+        "2026-12-03T05:00:00Z",
+        "2026-12-03T05:00:00Z"
+      ],
+      "checked_at": "2026-12-03T08:48:24.511657Z",
+      "rights_scope": {
+        "training": "Analyse et adaptation des données couvertes permises, y compris à des fins commerciales.",
+        "deployment": "Utilisation dans un service, y compris commercial, sous les conditions de la licence.",
+        "redistribution": "Partage du jeu ou de ses adaptations permis, y compris à des fins commerciales.",
+        "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées."
+      }
     },
     {
       "id": "msss_people",
       "url": "https://www.msss.gouv.qc.ca/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours_nbpers.csv",
       "format": "csv",
       "documentation": "https://www.donneesquebec.ca/recherche/dataset/fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
-      "licence_hint": "CC BY 4.0 à vérifier",
+      "licence_hint": "CC BY 4.0 (données MSSS)",
       "priority": "P0",
       "prior_evidence": "catalogue vérifié ; fichier non récupéré",
       "enabled": false,
-      "qualification_status": "pending",
-      "expected_keys": []
+      "qualification_status": "rejected",
+      "expected_keys": [
+        "RSS",
+        "Region",
+        "Nom_etablissement",
+        "Nom_installation",
+        "No_permis_installation",
+        "Nombre_de_civieres_fonctionnelles",
+        "Nombre_de_civieres_occupees",
+        "Nombre_de_patients_sur_civiere_plus_de_24_heures",
+        "Nombre_de_patients_sur_civiere_plus_de_48_heures",
+        "Nombre_total_de_patients_presents_a_lurgence",
+        "Nombre_total_de_patients_en_attente_de_PEC",
+        "DMS_sur_civiere",
+        "DMS_ambulatoire",
+        "DMS_sur_civiere_horaire",
+        "DMS_ambulatoire_horaire",
+        "Heure_de_l'extraction_(image)",
+        "Mise_a_jour"
+      ],
+      "qualified_scope": "Écarté du pilote sur cet échantillon : une ligne provinciale sans permis ni mesure. Réévaluable sur un futur lot.",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "rights_evidence": [
+        "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence"
+      ],
+      "attribution": "Ministère de la Santé, de la Prévention et des Aînés du Québec, Fichier horaire des données de la situation à l’urgence, Données Québec.",
+      "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
+      "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
+      "sample_sha256": "fd62c979c3cab820bcfe5761a602238ef5757d8281d3f0ec8436556558308fa2",
+      "rows_downloaded": 1,
+      "audited_interval_utc": [
+        "2026-12-03T05:00:00Z",
+        "2026-12-03T05:00:00Z"
+      ],
+      "checked_at": "2026-12-03T08:48:24.898890Z",
+      "rights_scope": {
+        "training": "Analyse et adaptation des données couvertes permises, y compris à des fins commerciales.",
+        "deployment": "Utilisation dans un service, y compris commercial, sous les conditions de la licence.",
+        "redistribution": "Partage du jeu ou de ses adaptations permis, y compris à des fins commerciales.",
+        "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées."
+      }
     },
     {
       "id": "boussole_archive",
       "url": "https://sante.handled.tools/archive-120-urgences-horaire.csv",
       "format": "csv",
       "documentation": "https://sante.handled.tools/donnees",
-      "licence_hint": "CC BY 4.0 source MSSS ; vérifier conditions de l’extrait",
+      "licence_hint": "CC BY 4.0 (données MSSS)",
       "priority": "P1",
       "prior_evidence": "documented",
       "enabled": false,
-      "qualification_status": "pending",
-      "expected_keys": []
+      "qualification_status": "qualified",
+      "expected_keys": [
+        "facility_id",
+        "ts",
+        "civ_fonct",
+        "civ_occ",
+        "occ_pct",
+        "p24h",
+        "p48h",
+        "present",
+        "waiting",
+        "dms_amb_min",
+        "dms_civ_min"
+      ],
+      "qualified_scope": "Historique rétrospectif sur les heures UTC non ambiguës ; known_at historique absent.",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "rights_evidence": [
+        "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+        "https://sante.handled.tools/donnees"
+      ],
+      "attribution": "Ministère de la Santé et des Services sociaux (MSSS), Données Québec ; archive republiée par Boussole Santé.",
+      "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
+      "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
+      "sample_sha256": "e63d96a438fb7eb142209fdb4562697c796d773c15de3e116eafe0076dfdd6d1",
+      "rows_downloaded": 243806,
+      "audited_interval_utc": [
+        "2026-08-10T18:00:00Z",
+        "2026-11-04T03:00:00Z"
+      ],
+      "checked_at": "2026-12-03T06:03:52.336964Z",
+      "rights_scope": {
+        "training": "Analyse et adaptation des données couvertes permises, y compris à des fins commerciales.",
+        "deployment": "Utilisation dans un service, y compris commercial, sous les conditions de la licence.",
+        "redistribution": "Partage du jeu ou de ses adaptations permis, y compris à des fins commerciales.",
+        "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées. Citer le MSSS pour les données republiées et conserver Boussole Santé comme diffuseur de l’extrait."
+      }
     },
     {
       "id": "boussole_sites",
       "url": "https://sante.handled.tools/facilities-120-urgences.csv",
       "format": "csv",
       "documentation": "https://sante.handled.tools/donnees",
-      "licence_hint": "CC BY 4.0 source MSSS ; vérifier conditions de l’extrait",
+      "licence_hint": "CC BY 4.0 (données MSSS)",
       "priority": "P1",
       "prior_evidence": "documented",
       "enabled": false,
-      "qualification_status": "pending",
-      "expected_keys": []
+      "qualification_status": "qualified",
+      "expected_keys": [
+        "facility_id",
+        "name",
+        "establishment",
+        "region_code",
+        "region_name"
+      ],
+      "qualified_scope": "Référentiel de correspondance des permis et régions. Aucun horodatage de validité historique.",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "rights_evidence": [
+        "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+        "https://sante.handled.tools/donnees"
+      ],
+      "attribution": "Ministère de la Santé et des Services sociaux (MSSS), Données Québec ; référentiel publié par Boussole Santé.",
+      "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
+      "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
+      "sample_sha256": "54ebc85c4fe1286aa8eef53172104b6a4abf03e26044ca08155c0f56bf275020",
+      "rows_downloaded": 120,
+      "audited_interval_utc": null,
+      "checked_at": "2026-12-03T06:03:54.233299Z",
+      "rights_scope": {
+        "training": "Analyse et adaptation des données couvertes permises, y compris à des fins commerciales.",
+        "deployment": "Utilisation dans un service, y compris commercial, sous les conditions de la licence.",
+        "redistribution": "Partage du jeu ou de ses adaptations permis, y compris à des fins commerciales.",
+        "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées. Citer le MSSS pour les données republiées et conserver Boussole Santé comme diffuseur de l’extrait."
+      }
     },
     {
       "id": "github_archive",
-      "url": "https://raw.githubusercontent.com/Arephan/quebec-er-wait-times/main/data/er-hourly.csv",
+      "url": "https://raw.githubusercontent.com/Arephan/quebec-er-wait-times/0761254ea7c4ca0957cb90d066ed8e92e0547009/data/er-hourly.csv",
       "format": "csv",
       "documentation": "https://github.com/Arephan/quebec-er-wait-times",
-      "licence_hint": "CC BY 4.0 données ; MIT code ; épingler commit",
+      "licence_hint": "CC BY 4.0 (données MSSS)",
       "priority": "P1",
       "prior_evidence": "documented",
       "enabled": false,
-      "qualification_status": "pending",
-      "expected_keys": []
+      "qualification_status": "qualified",
+      "expected_keys": [
+        "ts_local",
+        "facility_id",
+        "facility_name",
+        "region_code",
+        "region_name",
+        "slug",
+        "stretcher_occupancy_pct",
+        "waiting",
+        "present"
+      ],
+      "qualified_scope": "Historique rétrospectif épinglé. Complément à dédupliquer par permis et heure ; known_at historique absent.",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "rights_evidence": [
+        "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+        "https://github.com/Arephan/quebec-er-wait-times/blob/0761254ea7c4ca0957cb90d066ed8e92e0547009/README.md#source-and-licence"
+      ],
+      "attribution": "Ministère de la Santé et des Services sociaux (MSSS), via Boussole Santé et Arephan/quebec-er-wait-times.",
+      "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
+      "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
+      "sample_sha256": "ef1d703a332a42770a31badffffafc1b269405dd1226ee0d6e359744cf422387",
+      "rows_downloaded": 255782,
+      "audited_interval_utc": [
+        "2026-09-02T10:00:00Z",
+        "2026-12-02T04:00:00Z"
+      ],
+      "revision": "0761254ea7c4ca0957cb90d066ed8e92e0547009",
+      "checked_at": "2026-12-03T06:03:54.372346Z",
+      "rights_scope": {
+        "training": "Analyse et adaptation des données couvertes permises, y compris à des fins commerciales.",
+        "deployment": "Utilisation dans un service, y compris commercial, sous les conditions de la licence.",
+        "redistribution": "Partage du jeu ou de ses adaptations permis, y compris à des fins commerciales.",
+        "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées. Le code du dépôt possède sa propre licence MIT. Conserver le commit et la provenance Boussole Santé pour les données."
+      }
     },
     {
       "id": "github_sites",
-      "url": "https://raw.githubusercontent.com/Arephan/quebec-er-wait-times/main/data/facilities.csv",
+      "url": "https://raw.githubusercontent.com/Arephan/quebec-er-wait-times/0761254ea7c4ca0957cb90d066ed8e92e0547009/data/facilities.csv",
       "format": "csv",
       "documentation": "https://github.com/Arephan/quebec-er-wait-times",
-      "licence_hint": "CC BY 4.0 données ; vérifier droits",
+      "licence_hint": "CC BY 4.0 (données MSSS)",
       "priority": "P1",
       "prior_evidence": "documented",
       "enabled": false,
-      "qualification_status": "pending",
-      "expected_keys": []
+      "qualification_status": "qualified",
+      "expected_keys": [
+        "id",
+        "name",
+        "establishment",
+        "region_code",
+        "region_name",
+        "address",
+        "lat",
+        "lng",
+        "slug"
+      ],
+      "qualified_scope": "Référentiel épinglé des permis et coordonnées. Date de validité des géométries absente.",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "rights_evidence": [
+        "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+        "https://github.com/Arephan/quebec-er-wait-times/blob/0761254ea7c4ca0957cb90d066ed8e92e0547009/README.md#source-and-licence"
+      ],
+      "attribution": "Ministère de la Santé et des Services sociaux (MSSS), via Boussole Santé et Arephan/quebec-er-wait-times.",
+      "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
+      "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
+      "sample_sha256": "49dec7affe5225762cfe2037476f5145b2727ffcd50a0b2651b0553a89fc4edf",
+      "rows_downloaded": 120,
+      "audited_interval_utc": null,
+      "revision": "0761254ea7c4ca0957cb90d066ed8e92e0547009",
+      "checked_at": "2026-12-03T06:03:58.274347Z",
+      "rights_scope": {
+        "training": "Analyse et adaptation des données couvertes permises, y compris à des fins commerciales.",
+        "deployment": "Utilisation dans un service, y compris commercial, sous les conditions de la licence.",
+        "redistribution": "Partage du jeu ou de ses adaptations permis, y compris à des fins commerciales.",
+        "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées. Le code du dépôt possède sa propre licence MIT. Conserver le commit et la provenance Boussole Santé pour les données."
+      }
     },
     {
       "id": "eccc_swob_sample",
-      "url": "https://api.weather.gc.ca/collections/swob-realtime/items?f=json&limit=1",
+      "url": "https://api.weather.gc.ca/collections/swob-realtime/items?f=json&clim_id-value=7060390&sortby=-date_tm-value&limit=1",
       "format": "json",
-      "documentation": "https://api.weather.gc.ca/",
-      "licence_hint": "Licence SMC ; attribution",
+      "documentation": "https://api.weather.gc.ca/collections/swob-realtime?f=json",
+      "licence_hint": "Licence d’utilisation finale des services de données d’ECCC, version affichée 2.1.1 (août 2026)",
       "priority": "P1",
       "prior_evidence": "documented",
       "enabled": false,
-      "qualification_status": "pending",
+      "qualification_status": "rights_verified",
       "expected_keys": [
-        "features"
-      ]
+        "features",
+        "type"
+      ],
+      "license_url": "https://eccc-msc.github.io/open-data/licence/readme_fr/",
+      "attribution": "Environnement et Changement climatique Canada. Pour la station YBG, créditer également le ministère de la Défense nationale.",
+      "decision_reason": "Relevés à Bagotville sur une journée complète. Recette du connecteur sur sept jours en exploitation à effectuer.",
+      "evidence": {
+        "report": "reports/data_audit/meteo/qualification.md",
+        "manifest": "reports/data_audit/meteo/requests.jsonl",
+        "coverage": "reports/data_audit/meteo/coverage.csv",
+        "sample_sha256": "0174279e42b3955fd48c8b6d1c131fc49e5d690fb2e94dbba45e0b14f22cf634",
+        "retrieved_at": "2026-12-03T06:05:17.662553+00:00"
+      },
+      "known_at_policy": "Heure de fin de la première réception locale pour la version exacte. Disponibilité historique antérieure inconnue.",
+      "checked_at": "2026-12-03T06:05:17.662553Z",
+      "rights_scope": {
+        "training": "Copie, adaptation et traitement des observations couverts, y compris à des fins commerciales.",
+        "deployment": "Utilisation commerciale ou non des observations dans un service, sous les conditions ECCC et celles des contributeurs concernés.",
+        "redistribution": "Diffusion permise pour les observations dont les droits sont concédés, en préservant les attributions ECCC et des contributeurs.",
+        "conditions": "Version 2.1.1. Créditer ECCC et, pour les observations YBG, le ministère de la Défense nationale. Lier la licence lorsque possible. Les droits de tiers non concédés, les symboles officiels et les renseignements personnels sont exclus. Périmètre limité aux observations examinées."
+      }
     },
     {
       "id": "eccc_climate_sample",
-      "url": "https://api.weather.gc.ca/collections/climate-hourly/items?f=json&limit=1",
+      "url": "https://api.weather.gc.ca/collections/climate-hourly/items?f=json&CLIMATE_IDENTIFIER=7060390&sortby=-UTC_DATE&limit=1",
       "format": "json",
-      "documentation": "https://api.weather.gc.ca/",
-      "licence_hint": "Licence SMC ; attribution",
+      "documentation": "https://api.weather.gc.ca/collections/climate-hourly?f=json",
+      "licence_hint": "Licence d’utilisation finale des services de données d’ECCC, version affichée 2.1.1 (août 2026)",
       "priority": "P1",
       "prior_evidence": "documented",
       "enabled": false,
-      "qualification_status": "pending",
+      "qualification_status": "rights_verified",
       "expected_keys": [
-        "features"
-      ]
+        "features",
+        "type"
+      ],
+      "license_url": "https://eccc-msc.github.io/open-data/licence/readme_fr/",
+      "attribution": "Environnement et Changement climatique Canada. Pour la station YBG, créditer également le ministère de la Défense nationale.",
+      "decision_reason": "Archive de novembre contrôlée aux deux stations de Bagotville. Disponibilité historique au cutoff inconnue. Recette de sept jours à effectuer.",
+      "evidence": {
+        "report": "reports/data_audit/meteo/qualification.md",
+        "manifest": "reports/data_audit/meteo/requests.jsonl",
+        "coverage": "reports/data_audit/meteo/coverage.csv",
+        "sample_sha256": "5f4933bfef39625c958627a1d53cbea499958b3c025751f9363ed7cb3b6085a2",
+        "retrieved_at": "2026-12-03T06:05:40.142062+00:00"
+      },
+      "known_at_policy": "Heure de fin de la première réception locale pour la version exacte. Disponibilité historique antérieure inconnue.",
+      "checked_at": "2026-12-03T06:05:40.142062Z",
+      "rights_scope": {
+        "training": "Copie, adaptation et traitement des observations couverts, y compris à des fins commerciales.",
+        "deployment": "Utilisation commerciale ou non des observations dans un service, sous les conditions ECCC et celles des contributeurs concernés.",
+        "redistribution": "Diffusion permise pour les observations dont les droits sont concédés, en préservant les attributions ECCC et des contributeurs.",
+        "conditions": "Version 2.1.1. Créditer ECCC et, pour les observations YBG, le ministère de la Défense nationale. Lier la licence lorsque possible. Les droits de tiers non concédés, les symboles officiels et les renseignements personnels sont exclus. Périmètre limité aux observations examinées."
+      }
     },
     {
       "id": "hydro_meteo",
-      "url": "https://donnees.hydroquebec.com/explore/dataset/historique-donnees-meteo/api/",
-      "format": "catalog",
-      "documentation": "https://donnees.hydroquebec.com/explore/dataset/historique-donnees-meteo/api/",
-      "licence_hint": "À confirmer",
+      "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-donnees-meteo/records?where=station%20in%20(%22BAGOTVILLE%22%2C%22JONQUIERE%22)&order_by=date_utc%20desc%2Cheure_utc%20desc%2Cstation&limit=100",
+      "format": "json",
+      "documentation": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-donnees-meteo",
+      "licence_hint": "CC BY-NC 4.0",
       "priority": "P1",
       "prior_evidence": "documented",
       "enabled": false,
-      "qualification_status": "pending",
-      "expected_keys": []
+      "qualification_status": "rejected",
+      "expected_keys": [
+        "results",
+        "total_count"
+      ],
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "attribution": "Hydro-Québec, données issues de stations d’Environnement Canada. Indiquer la licence et les modifications.",
+      "decision_reason": "Usage commercial exclu par la licence. Archive locale arrêtée en juillet 2026 et variables reconstruites. Écartée du produit.",
+      "evidence": {
+        "report": "reports/data_audit/meteo/qualification.md",
+        "manifest": "reports/data_audit/meteo/requests.jsonl",
+        "coverage": "reports/data_audit/meteo/coverage.csv",
+        "sample_sha256": "7f76d140d5be2b3fff70c4fe7e30172195b1ae38af93f1eb3d7366701f2a09b4",
+        "retrieved_at": "2026-12-03T06:04:26.956003+00:00"
+      },
+      "known_at_policy": "Heure de fin de la première réception locale pour la version exacte. Disponibilité historique antérieure inconnue.",
+      "checked_at": "2026-12-03T06:04:26.956003Z",
+      "rights_scope": {
+        "training": "Usage et adaptation non commerciaux uniquement. Écarté du corpus produit Fluxivance.",
+        "deployment": "Usage commercial exclu. Aucun déploiement prévu avec ces données.",
+        "redistribution": "Partage non commercial uniquement, avec attribution, lien de licence et indication des transformations.",
+        "conditions": "Licence CC BY-NC 4.0. Aucune restriction supplémentaire sur les copies licenciées ni suggestion de soutien officiel. La qualification locale a exclu le jeu du produit."
+      }
     },
     {
       "id": "saaq",
-      "url": "https://www.donneesquebec.ca/recherche/dataset/rapports-d-accident",
-      "format": "catalog",
+      "url": "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=rapports-d-accident",
+      "format": "json",
       "documentation": "https://www.donneesquebec.ca/recherche/dataset/rapports-d-accident",
-      "licence_hint": "CC BY 4.0 à confirmer",
+      "licence_hint": "Attribution (CC-BY 4.0)",
       "priority": "P1",
       "prior_evidence": "documented",
       "enabled": false,
-      "qualification_status": "pending",
-      "expected_keys": []
+      "qualification_status": "rights_verified",
+      "expected_keys": [
+        "result",
+        "success"
+      ],
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Société de l'assurance automobile du Québec (SAAQ), Rapports d'accident, Données Québec. Indiquer la consultation, la licence et les transformations.",
+      "evidence": {
+        "report": "reports/data_audit/routes/qualification.md",
+        "manifest": "reports/data_audit/routes/requests.jsonl",
+        "coverage": "reports/data_audit/routes/coverage.csv",
+        "sample_sha256": "46553f0b60768a6613fbd14238d1774424165c276475e1d03e55a2eb7f27f5c2",
+        "retrieved_at": "2026-12-03T06:03:47.200534+00:00",
+        "license_metadata": "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=rapports-d-accident"
+      },
+      "decision_reason": "Profils historiques de la région 02 uniquement. Aucune municipalité, date précise ou position de sinistre. Écarter des prédicteurs locaux et en temps réel.",
+      "known_at_policy": "Première réception locale complète de chaque version. Disponibilité antérieure inconnue.",
+      "url_role": "Catalogue machine des CSV annuels. Audit agrégé uniquement.",
+      "annual_resources": {
+        "2022": "https://dq-prd-bucket1.s3.ca-central-1.amazonaws.com/saaq/Rapport_Accident_2022.csv",
+        "2021": "https://dq-prd-bucket1.s3.ca-central-1.amazonaws.com/saaq/Rapport_Accident_2021.csv",
+        "2020": "https://dq-prd-bucket1.s3.ca-central-1.amazonaws.com/saaq/Rapport_Accident_2020.csv",
+        "2019": "https://dq-prd-bucket1.s3.ca-central-1.amazonaws.com/saaq/Rapport_Accident_2019.csv",
+        "2018": "https://dq-prd-bucket1.s3.ca-central-1.amazonaws.com/saaq/Rapport_Accident_2018.csv",
+        "2017": "https://dq-prd-bucket1.s3.ca-central-1.amazonaws.com/saaq/Rapport_Accident_2017.csv",
+        "2016": "https://dq-prd-bucket1.s3.ca-central-1.amazonaws.com/saaq/Rapport_Accident_2016.csv",
+        "2015": "https://dq-prd-bucket1.s3.ca-central-1.amazonaws.com/saaq/Rapport_Accident_2015.csv",
+        "2014": "https://dq-prd-bucket1.s3.ca-central-1.amazonaws.com/saaq/Rapport_Accident_2014.csv",
+        "2013": "https://dq-prd-bucket1.s3.ca-central-1.amazonaws.com/saaq/Rapport_Accident_2013.csv",
+        "2012": "https://dq-prd-bucket1.s3.ca-central-1.amazonaws.com/saaq/Rapport_Accident_2012.csv",
+        "2011": "https://dq-prd-bucket1.s3.ca-central-1.amazonaws.com/saaq/Rapport_Accident_2011.csv"
+      },
+      "checked_at": "2026-12-03T06:03:47.200534Z",
+      "rights_scope": {
+        "training": "Analyse et adaptation des données couvertes permises, y compris à des fins commerciales.",
+        "deployment": "Utilisation dans un service, y compris commercial, sous les conditions de la licence.",
+        "redistribution": "Partage du jeu ou de ses adaptations permis, y compris à des fins commerciales.",
+        "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées. Fluxivance ne conserve que les profils agrégés de la région 02."
+      }
     },
     {
       "id": "mtmd",
-      "url": "https://www.donneesquebec.ca/recherche/dataset/travaux-routiers",
-      "format": "catalog",
+      "url": "https://ws.mapserver.transports.gouv.qc.ca/swtq?service=wfs&version=2.0.0&request=getfeature&typename=ms:chantiers_mtmdet&outfile=TravauxRoutiers&srsname=EPSG:4326&outputformat=geojson",
+      "format": "json",
       "documentation": "https://www.donneesquebec.ca/recherche/dataset/travaux-routiers",
-      "licence_hint": "À confirmer",
+      "licence_hint": "Attribution (CC-BY 4.0)",
       "priority": "P1",
       "prior_evidence": "documented",
       "enabled": false,
-      "qualification_status": "pending",
-      "expected_keys": []
+      "qualification_status": "rights_verified",
+      "expected_keys": [
+        "features",
+        "type"
+      ],
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Ministère des Transports et de la Mobilité durable, Travaux routiers, Données Québec. Indiquer la consultation, la licence et les transformations.",
+      "evidence": {
+        "report": "reports/data_audit/routes/qualification.md",
+        "manifest": "reports/data_audit/routes/requests.jsonl",
+        "coverage": "reports/data_audit/routes/coverage.csv",
+        "sample_sha256": "fa9f8712fd39888d5faac9fbf2f73745685a9f0549552161212957fb5301c765",
+        "retrieved_at": "2026-12-03T06:04:17.454571+00:00",
+        "license_metadata": "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=travaux-routiers"
+      },
+      "decision_reason": "Géométries et dates reçues. Fuseau source à confirmer, découpage territorial à valider et sept jours de suivi manquants.",
+      "known_at_policy": "Première réception locale complète de chaque version. Disponibilité antérieure inconnue.",
+      "checked_at": "2026-12-03T06:04:17.454571Z",
+      "rights_scope": {
+        "training": "Analyse et adaptation des données couvertes permises, y compris à des fins commerciales.",
+        "deployment": "Utilisation dans un service, y compris commercial, sous les conditions de la licence.",
+        "redistribution": "Partage du jeu ou de ses adaptations permis, y compris à des fins commerciales.",
+        "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées."
+      }
     },
     {
       "id": "saguenay_road",
-      "url": "https://www.donneesquebec.ca/recherche/dataset/sag_entrave_a_la_circulation",
-      "format": "catalog",
+      "url": "https://www.donneesquebec.ca/recherche/dataset/221d146e-f285-4eb4-9f47-09b4b36cc429/resource/6df36e69-fdfd-43ea-bcea-ec41525b6c86/download/sag_chantiers511.geojson",
+      "format": "json",
       "documentation": "https://www.donneesquebec.ca/recherche/dataset/sag_entrave_a_la_circulation",
-      "licence_hint": "CC BY 4.0 à confirmer",
+      "licence_hint": "Attribution (CC-BY 4.0)",
       "priority": "P1",
       "prior_evidence": "documented",
       "enabled": false,
-      "qualification_status": "pending",
-      "expected_keys": []
+      "qualification_status": "rights_verified",
+      "expected_keys": [
+        "features",
+        "type"
+      ],
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Ville de Saguenay, Chantiers - 511, Données Québec. Indiquer la consultation, la licence et les transformations.",
+      "evidence": {
+        "report": "reports/data_audit/routes/qualification.md",
+        "manifest": "reports/data_audit/routes/requests.jsonl",
+        "coverage": "reports/data_audit/routes/coverage.csv",
+        "sample_sha256": "c3081eae82b3a4336368c5bfff524e5ef15b3733dbf7bd515a54fb4eb7178841",
+        "retrieved_at": "2026-12-03T06:04:17.971643+00:00",
+        "license_metadata": "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=sag_entrave_a_la_circulation"
+      },
+      "decision_reason": "Jeu municipal exploitable pour un instantané descriptif. Horodatages sans fuseau, fins ouvertes, secteurs supplémentaires et sept jours de suivi à traiter avant activation.",
+      "known_at_policy": "Première réception locale complète de chaque version. Disponibilité antérieure inconnue.",
+      "checked_at": "2026-12-03T06:04:17.971643Z",
+      "rights_scope": {
+        "training": "Analyse et adaptation des données couvertes permises, y compris à des fins commerciales.",
+        "deployment": "Utilisation dans un service, y compris commercial, sous les conditions de la licence.",
+        "redistribution": "Partage du jeu ou de ses adaptations permis, y compris à des fins commerciales.",
+        "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées."
+      }
     }
   ]
 }

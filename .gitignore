@@ -4,7 +4,12 @@
 __pycache__/
 *.py[cod]
 .venv/
-reports/data_audit/*/
+Fluxivance_Complet_V6.zip
+reports/data_audit/**/quarantine/
+reports/data_audit/meteo/raw/
+reports/data_audit/hopitaux/github/
+reports/data_audit/hopitaux/provenance/
+.pytest_cache/
 data/
 artifacts/
 models/

@@ -1,0 +1,80 @@
+[
+  {
+    "id": "patient_conditions",
+    "url": "https://patient.quebec/donnees",
+    "requested_at": "2026-12-03T06:03:41.828740+00:00",
+    "http": 200,
+    "final_url": "https://patient.quebec/donnees",
+    "mime": "text/html; charset=utf-8",
+    "server_date": "Thu, 03 Dec 2026 06:03:41 GMT",
+    "fetched_at": "2026-12-03T06:03:43.036386+00:00",
+    "size": 117506,
+    "sha256": "2fb146ac281fbfe47893d47f9d04f80f2d51105d7d46ecd1e67ded62fe5cdc62",
+    "path": "provenance/patient_conditions_2fb146ac281f.html"
+  },
+  {
+    "id": "boussole_conditions",
+    "url": "https://sante.handled.tools/donnees",
+    "requested_at": "2026-12-03T06:03:41.829748+00:00",
+    "http": 200,
+    "final_url": "https://sante.handled.tools/donnees",
+    "mime": "text/html; charset=utf-8",
+    "server_date": "Thu, 03 Dec 2026 06:03:41 GMT",
+    "fetched_at": "2026-12-03T06:03:42.203431+00:00",
+    "size": 44106,
+    "sha256": "4502cda8ec0c50ac403b496d1e7c5fa0d713018a6394582c6ad680ce1f5ba368",
+    "path": "provenance/boussole_conditions_4502cda8ec0c.html"
+  },
+  {
+    "id": "msss_metadonnees",
+    "url": "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+    "requested_at": "2026-12-03T06:03:41.830728+00:00",
+    "http": 200,
+    "final_url": "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+    "mime": "application/json;charset=utf-8",
+    "server_date": "Thu, 03 Dec 2026 06:03:41 GMT",
+    "fetched_at": "2026-12-03T06:03:42.371954+00:00",
+    "size": 12006,
+    "sha256": "0cef82c755317836b1d2f9a19076730fe4473237d1586c622441d8ad24206f5e",
+    "path": "provenance/msss_metadonnees_0cef82c75531.json"
+  },
+  {
+    "id": "patient_51218394",
+    "url": "https://patient.quebec/en/hospitals/51218394-hopital-de-chicoutimi",
+    "requested_at": "2026-12-03T06:03:42.204431+00:00",
+    "http": 200,
+    "final_url": "https://patient.quebec/en/hospitals/51218394-hopital-de-chicoutimi",
+    "mime": "text/html; charset=utf-8",
+    "server_date": "Thu, 03 Dec 2026 06:03:42 GMT",
+    "fetched_at": "2026-12-03T06:03:43.110044+00:00",
+    "size": 229828,
+    "sha256": "2ec2260564d0e9f268986a4573f15d1041b7e3a77ed870a529c7207c2140ceeb",
+    "path": "provenance/patient_51218394_2ec2260564d0.html"
+  },
+  {
+    "id": "patient_51224541",
+    "url": "https://patient.quebec/hopitaux/51224541-hopital-et-centre-de-readaptation-de-jonquiere",
+    "requested_at": "2026-12-03T06:03:42.372955+00:00",
+    "http": 200,
+    "final_url": "https://patient.quebec/hopitaux/51224541-hopital-et-centre-de-readaptation-de-jonquiere",
+    "mime": "text/html; charset=utf-8",
+    "server_date": "Thu, 03 Dec 2026 06:03:43 GMT",
+    "fetched_at": "2026-12-03T06:03:43.696035+00:00",
+    "size": 220203,
+    "sha256": "8383512c77f82152ac2bb9ec6bde3abc5e01aaabeaa931f04bdefbf6a4cee939",
+    "path": "provenance/patient_51224541_8383512c77f8.html"
+  },
+  {
+    "id": "patient_51221364",
+    "url": "https://patient.quebec/hopitaux/51221364-hopital-de-la-baie",
+    "requested_at": "2026-12-03T06:03:43.038386+00:00",
+    "http": 200,
+    "final_url": "https://patient.quebec/hopitaux/51221364-hopital-de-la-baie",
+    "mime": "text/html; charset=utf-8",
+    "server_date": "Thu, 03 Dec 2026 06:03:43 GMT",
+    "fetched_at": "2026-12-03T06:03:44.264763+00:00",
+    "size": 213382,
+    "sha256": "bcab754524a3cf4ff4f3098ffd155ba6bff186029aa5c5b2494dd2387d53a3a7",
+    "path": "provenance/patient_51221364_bcab754524a3.html"
+  }
+]

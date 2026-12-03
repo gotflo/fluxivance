@@ -1,0 +1,67 @@
+[
+  {
+    "utc": "2026-12-03T10:51:49.9547518Z",
+    "ProviderName": "Microsoft-Windows-Kernel-Power",
+    "Id": 506
+  },
+  {
+    "utc": "2026-12-03T10:52:27.9095755Z",
+    "ProviderName": "Microsoft-Windows-Kernel-Power",
+    "Id": 507
+  },
+  {
+    "utc": "2026-12-03T10:52:27.9224064Z",
+    "ProviderName": "Microsoft-Windows-Kernel-Power",
+    "Id": 506
+  },
+  {
+    "utc": "2026-12-03T11:06:50.3919019Z",
+    "ProviderName": "Microsoft-Windows-Kernel-Power",
+    "Id": 507
+  },
+  {
+    "utc": "2026-12-03T11:07:00.0904682Z",
+    "ProviderName": "Microsoft-Windows-Kernel-Power",
+    "Id": 42
+  },
+  {
+    "utc": "2026-12-03T11:07:02.1998485Z",
+    "ProviderName": "Microsoft-Windows-Kernel-Power",
+    "Id": 107
+  },
+  {
+    "utc": "2026-12-03T15:07:50.7684091Z",
+    "ProviderName": "Microsoft-Windows-Kernel-Power",
+    "Id": 506
+  },
+  {
+    "utc": "2026-12-03T15:07:51.1550027Z",
+    "ProviderName": "Microsoft-Windows-Kernel-Power",
+    "Id": 507
+  },
+  {
+    "utc": "2026-12-03T15:08:36.7079126Z",
+    "ProviderName": "Microsoft-Windows-Kernel-Power",
+    "Id": 42
+  },
+  {
+    "utc": "2026-12-03T15:08:49.5662271Z",
+    "ProviderName": "Microsoft-Windows-Kernel-Power",
+    "Id": 107
+  },
+  {
+    "utc": "2026-12-03T15:25:29.5283364Z",
+    "ProviderName": "Microsoft-Windows-Kernel-Power",
+    "Id": 506
+  },
+  {
+    "utc": "2026-12-03T15:25:29.8709219Z",
+    "ProviderName": "Microsoft-Windows-Kernel-Power",
+    "Id": 507
+  },
+  {
+    "utc": "2026-12-03T15:25:31.9524035Z",
+    "ProviderName": "Microsoft-Windows-Power-Troubleshooter",
+    "Id": 1
+  }
+]
