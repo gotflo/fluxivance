@@ -1,4 +1,7 @@
 import unittest
+from http.client import IncompleteRead
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from scripts.audit_sources import inspect_payload, probe
 from pathlib import Path
 
@@ -28,5 +31,26 @@ class AuditPayloadTests(unittest.TestCase):
         r=probe({'id':'example','url':'http://example.com','format':'json'},Path('.'),1,1024)
         self.assertEqual(r['status'],'failed')
         self.assertFalse(r['enabled'])
+
+    def test_synthetic_http_completion_and_truncation(self):
+        source = {"id": "synthetic", "url": "https://synthetic.invalid/data", "format": "json"}
+        for length, chunks, expected in [
+            ("2", [b"{}", b""], "parsed_not_qualified"),
+            ("5", [b"{}", b""], "failed"),
+            ("5", [IncompleteRead(b"{")], "failed"),
+        ]:
+            with self.subTest(expected=expected, chunks=chunks), TemporaryDirectory() as scratch:
+                with patch("scripts.audit_sources.build_opener") as opener:
+                    response = opener.return_value.open.return_value.__enter__.return_value
+                    response.status = 200
+                    response.geturl.return_value = source["url"]
+                    response.headers = {"Content-Type": "application/json", "Content-Length": length}
+                    response.read.side_effect = chunks
+                    result = probe(source, Path(scratch), 1, 1024)
+                self.assertEqual(result["status"], expected)
+                if expected == "parsed_not_qualified":
+                    self.assertGreaterEqual(result["fetched_at"], result["checked_at"])
+                else:
+                    self.assertNotIn("path", result)
 
 if __name__=='__main__': unittest.main()

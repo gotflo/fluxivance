@@ -1,4 +1,4 @@
-"""Collecte des trois sites configurés, avec un seul appel en vol par source."""
+"""Collecte des sites configurés, avec un seul appel en vol par source."""
 import argparse
 import asyncio
 import json
@@ -14,7 +14,7 @@ from apscheduler.schedulers.blocking import BlockingScheduler
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
-from .hospital import InvalidBatch, archive_body, digest, parse_batch, reading_hash
+from .hospital import InvalidBatch, archive_body, collection_scope, contract_hash, parse_batch, reading_hash
 
 
 SOURCE = "patient_quebec"
@@ -68,8 +68,9 @@ async def read_response(client, url):
 
 def persist(db, registry, parsed, fetched_at, sha, path):
     batch, sites, stale = parsed
-    entry = next(s for s in registry["sources"] if s["id"] == SOURCE)
-    contract = digest(json.dumps(entry, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode())
+    source = next(s for s in registry["sources"] if s["id"] == SOURCE)
+    entry = {**source, "collection_scope": collection_scope(registry)}
+    contract = contract_hash(entry)
     db.execute("INSERT INTO source_contract VALUES (%s,%s,%s) ON CONFLICT DO NOTHING",
                (contract, SOURCE, Jsonb(entry)))
     raw_id = db.execute("""
@@ -109,6 +110,7 @@ def collect(db, client, registry, directory=ARCHIVE):
         return "disabled"
     if src.get("qualified_url") != src["url"]:
         return "unqualified_url"
+    collection_scope(registry)
     # Verrou de session libéré à la fermeture, y compris en cas de crash.
     if not db.execute("SELECT pg_try_advisory_lock(hashtext(%s))", (SOURCE,)).fetchone()[0]:
         return "busy"

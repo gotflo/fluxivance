@@ -1,0 +1,286 @@
+{
+  "mirror_sha256": "b4d94511e446b53b90e4ec3d16d5d7901325c34129cf58b93e24b8ab96bbc4ef",
+  "mirror_received_at": "2026-12-03T20:18:08.132981Z",
+  "mirror_msssUpdatedAt": "2026-12-03T19:50:00Z",
+  "timezone": "America/Toronto",
+  "comparisons": {
+    "msss_people": {
+      "sha256_csv": "8a6c86542710cb233c666f78ad423455874a51528a15ad4cb5e247e0aa94add3",
+      "checked_at": "2026-12-03T20:30:38.392596+00:00",
+      "fetched_at": "2026-12-03T20:30:38.654888+00:00",
+      "sites": {
+        "51218394": {
+          "status": "concordant",
+          "portrait_msss_utc": "2026-12-03T19:00:00Z",
+          "counts": {
+            "concordant": 9
+          },
+          "measures": {
+            "stretchers_functional": {
+              "msss": 41,
+              "miroir": 41,
+              "status": "concordant"
+            },
+            "stretchers_occupied": {
+              "msss": 50,
+              "miroir": 50,
+              "status": "concordant"
+            },
+            "over24h": {
+              "msss": 9,
+              "miroir": 9,
+              "status": "concordant"
+            },
+            "over48h": {
+              "msss": 0,
+              "miroir": 0,
+              "status": "concordant"
+            },
+            "patients_waiting": {
+              "msss": 26,
+              "miroir": 26,
+              "status": "concordant"
+            },
+            "patients_present": {
+              "msss": 81,
+              "miroir": 81,
+              "status": "concordant"
+            },
+            "stay_stretcher_h": {
+              "msss": 13.51,
+              "miroir": 13.51,
+              "status": "concordant"
+            },
+            "stay_ambulatory_h": {
+              "msss": 5.65,
+              "miroir": 5.65,
+              "status": "concordant"
+            },
+            "occupancy_pct": {
+              "msss": 121.95121951219512,
+              "miroir": 122.0,
+              "status": "concordant"
+            }
+          }
+        },
+        "51221364": {
+          "status": "concordant",
+          "portrait_msss_utc": "2026-12-03T19:00:00Z",
+          "counts": {
+            "concordant": 9
+          },
+          "measures": {
+            "stretchers_functional": {
+              "msss": 7,
+              "miroir": 7,
+              "status": "concordant"
+            },
+            "stretchers_occupied": {
+              "msss": 2,
+              "miroir": 2,
+              "status": "concordant"
+            },
+            "over24h": {
+              "msss": 0,
+              "miroir": 0,
+              "status": "concordant"
+            },
+            "over48h": {
+              "msss": 0,
+              "miroir": 0,
+              "status": "concordant"
+            },
+            "patients_waiting": {
+              "msss": 5,
+              "miroir": 5,
+              "status": "concordant"
+            },
+            "patients_present": {
+              "msss": 9,
+              "miroir": 9,
+              "status": "concordant"
+            },
+            "stay_stretcher_h": {
+              "msss": 9.82,
+              "miroir": 9.82,
+              "status": "concordant"
+            },
+            "stay_ambulatory_h": {
+              "msss": 4.17,
+              "miroir": 4.17,
+              "status": "concordant"
+            },
+            "occupancy_pct": {
+              "msss": 28.571428571428573,
+              "miroir": 29.0,
+              "status": "concordant"
+            }
+          }
+        },
+        "51224541": {
+          "status": "concordant",
+          "portrait_msss_utc": "2026-12-03T19:00:00Z",
+          "counts": {
+            "concordant": 9
+          },
+          "measures": {
+            "stretchers_functional": {
+              "msss": 16,
+              "miroir": 16,
+              "status": "concordant"
+            },
+            "stretchers_occupied": {
+              "msss": 16,
+              "miroir": 16,
+              "status": "concordant"
+            },
+            "over24h": {
+              "msss": 1,
+              "miroir": 1,
+              "status": "concordant"
+            },
+            "over48h": {
+              "msss": 0,
+              "miroir": 0,
+              "status": "concordant"
+            },
+            "patients_waiting": {
+              "msss": 23,
+              "miroir": 23,
+              "status": "concordant"
+            },
+            "patients_present": {
+              "msss": 40,
+              "miroir": 40,
+              "status": "concordant"
+            },
+            "stay_stretcher_h": {
+              "msss": 13.37,
+              "miroir": 13.37,
+              "status": "concordant"
+            },
+            "stay_ambulatory_h": {
+              "msss": 5.64,
+              "miroir": 5.64,
+              "status": "concordant"
+            },
+            "occupancy_pct": {
+              "msss": 100.0,
+              "miroir": 100.0,
+              "status": "concordant"
+            }
+          }
+        }
+      }
+    },
+    "msss_stretchers": {
+      "sha256_csv": "1d1838579ab2e0dc94513a80963bac63ca1c083ec09218ce3c1add3ffb5103bc",
+      "checked_at": "2026-12-03T20:30:38.126318+00:00",
+      "fetched_at": "2026-12-03T20:30:38.386529+00:00",
+      "sites": {
+        "51218394": {
+          "status": "concordant",
+          "portrait_msss_utc": "2026-12-03T19:00:00Z",
+          "counts": {
+            "concordant": 5
+          },
+          "measures": {
+            "stretchers_functional": {
+              "msss": 41,
+              "miroir": 41,
+              "status": "concordant"
+            },
+            "stretchers_occupied": {
+              "msss": 50,
+              "miroir": 50,
+              "status": "concordant"
+            },
+            "over24h": {
+              "msss": 9,
+              "miroir": 9,
+              "status": "concordant"
+            },
+            "over48h": {
+              "msss": 0,
+              "miroir": 0,
+              "status": "concordant"
+            },
+            "occupancy_pct": {
+              "msss": 121.95121951219512,
+              "miroir": 122.0,
+              "status": "concordant"
+            }
+          }
+        },
+        "51221364": {
+          "status": "concordant",
+          "portrait_msss_utc": "2026-12-03T19:00:00Z",
+          "counts": {
+            "concordant": 5
+          },
+          "measures": {
+            "stretchers_functional": {
+              "msss": 7,
+              "miroir": 7,
+              "status": "concordant"
+            },
+            "stretchers_occupied": {
+              "msss": 2,
+              "miroir": 2,
+              "status": "concordant"
+            },
+            "over24h": {
+              "msss": 0,
+              "miroir": 0,
+              "status": "concordant"
+            },
+            "over48h": {
+              "msss": 0,
+              "miroir": 0,
+              "status": "concordant"
+            },
+            "occupancy_pct": {
+              "msss": 28.571428571428573,
+              "miroir": 29.0,
+              "status": "concordant"
+            }
+          }
+        },
+        "51224541": {
+          "status": "concordant",
+          "portrait_msss_utc": "2026-12-03T19:00:00Z",
+          "counts": {
+            "concordant": 5
+          },
+          "measures": {
+            "stretchers_functional": {
+              "msss": 16,
+              "miroir": 16,
+              "status": "concordant"
+            },
+            "stretchers_occupied": {
+              "msss": 16,
+              "miroir": 16,
+              "status": "concordant"
+            },
+            "over24h": {
+              "msss": 1,
+              "miroir": 1,
+              "status": "concordant"
+            },
+            "over48h": {
+              "msss": 0,
+              "miroir": 0,
+              "status": "concordant"
+            },
+            "occupancy_pct": {
+              "msss": 100.0,
+              "miroir": 100.0,
+              "status": "concordant"
+            }
+          }
+        }
+      }
+    }
+  }
+}

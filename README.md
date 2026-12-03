@@ -15,6 +15,8 @@ Dans PowerShell 7, depuis la racine du projet, ces commandes affichent les derni
 .\.venv\Scripts\python.exe -B -X utf8 -m scripts.verify_archive --out reports/data_audit
 ```
 
+Pour la recette G1, ajouter `--require-review-ready`. Le code de sortie 3 signale une fenêtre incomplète ou à examiner, le code 1 un défaut d’intégrité et le code 2 un contrôle bloqué. Pour tester une restauration dans une base temporaire locale, exécuter `.\.venv\Scripts\python.exe -B -X utf8 -m scripts.check_archive_restore --out reports/data_audit`. Le dump et les copies de gzip sont conservés sous `data/local/restore_checks/`. [Revue de S1](reports/data_audit/revue_s1_20261203/revue.md)
+
 Le planificateur utilise le Python 3.12 du projet et PostgreSQL 16 sur `127.0.0.1:55432`. Il programme une lecture toutes les quinze minutes. Les révisions et les réceptions de lots sont conservées séparément. Les fichiers gzip se trouvent sous `data/archive/patient_quebec/`, la base et les journaux sous `data/local/`. Ces chemins sont exclus de Git.
 
 - `.\scripts\local_archive.ps1 start` relance la base et le planificateur. `restart` recharge le code du planificateur.

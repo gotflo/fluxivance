@@ -55,12 +55,12 @@ if ($Action -eq 'install-startup') {
 }
 if ($Action -eq 'setup') {
     if (-not (Test-Path "$pg/initdb.exe")) { throw "Binaires PostgreSQL 16 attendus dans $pg." }
-    if (-not (Test-Path -LiteralPath $runtime)) {
-        New-Item -ItemType Directory -Path $runtime | Out-Null
-    }
     $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-    & icacls.exe $runtime '/inheritance:r' '/grant:r' "*${sid}:(OI)(CI)F" '*S-1-5-18:(OI)(CI)F' | Out-Null
-    Assert-Success 'Protection du répertoire local'
+    foreach ($privateDir in @($runtime, (Join-Path $root 'data/archive/patient_quebec'))) {
+        [IO.Directory]::CreateDirectory($privateDir) | Out-Null
+        & icacls.exe $privateDir '/inheritance:r' '/grant:r' "*${sid}:(OI)(CI)F" '*S-1-5-18:(OI)(CI)F' | Out-Null
+        Assert-Success 'Protection du stockage de collecte'
+    }
     $adminFile = Join-Path $runtime 'pgpass-admin'
     if (-not (Test-Path -LiteralPath $adminFile)) {
         $adminKey = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))

@@ -1,0 +1,16 @@
+{
+  "at_utc": "2026-12-03T15:44:07.900426+00:00",
+  "checks": {
+    "diagnostic_initial": 9,
+    "provenance_hospitaliere": 10,
+    "meteo": 20,
+    "routes_fichiers_conserves": 9,
+    "nouveaux_fichiers": 12
+  },
+  "identical_archive_and_site_files": [
+    "boussole_archive",
+    "boussole_sites",
+    "github_archive",
+    "github_sites"
+  ]
+}

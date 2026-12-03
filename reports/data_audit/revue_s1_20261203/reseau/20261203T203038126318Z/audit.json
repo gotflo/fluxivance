@@ -1,0 +1,80 @@
+[
+  {
+    "id": "msss_stretchers",
+    "url": "https://www.msss.gouv.qc.ca/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours.csv",
+    "checked_at": "2026-12-03T20:30:38.126318+00:00",
+    "format": "csv",
+    "licence_hint": "CC BY 4.0 (données MSSS)",
+    "documentation": "https://www.donneesquebec.ca/recherche/dataset/fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+    "qualification_status": "pending",
+    "enabled": false,
+    "http_status": 200,
+    "final_url": "https://msss.gouv.qc.ca:443/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours.csv",
+    "content_type": "text/csv",
+    "fetched_at": "2026-12-03T20:30:38.386529+00:00",
+    "bytes": 17151,
+    "sha256": "1d1838579ab2e0dc94513a80963bac63ca1c083ec09218ce3c1add3ffb5103bc",
+    "schema_probe": {
+      "columns": [
+        "Nom_etablissement",
+        "Nom_installation",
+        "No_permis_installation",
+        "Nombre_de_civieres_fonctionnelles",
+        "Nombre_de_civieres_occupees",
+        "Nombre_de_patients_sur_civiere_plus_de_24_heures",
+        "Nombre_de_patients_sur_civiere_plus_de_48_heures",
+        "Heure_de_l_extraction_image",
+        "Mise_a_jour"
+      ],
+      "rows": 120,
+      "encoding": "utf-8-sig",
+      "delimiter": ","
+    },
+    "status": "parsed_not_qualified",
+    "path": "reports\\data_audit\\revue_s1_20261203\\reseau\\20261203T203038126318Z\\quarantine\\msss_stretchers_1d1838579ab2e0dc.csv",
+    "detail": "Droits, couverture, sémantique et recette à vérifier avant activation."
+  },
+  {
+    "id": "msss_people",
+    "url": "https://www.msss.gouv.qc.ca/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours_nbpers.csv",
+    "checked_at": "2026-12-03T20:30:38.392596+00:00",
+    "format": "csv",
+    "licence_hint": "CC BY 4.0 (données MSSS)",
+    "documentation": "https://www.donneesquebec.ca/recherche/dataset/fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+    "qualification_status": "pending",
+    "enabled": false,
+    "http_status": 200,
+    "final_url": "https://msss.gouv.qc.ca:443/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours_nbpers.csv",
+    "content_type": "text/csv",
+    "fetched_at": "2026-12-03T20:30:38.654888+00:00",
+    "bytes": 26845,
+    "sha256": "8a6c86542710cb233c666f78ad423455874a51528a15ad4cb5e247e0aa94add3",
+    "schema_probe": {
+      "columns": [
+        "RSS",
+        "Region",
+        "Nom_etablissement",
+        "Nom_installation",
+        "No_permis_installation",
+        "Nombre_de_civieres_fonctionnelles",
+        "Nombre_de_civieres_occupees",
+        "Nombre_de_patients_sur_civiere_plus_de_24_heures",
+        "Nombre_de_patients_sur_civiere_plus_de_48_heures",
+        "Nombre_total_de_patients_presents_a_lurgence",
+        "Nombre_total_de_patients_en_attente_de_PEC",
+        "DMS_sur_civiere",
+        "DMS_ambulatoire",
+        "DMS_sur_civiere_horaire",
+        "DMS_ambulatoire_horaire",
+        "Heure_de_l'extraction_(image)",
+        "Mise_a_jour"
+      ],
+      "rows": 137,
+      "encoding": "cp1252",
+      "delimiter": ","
+    },
+    "status": "parsed_not_qualified",
+    "path": "reports\\data_audit\\revue_s1_20261203\\reseau\\20261203T203038126318Z\\quarantine\\msss_people_8a6c86542710cb23.csv",
+    "detail": "Droits, couverture, sémantique et recette à vérifier avant activation."
+  }
+]

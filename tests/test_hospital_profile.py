@@ -29,3 +29,14 @@ class HospitalProfileTests(unittest.TestCase):
                           waiting["duplicates"], waiting["missing"]), (3, 1, 1, 1, 2))
         self.assertEqual(by_metric["patients_present"]["conflicting_hours"], 1)
         self.assertEqual(by_metric["occupancy_pct"]["above_100_hours"], 2)
+
+    def test_ministry_image_duration_and_occupancy(self):
+        row = {"No_permis_installation": "synthetic", "Mise_a_jour": "2026-12-03T09:50",
+               "Heure_de_l'extraction_(image)": "09:00:00", "Nombre_de_civieres_fonctionnelles": "4",
+               "Nombre_de_civieres_occupees": "5", "Nombre_de_patients_sur_civiere_plus_de_24_heures": "1",
+               "Nombre_de_patients_sur_civiere_plus_de_48_heures": "0", "Nombre_total_de_patients_en_attente_de_PEC": "0",
+               "Nombre_total_de_patients_presents_a_lurgence": "6", "DMS_sur_civiere": "9,25", "DMS_ambulatoire": ""}
+        _, points = profile("msss_people", [row], ["synthetic"], ZoneInfo("America/Toronto"), {})
+        point, = points["synthetic"][datetime(2026, 12, 3, 14, tzinfo=timezone.utc)]
+        self.assertEqual((point["patients_waiting"], point["occupancy_pct"], point["stay_stretcher_h"]), (0, 125, 9.25))
+        self.assertIsNone(point["stay_ambulatory_h"])

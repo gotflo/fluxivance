@@ -72,6 +72,21 @@ class InvalidBatch(ValueError):
     pass
 
 
+def collection_scope(config: dict) -> dict:
+    ids = config.get("site_ids")
+    if (not isinstance(ids, list) or not ids or not all(isinstance(i, str) and i.strip() for i in ids)
+            or len(ids) != len(set(ids))):
+        raise ValueError("permis_configures_invalides")
+    for key in ("territory", "timezone"):
+        if not isinstance(config.get(key), str) or not config[key].strip():
+            raise ValueError("territoire_ou_fuseau_absent")
+    return {"territory": config["territory"], "timezone": config["timezone"], "site_ids": ids.copy()}
+
+
+def contract_hash(entry: dict) -> str:
+    return digest(json.dumps(entry, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode())
+
+
 def parse_batch(body: bytes, site_ids: list[str], fetched_at: datetime):
     try:
         batch = Batch.model_validate_json(body)

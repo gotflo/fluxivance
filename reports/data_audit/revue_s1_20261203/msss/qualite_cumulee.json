@@ -1,0 +1,218 @@
+{
+  "msss_people": {
+    "captures": [
+      {
+        "manifest": "20261203T060351511184Z/audit.json",
+        "checked_at": "2026-12-03T06:03:52.141059+00:00",
+        "fetched_at": null,
+        "sha256": "fd62c979c3cab820bcfe5761a602238ef5757d8281d3f0ec8436556558308fa2",
+        "rows": 1,
+        "distinct_site_ids": 0,
+        "no_site_id": 1,
+        "rows_by_pilot": {
+          "51218394": 0,
+          "51224541": 0,
+          "51221364": 0
+        },
+        "validation_flags": {
+          "51218394": {},
+          "51224541": {},
+          "51221364": {}
+        },
+        "start_utc": "2026-12-03T05:00:00Z",
+        "end_utc": "2026-12-03T05:00:00Z",
+        "ambiguous_local_rows": {}
+      },
+      {
+        "manifest": "hopitaux/recontrole_msss/20261203T084824511657Z/audit.json",
+        "checked_at": "2026-12-03T08:48:24.898890+00:00",
+        "fetched_at": null,
+        "sha256": "97886740c18a15e0eedda846de43e5ef5d66acf5bf3b8dfb16abbf0bb8461c59",
+        "rows": 1,
+        "distinct_site_ids": 0,
+        "no_site_id": 1,
+        "rows_by_pilot": {
+          "51218394": 0,
+          "51224541": 0,
+          "51221364": 0
+        },
+        "validation_flags": {
+          "51218394": {},
+          "51224541": {},
+          "51221364": {}
+        },
+        "start_utc": "2026-12-03T07:00:00Z",
+        "end_utc": "2026-12-03T07:00:00Z",
+        "ambiguous_local_rows": {}
+      },
+      {
+        "manifest": "revue_s1_20261203/reseau/20261203T153554263791Z/audit.json",
+        "checked_at": "2026-12-03T15:35:54.532429+00:00",
+        "fetched_at": null,
+        "sha256": "f0a85c41ee26dcd2f397e3744247a00fcd557c1f19a7f202293f64302a72185b",
+        "rows": 137,
+        "distinct_site_ids": 120,
+        "no_site_id": 17,
+        "rows_by_pilot": {
+          "51218394": 1,
+          "51224541": 1,
+          "51221364": 1
+        },
+        "validation_flags": {
+          "51218394": {},
+          "51224541": {},
+          "51221364": {}
+        },
+        "start_utc": "2026-12-03T14:00:00Z",
+        "end_utc": "2026-12-03T14:00:00Z",
+        "ambiguous_local_rows": {}
+      },
+      {
+        "manifest": "revue_s1_20261203/reseau/20261203T203038126318Z/audit.json",
+        "checked_at": "2026-12-03T20:30:38.392596+00:00",
+        "fetched_at": "2026-12-03T20:30:38.654888+00:00",
+        "sha256": "8a6c86542710cb233c666f78ad423455874a51528a15ad4cb5e247e0aa94add3",
+        "rows": 137,
+        "distinct_site_ids": 120,
+        "no_site_id": 17,
+        "rows_by_pilot": {
+          "51218394": 1,
+          "51224541": 1,
+          "51221364": 1
+        },
+        "validation_flags": {
+          "51218394": {},
+          "51224541": {},
+          "51221364": {}
+        },
+        "start_utc": "2026-12-03T19:00:00Z",
+        "end_utc": "2026-12-03T19:00:00Z",
+        "ambiguous_local_rows": {}
+      }
+    ],
+    "rows": 276,
+    "distinct_site_ids": 120,
+    "no_site_id": 36,
+    "rows_by_pilot": {
+      "51218394": 2,
+      "51224541": 2,
+      "51221364": 2
+    },
+    "validation_flags": {
+      "51218394": {},
+      "51224541": {},
+      "51221364": {}
+    },
+    "start_utc": "2026-12-03T05:00:00Z",
+    "end_utc": "2026-12-03T19:00:00Z",
+    "ambiguous_local_rows": {}
+  },
+  "msss_stretchers": {
+    "captures": [
+      {
+        "manifest": "20261203T060351511184Z/audit.json",
+        "checked_at": "2026-12-03T06:03:51.879134+00:00",
+        "fetched_at": null,
+        "sha256": "7138342b3cd25cb772a0708c400447f5f74688952fd2859c83ef7367e3b98eb8",
+        "rows": 118,
+        "distinct_site_ids": 118,
+        "no_site_id": 0,
+        "rows_by_pilot": {
+          "51218394": 1,
+          "51224541": 1,
+          "51221364": 1
+        },
+        "validation_flags": {
+          "51218394": {},
+          "51224541": {},
+          "51221364": {}
+        },
+        "start_utc": "2026-12-03T05:00:00Z",
+        "end_utc": "2026-12-03T05:00:00Z",
+        "ambiguous_local_rows": {}
+      },
+      {
+        "manifest": "hopitaux/recontrole_msss/20261203T084824511657Z/audit.json",
+        "checked_at": "2026-12-03T08:48:24.511657+00:00",
+        "fetched_at": null,
+        "sha256": "4596f76c6cf80edff94feed4ac99eedc3c509976de13ef43ae898fbbdf021cba",
+        "rows": 120,
+        "distinct_site_ids": 120,
+        "no_site_id": 0,
+        "rows_by_pilot": {
+          "51218394": 1,
+          "51224541": 1,
+          "51221364": 1
+        },
+        "validation_flags": {
+          "51218394": {},
+          "51224541": {},
+          "51221364": {}
+        },
+        "start_utc": "2026-12-03T07:00:00Z",
+        "end_utc": "2026-12-03T07:00:00Z",
+        "ambiguous_local_rows": {}
+      },
+      {
+        "manifest": "revue_s1_20261203/reseau/20261203T153554263791Z/audit.json",
+        "checked_at": "2026-12-03T15:35:54.263791+00:00",
+        "fetched_at": null,
+        "sha256": "8657e5158cb3f795429ce4118d53ecd2132d29d8af70c3cd496e962e93c06979",
+        "rows": 120,
+        "distinct_site_ids": 120,
+        "no_site_id": 0,
+        "rows_by_pilot": {
+          "51218394": 1,
+          "51224541": 1,
+          "51221364": 1
+        },
+        "validation_flags": {
+          "51218394": {},
+          "51224541": {},
+          "51221364": {}
+        },
+        "start_utc": "2026-12-03T14:00:00Z",
+        "end_utc": "2026-12-03T14:00:00Z",
+        "ambiguous_local_rows": {}
+      },
+      {
+        "manifest": "revue_s1_20261203/reseau/20261203T203038126318Z/audit.json",
+        "checked_at": "2026-12-03T20:30:38.126318+00:00",
+        "fetched_at": "2026-12-03T20:30:38.386529+00:00",
+        "sha256": "1d1838579ab2e0dc94513a80963bac63ca1c083ec09218ce3c1add3ffb5103bc",
+        "rows": 120,
+        "distinct_site_ids": 120,
+        "no_site_id": 0,
+        "rows_by_pilot": {
+          "51218394": 1,
+          "51224541": 1,
+          "51221364": 1
+        },
+        "validation_flags": {
+          "51218394": {},
+          "51224541": {},
+          "51221364": {}
+        },
+        "start_utc": "2026-12-03T19:00:00Z",
+        "end_utc": "2026-12-03T19:00:00Z",
+        "ambiguous_local_rows": {}
+      }
+    ],
+    "rows": 478,
+    "distinct_site_ids": 120,
+    "no_site_id": 0,
+    "rows_by_pilot": {
+      "51218394": 4,
+      "51224541": 4,
+      "51221364": 4
+    },
+    "validation_flags": {
+      "51218394": {},
+      "51224541": {},
+      "51221364": {}
+    },
+    "start_utc": "2026-12-03T05:00:00Z",
+    "end_utc": "2026-12-03T19:00:00Z",
+    "ambiguous_local_rows": {}
+  }
+}

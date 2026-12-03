@@ -1,0 +1,92 @@
+{
+  "sources": {
+    "msss_people": {
+      "format": "csv",
+      "sha256": "f0a85c41ee26dcd2f397e3744247a00fcd557c1f19a7f202293f64302a72185b",
+      "bytes": 26799,
+      "schema_probe": {
+        "columns": [
+          "RSS",
+          "Region",
+          "Nom_etablissement",
+          "Nom_installation",
+          "No_permis_installation",
+          "Nombre_de_civieres_fonctionnelles",
+          "Nombre_de_civieres_occupees",
+          "Nombre_de_patients_sur_civiere_plus_de_24_heures",
+          "Nombre_de_patients_sur_civiere_plus_de_48_heures",
+          "Nombre_total_de_patients_presents_a_lurgence",
+          "Nombre_total_de_patients_en_attente_de_PEC",
+          "DMS_sur_civiere",
+          "DMS_ambulatoire",
+          "DMS_sur_civiere_horaire",
+          "DMS_ambulatoire_horaire",
+          "Heure_de_l'extraction_(image)",
+          "Mise_a_jour"
+        ],
+        "rows": 137,
+        "encoding": "cp1252",
+        "delimiter": ","
+      },
+      "url": "https://www.msss.gouv.qc.ca/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours_nbpers.csv",
+      "final_url": "https://msss.gouv.qc.ca:443/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours_nbpers.csv",
+      "checked_at": "2026-12-03T15:35:54.532429+00:00",
+      "rows": 137,
+      "distinct_site_ids": 120,
+      "no_site_id": 17,
+      "rows_by_pilot": {
+        "51218394": 1,
+        "51224541": 1,
+        "51221364": 1
+      },
+      "validation_flags": {
+        "51218394": {},
+        "51224541": {},
+        "51221364": {}
+      },
+      "start_utc": "2026-12-03T14:00:00Z",
+      "end_utc": "2026-12-03T14:00:00Z",
+      "ambiguous_local_rows": {}
+    },
+    "msss_stretchers": {
+      "format": "csv",
+      "sha256": "8657e5158cb3f795429ce4118d53ecd2132d29d8af70c3cd496e962e93c06979",
+      "bytes": 17147,
+      "schema_probe": {
+        "columns": [
+          "Nom_etablissement",
+          "Nom_installation",
+          "No_permis_installation",
+          "Nombre_de_civieres_fonctionnelles",
+          "Nombre_de_civieres_occupees",
+          "Nombre_de_patients_sur_civiere_plus_de_24_heures",
+          "Nombre_de_patients_sur_civiere_plus_de_48_heures",
+          "Heure_de_l_extraction_image",
+          "Mise_a_jour"
+        ],
+        "rows": 120,
+        "encoding": "utf-8-sig",
+        "delimiter": ","
+      },
+      "url": "https://www.msss.gouv.qc.ca/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours.csv",
+      "final_url": "https://msss.gouv.qc.ca:443/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours.csv",
+      "checked_at": "2026-12-03T15:35:54.263791+00:00",
+      "rows": 120,
+      "distinct_site_ids": 120,
+      "no_site_id": 0,
+      "rows_by_pilot": {
+        "51218394": 1,
+        "51224541": 1,
+        "51221364": 1
+      },
+      "validation_flags": {
+        "51218394": {},
+        "51224541": {},
+        "51221364": {}
+      },
+      "start_utc": "2026-12-03T14:00:00Z",
+      "end_utc": "2026-12-03T14:00:00Z",
+      "ambiguous_local_rows": {}
+    }
+  }
+}

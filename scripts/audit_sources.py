@@ -7,9 +7,10 @@ import json
 import re
 import time
 from datetime import datetime, timezone
+from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen, HTTPRedirectHandler, build_opener
+from urllib.request import Request, HTTPRedirectHandler, build_opener
 from urllib.error import HTTPError, URLError
 
 
@@ -95,6 +96,10 @@ def probe(source, out, timeout, max_bytes):
                 if total > max_bytes or time.monotonic()-start > 180:
                     raise ValueError("Limite de taille ou de durée atteinte")
                 chunks.append(chunk)
+            result['fetched_at'] = utc_now()
+            advertised = response.headers.get('Content-Length')
+            if advertised is not None and total != int(advertised):
+                raise ValueError("Réponse incomplète selon Content-Length")
             data = b''.join(chunks)
         result.update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
         if 'text/html' in (result.get('content_type') or '').lower():
@@ -106,7 +111,7 @@ def probe(source, out, timeout, max_bytes):
         result.update(status='parsed_not_qualified', path=str(payload), detail='Droits, couverture, sémantique et recette à vérifier avant activation.')
     except HTTPError as exc:
         result.update(status='failed', http_status=exc.code, detail=str(exc))
-    except (URLError, OSError, ValueError, csv.Error) as exc:
+    except (HTTPException, URLError, OSError, ValueError, csv.Error) as exc:
         result.update(status='failed', detail=str(exc))
     return result
 

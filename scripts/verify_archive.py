@@ -13,7 +13,7 @@ import psycopg
 from psycopg import IsolationLevel
 from psycopg.rows import dict_row
 
-from services.collectors.hospital import parse_batch, reading_hash
+from services.collectors.hospital import collection_scope, contract_hash, parse_batch, reading_hash
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +21,7 @@ SOURCE = "patient_quebec"
 ROLE = "fluxivance_worker"
 HOUR = timedelta(hours=1)
 WEEK = timedelta(days=7)
+POLL_INTERVAL = timedelta(minutes=15)
 TARGETS = ("patients_waiting", "patients_present", "occupancy_pct")
 JOB_UPDATES = {"finished_at", "status", "rows", "error_code", "http_status", "raw_id", "next_attempt_at"}
 
@@ -45,6 +46,28 @@ def gap_ranges(expected, available):
 
 def floor_hour(value):
     return value.astimezone(UTC).replace(minute=0, second=0, microsecond=0)
+
+
+def missed_polls(logs, now):
+    """Compte les intervalles entiers écoulés après l'échéance enregistrée, reprise comprise."""
+    gaps = []
+    window_start = now - WEEK
+    for index, job in enumerate(logs):
+        due = job["next_attempt_at"]
+        following = logs[index + 1] if index + 1 < len(logs) else None
+        until = following["started_at"] if following else now
+        if due is None or until <= window_start:
+            continue
+        if due < window_start:
+            due += ((window_start - due) // POLL_INTERVAL) * POLL_INTERVAL
+            if due < window_start:
+                due += POLL_INTERVAL
+        count = (until - due) // POLL_INTERVAL
+        if count > 0:
+            gaps.append({"after_job_id": job["id"], "first_due_utc": due, "until_utc": until,
+                         "resumed": following is not None, "missed_intervals": count})
+    return {"start_utc": window_start, "end_utc": now, "interval_minutes": 15,
+            "missed_intervals": sum(gap["missed_intervals"] for gap in gaps), "gaps": gaps}
 
 
 def privileges(db):
@@ -101,12 +124,12 @@ def verify(db):
         raise ValueError("connexion_inattendue")
     now = context["at"]
     registry = json.loads((ROOT / "config/sources.yaml").read_bytes())
-    ids = registry["site_ids"]
-    if len(ids) != 3 or len(set(ids)) != 3:
-        raise ValueError("permis_configures_invalides")
+    ids = collection_scope(registry)["site_ids"]
+    legacy_scope = collection_scope(json.loads((ROOT / "config/archive_legacy_scope.json").read_bytes()))
     db_sites = db.execute("SELECT id FROM site WHERE source_id=%s ORDER BY id", (SOURCE,)).fetchall()
     rights = privileges(db)
-    logs = db.execute("""SELECT id,started_at,finished_at,status,rows,http_status,raw_id
+    logs = db.execute("""SELECT id,started_at,finished_at,status,rows,http_status,raw_id,
+        CASE WHEN isfinite(next_attempt_at) THEN next_attempt_at END AS next_attempt_at
         FROM job_run WHERE source_id=%s ORDER BY started_at,id""", (SOURCE,)).fetchall()
     raws = db.execute("""SELECT r.*,c.registry_entry,c.source_id AS contract_source
         FROM raw_snapshot r LEFT JOIN source_contract c ON c.sha256=r.contract_sha256
@@ -124,8 +147,6 @@ def verify(db):
     linked = defaultdict(list)
     for obs in observations:
         linked[obs["raw_id"]].append(obs)
-    if raws and {r["id"] for r in db_sites} != set(ids):
-        flag("site_catalogue")
     if rights["unexpected"]:
         flag("privileges_worker")
     raw_ids = {r["id"] for r in raws}
@@ -146,29 +167,45 @@ def verify(db):
     observed_hours = {site: defaultdict(set) for site in ids}
     verified_hashes = set()
     legacy = []
+    initial_scope_ids = []
+    historical_sites = set()
+    scoped_contract_seen = False
+    first_contract_id = min((r["id"] for r in raws if r["contract_sha256"] is not None), default=None)
     latest = None
     manifest = hashlib.sha256()
     for raw in raws:
         raw_id = raw["id"]
         fetched = raw["fetched_at"]
+        entry = raw["registry_entry"]
         manifest.update(f"{raw_id} {utc_text(fetched)} {raw['sha256']}\n".encode())
         if raw["contract_sha256"] is None:
             legacy.append(raw_id)
+            if first_contract_id is not None and raw_id > first_contract_id:
+                flag("contrat_absent_apres_activation", raw_id=raw_id)
         else:
-            entry = raw["registry_entry"]
-            contract = hashlib.sha256(json.dumps(entry, ensure_ascii=False, sort_keys=True,
-                                                  separators=(",", ":")).encode()).hexdigest()
-            if (not isinstance(entry, dict) or raw["contract_source"] != SOURCE or contract != raw["contract_sha256"]
+            if (not isinstance(entry, dict) or raw["contract_source"] != SOURCE
+                    or contract_hash(entry) != raw["contract_sha256"]
                     or entry.get("id") != SOURCE or entry.get("qualification_status") != "qualified"
                     or entry.get("enabled") is not True or entry.get("qualified_url") != entry.get("url")):
                 flag("contrat_source", raw_id=raw_id)
         try:
+            if isinstance(entry, dict) and "collection_scope" in entry:
+                if not isinstance(entry["collection_scope"], dict):
+                    raise ValueError("perimetre_du_contrat_invalide")
+                scope = collection_scope(entry["collection_scope"])
+                scoped_contract_seen = True
+            else:
+                initial_scope_ids.append(raw_id)
+                if scoped_contract_seen:
+                    flag("perimetre_absent_apres_activation", raw_id=raw_id)
+                scope = legacy_scope
             body = read_body(raw)
-            batch, sites, stale = parse_batch(body, ids, fetched)
+            batch, sites, stale = parse_batch(body, scope["site_ids"], fetched)
         except (ValueError, OSError, EOFError, zlib.error) as exc:
             flag("brut_illisible_ou_invalide", raw_id=raw_id, error=type(exc).__name__)
             continue
         verified_hashes.add(raw["sha256"])
+        historical_sites.update(scope["site_ids"])
         if (raw["http_status"] != 200 or raw["schema_version"] != batch.schemaVersion or fetched > now
                 or raw["provider_fetched_at"] != batch.dataUpdatedAt or raw["provider_stale"] != batch.stale
                 or raw["stale_at_fetch"] != stale):
@@ -208,6 +245,8 @@ def verify(db):
                   "provider_age_as_of_check_seconds": (now-batch.msssUpdatedAt).total_seconds(),
                   "stale_as_of_check": batch.stale or now-batch.msssUpdatedAt > timedelta(minutes=120)}
 
+    if historical_sites != {row["id"] for row in db_sites}:
+        flag("site_catalogue")
     # La dernière révision de chaque minute de lot détermine les cibles disponibles.
     for obs in sorted(observations, key=lambda o: o["revision"]):
         site_id, stamp = obs["site_id"], obs["observed_at"]
@@ -229,20 +268,35 @@ def verify(db):
     site_coverage = {s: {m: gap_ranges(expected, v[m]) for m in ("batch", *TARGETS)}
                      for s,v in observed_hours.items()}
     missing_site_hours = any(item["missing_hours"] for site in site_coverage.values() for item in site.values())
+    schedule = missed_polls(logs, now)
+    review_points = []
+    if expected - received or expected - logged or missing_site_hours:
+        review_points.append("couverture_horaire")
+    if schedule["missed_intervals"]:
+        review_points.append("echeances_de_collecte_manquees")
+    if latest is None or latest["stale_as_of_check"]:
+        review_points.append("absence_de_lot_frais")
+    entry = next((s for s in registry["sources"] if s["id"] == SOURCE), {})
+    if not entry.get("enabled") or entry.get("qualification_status") != "qualified":
+        review_points.append("source_inactive")
+    if logs and logs[-1]["status"] == "suspended":
+        review_points.append("acces_suspendu")
     status = "INCOMPLET"
     if failures:
         status = "FAIL"
     elif old_enough:
-        status = "À_REVOIR" if (expected - received or expected - logged or missing_site_hours) else "PRÊT_POUR_REVUE"
+        status = "À_REVOIR" if review_points else "PRÊT_POUR_REVUE"
     return {"as_of": context, "source": SOURCE, "configured_sites": ids, "registered_sites": db_sites,
             "integrity": {"status": "FAIL" if failures else "PASS" if raws else "NON_EXÉCUTÉ",
                           "failures": failures, "examples": examples, "verified_distinct_gzip": len(verified_hashes),
-                          "manifest_sha256": manifest.hexdigest(), "snapshots_before_contract_link": legacy},
+                          "manifest_sha256": manifest.hexdigest(), "snapshots_before_contract_link": legacy,
+                          "snapshots_using_original_site_selection": initial_scope_ids},
             "worker_privileges": rights, "raw_snapshots": len(raws), "observation_revisions": len(observations),
             "latest_readable_snapshot": latest, "job_counts": Counter(j["status"] for j in logs),
             "poll_intervals_seconds": {"count": len(intervals), "min": min(intervals, default=None),
                                        "max": max(intervals, default=None)},
-            "g1": {"status": status, "first_job_started_at": first_run,
+            "g1": {"status": status, "review_points": review_points, "polling": schedule,
+                   "first_job_started_at": first_run,
                    "last_job_started_at": logs[-1]["started_at"] if logs else None,
                    "elapsed_since_first_job_seconds": (now-first_run).total_seconds() if first_run else None,
                    "start_utc": end-WEEK, "end_exclusive_utc": end, "partial_current_hour_excluded": True,
@@ -255,6 +309,8 @@ def verify(db):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, help="Répertoire pour une copie JSON horodatée")
+    parser.add_argument("--require-review-ready", action="store_true",
+                        help="Renvoyer 3 tant que G1 est incomplet ou à revoir")
     args = parser.parse_args()
     try:
         with psycopg.connect(host="127.0.0.1", hostaddr="127.0.0.1", port=55432, dbname="fluxivance",
@@ -265,6 +321,8 @@ def main():
             db.read_only = True
             report = verify(db)
         code = int(report["integrity"]["status"] == "FAIL")
+        if args.require_review_ready and not code and report["g1"]["status"] != "PRÊT_POUR_REVUE":
+            code = 3
     except (ValueError, OSError, psycopg.Error) as exc:
         report = {"status": "BLOCKED", "error_class": type(exc).__name__,
                   "sqlstate": getattr(exc, "sqlstate", None)}

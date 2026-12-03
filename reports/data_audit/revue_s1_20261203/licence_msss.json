@@ -1,0 +1,19 @@
+{
+  "id": "d4541afe-9391-44bf-a78f-dae3c9cf1217",
+  "title": "Fichier horaire des données de la situation à l'urgence",
+  "license_id": "cc-by",
+  "license_title": "Attribution (CC-BY 4.0)",
+  "license_url": "https://www.donneesquebec.ca/licence/#cc-by",
+  "metadata_modified": "2026-12-03T15:00:06.337353",
+  "url": "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+  "bytes": 12006,
+  "http_status": 200,
+  "sha256": "9678f49b6e8226ea3b1c34e5907737794df72d8d0e51522a176f19198d41db7d",
+  "received_at": "2026-12-03T15:37:32.633900+00:00",
+  "resource_urls": [
+    "https://www.msss.gouv.qc.ca/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours.csv",
+    "https://www.msss.gouv.qc.ca/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours_nbpers.csv",
+    "https://www.donneesquebec.ca/recherche/dataset/d4541afe-9391-44bf-a78f-dae3c9cf1217/resource/968af2e2-8c0f-43d4-9f34-100bd8d295a7/download/listevariables_notesmetho_relevehoraireurgence_20230202.pdf"
+  ],
+  "local_path": "data/audit/revue_s1_20261203/msss_catalogue.json"
+}

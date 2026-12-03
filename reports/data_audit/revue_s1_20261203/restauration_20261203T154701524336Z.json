@@ -1,0 +1,99 @@
+{
+  "status": "PASS",
+  "started_at": "2026-12-03T15:47:01.524336+00:00",
+  "finished_at": "2026-12-03T15:47:03.996288+00:00",
+  "postgres_version": "16.16",
+  "migration": "0003_contrat_requis",
+  "backup_path": "data/local/restore_checks/20261203T154701524336Z",
+  "dump_bytes": 24505,
+  "dump_sha256": "243da74db97f320213ea15b3e24b9688f3a15995775af0c475c079d9f24ea630",
+  "restore_and_compare_seconds": 1.922,
+  "tables_compared": {
+    "alembic_version": {
+      "rows": 1,
+      "sha256": "940251a5afefadbff03253b13f6b8774206b8535f7ff601b5552184dcec8b588"
+    },
+    "ed_observation": {
+      "rows": 12,
+      "sha256": "3b1e722741431855c46a3eb828587c593418279ead2c985c52778c6457eb28ea"
+    },
+    "job_run": {
+      "rows": 10,
+      "sha256": "ffbf1448e8e9cee9e31090f688dd80d84a18bd374c7dcc19dab89afb022cb2cf"
+    },
+    "raw_snapshot": {
+      "rows": 10,
+      "sha256": "d7c1c633076f308c198650c3f011196d3bc1ebbc8ad683efed8d83827464da11"
+    },
+    "site": {
+      "rows": 3,
+      "sha256": "da4d667189cd8719a032cc4843cbe69e28e06e2212b996e88cb1aeef8d589113"
+    },
+    "source": {
+      "rows": 1,
+      "sha256": "c98d10ad8e593203c65af551dcbefc54bf04c4186b97e8a9a0f40b8a17e66290"
+    },
+    "source_contract": {
+      "rows": 1,
+      "sha256": "296f904f37e65cb2014edb1dcc8dd1479c8355ec9c11bf033b942263e5fbdd67"
+    },
+    "territory": {
+      "rows": 1,
+      "sha256": "e1b70eb4efa4b738a2ef6fb837b9c1f46b48825f43f93f69552f38e873af52b2"
+    }
+  },
+  "worker_privileges": "PASS",
+  "copied_blobs": [
+    {
+      "sha256": "1988d2d746ed899677008fc75023353eff7e2de6319d7329dac0370355ef8d84",
+      "uri": "data/archive/patient_quebec/19/1988d2d746ed899677008fc75023353eff7e2de6319d7329dac0370355ef8d84.json.gz",
+      "compressed_bytes": 10322
+    },
+    {
+      "sha256": "1ab3269e9af34bdfdaf17224ee92136076dd20fa4c291326949200183002acec",
+      "uri": "data/archive/patient_quebec/1a/1ab3269e9af34bdfdaf17224ee92136076dd20fa4c291326949200183002acec.json.gz",
+      "compressed_bytes": 10321
+    },
+    {
+      "sha256": "3a8034d17719594d4983414175cb2a852bdd5127c9d85cb24edfe294e7ee6d1a",
+      "uri": "data/archive/patient_quebec/3a/3a8034d17719594d4983414175cb2a852bdd5127c9d85cb24edfe294e7ee6d1a.json.gz",
+      "compressed_bytes": 10330
+    },
+    {
+      "sha256": "48a2ede9a589f560fd3c463b529c9d58db1e997c445249c59b041c7b9815d948",
+      "uri": "data/archive/patient_quebec/48/48a2ede9a589f560fd3c463b529c9d58db1e997c445249c59b041c7b9815d948.json.gz",
+      "compressed_bytes": 10322
+    },
+    {
+      "sha256": "6405f9fa3b5c3a254ca91d0ccd7b22fb4f18fef0bf36bdac6b4032e6df8575c2",
+      "uri": "data/archive/patient_quebec/64/6405f9fa3b5c3a254ca91d0ccd7b22fb4f18fef0bf36bdac6b4032e6df8575c2.json.gz",
+      "compressed_bytes": 10330
+    },
+    {
+      "sha256": "9c2f6e090b7a66a9f4b0d3592bb6a79769618e349adfcc03bf8d03dc06d58fe2",
+      "uri": "data/archive/patient_quebec/9c/9c2f6e090b7a66a9f4b0d3592bb6a79769618e349adfcc03bf8d03dc06d58fe2.json.gz",
+      "compressed_bytes": 10322
+    },
+    {
+      "sha256": "bb4973bd99e836ce68f308476698bb52d3be7c16600c71149aa79d69443bc0ca",
+      "uri": "data/archive/patient_quebec/bb/bb4973bd99e836ce68f308476698bb52d3be7c16600c71149aa79d69443bc0ca.json.gz",
+      "compressed_bytes": 10321
+    },
+    {
+      "sha256": "c7a089ad551a25cfedf43a8a8e09d6994811e84215661d14f17d60468c499481",
+      "uri": "data/archive/patient_quebec/c7/c7a089ad551a25cfedf43a8a8e09d6994811e84215661d14f17d60468c499481.json.gz",
+      "compressed_bytes": 10330
+    },
+    {
+      "sha256": "c818f8ae7ec60ae9596581d2886acb312bdc773fc1efb00c04a64f16c42dcfe1",
+      "uri": "data/archive/patient_quebec/c8/c818f8ae7ec60ae9596581d2886acb312bdc773fc1efb00c04a64f16c42dcfe1.json.gz",
+      "compressed_bytes": 13043
+    },
+    {
+      "sha256": "fa646e9c88e09176c7e09787181075917e3c21c6479fa21cb0f0706d386d9fee",
+      "uri": "data/archive/patient_quebec/fa/fa646e9c88e09176c7e09787181075917e3c21c6479fa21cb0f0706d386d9fee.json.gz",
+      "compressed_bytes": 13042
+    }
+  ],
+  "temporary_database_removed": true
+}

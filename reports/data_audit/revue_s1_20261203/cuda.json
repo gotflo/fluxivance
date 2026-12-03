@@ -1,0 +1,1 @@
+{"status": "PASS", "driver_api": 13030, "device_ordinal": 0, "inputs": [17, 25], "expected": 42, "copied_from_device": 42, "ptx": "7.8", "target": "sm_89", "bytes_allocated": 4, "finished_at": "2026-12-03T20:31:10.637915+00:00"}

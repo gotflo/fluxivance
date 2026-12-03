@@ -25,6 +25,12 @@ SOURCES = ["patient_quebec", "msss_stretchers", "msss_people", "boussole_archive
            "boussole_sites", "github_archive", "github_sites"]
 HOUR = timedelta(hours=1)
 UTC = timezone.utc
+COVERAGE_FIELDS = (
+    "source_id", "site_id", "metric", "start_utc", "end_utc", "expected_hours", "valid_hours", "coverage",
+    "duplicates", "missing", "known_at_quality", "time_basis", "absent_hours", "null_or_absent_metric_hours",
+    "conflicting_hours", "ambiguous_local_rows_excluded", "min_value", "max_value", "zero_hours",
+    "above_100_hours", "seasonal_valid_expected",
+)
 
 
 def value(raw, metric, unit_minutes=False):
@@ -77,7 +83,8 @@ def raw_time_and_metrics(source, row):
         mapping = MSSS.copy()
         if source == "msss_people":
             mapping.update(patients_waiting="Nombre_total_de_patients_en_attente_de_PEC",
-                           patients_present="Nombre_total_de_patients_presents_a_lurgence")
+                           patients_present="Nombre_total_de_patients_presents_a_lurgence",
+                           stay_stretcher_h="DMS_sur_civiere", stay_ambulatory_h="DMS_ambulatoire")
         return official_image(row), row, mapping
     if source == "github_archive":
         return datetime.fromisoformat(row["ts_local"]), row, GITHUB
@@ -202,11 +209,15 @@ def main():
     parser.add_argument("run", type=Path, help="Répertoire contenant audit.json et quarantine")
     parser.add_argument("--config", type=Path, default=Path("config/sources.yaml"))
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--source", choices=SOURCES, action="append",
+                        help="Profiler uniquement ces ressources du manifeste")
     args = parser.parse_args()
     config = json.loads(args.config.read_text(encoding="utf-8"))
     audit = {i["id"]: i for i in json.loads((args.run / "audit.json").read_bytes())}
     summaries, coverage, archives = {}, [], {}
-    for source in SOURCES:
+    for source in dict.fromkeys(args.source or SOURCES):
+        if source not in audit or not audit[source].get("path"):
+            parser.error(f"{source} : aucun fichier vérifiable dans ce manifeste")
         item = audit[source]
         filename = Path(item["path"].replace("\\", "/")).name
         path = args.run / "quarantine" / filename
@@ -231,13 +242,14 @@ def main():
         coverage.extend(result)
         if source.endswith("_archive"):
             archives[source] = data
-    audit_result = {"sources": summaries, "boussole_github_overlap": compare(
-        archives["boussole_archive"], archives["github_archive"])}
+    audit_result = {"sources": summaries}
+    if "boussole_archive" in archives and "github_archive" in archives:
+        audit_result["boussole_github_overlap"] = compare(archives["boussole_archive"], archives["github_archive"])
     args.out.mkdir(exist_ok=True, parents=True)
     (args.out / "quality_hospital.json").write_text(
         json.dumps(audit_result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with (args.out / "coverage.csv").open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=coverage[0])
+        writer = csv.DictWriter(handle, fieldnames=COVERAGE_FIELDS)
         writer.writeheader()
         writer.writerows(coverage)
     print(f"{len(coverage)} séries contrôlées pour {len(summaries)} ressources.")

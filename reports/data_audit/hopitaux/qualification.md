@@ -1,6 +1,6 @@
 # Qualification des ressources hospitalières de Saguenay
 
-Le 3 décembre 2026, le relevé JSON de Temps aux Urgences justifie le démarrage de l’archivage pour les trois permis. Les trois cibles sont numériques et les droits d’accès et de réutilisation sont documentés. Le flux MSSS des personnes présentes reste écarté après deux téléchargements. Les archives tierces fournissent un historique important pour les analyses rétrospectives. La disponibilité des valeurs à l’heure où une prévision aurait été émise demeure inconnue.
+Cette annexe conserve les résultats du premier diagnostic du 3 décembre 2026. Le relevé JSON de Temps aux Urgences a permis de démarrer l’archivage des trois permis. Les deux premières captures du CSV ministériel des personnes présentes étaient inutilisables par site. Deux captures ultérieures ont permis de qualifier son usage complémentaire. Les archives tierces fournissent un historique rétrospectif dont la disponibilité passée au cutoff demeure inconnue. [Décision et preuves actualisées](../revue_s1_20261203/revue.md)
 
 ## Relevé du miroir et contrôle par installation
 

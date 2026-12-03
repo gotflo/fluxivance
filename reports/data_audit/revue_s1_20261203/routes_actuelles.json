@@ -1,0 +1,240 @@
+{
+  "mtmd": {
+    "rows": 225,
+    "number_matched": 225,
+    "columns": [
+      "couleurLigne",
+      "debut",
+      "descriptionAnglais",
+      "descriptionFrancais",
+      "detoursEtItinerairesFacultatifs",
+      "direction",
+      "entrave",
+      "entraveType",
+      "entravesLieesAuxChargesEtDimensions",
+      "fin",
+      "identifiant",
+      "identifiantChantier",
+      "identificationDesTravaux",
+      "localisation",
+      "miseAJour",
+      "routeAutoroute",
+      "source",
+      "texteUrlFrancais",
+      "urlFrancais"
+    ],
+    "blank_by_column": {
+      "couleurLigne": 0,
+      "debut": 0,
+      "descriptionAnglais": 0,
+      "descriptionFrancais": 0,
+      "detoursEtItinerairesFacultatifs": 167,
+      "direction": 0,
+      "entrave": 0,
+      "entraveType": 0,
+      "entravesLieesAuxChargesEtDimensions": 174,
+      "fin": 0,
+      "identifiant": 0,
+      "identifiantChantier": 0,
+      "identificationDesTravaux": 0,
+      "localisation": 0,
+      "miseAJour": 0,
+      "routeAutoroute": 50,
+      "source": 0,
+      "texteUrlFrancais": 220,
+      "urlFrancais": 220
+    },
+    "duplicate_ids": 0,
+    "geometry_types": {
+      "LineString": 225
+    },
+    "invalid_line_geometry": 0,
+    "dates": {
+      "debut": {
+        "min": "2023-12-19T16:00:00",
+        "max": "2026-12-09T20:30:00",
+        "without_offset": 225
+      },
+      "fin": {
+        "min": "2026-12-03T04:00:00",
+        "max": "2029-12-31T23:58:00",
+        "without_offset": 225
+      },
+      "miseAJour": {
+        "min": "2025-10-17T14:07:00",
+        "max": "2026-12-03T10:23:00",
+        "without_offset": 225
+      }
+    },
+    "ends_before_start": 0,
+    "local_records": [
+      {
+        "identifiant": "163248",
+        "debut": "2026/12/07 05:00:00",
+        "fin": "2026/12/08 23:59:00",
+        "localisation": "À Saguenay (La Baie), à la hauteur du chemin des Pics"
+      },
+      {
+        "identifiant": "171165",
+        "debut": "2026/10/21 07:00:00",
+        "fin": "2026/12/11 18:00:00",
+        "localisation": "À Saguenay (Chicoutimi), à l'OUEST du chemin Nil-Jean"
+      }
+    ],
+    "municipal_area_counts": {},
+    "municipal_codes": {}
+  },
+  "saguenay_road": {
+    "rows": 16,
+    "number_matched": null,
+    "columns": [
+      "arrondissement",
+      "date_debut",
+      "date_fin",
+      "description",
+      "etat",
+      "id",
+      "localisation",
+      "municipalite",
+      "type"
+    ],
+    "blank_by_column": {
+      "arrondissement": 0,
+      "date_debut": 0,
+      "date_fin": 3,
+      "description": 1,
+      "etat": 0,
+      "id": 0,
+      "localisation": 0,
+      "municipalite": 0,
+      "type": 0
+    },
+    "duplicate_ids": 0,
+    "geometry_types": {
+      "LineString": 10,
+      "MultiLineString": 6
+    },
+    "invalid_line_geometry": 0,
+    "dates": {
+      "date_debut": {
+        "min": "2026-06-11T15:53:38.052000",
+        "max": "2026-12-06T12:00:00",
+        "without_offset": 16
+      },
+      "date_fin": {
+        "min": "2026-12-03T20:00:00",
+        "max": "2027-05-31T18:00:00",
+        "without_offset": 13
+      }
+    },
+    "ends_before_start": 0,
+    "local_records": [
+      {
+        "id": 35141,
+        "date_debut": "2026-08-05T09:30:00",
+        "date_fin": "",
+        "arrondissement": "Jonquière"
+      },
+      {
+        "id": 35142,
+        "date_debut": "2026-08-05T09:46:02.666",
+        "date_fin": "",
+        "arrondissement": "Jonquière"
+      },
+      {
+        "id": 35543,
+        "date_debut": "2026-10-05T07:00:00",
+        "date_fin": "2026-12-31T17:00:00",
+        "arrondissement": "Chicoutimi"
+      },
+      {
+        "id": 36004,
+        "date_debut": "2026-07-29T15:21:59.633",
+        "date_fin": "2027-05-31T18:00:00",
+        "arrondissement": "Shipshaw"
+      },
+      {
+        "id": 36318,
+        "date_debut": "2026-12-02T15:30:00",
+        "date_fin": "2026-12-04T09:00:00",
+        "arrondissement": "Chicoutimi"
+      },
+      {
+        "id": 37003,
+        "date_debut": "2026-12-02T18:00:00",
+        "date_fin": "2026-12-03T20:00:00",
+        "arrondissement": "Chicoutimi"
+      },
+      {
+        "id": 2775860,
+        "date_debut": "2026-06-11T15:53:38.052",
+        "date_fin": "",
+        "arrondissement": "Lac-Kénogami"
+      },
+      {
+        "id": 2779693,
+        "date_debut": "2026-12-02T18:00:00",
+        "date_fin": "2026-12-03T20:00:00",
+        "arrondissement": "Chicoutimi"
+      },
+      {
+        "id": 2780000,
+        "date_debut": "2026-11-18T07:00:00",
+        "date_fin": "2026-12-11T12:00:00",
+        "arrondissement": "Chicoutimi"
+      },
+      {
+        "id": 2780575,
+        "date_debut": "2026-12-06T12:00:00",
+        "date_fin": "2026-12-06T15:00:00",
+        "arrondissement": "La Baie"
+      },
+      {
+        "id": 2780694,
+        "date_debut": "2026-12-06T12:00:00",
+        "date_fin": "2026-12-06T15:00:00",
+        "arrondissement": "La Baie"
+      },
+      {
+        "id": 2780708,
+        "date_debut": "2026-12-06T12:00:00",
+        "date_fin": "2026-12-06T15:00:00",
+        "arrondissement": "La Baie"
+      },
+      {
+        "id": 2780720,
+        "date_debut": "2026-12-06T12:00:00",
+        "date_fin": "2026-12-06T15:00:00",
+        "arrondissement": "La Baie"
+      },
+      {
+        "id": 2780792,
+        "date_debut": "2026-12-06T12:00:00",
+        "date_fin": "2026-12-06T15:00:00",
+        "arrondissement": "La Baie"
+      },
+      {
+        "id": 2780795,
+        "date_debut": "2026-12-06T12:00:00",
+        "date_fin": "2026-12-06T15:00:00",
+        "arrondissement": "La Baie"
+      },
+      {
+        "id": 5746032,
+        "date_debut": "2026-11-26T21:00:00",
+        "date_fin": "2027-04-30T00:00:00",
+        "arrondissement": "Chicoutimi"
+      }
+    ],
+    "municipal_area_counts": {
+      "Jonquière": 2,
+      "Chicoutimi": 6,
+      "Shipshaw": 1,
+      "Lac-Kénogami": 1,
+      "La Baie": 6
+    },
+    "municipal_codes": {
+      "94068": 16
+    }
+  }
+}

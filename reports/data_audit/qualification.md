@@ -1,6 +1,6 @@
 # Fluxivance — Audit des ressources de Saguenay
 
-**Décision du 3 décembre 2026.** Le flux hospitalier public de Temps aux Urgences est qualifié pour l’archivage des trois installations de Saguenay. Le collecteur local a démarré à **08:52 UTC**, soit **03 h 52 à Saguenay**. Le registre contient treize décisions individuelles. Six ressources ont un usage qualifié, cinq ont des droits vérifiés avec des limites opérationnelles et deux sont écartées. Un seul flux est activé. **G1 reste ouvert** pendant l’acquisition des sept jours de couverture exigés par la V6.0. [Registre des sources](../../config/sources.yaml) · [Critères de recette V6.0](../../docs/ACCEPTANCE_CRITERIA.md)
+**Décision du 3 décembre 2026 à 15 h 33 à Saguenay.** Sept des treize ressources ont un usage qualifié, cinq ont des droits vérifiés assortis de limites opérationnelles et une est écartée. Temps aux Urgences alimente l’archive des trois hôpitaux depuis **03 h 52**. Le fichier officiel des personnes présentes est qualifié comme complément sur les portraits où les permis et les mesures sont présents. Au pointage, 29 réceptions et 27 observations ont été vérifiées. **G1 reste ouvert** pendant l’acquisition des sept jours de journaux et l’examen des interruptions. [Revue et preuves à jour](revue_s1_20261203/revue.md) · [Registre des sources](../../config/sources.yaml) · [Critères de recette V6.0](../../docs/ACCEPTANCE_CRITERIA.md)
 
 ## Vérification des trois hôpitaux
 
@@ -21,8 +21,8 @@ Le miroir date le lot via `msssUpdatedAt`. Dans les CSV du ministère, l’heure
 | Ressource | Ce qui a été reçu et vérifié | Usage retenu |
 | --- | --- | --- |
 | patient_quebec | JSON v1.0, trois permis et trois cibles présents. Droits MSSS CC BY 4.0, attribution additionnelle à patient.quebec. | **Qualifiée, active.** Archive interne des lots, disponibilité à la première réception locale. |
-| msss_stretchers | Deux CSV de portraits distincts, à 05:00 et 07:00 UTC. Les trois permis figurent dans les deux. | Qualifiée pour les civières et le taux calculé. Complément officiel. Le nom « 7jours » ne correspond pas à la profondeur réellement reçue. |
-| msss_people | Deux CSV, chacun réduit à une ligne provinciale sans permis ni mesures utilisables. | **Écartée pour les trois sites** sur ces deux contrôles. |
+| msss_stretchers | Quatre CSV contenant les trois permis aux portraits de 05:00, 07:00, 14:00 et 19:00 UTC. | Qualifiée pour les civières, les séjours prolongés et le taux calculé. Chaque fichier reçu porte un seul portrait. |
+| msss_people | Une ligne provinciale sans permis aux deux premiers contrôles. Aux deux suivants, 137 lignes et neuf indicateurs concordants par pilote. | **Qualifiée comme complément sur les lots renseignés**. Contrôler séparément la présence des trois permis, les dates et les mesures. [Rapprochements officiels](revue_s1_20261203/revue.md) |
 | boussole_archive | 243 806 lignes CSV, du 10 août au 4 novembre UTC. | Qualifiée pour l’analyse rétrospective, disponibilité historique inconnue. |
 | boussole_sites | 120 permis distincts. Identité et région des trois installations concordantes. | Référentiel qualifié, sans période de validité publiée. |
 | github_archive | 255 782 lignes CSV, du 2 septembre au 2 décembre UTC, empreinte identique au blob Git épinglé. | Historique qualifié. Dédoublonner le recouvrement avec Boussole avant toute analyse. |
@@ -31,8 +31,8 @@ Le miroir date le lot via `msssUpdatedAt`. Dans les CSV du ministère, l’heure
 | eccc_climate_sample | 720 heures de novembre dans chacune des deux stations de Bagotville. Les précipitations sont absentes à YBG. | Droits vérifiés. Historique contextualisé par station et par variable. |
 | hydro_meteo | Échantillon de 50 heures par station, fin au 2 juillet 2026. Certaines mesures sont reconstruites. | **Écartée du produit.** Licence CC BY-NC 4.0 incompatible avec le périmètre de réutilisation retenu. |
 | saaq | Douze CSV annuels 2011–2022 lus en entier. 81 280 rapports en région 02, sur 1 717 407 au Québec. | Droits CC BY 4.0 vérifiés. Agrégats régionaux historiques. Le schéma ne permet pas d’attribution aux hôpitaux ou aux arrondissements. |
-| mtmd | GeoJSON de 232 entités. Deux mentions explicites de Saguenay dans le champ localisation. | Droits vérifiés. Géographie d’agrégation, fuseau et suivi des versions à vérifier. |
-| saguenay_road | GeoJSON de 13 entraves, dont 3 à Chicoutimi, 2 à Jonquière et 6 planifiées à La Baie. | Droits vérifiés. Usage descriptif. Fuseau des dates, fins ouvertes et retraits à traiter avant activation. |
+| mtmd | GeoJSON de 232 entités au premier contrôle et de 225 à la revue. Deux mentions explicites de Saguenay dans le dernier lot. | Droits vérifiés. Géographie d’agrégation, fuseau et suivi des versions à vérifier. |
+| saguenay_road | Le GeoJSON est passé de 13 à 16 entraves. Le second lot comprend 6 mentions de Chicoutimi, 2 de Jonquière et 6 de La Baie. | Droits vérifiés. Usage descriptif. Fuseau des dates, fins ouvertes et retraits à traiter avant activation. |
 
 Les sept ressources hospitalières sont rattachées à l’origine MSSS. La licence MIT du dépôt GitHub concerne son code. Pour chaque source, le registre précise les droits applicables à l’entraînement, au déploiement et à la redistribution, ainsi que les attributions à conserver. La redistribution autonome des enrichissements géographiques du miroir garde une portée incertaine. Aucun brut n’a été publié. [Preuves hospitalières](hopitaux/qualification.md) · [Licences et couverture météo](meteo/qualification.md) · [Licences et couverture routière](routes/qualification.md)
 
@@ -45,7 +45,7 @@ Les trois catalogues routiers ont été consultés via l’API de lecture CKAN d
 | Boussole | 2 050 | 2 023 | 2 030 | 2 029 |
 | GitHub | 2 179 | 2 120 | 2 129 | 2 130 |
 
-Chaque cellule indique le nombre d’heures renseignées pour chacune des trois cibles. Les deux archives partagent 1 490 clés UTC par site. Les paires renseignées concordent aux trois sites. Le 1er novembre, l’heure locale répétée sans décalage UTC est restée dans le brut et a été exclue du rapprochement. Les calculs conservent les zéros, les trous et les occupations au-delà de 100 %. La couverture par saison, les bornes, les conflits, les doublons et les valeurs manquantes figurent dans les **93 séries** du tableau hospitalier. Les observations d’archives n’établissent ni quatre saisons complètes ni une disponibilité passée au cutoff. [Couverture hospitalière](coverage.csv) · [Qualité et chevauchements](hopitaux/quality_hospital.json) · [Couverture des stations météo](meteo/coverage.csv) · [Couverture territoriale routière](routes/coverage.csv)
+Chaque cellule indique le nombre d’heures renseignées pour chacune des trois cibles. Les deux archives partagent 1 490 clés UTC par site. Les paires renseignées concordent aux trois sites. Le 1er novembre, l’heure locale répétée sans décalage UTC a été conservée dans le brut et exclue du rapprochement. Les calculs conservent les zéros, les trous et les occupations au-delà de 100 %. Le tableau consolidé compte **111 séries source, permis et mesure**, dont 48 ministérielles. Le premier diagnostic en comptait 93. Les périodes historiques et l’heure de première réception passée restent insuffisantes pour conclure sur quatre saisons ou sur des prévisions rétrospectives. [Couverture consolidée](coverage.csv) · [Couverture du premier diagnostic](hopitaux/coverage.csv) · [Qualité et chevauchements](hopitaux/quality_hospital.json) · [Couverture des stations météo](meteo/coverage.csv) · [Couverture territoriale routière](routes/coverage.csv)
 
 ## Collecteur et archive
 
@@ -64,8 +64,8 @@ La tâche Windows locale reprend la collecte à l’ouverture de session de l’
 | Diagnostic livré dans le kit | **FAIL initial**, conflit de paquet Python. **PASS après correction**, sept tests et diagnostic réseau terminé. |
 | Environnement du collecteur | **PASS** pour Python 3.12.16, PostgreSQL 16.16, sessions en UTC et bibliothèques verrouillées. **BLOCKED** pour Docker Compose sur ce poste. |
 | Contrat et intégrité, cas applicables de T01 à T04 | **PASS sur fixtures et base isolée** pour les délais, HTTP 429, 403, 500 et 503, changement de schéma, permis manquant, null, zéro, taux >100 %, vérification gzip, verrou, reprise bornée, annulation et corrections. |
-| Tests du produit | **PASS** pour 27 tests sous unittest et pytest. Les 15 sous-tests comptés par pytest sont inclus dans les scénarios. |
-| Calendrier, sauvegarde restaurée et exploitation prolongée | **NON EXÉCUTÉ** pour les règles complètes des fériés, la restauration après sinistre et les objectifs RPO/RTO. Le changement d’heure des archives a fait l’objet d’un test isolé. |
+| Tests du produit | **PASS**, 34 tests sous unittest et pytest après corrections. Pytest compte 18 sous-tests dans ces scénarios. [Résultats](revue_s1_20261203/pytest.txt) |
+| Calendrier, sauvegarde restaurée et exploitation prolongée | **PASS** pour la restauration locale isolée et le test de changement d’heure des archives. **NON EXÉCUTÉ** pour le calendrier complet, la perte du poste et la recette opérationnelle RPO/RTO. [Restauration](revue_s1_20261203/restauration_20261203T203019018937Z.json) |
 | Disponibilité contextuelle F08 et météo prévue | Connecteurs désactivés. Les sept jours d’exploitation manquent. Un bulletin météo exploratoire portait une heure de groupe future par rapport à sa réception. |
 | Validation prospective et modèles | **NON EXÉCUTÉ.** Aucune prévision, aucun entraînement, aucun gain estimé. |
 | G1 | **EN COURS.** La première revue d’une fenêtre de sept jours pourra avoir lieu le **10 décembre à 03 h 52** à Saguenay. L’interruption observée entre dans le bilan de couverture et peut prolonger la qualification. |

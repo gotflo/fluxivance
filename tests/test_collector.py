@@ -216,7 +216,7 @@ class SyntheticPostgresTests(unittest.TestCase):
             command.upgrade(Config(str(ROOT / "alembic.ini")), "head")
         self.db.execute("INSERT INTO territory VALUES ('synthetic', 'America/Toronto')")
         self.db.execute("INSERT INTO source VALUES (%s,%s,'synthetic')", (worker.SOURCE, URL))
-        self.registry = {"territory": "synthetic", "site_ids": list(SITES),
+        self.registry = {"territory": "synthetic", "timezone": "America/Toronto", "site_ids": list(SITES),
                          "sources": [{"id": worker.SOURCE, "url": URL, "qualified_url": URL, "enabled": True,
                                       "qualification_status": "qualified"}]}
         scratch = tempfile.TemporaryDirectory()
@@ -270,6 +270,40 @@ class SyntheticPostgresTests(unittest.TestCase):
         self.registry["sources"][0].update(enabled=True, url="https://other.synthetic.invalid/")
         self.assertEqual(self.poll(None, 0), "unqualified_url")
         self.assertEqual(self.db.execute("SELECT count(*) FROM job_run").fetchone()[0], 0)
+
+    def test_new_snapshot_must_reference_its_qualification(self):
+        self.assertEqual(self.poll(httpx.Response(200, json=self.payload)), "ok")
+        with self.assertRaises(psycopg.errors.CheckViolation) as failure:
+            self.db.execute("""
+                INSERT INTO raw_snapshot (source_id, fetched_at, http_status, sha256, uri, schema_version,
+                                          provider_fetched_at, provider_stale, stale_at_fetch)
+                SELECT source_id, fetched_at + interval '1 second', http_status, sha256, uri,
+                       schema_version, provider_fetched_at, provider_stale, stale_at_fetch
+                FROM raw_snapshot
+            """)
+        self.assertEqual(failure.exception.diag.constraint_name, "raw_snapshot_contract_required")
+        self.assertEqual(self.db.execute("SELECT count(*) FROM raw_snapshot").fetchone()[0], 1)
+
+    def test_site_selection_is_frozen_per_capture(self):
+        fourth = "synthetic-4"
+        self.payload["hospitals"].append(dict(self.payload["hospitals"][0], id=fourth))
+        self.payload["count"] += 1
+        self.assertEqual(self.poll(httpx.Response(200, json=self.payload)), "ok")
+        self.registry["site_ids"].append(fourth)
+        self.due()
+        self.assertEqual(self.poll(httpx.Response(200, json=self.payload)), "ok")
+        captures = self.db.execute("""
+            SELECT c.registry_entry, c.sha256, r.fetched_at FROM raw_snapshot r
+            JOIN source_contract c ON c.sha256=r.contract_sha256 ORDER BY r.id
+        """).fetchall()
+        self.assertEqual(len(captures), 2)
+        for (entry, sha, fetched), expected in zip(captures, [SITES, SITES + [fourth]], strict=True):
+            scope = hospital.collection_scope(entry["collection_scope"])
+            self.assertEqual(hospital.contract_hash(entry), sha)
+            self.assertEqual(scope["site_ids"], expected)
+            sites = hospital.parse_batch(encode(self.payload), scope["site_ids"], fetched)[1]
+            self.assertEqual([site.id for site in sites], expected)
+        self.assertEqual(self.db.execute("SELECT rows FROM job_run ORDER BY id").fetchall(), [(3,), (1,)])
 
     def test_429_retry_after_is_honoured_and_retry_budget_bounded(self):
         minimum_retry = datetime.now(timezone.utc) + timedelta(minutes=30)

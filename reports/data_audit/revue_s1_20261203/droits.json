@@ -1,0 +1,93 @@
+[
+  {
+    "id": "patient_conditions",
+    "url": "https://patient.quebec/donnees",
+    "requested_at": "2026-12-03T15:50:13.300372+00:00",
+    "http": 200,
+    "final_url": "https://patient.quebec/donnees",
+    "mime": "text/html; charset=utf-8",
+    "server_date": "Thu, 03 Dec 2026 15:50:13 GMT",
+    "fetched_at": "2026-12-03T15:50:13.724838+00:00",
+    "size": 117506,
+    "sha256": "2fb146ac281fbfe47893d47f9d04f80f2d51105d7d46ecd1e67ded62fe5cdc62",
+    "path": "data/audit/revue_s1_20261203/provenance/patient_conditions_2fb146ac281f.html"
+  },
+  {
+    "id": "boussole_conditions",
+    "url": "https://sante.handled.tools/donnees",
+    "requested_at": "2026-12-03T15:50:13.301369+00:00",
+    "http": 200,
+    "final_url": "https://sante.handled.tools/donnees",
+    "mime": "text/html; charset=utf-8",
+    "server_date": "Thu, 03 Dec 2026 15:50:14 GMT",
+    "fetched_at": "2026-12-03T15:50:13.793575+00:00",
+    "size": 44106,
+    "sha256": "4502cda8ec0c50ac403b496d1e7c5fa0d713018a6394582c6ad680ce1f5ba368",
+    "path": "data/audit/revue_s1_20261203/provenance/boussole_conditions_4502cda8ec0c.html"
+  },
+  {
+    "id": "github_readme",
+    "url": "https://raw.githubusercontent.com/Arephan/quebec-er-wait-times/0761254ea7c4ca0957cb90d066ed8e92e0547009/README.md",
+    "requested_at": "2026-12-03T15:50:13.730825+00:00",
+    "http": 200,
+    "final_url": "https://raw.githubusercontent.com/Arephan/quebec-er-wait-times/0761254ea7c4ca0957cb90d066ed8e92e0547009/README.md",
+    "mime": "text/plain; charset=utf-8",
+    "server_date": "Thu, 03 Dec 2026 15:50:14 GMT",
+    "fetched_at": "2026-12-03T15:50:14.005894+00:00",
+    "size": 23302,
+    "sha256": "797a7f235d985478d86113936afc6c0c260f4056b3f4be87ba6fbc89c74ed2f0",
+    "path": "data/audit/revue_s1_20261203/provenance/github_readme_797a7f235d98.html"
+  },
+  {
+    "id": "eccc_conditions",
+    "url": "https://eccc-msc.github.io/open-data/licence/readme_fr/",
+    "requested_at": "2026-12-03T15:50:13.795573+00:00",
+    "http": 200,
+    "final_url": "https://eccc-msc.github.io/open-data/licence/readme_fr/",
+    "mime": "text/html; charset=utf-8",
+    "server_date": "Thu, 03 Dec 2026 15:50:14 GMT",
+    "fetched_at": "2026-12-03T15:50:14.003879+00:00",
+    "size": 18960,
+    "sha256": "d3ac9b907a96aab93441744eca347ef33888185ed0fc49c8c135137c859a4024",
+    "path": "data/audit/revue_s1_20261203/provenance/eccc_conditions_d3ac9b907a96.html"
+  },
+  {
+    "id": "hydro_fiche",
+    "url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-donnees-meteo",
+    "requested_at": "2026-12-03T15:50:14.013878+00:00",
+    "http": 200,
+    "final_url": "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-donnees-meteo",
+    "mime": "application/json; charset=utf-8",
+    "server_date": "Thu, 03 Dec 2026 15:50:14 GMT",
+    "fetched_at": "2026-12-03T15:50:14.395473+00:00",
+    "size": 222452,
+    "sha256": "fde0278f27bdb50ad82eda3738400731e9a259a9453e346c5086309ea8524bea",
+    "path": "data/audit/revue_s1_20261203/provenance/hydro_fiche_fde0278f27bd.json"
+  },
+  {
+    "id": "mtmd_catalogue",
+    "url": "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=travaux-routiers",
+    "requested_at": "2026-12-03T15:50:14.021883+00:00",
+    "http": 200,
+    "final_url": "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=travaux-routiers",
+    "mime": "application/json;charset=utf-8",
+    "server_date": "Thu, 03 Dec 2026 15:50:14 GMT",
+    "fetched_at": "2026-12-03T15:50:14.438635+00:00",
+    "size": 14298,
+    "sha256": "b90d847fc976e262ccb25a509778f6c04f571fb60597d8f8d0fe589a892c7d8d",
+    "path": "data/audit/revue_s1_20261203/provenance/mtmd_catalogue_b90d847fc976.json"
+  },
+  {
+    "id": "saguenay_catalogue",
+    "url": "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=sag_entrave_a_la_circulation",
+    "requested_at": "2026-12-03T15:50:14.402998+00:00",
+    "http": 200,
+    "final_url": "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=sag_entrave_a_la_circulation",
+    "mime": "application/json;charset=utf-8",
+    "server_date": "Thu, 03 Dec 2026 15:50:14 GMT",
+    "fetched_at": "2026-12-03T15:50:14.669858+00:00",
+    "size": 9717,
+    "sha256": "e8f9753f75660b999d16591ac9d4e276b426e21148d27b323c8c0a8d14451338",
+    "path": "data/audit/revue_s1_20261203/provenance/saguenay_catalogue_e8f9753f7566.json"
+  }
+]

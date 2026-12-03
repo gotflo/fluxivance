@@ -62,7 +62,7 @@
       "documentation": "https://www.donneesquebec.ca/recherche/dataset/fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
       "licence_hint": "CC BY 4.0 (données MSSS)",
       "priority": "P0",
-      "prior_evidence": "catalogue vérifié ; fichier non récupéré",
+      "prior_evidence": "Le kit initial référençait le catalogue. Les quatre téléchargements du 3 décembre sont détaillés dans quality_evidence.",
       "enabled": false,
       "qualification_status": "qualified",
       "expected_keys": [
@@ -76,27 +76,34 @@
         "Heure_de_l_extraction_image",
         "Mise_a_jour"
       ],
-      "qualified_scope": "Instantané officiel pour les civières et le taux calculé. Pas de cibles attente ou présents.",
+      "qualified_scope": "Quatre portraits contiennent les trois permis. Source complémentaire pour les civières, les séjours prolongés et le taux calculé.",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "rights_evidence": [
         "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence"
       ],
       "attribution": "Ministère de la Santé, de la Prévention et des Aînés du Québec, Fichier horaire des données de la situation à l’urgence, Données Québec. Taux calculé par Fluxivance.",
-      "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
-      "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
-      "sample_sha256": "7138342b3cd25cb772a0708c400447f5f74688952fd2859c83ef7367e3b98eb8",
-      "rows_downloaded": 118,
+      "audit_evidence": "reports/data_audit/revue_s1_20261203/revue.md",
+      "quality_evidence": "reports/data_audit/revue_s1_20261203/msss/qualite_cumulee.json",
+      "sample_sha256": "1d1838579ab2e0dc94513a80963bac63ca1c083ec09218ce3c1add3ffb5103bc",
+      "rows_downloaded": 120,
       "audited_interval_utc": [
         "2026-12-03T05:00:00Z",
-        "2026-12-03T05:00:00Z"
+        "2026-12-03T19:00:00Z"
       ],
-      "checked_at": "2026-12-03T08:48:24.511657Z",
+      "checked_at": "2026-12-03T20:30:38.126318+00:00",
       "rights_scope": {
         "training": "Analyse et adaptation des données couvertes permises, y compris à des fins commerciales.",
         "deployment": "Utilisation dans un service, y compris commercial, sous les conditions de la licence.",
         "redistribution": "Partage du jeu ou de ses adaptations permis, y compris à des fins commerciales.",
         "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées."
-      }
+      },
+      "pilot_portraits_utc": [
+        "2026-12-03T05:00:00Z",
+        "2026-12-03T07:00:00Z",
+        "2026-12-03T14:00:00Z",
+        "2026-12-03T19:00:00Z"
+      ],
+      "fetched_at": "2026-12-03T20:30:38.386529+00:00"
     },
     {
       "id": "msss_people",
@@ -105,9 +112,9 @@
       "documentation": "https://www.donneesquebec.ca/recherche/dataset/fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
       "licence_hint": "CC BY 4.0 (données MSSS)",
       "priority": "P0",
-      "prior_evidence": "catalogue vérifié ; fichier non récupéré",
+      "prior_evidence": "Le kit initial référençait le catalogue. Les quatre téléchargements du 3 décembre sont détaillés dans quality_evidence.",
       "enabled": false,
-      "qualification_status": "rejected",
+      "qualification_status": "qualified",
       "expected_keys": [
         "RSS",
         "Region",
@@ -127,27 +134,33 @@
         "Heure_de_l'extraction_(image)",
         "Mise_a_jour"
       ],
-      "qualified_scope": "Écarté du pilote sur cet échantillon : une ligne provinciale sans permis ni mesure. Réévaluable sur un futur lot.",
+      "qualified_scope": "Portrait officiel des personnes présentes, des attentes et des civières sur les trois permis. Deux portraits exploitables sur quatre téléchargements. Contrôler chaque lot avant usage complémentaire.",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "rights_evidence": [
         "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence"
       ],
       "attribution": "Ministère de la Santé, de la Prévention et des Aînés du Québec, Fichier horaire des données de la situation à l’urgence, Données Québec.",
-      "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
-      "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
-      "sample_sha256": "fd62c979c3cab820bcfe5761a602238ef5757d8281d3f0ec8436556558308fa2",
-      "rows_downloaded": 1,
+      "audit_evidence": "reports/data_audit/revue_s1_20261203/revue.md",
+      "quality_evidence": "reports/data_audit/revue_s1_20261203/msss/qualite_cumulee.json",
+      "sample_sha256": "8a6c86542710cb233c666f78ad423455874a51528a15ad4cb5e247e0aa94add3",
+      "rows_downloaded": 137,
       "audited_interval_utc": [
         "2026-12-03T05:00:00Z",
-        "2026-12-03T05:00:00Z"
+        "2026-12-03T19:00:00Z"
       ],
-      "checked_at": "2026-12-03T08:48:24.898890Z",
+      "checked_at": "2026-12-03T20:30:38.392596+00:00",
       "rights_scope": {
         "training": "Analyse et adaptation des données couvertes permises, y compris à des fins commerciales.",
         "deployment": "Utilisation dans un service, y compris commercial, sous les conditions de la licence.",
         "redistribution": "Partage du jeu ou de ses adaptations permis, y compris à des fins commerciales.",
         "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées."
-      }
+      },
+      "known_at_policy": "Heure du portrait et heure de diffusion distinctes. Pour une utilisation prospective, dater la première réception locale. Les durées moyennes publiées portent sur la veille.",
+      "pilot_portraits_utc": [
+        "2026-12-03T14:00:00Z",
+        "2026-12-03T19:00:00Z"
+      ],
+      "fetched_at": "2026-12-03T20:30:38.654888+00:00"
     },
     {
       "id": "boussole_archive",
@@ -535,5 +548,6 @@
         "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées."
       }
     }
-  ]
+  ],
+  "qualification_review": "reports/data_audit/revue_s1_20261203/revue.md"
 }
