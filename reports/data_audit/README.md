@@ -1,0 +1,2 @@
+# Rapports d'audit
+Aucune observation hospitalière réelle n'est incluse. Les exécutions écrivent des sous-dossiers horodatés, exclus de Git. Le diagnostic vérifie la structure seulement. Ajouter qualification.md et coverage.csv après inspection des licences, des schémas, des périodes, des trois sites, de la sémantique et des tests de collecte. Ne pas publier les fichiers bruts sans droits vérifiés.

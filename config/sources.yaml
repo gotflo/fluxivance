@@ -1,0 +1,176 @@
+{
+  "version": "6.0",
+  "territory": "saguenay",
+  "timezone": "America/Toronto",
+  "site_ids": [
+    "51218394",
+    "51224541",
+    "51221364"
+  ],
+  "sources": [
+    {
+      "id": "patient_quebec",
+      "url": "https://patient.quebec/api/public/v1/urgences",
+      "format": "json",
+      "documentation": "https://patient.quebec/donnees",
+      "licence_hint": "CC BY 4.0 source MSSS ; attribution patient.quebec",
+      "priority": "P0",
+      "prior_evidence": "JSON consulté le 2026-12-03",
+      "enabled": false,
+      "qualification_status": "pending",
+      "expected_keys": [
+        "schemaVersion",
+        "msssUpdatedAt",
+        "hospitals"
+      ]
+    },
+    {
+      "id": "msss_stretchers",
+      "url": "https://www.msss.gouv.qc.ca/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours.csv",
+      "format": "csv",
+      "documentation": "https://www.donneesquebec.ca/recherche/dataset/fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+      "licence_hint": "CC BY 4.0 à vérifier",
+      "priority": "P0",
+      "prior_evidence": "catalogue vérifié ; fichier non récupéré",
+      "enabled": false,
+      "qualification_status": "pending",
+      "expected_keys": []
+    },
+    {
+      "id": "msss_people",
+      "url": "https://www.msss.gouv.qc.ca/professionnels/statistiques/documents/urgences/Releve_horaire_urgences_7jours_nbpers.csv",
+      "format": "csv",
+      "documentation": "https://www.donneesquebec.ca/recherche/dataset/fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+      "licence_hint": "CC BY 4.0 à vérifier",
+      "priority": "P0",
+      "prior_evidence": "catalogue vérifié ; fichier non récupéré",
+      "enabled": false,
+      "qualification_status": "pending",
+      "expected_keys": []
+    },
+    {
+      "id": "boussole_archive",
+      "url": "https://sante.handled.tools/archive-120-urgences-horaire.csv",
+      "format": "csv",
+      "documentation": "https://sante.handled.tools/donnees",
+      "licence_hint": "CC BY 4.0 source MSSS ; vérifier conditions de l’extrait",
+      "priority": "P1",
+      "prior_evidence": "documented",
+      "enabled": false,
+      "qualification_status": "pending",
+      "expected_keys": []
+    },
+    {
+      "id": "boussole_sites",
+      "url": "https://sante.handled.tools/facilities-120-urgences.csv",
+      "format": "csv",
+      "documentation": "https://sante.handled.tools/donnees",
+      "licence_hint": "CC BY 4.0 source MSSS ; vérifier conditions de l’extrait",
+      "priority": "P1",
+      "prior_evidence": "documented",
+      "enabled": false,
+      "qualification_status": "pending",
+      "expected_keys": []
+    },
+    {
+      "id": "github_archive",
+      "url": "https://raw.githubusercontent.com/Arephan/quebec-er-wait-times/main/data/er-hourly.csv",
+      "format": "csv",
+      "documentation": "https://github.com/Arephan/quebec-er-wait-times",
+      "licence_hint": "CC BY 4.0 données ; MIT code ; épingler commit",
+      "priority": "P1",
+      "prior_evidence": "documented",
+      "enabled": false,
+      "qualification_status": "pending",
+      "expected_keys": []
+    },
+    {
+      "id": "github_sites",
+      "url": "https://raw.githubusercontent.com/Arephan/quebec-er-wait-times/main/data/facilities.csv",
+      "format": "csv",
+      "documentation": "https://github.com/Arephan/quebec-er-wait-times",
+      "licence_hint": "CC BY 4.0 données ; vérifier droits",
+      "priority": "P1",
+      "prior_evidence": "documented",
+      "enabled": false,
+      "qualification_status": "pending",
+      "expected_keys": []
+    },
+    {
+      "id": "eccc_swob_sample",
+      "url": "https://api.weather.gc.ca/collections/swob-realtime/items?f=json&limit=1",
+      "format": "json",
+      "documentation": "https://api.weather.gc.ca/",
+      "licence_hint": "Licence SMC ; attribution",
+      "priority": "P1",
+      "prior_evidence": "documented",
+      "enabled": false,
+      "qualification_status": "pending",
+      "expected_keys": [
+        "features"
+      ]
+    },
+    {
+      "id": "eccc_climate_sample",
+      "url": "https://api.weather.gc.ca/collections/climate-hourly/items?f=json&limit=1",
+      "format": "json",
+      "documentation": "https://api.weather.gc.ca/",
+      "licence_hint": "Licence SMC ; attribution",
+      "priority": "P1",
+      "prior_evidence": "documented",
+      "enabled": false,
+      "qualification_status": "pending",
+      "expected_keys": [
+        "features"
+      ]
+    },
+    {
+      "id": "hydro_meteo",
+      "url": "https://donnees.hydroquebec.com/explore/dataset/historique-donnees-meteo/api/",
+      "format": "catalog",
+      "documentation": "https://donnees.hydroquebec.com/explore/dataset/historique-donnees-meteo/api/",
+      "licence_hint": "À confirmer",
+      "priority": "P1",
+      "prior_evidence": "documented",
+      "enabled": false,
+      "qualification_status": "pending",
+      "expected_keys": []
+    },
+    {
+      "id": "saaq",
+      "url": "https://www.donneesquebec.ca/recherche/dataset/rapports-d-accident",
+      "format": "catalog",
+      "documentation": "https://www.donneesquebec.ca/recherche/dataset/rapports-d-accident",
+      "licence_hint": "CC BY 4.0 à confirmer",
+      "priority": "P1",
+      "prior_evidence": "documented",
+      "enabled": false,
+      "qualification_status": "pending",
+      "expected_keys": []
+    },
+    {
+      "id": "mtmd",
+      "url": "https://www.donneesquebec.ca/recherche/dataset/travaux-routiers",
+      "format": "catalog",
+      "documentation": "https://www.donneesquebec.ca/recherche/dataset/travaux-routiers",
+      "licence_hint": "À confirmer",
+      "priority": "P1",
+      "prior_evidence": "documented",
+      "enabled": false,
+      "qualification_status": "pending",
+      "expected_keys": []
+    },
+    {
+      "id": "saguenay_road",
+      "url": "https://www.donneesquebec.ca/recherche/dataset/sag_entrave_a_la_circulation",
+      "format": "catalog",
+      "documentation": "https://www.donneesquebec.ca/recherche/dataset/sag_entrave_a_la_circulation",
+      "licence_hint": "CC BY 4.0 à confirmer",
+      "priority": "P1",
+      "prior_evidence": "documented",
+      "enabled": false,
+      "qualification_status": "pending",
+      "expected_keys": []
+    }
+  ]
+}

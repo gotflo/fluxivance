@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+reports/data_audit/*/
+data/
+artifacts/
+models/
+mlruns/
+node_modules/
+dist/
