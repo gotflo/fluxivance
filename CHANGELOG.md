@@ -4,6 +4,12 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 7 décembre 2026
 
+### Passer les actions GitHub en version 7
+
+- Workflows `ci` et `collecte` : `actions/checkout`, `actions/setup-python` et `actions/setup-node` passent de v4 et v5 à v7, écrites pour Node 24. Les exécutions affichaient un avertissement de dépréciation de Node 20.
+- Notes de version relues de v5 à v7 : les changements incompatibles portent sur des réglages que le dépôt n'utilise pas (entrée `pip-install` retirée, identifiants Git écrits dans un fichier séparé, cache npm automatique). La collecte désactive déjà la conservation des identifiants, et le cache npm de la CI est déclaré explicitement.
+- Guide de la collecte en ligne mis à jour.
+
 ### Activer la collecte en ligne et passer la base réelle à la migration 0005
 
 Travaux du 7 décembre, de 10 h 15 à 10 h 40 UTC, après l'acceptation de l'ADR 0005 par le titulaire.
