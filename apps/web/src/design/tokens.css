@@ -1,0 +1,211 @@
+/* Fluxivance, direction « Pli cacheté » (docs/design/DESIGN_RESEARCH.md, § 5).
+   Bleu nuit et turquoise de la charte (docs/BRAND_IDENTITY.md). Encre pour l'observé, fjord pour
+   l'anticipé. Aucune couleur ne juge une valeur. Typographie : Poppins pour le texte, Geist Mono
+   pour les mesures (Poppins n'a pas de chiffres tabulaires). */
+:root {
+  color-scheme: light;
+
+  /* Primitives */
+  --encre-0: #ffffff;
+  --encre-50: #f5f7fa;
+  --encre-100: #edf1f5;
+  --encre-150: #e3e9ee;
+  --encre-200: #d5dee5;
+  --encre-300: #b9c7d0;
+  --encre-400: #8fa2ae;
+  --encre-500: #7e909c;
+  --encre-600: #5e7381;
+  --encre-700: #4a6170;
+  --encre-800: #22404f;
+  --encre-900: #102c3c;
+  --encre-925: #0f2230;
+  --encre-950: #0b1a23;
+  --craie-100: #e9f1f3;
+  --craie-300: #a7bac3;
+  --craie-500: #8ba0ab;
+  --fjord-50: #eef8f6;
+  --fjord-100: #cff5ed;
+  --fjord-300: #8fe8d6;
+  --fjord-400: #53dac0;
+  --fjord-450: #3fb8a1;
+  --fjord-500: #2e9e89;
+  --fjord-600: #0b7f6d;
+  --fjord-700: #0a6b5c;
+
+  /* Surfaces et texte */
+  --bg: var(--encre-50);
+  --surface: var(--encre-0);
+  --surface-sunken: var(--encre-100);
+  --surface-raised: var(--encre-0);
+  --surface-sealed: var(--fjord-50);
+  --surface-header: var(--encre-900);
+  --text: var(--encre-900);
+  --text-muted: var(--encre-700);
+  --text-subtle: var(--encre-600);
+  --text-on-header: var(--craie-100);
+  --text-on-header-muted: var(--craie-300);
+  --border: var(--encre-200);
+  --border-soft: var(--encre-150);
+  --border-strong: var(--encre-500);
+
+  /* Marque */
+  --brand: var(--fjord-400);
+  --brand-ink: var(--fjord-700);
+  --brand-soft: rgb(83 218 192 / 0.16);
+  --accent: var(--fjord-400);
+  --accent-ink: var(--fjord-700);
+  --link: var(--fjord-700);
+  --focus: var(--fjord-700);
+  --focus-on-header: var(--fjord-400);
+
+  /* Données */
+  --obs: var(--encre-900);
+  --fc: var(--fjord-600);
+  --fc-band: var(--fjord-100);
+  --fc-hatch: var(--fjord-500);
+  --now: var(--encre-900);
+  --gap-hatch: var(--encre-500);
+  --gridline: var(--encre-150);
+  --axis: var(--encre-600);
+  --typical: var(--encre-150);
+
+  /* États */
+  --stale-ink: #8a5300;
+  --stale-bg: #fff3dc;
+  --stale-line: #e0a64b;
+  --abstain-ink: #545a84;
+  --abstain-bg: #eeeff8;
+  --verified-ink: var(--fjord-700);
+  --verified-bg: #e3f4ef;
+  --pending-ink: #556672;
+  --pending-bg: #edf1f4;
+  --outside-ink: #a3401c;
+  --outside-bg: #fbece5;
+  --missing-ink: var(--encre-600);
+
+  /* Sites : ordre géographique, jamais par valeur */
+  --site-1: #2a5db0;
+  --site-2: #9c5a12;
+  --site-3: #c0306a;
+  --site-4: #6b4e2e;
+  --site-5: #6a5a8e;
+
+  /* Typographie */
+  --font-sans: "Poppins", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Cascadia Mono", ui-monospace, Consolas, monospace;
+  --t-xs: 0.75rem;
+  --t-sm: 0.8125rem;
+  --t-md: 0.9375rem;
+  --t-lg: 1.0625rem;
+  --t-xl: 1.375rem;
+  --t-2xl: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem);
+  --n-xl: clamp(2.25rem, 1.6rem + 2vw, 3rem);
+  --n-lg: 1.75rem;
+  --n-md: 1.125rem;
+  --n-sm: 0.8125rem;
+
+  /* Espace, forme, profondeur */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 10px;
+  --r-pill: 999px;
+  --bw: 1px;
+  --bw-strong: 2px;
+  --sh-1: 0 1px 0 rgb(16 44 60 / 0.06);
+  --sh-2: 0 1px 2px rgb(16 44 60 / 0.08), 0 6px 16px -8px rgb(16 44 60 / 0.18);
+  --sh-overlay: 0 16px 40px -12px rgb(8 22 30 / 0.35);
+  --header-h: 56px;
+  --battement-h: 32px;
+  --bottombar-h: 64px;
+  --content-max: 1360px;
+  --gutter: clamp(16px, 2vw, 32px);
+
+  /* Mouvement : seuls l'arrivée d'un relevé et le décachetage s'animent. */
+  --dur-1: 80ms;
+  --dur-2: 140ms;
+  --dur-3: 220ms;
+  --dur-4: 360ms;
+  --dur-5: 600ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* Sombre : data-theme est posé sur <html> avant le rendu par /theme-init.js. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--encre-950);
+  --surface: var(--encre-925);
+  --surface-sunken: #08141b;
+  --surface-raised: var(--encre-900);
+  --surface-sealed: #0e2a2f;
+  --surface-header: var(--encre-950);
+  --text: var(--craie-100);
+  --text-muted: var(--craie-300);
+  --text-subtle: var(--craie-500);
+  --border: var(--encre-800);
+  --border-soft: #1b3442;
+  --border-strong: #5e7a88;
+  --brand-ink: var(--fjord-400);
+  --brand-soft: rgb(83 218 192 / 0.12);
+  --accent-ink: var(--fjord-400);
+  --link: var(--fjord-300);
+  --focus: var(--fjord-400);
+  --obs: var(--craie-100);
+  --fc: var(--fjord-400);
+  --fc-band: #1e4a50;
+  --fc-hatch: var(--fjord-450);
+  --now: var(--craie-100);
+  --gap-hatch: #5e7a88;
+  --gridline: #1b3442;
+  --axis: var(--craie-500);
+  --typical: #16303d;
+  --stale-ink: #f2b356;
+  --stale-bg: #2a2414;
+  --stale-line: #b9822f;
+  --abstain-ink: #aeb2e3;
+  --abstain-bg: #1e2238;
+  --verified-ink: var(--fjord-400);
+  --verified-bg: #0f2e2a;
+  --pending-ink: #9db0ba;
+  --pending-bg: #14252f;
+  --outside-ink: #f28c64;
+  --outside-bg: #2e1c16;
+  --missing-ink: var(--craie-500);
+  --site-1: #86a9f2;
+  --site-2: #d9a05b;
+  --site-3: #f27fae;
+  --site-4: #c9ae8f;
+  --site-5: #b7a6e8;
+  --sh-1: none;
+  --sh-2: none;
+  --sh-overlay: 0 0 0 1px var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+    --dur-4: 0ms;
+    --dur-5: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

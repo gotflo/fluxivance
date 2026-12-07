@@ -1,0 +1,109 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  apiPath,
+  chartPoints,
+  display,
+  latestRevisions,
+  historyFor,
+  siteFullName,
+  siteLabel,
+  windowOf,
+  type Point,
+} from "../src/data.ts";
+
+// Fixture synthétique isolée des routes et du bundle du produit.
+function point(hour: number, value: number | null, revision = 1): Point {
+  const t = new Date(Date.UTC(2020, 0, 1, hour)).toISOString();
+  return { observed_at: t, known_at: t, value, revision, raw_sha256: "synthetic" };
+}
+test("une lacune de plus de 90 min interrompt le tracé, zéro et null restent distincts", () => {
+  const rows = [point(1, 0), point(2, null), point(4, 126)];
+  const series = chartPoints(rows);
+  assert.deepEqual(
+    series.map((p) => p[1]),
+    [0, null, null, 126],
+  );
+  assert.equal(series[2][0], Date.UTC(2020, 0, 1, 3));
+  assert.equal(display(null), "—");
+  assert.equal(display(0), "0");
+  assert.equal(display(126), "126");
+});
+test("la révision la plus récente prévaut même si la pagination inverse l’ordre", () => {
+  const rows = [point(2, 4), point(1, 1, 2), point(1, 0, 1)];
+  assert.deepEqual(
+    latestRevisions(rows).map((p) => p.value),
+    [1, 4],
+  );
+  assert.equal(chartPoints(rows).length, 2);
+});
+test("l’export utilise le territoire temporel de la requête de courbe et le permis", () => {
+  const end = Date.UTC(2026, 10, 2);
+  const range = windowOf(7, end);
+  assert.equal(Date.parse(range.to) - Date.parse(range.from), 7 * 86400000);
+  const url = new URL(
+    apiPath("/reports/export", {
+      site_id: "site/synthétique",
+      metric: "patients_waiting",
+      type: "observations",
+      ...range,
+    }),
+    "http://localhost",
+  );
+  assert.equal(url.searchParams.get("site_id"), "site/synthétique");
+  assert.equal(url.searchParams.get("from"), range.from);
+  assert.equal(url.pathname, "/api/v1/reports/export");
+});
+test("les libellés conservent la localité et les noms complets restent disponibles", () => {
+  assert.equal(
+    siteLabel({
+      id: "synthetic",
+      lat: 0,
+      lon: 0,
+      name: "Hôpital et centre de réadaptation de Jonquière",
+    }),
+    "Jonquière",
+  );
+  assert.equal(siteLabel({ id: "synthetic", lat: 0, lon: 0, name: "Hôpital de La Baie" }), "La Baie");
+  const site = {
+    id: "synthetic",
+    lat: 0,
+    lon: 0,
+    name: "HÔPITAL ET CENTRE DE RÉADAPTATION DE JONQUIÈRE",
+  };
+  assert.equal(siteLabel(site), "Jonquière");
+  assert.equal(siteFullName(site), "Hôpital et centre de réadaptation de Jonquière");
+  assert.equal(siteLabel({ ...site, name: "HÔPITAL DE LA BAIE" }), "La Baie");
+});
+
+test("sept et trente jours demandent chaque page avec le même intervalle UTC", async (t) => {
+  const calls: URL[] = [];
+  t.mock.method(globalThis, "fetch", async (path: string) => {
+    const url = new URL(path, "http://localhost");
+    calls.push(url);
+    return Response.json({
+      items: [point(url.searchParams.has("cursor") ? 1 : 0, 0)],
+      next_cursor: url.searchParams.has("cursor") ? null : "page2",
+    });
+  });
+  for (const period of [7, 30] as const) {
+    const range = windowOf(period, Date.UTC(2026, 2, 15));
+    assert.equal(Date.parse(range.to) - Date.parse(range.from), period * 86400000);
+    const points = await historyFor(
+      { id: "synthetic", name: "Synthetic", lat: 0, lon: 0 },
+      "patients_waiting",
+      range,
+      new AbortController().signal,
+    );
+    assert.equal(points.length, 2);
+    const urls = calls.splice(0);
+    assert.deepEqual(
+      urls.map((url) => url.searchParams.get("cursor")),
+      [null, "page2"],
+    );
+    for (const url of urls) {
+      assert.equal(url.searchParams.get("from"), range.from);
+      assert.equal(url.searchParams.get("to"), range.to);
+    }
+  }
+});
