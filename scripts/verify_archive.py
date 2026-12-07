@@ -49,7 +49,9 @@ def floor_hour(value):
 
 
 def missed_polls(logs, now):
-    """Compte les intervalles entiers écoulés après l'échéance enregistrée, reprise comprise."""
+    """Compte les intervalles entiers écoulés après l'échéance enregistrée, reprise comprise.
+
+    `logs` peut réunir le journal local et les exécutions en ligne importées, triés par début."""
     gaps = []
     window_start = now - WEEK
     for index, job in enumerate(logs):
@@ -64,14 +66,22 @@ def missed_polls(logs, now):
                 due += POLL_INTERVAL
         count = (until - due) // POLL_INTERVAL
         if count > 0:
-            gaps.append({"after_job_id": job["id"], "first_due_utc": due, "until_utc": until,
+            gaps.append({"after_job_id": job["id"], "journal": job.get("journal", "local"),
+                         "first_due_utc": due, "until_utc": until,
                          "resumed": following is not None, "missed_intervals": count})
     return {"start_utc": window_start, "end_utc": now, "interval_minutes": 15,
             "missed_intervals": sum(gap["missed_intervals"] for gap in gaps), "gaps": gaps}
 
 
+def online_journal_present(db):
+    # Table créée par la migration 0005, résolue selon le search_path de la connexion.
+    return db.execute("SELECT to_regclass('online_run') IS NOT NULL AS present").fetchone()["present"]
+
+
 def privileges(db):
     tables = ("site", "raw_snapshot", "ed_observation", "source_contract", "job_run", "source", "territory")
+    if online_journal_present(db):
+        tables += ("online_run",)
     rows = db.execute("""
         SELECT c.relname AS name,
                has_table_privilege(current_user,c.oid,'SELECT') AS readable,
@@ -98,15 +108,15 @@ def privileges(db):
     return {"status": "FAIL" if errors else "PASS", "tables": rows, "unexpected": errors}
 
 
-def read_body(raw):
+def read_body(raw, root=ROOT):
     sha = raw["sha256"]
     if not re.fullmatch(r"[0-9a-f]{64}", sha):
         raise ValueError("sha256_format")
     relative = Path("data/archive") / SOURCE / sha[:2] / (sha + ".json.gz")
     if raw["uri"].replace("\\", "/") != relative.as_posix():
         raise ValueError("uri_inattendue")
-    file = (ROOT / relative).resolve()
-    if not file.is_relative_to((ROOT / "data/archive" / SOURCE).resolve()):
+    file = (root / relative).resolve()
+    if not file.is_relative_to((root / "data/archive" / SOURCE).resolve()):
         raise ValueError("uri_hors_archive")
     with gzip.open(file, "rb") as handle:
         # Même taille maximale que le contrat du collecteur.
@@ -116,11 +126,21 @@ def read_body(raw):
     return body
 
 
-def verify(db):
+def online_runs(db):
+    """Exécutions de la collecte en ligne importées (migration 0005), ou None avant celle-ci."""
+    if not online_journal_present(db):
+        return None
+    return db.execute("""SELECT id,requested_at AS started_at,fetched_at AS finished_at,status,rows,
+        http_status,raw_id,CASE WHEN isfinite(next_attempt_at) THEN next_attempt_at END AS next_attempt_at,
+        'en_ligne' AS journal FROM online_run WHERE source_id=%s ORDER BY requested_at NULLS FIRST,id""",
+                      (SOURCE,)).fetchall()
+
+
+def verify(db, archive_root=ROOT, database="fluxivance", role=ROLE):
     context = db.execute("""SELECT transaction_timestamp() AS at, current_database() AS database,
         current_user AS db_role, current_setting('transaction_read_only') AS read_only,
         current_setting('transaction_isolation') AS isolation""").fetchone()
-    if context["database"] != "fluxivance" or context["db_role"] != ROLE or context["read_only"] != "on":
+    if context["database"] != database or context["db_role"] != role or context["read_only"] != "on":
         raise ValueError("connexion_inattendue")
     now = context["at"]
     registry = json.loads((ROOT / "config/sources.yaml").read_bytes())
@@ -129,8 +149,13 @@ def verify(db):
     db_sites = db.execute("SELECT id FROM site WHERE source_id=%s ORDER BY id", (SOURCE,)).fetchall()
     rights = privileges(db)
     logs = db.execute("""SELECT id,started_at,finished_at,status,rows,http_status,raw_id,
-        CASE WHEN isfinite(next_attempt_at) THEN next_attempt_at END AS next_attempt_at
-        FROM job_run WHERE source_id=%s ORDER BY started_at,id""", (SOURCE,)).fetchall()
+        CASE WHEN isfinite(next_attempt_at) THEN next_attempt_at END AS next_attempt_at,
+        'local' AS journal FROM job_run WHERE source_id=%s ORDER BY started_at,id""", (SOURCE,)).fetchall()
+    online = online_runs(db)
+    # Une tentative est un appel effectif à la source, par le worker local ou par la collecte en ligne.
+    # Les exécutions en ligne sans requête (espacement, suspension) n'en sont pas.
+    attempts = sorted(logs + [run for run in online or () if run["started_at"] is not None],
+                      key=lambda job: (job["started_at"], job["journal"], job["id"]))
     raws = db.execute("""SELECT r.*,c.registry_entry,c.source_id AS contract_source
         FROM raw_snapshot r LEFT JOIN source_contract c ON c.sha256=r.contract_sha256
         WHERE r.source_id=%s ORDER BY r.fetched_at,r.id""", (SOURCE,)).fetchall()
@@ -153,15 +178,15 @@ def verify(db):
     for invalid in sorted(linked.keys() - raw_ids):
         flag("lien_brut_autre_source", raw_id=invalid)
     jobs = defaultdict(list)
-    for job in logs:
+    for job in attempts:
         if job["raw_id"] is not None:
             jobs[job["raw_id"]].append(job)
             if job["raw_id"] not in raw_ids:
-                flag("journal_brut_autre_source", job_id=job["id"])
+                flag("journal_brut_autre_source", job_id=job["id"], journal=job["journal"])
         elif job["status"] in ("ok", "stale"):
-            flag("journal_sans_brut", job_id=job["id"])
+            flag("journal_sans_brut", job_id=job["id"], journal=job["journal"])
         if job["started_at"] > now or (job["finished_at"] and not job["started_at"] <= job["finished_at"] <= now):
-            flag("horloge_journal", job_id=job["id"])
+            flag("horloge_journal", job_id=job["id"], journal=job["journal"])
 
     revisions = {}
     observed_hours = {site: defaultdict(set) for site in ids}
@@ -199,7 +224,7 @@ def verify(db):
                 if scoped_contract_seen:
                     flag("perimetre_absent_apres_activation", raw_id=raw_id)
                 scope = legacy_scope
-            body = read_body(raw)
+            body = read_body(raw, archive_root)
             batch, sites, stale = parse_batch(body, scope["site_ids"], fetched)
         except (ValueError, OSError, EOFError, zlib.error) as exc:
             flag("brut_illisible_ou_invalide", raw_id=raw_id, error=type(exc).__name__)
@@ -260,15 +285,15 @@ def verify(db):
     end = floor_hour(now)
     expected = {end - n*HOUR for n in range(1,169)}
     received = {floor_hour(r["fetched_at"]) for r in raws}
-    logged = {floor_hour(j["started_at"]) for j in logs}
-    first_run = logs[0]["started_at"] if logs else None
+    logged = {floor_hour(j["started_at"]) for j in attempts}
+    first_run = attempts[0]["started_at"] if attempts else None
     old_enough = first_run is not None and now-first_run >= WEEK
     started_hours = {h for h in expected if first_run and h >= floor_hour(first_run)}
-    intervals = [(b["started_at"]-a["started_at"]).total_seconds() for a,b in zip(logs,logs[1:])]
+    intervals = [(b["started_at"]-a["started_at"]).total_seconds() for a,b in zip(attempts,attempts[1:])]
     site_coverage = {s: {m: gap_ranges(expected, v[m]) for m in ("batch", *TARGETS)}
                      for s,v in observed_hours.items()}
     missing_site_hours = any(item["missing_hours"] for site in site_coverage.values() for item in site.values())
-    schedule = missed_polls(logs, now)
+    schedule = missed_polls(attempts, now)
     review_points = []
     if expected - received or expected - logged or missing_site_hours:
         review_points.append("couverture_horaire")
@@ -281,6 +306,9 @@ def verify(db):
         review_points.append("source_inactive")
     if logs and logs[-1]["status"] == "suspended":
         review_points.append("acces_suspendu")
+    online_attempts = [job for job in attempts if job["journal"] == "en_ligne"]
+    if online_attempts and online_attempts[-1]["status"] == "suspended":
+        review_points.append("acces_en_ligne_suspendu")
     status = "INCOMPLET"
     if failures:
         status = "FAIL"
@@ -293,11 +321,14 @@ def verify(db):
                           "snapshots_using_original_site_selection": initial_scope_ids},
             "worker_privileges": rights, "raw_snapshots": len(raws), "observation_revisions": len(observations),
             "latest_readable_snapshot": latest, "job_counts": Counter(j["status"] for j in logs),
+            "online_runs": {"journal_available": online is not None,
+                            "counts": Counter(run["status"] for run in online or ()),
+                            "attempts": len(online_attempts)},
             "poll_intervals_seconds": {"count": len(intervals), "min": min(intervals, default=None),
                                        "max": max(intervals, default=None)},
             "g1": {"status": status, "review_points": review_points, "polling": schedule,
                    "first_job_started_at": first_run,
-                   "last_job_started_at": logs[-1]["started_at"] if logs else None,
+                   "last_job_started_at": attempts[-1]["started_at"] if attempts else None,
                    "elapsed_since_first_job_seconds": (now-first_run).total_seconds() if first_run else None,
                    "start_utc": end-WEEK, "end_exclusive_utc": end, "partial_current_hour_excluded": True,
                    "job_hours": gap_ranges(expected, logged), "receipt_hours": gap_ranges(expected, received),

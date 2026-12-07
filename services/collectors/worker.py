@@ -40,18 +40,22 @@ def retry_after(value, now):
         return now + timedelta(days=1)
 
 
-def fetch(client, url):
+def fetch(client, url, meta=None):
     if not url.startswith("https://"):
         raise InvalidBatch("https_required")
-    return asyncio.run(read_response(client, url))
+    return asyncio.run(read_response(client, url, meta))
 
 
-async def read_response(client, url):
+async def read_response(client, url, meta=None):
     headers = {"Accept": "application/json", "Accept-Encoding": "identity",
                "User-Agent": "Fluxivance/0.1 (public-data-archive)"}
     try:
         async with asyncio.timeout(15), client:
             async with client.stream("GET", url, headers=headers) as response:
+                if meta is not None:
+                    # Métadonnées de réponse pour le manifeste de la collecte en ligne.
+                    meta.update(http_status=response.status_code, etag=response.headers.get("etag"),
+                                last_modified=response.headers.get("last-modified"))
                 response.raise_for_status()
                 media = response.headers.get("content-type", "").split(";")[0].strip()
                 if response.status_code != 200 or media != "application/json":
@@ -66,7 +70,9 @@ async def read_response(client, url):
         raise httpx.ReadTimeout("Échéance totale du téléchargement atteinte") from exc
 
 
-def persist(db, registry, parsed, fetched_at, sha, path):
+def persist(db, registry, parsed, fetched_at, sha, path, revisions=None):
+    """Sans `revisions`, chaque site est comparé à sa dernière révision. Le rejeu de la
+    collecte en ligne fournit les numéros à créer par site, les sites absents restant inchangés."""
     batch, sites, stale = parsed
     source = next(s for s in registry["sources"] if s["id"] == SOURCE)
     entry = {**source, "collection_scope": collection_scope(registry)}
@@ -83,12 +89,16 @@ def persist(db, registry, parsed, fetched_at, sha, path):
     for site in sites:
         db.execute("INSERT INTO site VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
                    (SOURCE, site.id, registry["territory"], site.name, site.lat, site.lng))
-        latest = db.execute("""
-            SELECT revision,measure_sha256 FROM ed_observation
-            WHERE source_id=%s AND site_id=%s AND observed_at=%s ORDER BY revision DESC LIMIT 1
-        """, (SOURCE, site.id, batch.msssUpdatedAt)).fetchone()
         fingerprint = reading_hash(site.emergency)
-        if latest and latest[1] == fingerprint:
+        if revisions is None:
+            latest = db.execute("""
+                SELECT revision,measure_sha256 FROM ed_observation
+                WHERE source_id=%s AND site_id=%s AND observed_at=%s ORDER BY revision DESC LIMIT 1
+            """, (SOURCE, site.id, batch.msssUpdatedAt)).fetchone()
+            if latest and latest[1] == fingerprint:
+                continue
+            revision = latest[0] + 1 if latest else 1
+        elif (revision := revisions.get(site.id)) is None:
             continue
         fields = site.emergency.model_dump()
         columns = sql.SQL(",").join(map(sql.Identifier, fields))
@@ -98,8 +108,7 @@ def persist(db, registry, parsed, fetched_at, sha, path):
                 revision,measure_sha256,quality_flags,{}) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,{})
         """).format(columns, values)
         db.execute(statement, (SOURCE, site.id, batch.msssUpdatedAt, fetched_at, raw_id,
-                               latest[0] + 1 if latest else 1, fingerprint,
-                               site.emergency.flags(), *fields.values()))
+                               revision, fingerprint, site.emergency.flags(), *fields.values()))
         count += 1
     return raw_id, count
 

@@ -1,0 +1,59 @@
+# Collecte en ligne du flux hospitalier qualifié (patient_quebec), toutes les 15 minutes.
+# Les captures sont écrites uniquement dans la branche orpheline archive du même dépôt.
+# Fonctionnement, format du manifeste, import local et arrêt : infra/COLLECTE_EN_LIGNE.md.
+name: collecte
+
+on:
+  schedule:
+    # Minutes décalées de l'heure ronde, où la file des tâches planifiées est la plus chargée.
+    - cron: "4,19,34,49 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Une seule exécution à la fois ; une exécution en cours n'est jamais annulée.
+concurrency:
+  group: collecte-archive
+  cancel-in-progress: false
+
+jobs:
+  collecte:
+    # Interrupteur : rien n'est collecté ni publié tant que la variable de dépôt COLLECTE_EN_LIGNE
+    # ne vaut pas « actif » (gh variable set COLLECTE_EN_LIGNE --body actif). Voir l'ADR 0005.
+    if: vars.COLLECTE_EN_LIGNE == 'actif'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: services/collectors/requirements.txt
+
+      - name: Dépendances verrouillées du collecteur
+        run: |
+          python -m pip install --disable-pip-version-check -r services/collectors/requirements.txt
+          python -m pip check
+
+      - name: Collecte et archivage dans la branche archive
+        env:
+          ARCHIVE_TOKEN: ${{ github.token }}
+          PYTHONUTF8: "1"
+        run: |
+          # Jeton du workflow transmis à Git par variables d'environnement, jamais écrit sur disque.
+          auth=$(printf 'x-access-token:%s' "$ARCHIVE_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          python -m services.collectors.online \
+            --config config/sources.yaml \
+            --remote "https://github.com/${GITHUB_REPOSITORY}.git" \
+            --branch archive \
+            --work-dir "$RUNNER_TEMP/collecte" \
+            --run-id "${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
