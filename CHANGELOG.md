@@ -4,6 +4,12 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 7 décembre 2026
 
+### Rendre le schéma d'architecture lisible et consigner la première CI
+
+- README : le schéma Mermaid se lit maintenant de haut en bas. En disposition horizontale, ses treize blocs devenaient illisibles dans la largeur de la page du dépôt.
+- Recette : résultat de la première intégration continue sur GitHub (tests Python, tests et compilation du site, construction des images Docker), toutes au vert.
+- Ajout de cette entrée au journal.
+
 ### Documenter le projet : README, journal des modifications et backlog
 
 - README réécrit : présentation, limites (ni triage, ni diagnostic, ni recommandation de lieu de soins), fonctionnalités par vue, architecture et modules, règles temporelles, pile technique et versions, jalons G1 à G7, démarrage local, collecte, tests et licence des données.

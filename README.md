@@ -48,7 +48,7 @@ L'interface est en français canadien, en thème clair et sombre, et utilisable 
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
     S["Flux public MSSS<br/>patient.quebec"] --> C["Collecteur<br/>services/collectors"]
     C --> R[("Archive brute<br/>gzip + SHA-256")]
     C --> DB[("PostgreSQL 16<br/>relevés et révisions")]
