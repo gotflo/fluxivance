@@ -1,0 +1,7 @@
+# Scripts exécutés sous Linux (VM, conteneurs, CI) : fins de ligne LF quel que soit le poste.
+*.sh text eol=lf
+infra/Caddyfile* text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+# Scripts Windows PowerShell : CRLF.
+*.ps1 text eol=crlf

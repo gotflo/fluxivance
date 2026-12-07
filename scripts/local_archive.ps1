@@ -1,4 +1,4 @@
-param([ValidateSet('setup','start','restart','once','status','stop','install-startup')][string]$Action = 'status')
+﻿param([ValidateSet('setup','start','restart','once','status','stop','install-startup','pause-collection','resume-collection')][string]$Action = 'status')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location -LiteralPath $root
@@ -16,9 +16,17 @@ $env:PGPASSFILE = Join-Path $runtime 'pgpass'
 $env:PGCLIENTENCODING = 'UTF8'
 $env:PYTHONUTF8 = '1'
 $workerFile = Join-Path $runtime 'worker.pid'
+$pauseFile = Join-Path $runtime 'collection.paused'
 
 function Assert-Success([string]$operation) {
     if ($LASTEXITCODE -ne 0) { throw "$operation a échoué (code $LASTEXITCODE)." }
+}
+function New-HexKey {
+    # Compatible Windows PowerShell 5.1 ([Convert]::ToHexString n'existe qu'à partir de .NET 5).
+    $bytes = New-Object byte[] 32
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+    return -join ($bytes | ForEach-Object { $_.ToString('x2') })
 }
 function Start-Database {
     & "$pg/pg_ctl.exe" status -D $cluster *> $null
@@ -35,22 +43,89 @@ function Get-Worker {
             $proc.CommandLine.Contains($configPath)) { return $proc }
     }
 }
+
+function Lock-Controller {
+    $deadline = [DateTime]::UtcNow.AddSeconds(65)
+    $path = Join-Path $runtime 'controller.lock'
+    while ($true) {
+        try {
+            return [IO.File]::Open($path, [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+        } catch [IO.IOException] {
+            if ([DateTime]::UtcNow -ge $deadline) { throw 'Une autre commande de collecte occupe le lanceur.' }
+            Start-Sleep -Milliseconds 150
+        }
+    }
+}
+
+function Stop-WorkerWhenIdle {
+    # Le worker conserve ce même verrou de session pendant le GET, la mise en
+    # quarantaine et le commit du journal, y compris une éventuelle suspension.
+    $startInfo = [Diagnostics.ProcessStartInfo]::new()
+    $startInfo.FileName = Join-Path $pg 'psql.exe'
+    $startInfo.Arguments = '-X -qAt -v ON_ERROR_STOP=1'
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardInput = $true
+    $startInfo.RedirectStandardOutput = $true
+    $session = [Diagnostics.Process]::Start($startInfo)
+    try {
+        $session.StandardInput.WriteLine("SET lock_timeout='35s';")
+        $session.StandardInput.WriteLine("SELECT pg_advisory_lock(hashtext('patient_quebec'));")
+        $session.StandardInput.WriteLine('\echo fluxivance_locked')
+        $session.StandardInput.Flush()
+        do {
+            $read = $session.StandardOutput.ReadLineAsync()
+            if (-not $read.Wait(45000) -or $null -eq $read.Result) {
+                throw "La fin de la collecte en cours n’a pas pu être confirmée."
+            }
+        } until ($read.Result -eq 'fluxivance_locked')
+        $worker = Get-Worker
+        if ($worker) {
+            $process = Get-Process -Id $worker.ProcessId -ErrorAction SilentlyContinue
+            if ($process) {
+                try {
+                    Stop-Process -InputObject $process -ErrorAction Stop
+                    if (-not $process.WaitForExit(10000)) { throw 'Le planificateur est encore actif.' }
+                } finally { $process.Dispose() }
+            }
+        }
+        $scheduleLock = Join-Path $runtime 'scheduler.lock'
+        if (Test-Path -LiteralPath $scheduleLock) {
+            # Un lanceur manuel non identifié doit empêcher une fausse confirmation.
+            $probe = [IO.File]::Open($scheduleLock, [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+            $probe.Dispose()
+        }
+    } finally {
+        try {
+            $session.StandardInput.Close()
+            if (-not $session.WaitForExit(3000)) { $session.Kill() }
+        } finally { $session.Dispose() }
+    }
+}
 if ($Action -eq 'install-startup') {
     $name = 'Fluxivance-Collecte-Saguenay'
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-    $shell = (Get-Command pwsh.exe).Source
-    $taskAction = New-ScheduledTaskAction -Execute $shell -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -File `"$PSCommandPath`" start" -WorkingDirectory $root
-    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero)
+    # Windows PowerShell est livré avec le système : la tâche ne dépend d'aucun runtime d'application tiers
+    # (un pwsh embarqué par un outil peut disparaître lors d'une mise à jour et arrêter la collecte).
+    $shell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    $arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`" start"
+    $taskAction = New-ScheduledTaskAction -Execute $shell -Argument $arguments -WorkingDirectory $root
+    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
+        -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
+    # `start` est idempotent : la relance périodique redémarre le planificateur après un arrêt ou une veille.
+    $triggers = @((New-ScheduledTaskTrigger -AtLogOn -User $identity),
+                  (New-ScheduledTaskTrigger -Once -At ([DateTime]::Now.AddMinutes(1)) -RepetitionInterval (New-TimeSpan -Minutes 15)))
     $existing = Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
     if ($existing) {
-        if ($existing.Actions.Execute -ne $shell -or $existing.Actions.Arguments -ne $taskAction.Arguments) {
-            throw 'Ce nom de tâche existe déjà avec une autre commande.'
+        $previous = $existing.Actions | Select-Object -First 1
+        if ($previous.Arguments -notmatch [regex]::Escape($PSCommandPath)) {
+            throw 'Ce nom de tâche existe déjà pour un autre script.'
         }
-        Set-ScheduledTask -TaskName $name -Settings $settings | Out-Null
+        Set-ScheduledTask -TaskName $name -Action $taskAction -Trigger $triggers -Settings $settings | Out-Null
+        "Tâche $name réparée : $shell (ancienne commande : $($previous.Execute))."
         return
     }
-    $trigger = New-ScheduledTaskTrigger -AtLogOn -User $identity
-    Register-ScheduledTask -TaskName $name -Action $taskAction -Trigger $trigger -Settings $settings -User $identity -RunLevel Limited | Select-Object TaskName,State
+    Register-ScheduledTask -TaskName $name -Action $taskAction -Trigger $triggers -Settings $settings -User $identity -RunLevel Limited | Select-Object TaskName,State
     return
 }
 if ($Action -eq 'setup') {
@@ -63,11 +138,11 @@ if ($Action -eq 'setup') {
     }
     $adminFile = Join-Path $runtime 'pgpass-admin'
     if (-not (Test-Path -LiteralPath $adminFile)) {
-        $adminKey = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+        $adminKey = New-HexKey
         [IO.File]::WriteAllText($adminFile, "127.0.0.1:55432:*:fluxivance_admin:$adminKey")
     }
     if (-not (Test-Path -LiteralPath $env:PGPASSFILE)) {
-        $workerKey = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+        $workerKey = New-HexKey
         [IO.File]::WriteAllText($env:PGPASSFILE, "127.0.0.1:55432:fluxivance:fluxivance_worker:$workerKey")
     }
     $env:PGPASSFILE = $adminFile
@@ -90,44 +165,62 @@ if ($Action -eq 'setup') {
     }
     & "$pg/psql.exe" -X -v ON_ERROR_STOP=1 -c "ALTER DATABASE fluxivance SET timezone TO 'UTC'"
     Assert-Success 'Fuseau UTC de la base'
-    & $python -m alembic upgrade head
+    # La base de collecte reste sur la révision de S1 pendant la recette de G1.
+    & $python -m alembic upgrade 0003_contrat_requis
     Assert-Success 'Migration'
     & $python -m services.collectors.provision
     Assert-Success 'Configuration du rôle et des sites'
-    return
-}
-if ($Action -eq 'stop') {
-    $worker = Get-Worker
-    if ($worker) { Stop-Process -Id $worker.ProcessId }
-    & "$pg/pg_ctl.exe" stop -D $cluster -m fast -w
-    Assert-Success 'Arrêt PostgreSQL'
     return
 }
 if ($Action -eq 'status') {
     & "$pg/pg_ctl.exe" status -D $cluster
     Assert-Success 'État PostgreSQL'
     $worker = Get-Worker
+    if (Test-Path -LiteralPath $pauseFile) { 'Pause de collecte enregistrée sur ce poste.' }
     if ($worker) { "Planificateur PID $($worker.ProcessId)" } else { 'Planificateur arrêté' }
     & "$pg/psql.exe" -X -c "SELECT started_at AT TIME ZONE 'UTC' AS started_utc,status,rows,http_status,error_code,next_attempt_at AT TIME ZONE 'UTC' AS next_utc FROM job_run ORDER BY id DESC LIMIT 5"
     Assert-Success 'Lecture du journal'
     return
 }
-Start-Database
-if ($Action -eq 'once') {
-    & $python -m services.collectors.worker --once
-    exit $LASTEXITCODE
-}
-if ($Action -eq 'restart') {
-    $previous = Get-Worker
-    if ($previous) {
-        Stop-Process -Id $previous.ProcessId
-        Wait-Process -Id $previous.ProcessId -Timeout 10 -ErrorAction SilentlyContinue
+if (-not (Test-Path -LiteralPath $runtime)) { throw 'Initialiser le stockage local avec setup.' }
+$controller = Lock-Controller
+try {
+    if ($Action -eq 'stop') {
+        $worker = Get-Worker
+        if ($worker) { Stop-WorkerWhenIdle }
+        & "$pg/pg_ctl.exe" stop -D $cluster -m fast -w
+        Assert-Success 'Arrêt PostgreSQL'
+        return
     }
-}
-if (Get-Worker) { 'Planificateur déjà en cours.'; return }
-# Le processus Python inscrit son propre PID après la création du lanceur Windows.
-$stamp = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffffffZ')
-$proc = Start-Process -FilePath $python -ArgumentList '-u','-m','services.collectors.worker','--config',("`"$configPath`"") -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardOutput "$runtime/worker-$stamp.log" -RedirectStandardError "$runtime/worker-$stamp.err" -PassThru
-Start-Sleep -Seconds 3
-if (-not (Get-Worker)) { throw "Démarrage incomplet. Consulter data/local/worker-$stamp.err." }
-"Planificateur actif. PID $((Get-Worker).ProcessId)"
+    if ($Action -eq 'pause-collection') {
+        if (-not (Test-Path -LiteralPath $pauseFile)) {
+            [IO.File]::WriteAllText($pauseFile, [DateTime]::UtcNow.ToString('O'))
+        }
+        Start-Database
+        Stop-WorkerWhenIdle
+        'Collecte en pause. PostgreSQL reste disponible pour la copie finale.'
+        return
+    }
+    if (Test-Path -LiteralPath $pauseFile) {
+        if ($Action -ne 'resume-collection') {
+            'Collecte en pause. Utiliser resume-collection pour la reprendre.'
+            return
+        }
+        Start-Database
+        Remove-Item -LiteralPath $pauseFile
+    } else {
+        Start-Database
+    }
+    if ($Action -eq 'once') {
+        & $python -m services.collectors.worker --once
+        exit $LASTEXITCODE
+    }
+    if ($Action -eq 'restart' -and (Get-Worker)) { Stop-WorkerWhenIdle }
+    if (Get-Worker) { 'Planificateur déjà en cours.'; return }
+    # Le processus Python inscrit son propre PID après la création du lanceur Windows.
+    $stamp = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffffffZ')
+    $proc = Start-Process -FilePath $python -ArgumentList '-u','-m','services.collectors.worker','--config',("`"$configPath`"") -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardOutput "$runtime/worker-$stamp.log" -RedirectStandardError "$runtime/worker-$stamp.err" -PassThru
+    Start-Sleep -Seconds 3
+    if (-not (Get-Worker)) { throw "Démarrage incomplet. Consulter data/local/worker-$stamp.err." }
+    "Planificateur actif. PID $((Get-Worker).ProcessId)"
+} finally { $controller.Dispose() }
