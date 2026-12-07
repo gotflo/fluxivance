@@ -107,6 +107,19 @@ Le 7 décembre 2026, de 10 h 15 à 10 h 29 UTC, après l’acceptation de l’[A
 
 **Point de vigilance.** L’initialisation des conteneurs visait encore `0003_contrat_requis` et aurait refusé une base restaurée depuis le poste. Elle vise maintenant `0005_collecte_en_ligne`. Cette modification n’a pas été exécutée dans un conteneur : Docker est absent du poste, et la CI construit les images sans lancer l’initialisation.
 
+## Complément : collecte du 7 décembre au soir
+
+Constat du 7 décembre 2026 à 23 h 13 UTC.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Déclenchement planifié de GitHub depuis l’activation | **FAIL** : un passage (19 h 50 UTC, réussi) sur 52 créneaux de 15 minutes |
+| Collecteur du poste | **FAIL** de 10 h 54 à 23 h 12 UTC : 74 tentatives en `ConnectError`, alors qu’un nouveau processus du poste joignait la source. Collecteur relancé à 23 h 16 UTC. |
+| Tâche Windows de reprise | **FAIL** : l’exécutable visé n’existe plus, dernier essai en « fichier introuvable » |
+| Contrôle en ligne (`scripts/online_control.py`) | **PASS** : 3 tests sans réseau ; essai local en lecture seule sur la base du poste, résultat écrit dans un répertoire temporaire |
+
+Conséquence : G1 ne peut pas reposer sur le seul planificateur de GitHub ni sur le poste. L’[ADR 0007](../../docs/decisions/0007-exploitation-sans-poste.md) propose un déclenchement externe et un contrôle G1 en ligne.
+
 ## Limites connues
 
 - **Bloc ECharts de 555 kB.** Il est déjà chargé à la demande et importé module par module. Un découpage plus fin réduirait encore le premier affichage des vues à graphique.

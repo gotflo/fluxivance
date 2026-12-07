@@ -125,7 +125,7 @@ Le projet avance par jalons de revue. Une prévision réelle ne sort qu'après G
 
 | Jalon | Contenu | État au 7 décembre 2026 |
 | --- | --- | --- |
-| **G1 Données** | Sept jours de collecte continue par site, interruptions examinées | En cours. La fenêtre de 168 heures se reconstitue depuis la reprise du 7 décembre ; fin estimée vers le 14 décembre si la collecte ne s'interrompt pas. Deux collecteurs depuis le 7 décembre : le poste et GitHub Actions |
+| **G1 Données** | Sept jours de collecte continue par site, interruptions examinées | En cours. La collecte a de nouveau été interrompue le 7 décembre, de 10 h 54 à 23 h 16 UTC : la fenêtre de 168 heures recommence quand la collecte est continue, avec le déclenchement externe de l'ADR 0007 |
 | **G2 Socle** | Trois sites, historique, contexte qualifié | Trois sites et historique local disponibles ; météo à qualifier |
 | **G3 Registre prospectif** | Features au cutoff, baselines, registre append-only, rapprochement | Code testé sur la base synthétique. Tables créées dans la base réelle le 7 décembre, vides ; ouverture après G1 |
 | **G4 MVP expérimental** | Validation, fiches de preuve, exports, sauvegarde et reprise | Écrans et fiche de preuve recettés sur la démonstration synthétique |
@@ -170,7 +170,7 @@ La documentation interactive de l'API est servie sur `/api/docs`. Pour un déplo
 .\.venv\Scripts\python.exe -B -X utf8 -m scripts.verify_archive --out reports/data_audit --require-review-ready
 ```
 
-**En ligne.** Depuis le 7 décembre 2026, le workflow [`collecte`](.github/workflows/collecte.yml) collecte aussi sur GitHub Actions, toutes les 15 minutes, en plus du poste. Il écrit l'archive dans la branche orpheline [`archive`](https://github.com/gotflo/fluxivance/tree/archive) du dépôt, et un script la réimporte dans la base locale. La variable de dépôt `COLLECTE_EN_LIGNE` sert d'interrupteur : toute autre valeur que `actif` arrête la collecte en ligne. Le [guide](infra/COLLECTE_EN_LIGNE.md) décrit le format, l'import et l'arrêt ; l'[ADR 0005](docs/decisions/0005-collecte-en-ligne.md) consigne la décision.
+**En ligne.** Depuis le 7 décembre 2026, le workflow [`collecte`](.github/workflows/collecte.yml) collecte aussi sur GitHub Actions, toutes les 15 minutes, en plus du poste. Il écrit l'archive dans la branche orpheline [`archive`](https://github.com/gotflo/fluxivance/tree/archive) du dépôt, et un script la réimporte dans la base locale. La variable de dépôt `COLLECTE_EN_LIGNE` sert d'interrupteur : toute autre valeur que `actif` arrête la collecte en ligne. Le workflow [`controle`](.github/workflows/controle.yml) reconstruit chaque heure une base jetable à partir de cette branche et publie l'état de G1 dans [`controle/ETAT.md`](https://github.com/gotflo/fluxivance/blob/archive/controle/ETAT.md), sans aucun poste. Le planificateur de GitHub ne tient pas la cadence de 15 minutes : un service externe doit lancer les deux workflows par l'API, à mettre en place par le titulaire ([ADR 0007](docs/decisions/0007-exploitation-sans-poste.md)). Le [guide](infra/COLLECTE_EN_LIGNE.md) décrit le format, le déclenchement, le contrôle, l'import et l'arrêt ; l'[ADR 0005](docs/decisions/0005-collecte-en-ligne.md) consigne la décision de publier l'archive.
 
 ## Tests et recette
 

@@ -4,6 +4,17 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 7 décembre 2026
 
+### Contrôler G1 en ligne et préparer un déclenchement fiable de la collecte
+
+Travaux du 7 décembre, de 23 h 13 à 23 h 45 UTC.
+
+- Constat : depuis l'activation, le planificateur de GitHub n'a lancé qu'un passage de collecte sur 52 créneaux ; le collecteur du poste échouait depuis 10 h 54 UTC (`ConnectError`) et a été relancé à 23 h 16 UTC ; la tâche Windows de reprise vise un exécutable disparu.
+- Nouveau workflow `controle` : chaque heure, base PostgreSQL 16 jetable reconstruite à partir de la branche `archive`, import, revue G1 par `verify_archive`, puis publication de `controle/ETAT.md`, `controle/etat.json` et `controle/historique.jsonl` dans la branche.
+- Nouveau module `scripts/online_control.py` et ses tests (`tests/test_online_control.py`).
+- Guide de la collecte en ligne : déclenchement par l'API de GitHub depuis cron-job.org, avec un jeton limité aux Actions de ce dépôt, et lecture du contrôle en ligne.
+- ADR 0007 au statut proposé : la branche `archive` devient l'archive de référence ; le jeton, le compte du service externe et l'hébergement du reste de la plateforme restent au titulaire.
+- README, backlog et recette mis à jour.
+
 ### Passer les actions GitHub en version 7
 
 - Workflows `ci` et `collecte` : `actions/checkout`, `actions/setup-python` et `actions/setup-node` passent de v4 et v5 à v7, écrites pour Node 24. Les exécutions affichaient un avertissement de dépréciation de Node 20.

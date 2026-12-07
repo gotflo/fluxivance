@@ -11,11 +11,40 @@ gh variable set COLLECTE_EN_LIGNE --body actif --repo gotflo/fluxivance
 gh workflow run collecte --repo gotflo/fluxivance
 ```
 
-Pour suspendre sans toucher au code : `gh variable set COLLECTE_EN_LIGNE --body inactif --repo gotflo/fluxivance`.
+Pour suspendre sans toucher au code : `gh variable set COLLECTE_EN_LIGNE --body inactif --repo gotflo/fluxivance`. La même variable commande le workflow `controle`.
+
+## Déclenchement fiable
+
+Le déclenchement planifié de GitHub ne tient pas la cadence : le 7 décembre 2026, entre 10 h 15 et 23 h 13 UTC, il n'a lancé qu'un passage sur 52 créneaux ([ADR 0007](../docs/decisions/0007-exploitation-sans-poste.md)). Un service externe lance donc les workflows par l'API de GitHub. Ces étapes demandent la création d'un compte et d'un jeton : elles reviennent au titulaire.
+
+**1. Jeton à granularité fine.** Sur GitHub : Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token.
+
+| Champ | Valeur |
+| --- | --- |
+| Token name | `fluxivance-declencheur` |
+| Expiration | 1 an au plus, avec un rappel pour le renouveler |
+| Repository access | Only select repositories : `gotflo/fluxivance` |
+| Repository permissions | Actions : Read and write (Metadata : Read-only est ajouté d'office) |
+
+Le jeton n'est affiché qu'une fois. Il ne doit être écrit ni dans le dépôt, ni dans un journal, ni dans un message.
+
+**2. Deux tâches sur cron-job.org** (gratuit, sans carte bancaire). Après la création du compte : Create cronjob, puis l'onglet Advanced pour la méthode, les en-têtes et le corps.
+
+| Champ | Tâche `collecte` | Tâche `controle` |
+| --- | --- | --- |
+| URL | `https://api.github.com/repos/gotflo/fluxivance/actions/workflows/collecte.yml/dispatches` | `https://api.github.com/repos/gotflo/fluxivance/actions/workflows/controle.yml/dispatches` |
+| Planification | Personnalisée, fuseau UTC, minutes 4, 19, 34 et 49 de chaque heure | Personnalisée, fuseau UTC, minute 52 de chaque heure |
+| Méthode | POST | POST |
+| En-têtes | `Accept: application/vnd.github+json`, `Authorization: Bearer <jeton>`, `X-GitHub-Api-Version: 2022-11-28`, `Content-Type: application/json` | Les mêmes |
+| Corps | `{"ref":"main"}` | `{"ref":"main"}` |
+
+GitHub répond `204` quand l'exécution est créée. Dans l'onglet Actions, les exécutions apparaissent avec l'événement `workflow_dispatch` toutes les 15 minutes.
+
+**3. Révocation.** Supprimer le jeton dans les réglages de GitHub arrête aussitôt les déclenchements externes. Le déclenchement planifié de GitHub reste en place comme secours ; un passage lancé moins de 300 secondes après le précédent n'appelle pas la source.
 
 ## Ce qui s'exécute
 
-- **Déclenchement** : aux minutes 4, 19, 34 et 49 de chaque heure (UTC), et à la demande (`workflow_dispatch`). Groupe de concurrence `collecte-archive` : une exécution à la fois, celle en cours n'est jamais annulée. Durée maximale : 12 minutes.
+- **Déclenchement** : par le service externe ci-dessus, aux minutes 4, 19, 34 et 49 de chaque heure (UTC) ; par le planificateur de GitHub aux mêmes minutes, en secours ; et à la demande (`workflow_dispatch`). Groupe de concurrence `collecte-archive` : une exécution à la fois, celle en cours n'est jamais annulée. Durée maximale : 12 minutes.
 - **Préparation** : copie de la branche principale sans conserver d'identifiants, Python 3.12, installation de `services/collectors/requirements.txt` seulement.
 - **Collecte** : `python -m services.collectors.online`, qui :
   1. clone la branche `archive` en dépôt nu, profondeur 1, sans blobs (seuls les arbres sont transférés). Si la branche n'existe pas, elle est créée au premier envoi par un commit sans parent ;
@@ -75,6 +104,24 @@ Chaque ligne est un objet JSON en UTF-8. Les instants sont en UTC au format ISO 
 | `next_attempt_at` | Prochaine tentative permise, `null` après une suspension ou sans requête |
 | `error` | Code court (`http_503`, `ReadTimeout`, `schema:...`), `null` en cas de succès |
 
+## Contrôle en ligne
+
+Le workflow `controle` (`.github/workflows/controle.yml`) examine l'archive sans poste, une fois par heure à la minute 52 et à la demande :
+
+1. copie complète de la branche `archive` ;
+2. base PostgreSQL 16 jetable, propre à l'exécution, migrée à la dernière révision, avec le rôle `fluxivance_worker` ;
+3. import de toute la branche par `scripts/import_online_archive.py`, avec les mêmes contrôles que l'import local ;
+4. revue par la fonction de `scripts/verify_archive.py`, en lecture seule avec le rôle du collecteur ;
+5. publication par `scripts/online_control.py` dans `controle/` sur la branche `archive`, avec reprise après un refus de poussée.
+
+| Fichier | Contenu |
+| --- | --- |
+| `controle/ETAT.md` | Résumé lisible sur la page du dépôt : statut de G1, points de revue, échéances manquées, heures couvertes par site, dernière capture |
+| `controle/etat.json` | Rapport complet du dernier contrôle, au format de `verify_archive.py` |
+| `controle/historique.jsonl` | Une ligne par contrôle, en ajout seulement : progression de G1 dans le temps |
+
+Le résumé de chaque exécution s'affiche aussi dans l'onglet Actions. La base ne contient que les captures de la collecte en ligne ; les captures du poste n'y figurent pas.
+
 ## Importer dans l'archive locale
 
 L'import exige une base migrée à `0005_collecte_en_ligne`, ce qui inclut `0004_prevision`. La base réelle du poste y a été migrée le 7 décembre 2026, après sauvegarde (ADR 0005). La migration accorde `SELECT, INSERT` sur `online_run` au rôle `fluxivance_worker` s'il existe ; `services/collectors/provision.py` fait de même lors d'un nouveau provisionnement.
@@ -124,7 +171,7 @@ Les deux collecteurs sont indépendants. Tant que le worker local tourne, la sou
 
 ## Limites connues
 
-- **Retards et exécutions sautées.** GitHub ne garantit pas l'heure des exécutions planifiées : elles peuvent être retardées, voire abandonnées, quand la charge est forte, en particulier au début de chaque heure. Les minutes décalées réduisent ce risque sans l'éliminer. Les intervalles manqués apparaissent dans `verify_archive.py` après l'import.
+- **Retards et exécutions sautées.** GitHub ne garantit pas l'heure des exécutions planifiées : elles peuvent être retardées, voire abandonnées, quand la charge est forte. Mesure du 7 décembre 2026 : un passage planifié sur 52 créneaux entre 10 h 15 et 23 h 13 UTC. D'où le déclenchement externe décrit plus haut. Même déclenchées par l'API, les exécutions attendent un exécuteur libre ; les intervalles manqués apparaissent dans `controle/ETAT.md` et dans `verify_archive.py` après l'import.
 - **Désactivation après 60 jours.** Dans un dépôt public, GitHub désactive les workflows planifiés après 60 jours sans activité du dépôt. Les commits de collecte poussés toutes les 15 minutes devraient constituer cette activité ; ce point reste à confirmer en exploitation. En cas de désactivation, GitHub prévient par courriel ; réactiver avec `gh workflow enable collecte`.
 - **Croissance du stockage.** Essai réel du 7 décembre 2026 : réponse de 71 274 octets, gzip de 13 061 octets, ligne de manifeste de 924 octets, contrat de 2 808 octets (écrit une fois par version du registre). La réponse change plus souvent que l'heure de lot : à 05 h 39 et 05 h 46 UTC, le même lot de 04 h 50 a donné deux empreintes différentes. Sur l'archive locale, une journée complète (4 décembre, heure de l'Est) a produit 46 gzip distincts ; 112 gzip occupent 1 394 225 octets. Estimation pour la branche : 46 à 96 gzip nouveaux par jour, soit 0,6 à 1,3 Mo par jour et 0,2 à 0,5 Go par an, plus le manifeste (environ 89 Ko par jour avant compression) et les arborescences Git de chaque commit, que Git compresse fortement. Ces valeurs sont à remesurer après quelques semaines (`git count-objects -vH` sur un clone). Les clones de l'exécution restent petits (arbres seulement). Si la branche devient trop lourde, une rotation annuelle (`archive-2027`, etc.) reste possible.
 - **Données publiques.** La branche est publique. Les données MSSS sont publiées sous CC BY 4.0, avec l'attribution complète du registre (MSSS, Données Québec, Temps aux Urgences avec lien vers https://patient.quebec), le lien vers la licence, la mention des transformations (compression gzip seulement) et l'absence d'affiliation. Le JSON brut couvre les 120 permis et contient l'agrégation et la géolocalisation de Temps aux Urgences, dont la licence de redistribution autonome n'est pas explicitée dans le registre. Le titulaire a accepté cette publication le 7 décembre 2026 (ADR 0005) ; la licence de ces enrichissements reste à confirmer auprès de patient.quebec.
@@ -137,5 +184,6 @@ Les deux collecteurs sont indépendants. Tant que le worker local tourne, la sou
 - Tests sans réseau : `tests/test_online_collect.py` (écriture, déduplication par empreinte, ligne de manifeste en cas de succès, d'échec et sans requête, espacement, suspension, branche orpheline, refus de poussée puis rejeu sur un dépôt Git local) et `tests/test_online_import.py` (idempotence, `known_at` issu du manifeste, simulation, captures hors ordre, contrôle par `verify_archive.verify` sur la base `fluxivance_synthetic`).
 - Essai réel unique, le 7 décembre 2026 à 05 h 46 UTC, à sept minutes des appels du worker local, vers un répertoire temporaire supprimé ensuite (`--out-dir`, un seul essai) : HTTP 200, validation `ok` pour les trois sites, lot du fournisseur de 04 h 50 UTC, aucun en-tête `ETag` ni `Last-Modified`.
 - Premier passage sur GitHub, le 7 décembre 2026 à 10 h 16 UTC (exécution manuelle 47798394410) : authentification par le jeton du workflow, création de la branche `archive` par un commit sans parent, HTTP 200 depuis les adresses de GitHub, validation `ok` pour les trois sites, lot du fournisseur de 09 h 50 UTC, réponse de 53 257 octets. Import dans la base réelle : une ligne `online_run` au statut `ok`, aucune révision nouvelle, second import sans doublon.
-- Reste à observer : la régularité des exécutions planifiées sur plusieurs jours, mesurée par `verify_archive.py` après chaque import.
+- Régularité du déclenchement planifié de GitHub, du 7 décembre 2026 à 10 h 15 UTC au même jour à 23 h 13 UTC : un passage (19 h 50 UTC) sur 52 créneaux, réussi. Le déclenchement externe reste à mettre en place par le titulaire, puis à mesurer sur plusieurs jours dans `controle/historique.jsonl`.
+- Contrôle en ligne : tests sans réseau `tests/test_online_control.py` (résumé, historique en ajout seulement, reprise après refus de poussée). Essai local du 7 décembre 2026 à 23 h 19 UTC en lecture seule sur la base du poste, résultat écrit dans un répertoire temporaire.
 - Actions GitHub : `actions/checkout@v7` et `actions/setup-python@v7` depuis le 7 décembre 2026, écrites pour Node 24. Le premier passage utilisait encore les versions v4 et v5, ce qui produisait un avertissement de dépréciation de Node 20.
