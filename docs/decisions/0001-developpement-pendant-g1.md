@@ -2,6 +2,8 @@
 
 Décision du 4 décembre 2026, à la demande du titulaire.
 
+**Modifiée le 7 décembre 2026 par l'[ADR 0005](0005-collecte-en-ligne.md)** : une collecte en ligne s'ajoute au worker local (point 1), et la base réelle passe à `0005_collecte_en_ligne` pendant G1, registre de prévision vide et porte fermée (point 3).
+
 ## Contexte
 
 Les droits et le schéma du flux hospitalier ont été qualifiés pour Chicoutimi, Jonquière et La Baie. L’archive locale a commencé le 3 décembre. La revue de G1 exige sept jours de journaux et un examen de la couverture observée. Pendant cette acquisition, l’utilisateur a demandé d’avancer sur les autres composants de l’architecture et sur les visuels. [Audit des ressources](../../reports/data_audit/qualification.md) · [Feuille de route V6](../DEVELOPMENT_ROADMAP.md)

@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / "data/local"
 ROLE = "fluxivance_reader"
 TABLES = ("territory", "site", "source", "source_contract", "raw_snapshot", "ed_observation", "job_run")
-LEDGER_TABLES = ("model_registry", "feature_snapshot", "forecast", "observation_target", "evaluation")
+# Tables créées par les migrations 0004 (registre prospectif) et 0005 (collecte en ligne).
+LEDGER_TABLES = ("model_registry", "feature_snapshot", "forecast", "observation_target", "evaluation", "online_run")
 
 
 def private_file(path, content):
@@ -32,7 +33,7 @@ def grant_reader(db, password):
         raise RuntimeError("Le rôle de lecture existant possède des privilèges supplémentaires.")
     db.execute("ALTER ROLE fluxivance_reader SET default_transaction_read_only=on")
     db.execute("GRANT USAGE ON SCHEMA public TO fluxivance_reader")
-    # Le registre prospectif (migration 0004) n'existe qu'après la décision G1.
+    # Tables accordées seulement si leur migration est appliquée.
     ledger = [name for (name,) in db.execute(
         "SELECT t FROM unnest(%s::text[]) t WHERE to_regclass('public.'||t) IS NOT NULL",
         (list(LEDGER_TABLES),)).fetchall()]

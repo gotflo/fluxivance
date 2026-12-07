@@ -19,7 +19,7 @@ from services.agent.routes import CONCURRENCY
 from services.agent.tools import HANDLERS as AGENT_TOOLS
 
 from . import ledger
-from .db import ROOT as _DB_ROOT, SOURCE, connection
+from .db import SOURCE, connection
 from .models import UTCInstant
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -172,15 +172,6 @@ def _hardware():
     return {"audited_at": audited_at, "gpu": fields[0] or None, "vram_mib": vram, "cuda_test": cuda_test}
 
 
-def _forecasting_enabled():
-    """Même lecture que le worker prospectif : section `forecasting` du registre des sources."""
-    try:
-        path = Path(os.getenv("FLUXIVANCE_REGISTRY", str(_DB_ROOT / "config/sources.yaml")))
-        return (json.loads(path.read_bytes()).get("forecasting") or {}).get("enabled") is True
-    except (OSError, ValueError, AttributeError):
-        return False
-
-
 @router.get("/engine", response_model=Engine)
 def engine(db: Db):
     row = db.execute("""
@@ -218,7 +209,7 @@ def engine(db: Db):
         counts = db.execute("""SELECT (SELECT count(*) FROM forecast) AS f,
                                       (SELECT count(*) FROM evaluation) AS e""").fetchone()
         forecasts, evaluations = counts["f"], counts["e"]
-    enabled = _forecasting_enabled()
+    enabled = ledger.forecasting_enabled()
 
     return {
         "as_of": as_of,

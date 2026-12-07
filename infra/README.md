@@ -18,7 +18,7 @@ docker compose -f infra/compose.yaml logs init
 
 Le générateur crée quatre secrets indépendants dans `data/compose-secrets/`. Il préserve les fichiers existants. Sur Linux, le répertoire privé est réservé au propriétaire. Chaque conteneur reçoit uniquement les fichiers nécessaires. Les secrets sont exclus de Git et du contexte de construction. Les identifiants libpq générés dans les conteneurs sont privés et résident dans un système de fichiers temporaire.
 
-Le service `db` crée le volume de données. Le service ponctuel `init` vérifie PostgreSQL 16, applique la migration `0003_contrat_requis`, provisionne les droits et vérifie que les deux comptes peuvent se connecter. Un schéma d’une version ultérieure ou inconnue interrompt l’initialisation. Le lecteur `fluxivance_reader` sert l’API. Le collecteur dispose de `fluxivance_worker`. Le mot de passe de `fluxivance_admin` est accessible uniquement à PostgreSQL et à l’initialisation. L’API peut servir un observatoire vide avec l’état `no_data` avant la première collecte ou une restauration.
+Le service `db` crée le volume de données. Le service ponctuel `init` vérifie PostgreSQL 16, applique la migration `0005_collecte_en_ligne` (même révision que la base du poste depuis l'ADR 0005), provisionne les droits et vérifie que les deux comptes peuvent se connecter. Un schéma d’une version ultérieure ou inconnue interrompt l’initialisation. Le lecteur `fluxivance_reader` sert l’API. Le collecteur dispose de `fluxivance_worker`. Le mot de passe de `fluxivance_admin` est accessible uniquement à PostgreSQL et à l’initialisation. L’API peut servir un observatoire vide avec l’état `no_data` avant la première collecte ou une restauration.
 
 ## Activer la collecte sur un hôte unique
 

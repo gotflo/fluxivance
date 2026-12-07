@@ -32,7 +32,7 @@ Les tests Python s’exécutent sur la base isolée `fluxivance_synthetic` : `PG
 | Intégration continue | Workflow `ci`, déclenché par la première poussée du 7 décembre à 06 h 04 UTC | **PASS** : tests Python 94 réussis, 1 ignoré, 116 sous-tests, sur PostgreSQL 16 éphémère ; site 16 sur 16 et compilation ; backtest synthétique | [Exécution 47760895447](https://github.com/gotflo/fluxivance/actions/runs/47760895447) |
 | Images Docker | `docker compose -f infra/compose.yaml build` | **PASS en CI** : images `api`, `web` et `init` construites par la même exécution. Docker reste absent du poste ; aucun conteneur n’a été démarré. | [Exécution 47760895447](https://github.com/gotflo/fluxivance/actions/runs/47760895447) |
 | Charge T10 | `tests/test_api_load.py` | **NON EXÉCUTÉ** : la mesure se fait sur le serveur cible | Sans objet |
-| Collecte en ligne sur GitHub Actions | Workflow `collecte` | **NON EXÉCUTÉ** : le workflow est livré inactif en attendant la décision du titulaire. Le collecteur en ligne et l’import sont couverts par les tests du produit. | [ADR 0005](../../docs/decisions/0005-collecte-en-ligne.md) |
+| Collecte en ligne sur GitHub Actions | Workflow `collecte` | **NON EXÉCUTÉ** lors de cette recette : le workflow était inactif en attendant la décision du titulaire. Activé le même jour à 10 h 15 UTC, premier passage **PASS** : voir le complément ci-dessous. | [ADR 0005](../../docs/decisions/0005-collecte-en-ligne.md) |
 | Agent Qwen3-4B, Chronos-2, TimesFM | Sans objet | **NON EXÉCUTÉ** : les poids ne sont pas téléchargés. Le téléchargement attend une autorisation. | Sans objet |
 | Backtest sur l’archive réelle | `run_backtest --allow-real-data` | **BLOQUÉ** avant G1, par décision ([ADR 0001](../../docs/decisions/0001-developpement-pendant-g1.md)) | Sans objet |
 
@@ -82,10 +82,30 @@ Relevé le 7 décembre 2026 à 03 h 05 UTC, par `verify_archive` et `/api/v1/arc
 **Conséquence.** G1 exige sept jours de collecte suivie : la fenêtre exploitable recommence à la reprise du 7 décembre. Trois mesures complémentaires permettent de la tenir :
 
 - la réinscription de la tâche Windows de reprise par le titulaire : `scripts\local_archive.ps1 install-startup` ;
-- la collecte en ligne sur GitHub Actions, prête mais inactive tant que le titulaire n’a pas tranché les points de l’[ADR 0005](../../docs/decisions/0005-collecte-en-ligne.md) ;
+- la collecte en ligne sur GitHub Actions, active depuis le 7 décembre à 10 h 15 UTC après la décision du titulaire sur l’[ADR 0005](../../docs/decisions/0005-collecte-en-ligne.md) ;
 - l’hôte permanent gratuit de l’[ADR 0003](../../docs/decisions/0003-hebergement-prototype.md), décrit dans le [guide de déploiement](../../infra/DEPLOIEMENT_GRATUIT.md).
 
 Le poste ne doit pas se mettre en veille pendant la collecte.
+
+## Complément : activation de la collecte en ligne
+
+Le 7 décembre 2026, de 10 h 15 à 10 h 29 UTC, après l’acceptation de l’[ADR 0005](../../docs/decisions/0005-collecte-en-ligne.md) par le titulaire. Toutes les commandes et sorties sont dans [collecte_en_ligne_20261207.txt](collecte_en_ligne_20261207.txt).
+
+| Contrôle | Résultat |
+| --- | --- |
+| Premier passage sur GitHub Actions | **PASS** : exécution [47798394410](https://github.com/gotflo/fluxivance/actions/runs/47798394410), HTTP 200, validation `ok` pour les trois sites, lot du fournisseur de 09 h 50 UTC. La branche [`archive`](https://github.com/gotflo/fluxivance/tree/archive) a été créée par ce passage. |
+| Sauvegarde de la base réelle avant migration | **PASS** : `pg_dump` en format personnalisé, 8 tables avec données. Le fichier reste hors du dépôt ; son empreinte est consignée dans le journal. |
+| Migration de la base réelle | **PASS** : `0003_contrat_requis` vers `0005_collecte_en_ligne`, droits du collecteur et du lecteur accordés sur les nouvelles tables |
+| Import de la branche `archive` | **PASS** : une exécution journalisée dans `online_run`, aucune révision nouvelle (lot déjà reçu par le poste). Un second import n’ajoute rien. |
+| Contrôle de l’archive réelle | Code 3 : G1 **INCOMPLET**, comme avant l’activation. Intégrité **PASS** (132 gzip relus), droits du collecteur **PASS**, exécution en ligne reliée à sa capture. [Rapport](../data_audit/verification_archive_20261207T101839200881Z.json) |
+| Tests du produit après correction | **PASS** : 95 réussis, 1 ignoré, 116 sous-tests |
+| Tests du kit | **PASS** : 96 tests, dont 1 ignoré |
+| Paquet de migration cloud | **PASS** : 5 réussis |
+| Parcours navigateur sur la base migrée | **PASS** : 12 parcours, 0 erreur de page, 0 requête externe. Les captures de cette recette ne sont pas remplacées. |
+
+**Défaut constaté et corrigé.** Après la migration, l’API répondait « Registre prospectif consulté » avec une liste vide, au lieu d’indiquer l’attente de G1 : elle tenait le registre pour ouvert dès que ses tables existaient. Le registre n’est maintenant ouvert que si la porte `forecasting` de `config/sources.yaml` est ouverte ou si une émission est déjà inscrite. Un test fixe ce cas. Le parcours « Anticiper et Vérifier » vérifie de nouveau l’attente de G1 sur la base réelle.
+
+**Point de vigilance.** L’initialisation des conteneurs visait encore `0003_contrat_requis` et aurait refusé une base restaurée depuis le poste. Elle vise maintenant `0005_collecte_en_ligne`. Cette modification n’a pas été exécutée dans un conteneur : Docker est absent du poste, et la CI construit les images sans lancer l’initialisation.
 
 ## Limites connues
 

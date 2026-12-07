@@ -1,0 +1,123 @@
+# Activation de la collecte en ligne
+# Date : 2026-12-07, heures en UTC
+# Décision : ADR 0005, acceptée par le titulaire le 2026-12-07
+
+## 1. Interrupteur et premier passage (10:15:56 à 10:16:25)
+
+gh variable set COLLECTE_EN_LIGNE --body actif --repo gotflo/fluxivance
+gh workflow run collecte --repo gotflo/fluxivance
+
+Exécution 47798394410 (workflow_dispatch, commit 17b60c6) : success
+Branche archive créée : commit 98ff9e2 « Collecte 2026-12-07T10:16Z », sans parent
+Ligne de manifeste : outcome fetched, HTTP 200, 1 essai, validation ok, 3 sites,
+  lot du fournisseur 2026-12-07T09:50:00Z, 53 257 octets,
+  sha256 fe25aa3bf3aec5ea50556d80ca0562418401a48a953dc55cdab26f853e0dd29d
+État : suspended false, prochain essai permis 2026-12-07T10:31:20Z
+
+## 2. Sauvegarde et migration de la base réelle (10:17:51 à 10:18:07)
+
+pg_dump -Fc -f data/backup/fluxivance-avant-0005-20261207T101751Z.dump fluxivance
+  code 0, 43 225 octets, 8 tables avec données,
+  sha256 0ce7c82c1ced393c17d098a134553881bb8964ea18e3bcd3a114d86933770408
+  Fichier conservé hors du dépôt (data/ est exclu de Git).
+python -m alembic upgrade 0005_collecte_en_ligne : code 0
+python -m services.collectors.provision : code 0
+python scripts/provision_reader.py : code 0
+Révision Alembic : 0005_collecte_en_ligne
+Droits, INSERT pour le collecteur et SELECT pour le lecteur, sur online_run, forecast,
+  model_registry, evaluation et raw_snapshot : accordés
+
+## 3. Import de la branche archive (10:18:16 à 10:18:26)
+
+git worktree add ..\fluxivance-archive origin/archive
+python -m scripts.import_online_archive --archive-dir ..\fluxivance-archive --dry-run
+  lignes 1, ok 1, erreurs 0, code 0
+python -m scripts.import_online_archive --archive-dir ..\fluxivance-archive
+  lignes 1, ok 1, erreurs 0, code 0
+python -m scripts.import_online_archive --archive-dir ..\fluxivance-archive
+  lignes 1, deja_importee 1, erreurs 0, code 0
+online_run : run 47798394410.1, statut ok, HTTP 200, 0 révision nouvelle, raw_id 133
+
+## 4. Contrôle de l'archive réelle (10:18:39)
+
+python -B -X utf8 -m scripts.verify_archive --out reports/data_audit --require-review-ready
+  code 3 : G1 INCOMPLET, points de revue : couverture_horaire, echeances_de_collecte_manquees
+  intégrité PASS (132 gzip relus)
+  droits du collecteur PASS
+  journal en ligne : {"ok": 1}
+  rapport : reports/data_audit/verification_archive_20261207T101839200881Z.json
+
+## 5. Défaut constaté puis corrigé
+
+Après la migration, /api/v1/sites/{id}/forecasts répondait status ok avec une liste vide,
+au lieu de awaiting_g1 : l'API tenait le registre pour ouvert dès que ses tables existaient.
+Correction dans apps/api/ledger.py : registre ouvert seulement si la porte forecasting
+de config/sources.yaml est ouverte ou si une émission est déjà inscrite.
+Test ajouté : tests/test_ledger_api.py, test_empty_ledger_waits_for_g1_until_the_gate_opens.
+
+## 6. Tests après correction (base fluxivance_synthetic)
+
+# pytest
+# Commande : .\.venv\Scripts\python.exe -m pytest tests -q -rs -p no:cacheprovider
+# Début : 2026-12-07T10:27:02Z
+# Code de sortie : 0
+
+.........s.. [ 12%]
+....................................................................................     [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_api_load.py:26: Mesure locale T10 sur demande.
+95 passed, 1 skipped, 116 subtests passed in 39.83s
+
+# unittest
+# Commande : .\.venv\Scripts\python.exe -m unittest discover -s tests
+# Début : 2026-12-07T10:27:44Z
+# Code de sortie : 0
+
+.........s...............usage: python.exe -m unittest [-h] (--csv CSV | --synthetic)
+                              [--format {boussole,github}]
+                              [--metric {occupancy_pct,patients_present,patients_waiting}]
+                              [--horizons HORIZONS] [--context {24,72,168}]
+                              [--allow-real-data] --out OUT
+python.exe -m unittest: error: Le calcul sur archive réelle exige --allow-real-data (décision documentée).
+.......................................................................
+----------------------------------------------------------------------
+Ran 96 tests in 36.376s
+
+OK (skipped=1)
+{"out": "%TEMP%\\tmpg1_nwzzv", "series": 1, "availability": "synthetic"}
+
+# scripts/cloud
+# Commande : .\.venv\Scripts\python.exe -m pytest scripts/cloud -q -p no:cacheprovider
+# Début : 2026-12-07T10:28:25Z
+# Code de sortie : 0
+
+.....                                                                    [100%]
+5 passed in 0.67s
+
+# playwright
+# Commande : .\.venv\Scripts\python.exe tests\browser\observatoire.py --url http://127.0.0.1:8765 --out (dossier temporaire hors du dépôt)
+# Code de sortie : 0
+
+{
+  "status": "PASS",
+  "started_at": "2026-12-07T10:28:36.814514+00:00",
+  "finished_at": "2026-12-07T10:28:54.506262+00:00",
+  "browser": "158.0.8127.108",
+  "base_url": "http://127.0.0.1:8765",
+  "checks": [
+    "Observer : trois pistes ouest-est, chiffres confrontés à l'API, chaîne, battement global, Poppins chargée.",
+    "Établissement Jonquière : 7 j, occupation, tableau, provenance et CSV de 40 relevés sourcés.",
+    "Moteur : 6 modules, 6 modèles et 9 outils de l'agent, états lus dans /engine.",
+    "Palette : Ctrl+K, recherche « La Baie », ouverture de l'établissement.",
+    "Anticiper et Vérifier : registre en attente de G1, aucun score affiché.",
+    "Fiche de preuve synthétique : sceau, tampon, recalcul identique au registre, contrôles verts.",
+    "Comprendre : semaine du 25 décembre 2026 (2 semaine(s) en avant), férié affiché.",
+    "Sources : 13 sources classées par cycle de qualification.",
+    "Interroger : réponse en lecture seule avec 1 pièce(s) du registre.",
+    "Administration : jeton masqué, journal refusé sans jeton (401).",
+    "Thème : bascule de light à dark.",
+    "Mobile 390 px : barre d’onglets, Comprendre et fiche de preuve sans défilement horizontal."
+  ],
+  "page_errors": [],
+  "external_requests": []
+}

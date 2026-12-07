@@ -13,7 +13,9 @@ from scripts.provision_reader import grant_reader
 from services.collectors import provision
 
 
-TARGET = "0003_contrat_requis"
+# Même révision que la base réelle du poste depuis l'ADR 0005 : une base restaurée doit être acceptée.
+TARGET = "0005_collecte_en_ligne"
+PREVIOUS = ("0001_collecte", "0002_contrat", "0003_contrat_requis", "0004_prevision")
 HOST, PORT, DATABASE = "db", "5432", "fluxivance"
 ROLES = {"admin": "fluxivance_admin", "reader": "fluxivance_reader", "worker": "fluxivance_worker"}
 
@@ -33,14 +35,14 @@ def passfile(directory, label):
 
 
 def initialize(directory):
-    # Refuser une base ayant dépassé la migration observationnelle. La commande
-    # « upgrade » ne doit jamais servir à ramener un schéma plus récent vers S1.
+    # Refuser une base ayant dépassé la migration cible ou portant une révision inconnue.
+    # La commande « upgrade » ne doit jamais servir à ramener un schéma plus récent.
     with psycopg.connect() as db:
         if db.info.server_version // 10_000 != 16:
             raise RuntimeError("L’observatoire Compose requiert PostgreSQL 16.")
         if db.execute("SELECT to_regclass('public.alembic_version')").fetchone()[0]:
             versions = {r[0] for r in db.execute("SELECT version_num FROM public.alembic_version")}
-            if len(versions) != 1 or not versions <= {"0001_collecte", "0002_contrat", TARGET}:
+            if len(versions) != 1 or not versions <= {*PREVIOUS, TARGET}:
                 raise RuntimeError("Migration existante incompatible avec l’observatoire.")
     command.upgrade(Config("alembic.ini"), TARGET)
     os.environ["FLUXIVANCE_WORKER_PASSFILE"] = passfile(directory, "worker")

@@ -125,9 +125,9 @@ Le projet avance par jalons de revue. Une prévision réelle ne sort qu'après G
 
 | Jalon | Contenu | État au 7 décembre 2026 |
 | --- | --- | --- |
-| **G1 Données** | Sept jours de collecte continue par site, interruptions examinées | En cours. La fenêtre de 168 heures se reconstitue depuis la reprise du 7 décembre ; fin estimée vers le 14 décembre si la collecte ne s'interrompt pas |
+| **G1 Données** | Sept jours de collecte continue par site, interruptions examinées | En cours. La fenêtre de 168 heures se reconstitue depuis la reprise du 7 décembre ; fin estimée vers le 14 décembre si la collecte ne s'interrompt pas. Deux collecteurs depuis le 7 décembre : le poste et GitHub Actions |
 | **G2 Socle** | Trois sites, historique, contexte qualifié | Trois sites et historique local disponibles ; météo à qualifier |
-| **G3 Registre prospectif** | Features au cutoff, baselines, registre append-only, rapprochement | Code testé sur la base synthétique, ouverture après G1 |
+| **G3 Registre prospectif** | Features au cutoff, baselines, registre append-only, rapprochement | Code testé sur la base synthétique. Tables créées dans la base réelle le 7 décembre, vides ; ouverture après G1 |
 | **G4 MVP expérimental** | Validation, fiches de preuve, exports, sauvegarde et reprise | Écrans et fiche de preuve recettés sur la démonstration synthétique |
 | **G5 Démonstration** | Agent Qwen3-4B, LangGraph, SSE, sécurité | Agent en repli déterministe disponible ; poids Qwen à installer |
 | **G6 Rapport neuronal** | Chronos-2 et TimesFM contre les baselines, champion ou repli | Contrats des adaptateurs testés ; inférence réelle à mener |
@@ -170,7 +170,7 @@ La documentation interactive de l'API est servie sur `/api/docs`. Pour un déplo
 .\.venv\Scripts\python.exe -B -X utf8 -m scripts.verify_archive --out reports/data_audit --require-review-ready
 ```
 
-**En ligne.** Le workflow [`collecte`](.github/workflows/collecte.yml) peut prendre le relais sur GitHub Actions. Il écrit l'archive dans la branche orpheline `archive` du dépôt, et un script la réimporte localement. Le workflow est livré inactif : il ne collecte rien tant que la variable de dépôt `COLLECTE_EN_LIGNE` ne vaut pas `actif`. Voir le [guide](infra/COLLECTE_EN_LIGNE.md) et l'[ADR 0005](docs/decisions/0005-collecte-en-ligne.md).
+**En ligne.** Depuis le 7 décembre 2026, le workflow [`collecte`](.github/workflows/collecte.yml) collecte aussi sur GitHub Actions, toutes les 15 minutes, en plus du poste. Il écrit l'archive dans la branche orpheline [`archive`](https://github.com/gotflo/fluxivance/tree/archive) du dépôt, et un script la réimporte dans la base locale. La variable de dépôt `COLLECTE_EN_LIGNE` sert d'interrupteur : toute autre valeur que `actif` arrête la collecte en ligne. Le [guide](infra/COLLECTE_EN_LIGNE.md) décrit le format, l'import et l'arrêt ; l'[ADR 0005](docs/decisions/0005-collecte-en-ligne.md) consigne la décision.
 
 ## Tests et recette
 

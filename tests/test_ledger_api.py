@@ -1,8 +1,10 @@
-"""F11–F14, F19 : lecture HTTP du registre prospectif sur un schéma synthétique à la migration 0004."""
+"""F11–F14, F19 : lecture HTTP du registre prospectif sur un schéma synthétique à la dernière migration."""
 import csv
 import io
+import json
 import math
 import os
+import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -73,6 +75,25 @@ class LedgerApiTests(unittest.TestCase):
     def emit(self, horizon=1):
         return issue(self.writer, source=SOURCE, site="100", metric="patients_waiting", cutoff_at=ORIGIN + 2 * MIN,
                      generated_at=ORIGIN + 3 * MIN, horizon=horizon, model="persistence-v1", run_id=uuid4())
+
+    def test_empty_ledger_waits_for_g1_until_the_gate_opens(self):
+        # Base réelle depuis l'ADR 0005 : tables du registre présentes, porte fermée, aucune émission.
+        listing = self.client.get(PREFIX + "/sites/100/forecasts").json()
+        self.assertEqual((listing["status"], listing["gate"], listing["items"]), ("awaiting_g1", "G1", []))
+        self.assertEqual(self.client.get(PREFIX + "/validation/metrics").json()["gate"], "G1")
+        self.assertEqual(self.client.get(PREFIX + "/reports/export", params={
+            "site_id": "100", "type": "forecasts"}).status_code, 409)
+        engine = self.client.get(PREFIX + "/engine").json()["forecasting"]
+        self.assertEqual((engine["ledger"], engine["enabled"], engine["forecasts"]), ("awaiting_g1", False, None))
+
+        with tempfile.TemporaryDirectory() as folder:
+            registry = Path(folder) / "sources.yaml"
+            registry.write_text(json.dumps({"forecasting": {"enabled": True}}), encoding="utf-8")
+            with patch.dict(os.environ, {"FLUXIVANCE_REGISTRY": str(registry)}):
+                opened = self.client.get(PREFIX + "/sites/100/forecasts").json()
+                engine = self.client.get(PREFIX + "/engine").json()["forecasting"]
+        self.assertEqual((opened["status"], opened["gate"], opened["items"]), ("ok", None, []))
+        self.assertEqual((engine["ledger"], engine["forecasts"]), ("open", 0))
 
     def test_forecast_proof_metrics_and_exports(self):
         self.observe(ORIGIN, ORIGIN + MIN, 32)

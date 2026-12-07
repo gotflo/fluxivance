@@ -1,12 +1,17 @@
 """Lectures du registre de prévision et de validation (migration 0004), en lecture seule.
 
-Le registre n'existe dans la base réelle qu'après la décision G1 et la migration 0004.
-Tant qu'il est absent ou illisible pour le rôle de lecture, l'API répond par un état
-explicite « awaiting_g1 » au lieu d'inventer des prévisions.
+Depuis l'ADR 0005, les tables du registre existent dans la base réelle avant la décision G1
+(migration 0005, qui suppose 0004). L'existence des tables ne vaut donc pas ouverture : tant
+que la porte `forecasting` du registre des sources est fermée et qu'aucune émission n'a été
+inscrite, ou si les tables sont absentes ou illisibles pour le rôle de lecture, l'API répond
+par un état explicite « awaiting_g1 » au lieu d'inventer des prévisions.
 """
+import json
 import math
+import os
 from collections import defaultdict
 from datetime import UTC
+from pathlib import Path
 
 from fastapi import HTTPException
 from psycopg import sql
@@ -14,12 +19,12 @@ from psycopg import sql
 from ml.evaluation.scores import summarize
 from packages.features.hospital import as_utc, digest
 
-from .db import SOURCE
+from .db import ROOT, SOURCE
 
 LEDGER_TABLES = ("model_registry", "feature_snapshot", "forecast", "observation_target", "evaluation")
 FORECAST_METRICS = ("patients_waiting", "patients_present", "occupancy_pct")
-GATE_MESSAGE = ("La mise en service des prévisions attend la recette G1 de la collecte hospitalière "
-                "et la migration du registre prospectif.")
+GATE_MESSAGE = ("La mise en service des prévisions attend la recette G1 de la collecte hospitalière : "
+                "aucune prévision n'a encore été émise.")
 
 # Statut d'une émission vu depuis le registre, au moment de la lecture.
 _EVALUATION_STATE = """CASE WHEN f.status='abstained' THEN 'abstained'
@@ -31,11 +36,31 @@ _LATEST_EVALUATION = """LEFT JOIN LATERAL (
         FROM evaluation WHERE forecast_id=f.id ORDER BY revision DESC LIMIT 1) e ON true"""
 
 
-def ledger_ready(db) -> bool:
-    row = db.execute("""SELECT coalesce(bool_and(to_regclass(t) IS NOT NULL
-                                 AND has_table_privilege(to_regclass(t), 'SELECT')), false) AS ok
-                        FROM unnest(%s::text[]) AS t""", (list(LEDGER_TABLES),)).fetchone()
+def forecasting_enabled() -> bool:
+    """Même lecture que le worker prospectif : section `forecasting` du registre des sources."""
+    try:
+        path = Path(os.getenv("FLUXIVANCE_REGISTRY", str(ROOT / "config/sources.yaml")))
+        return (json.loads(path.read_bytes()).get("forecasting") or {}).get("enabled") is True
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def _first(row):
     return bool(row["ok"] if isinstance(row, dict) else row[0])
+
+
+def ledger_ready(db) -> bool:
+    """Registre lisible et en service : porte ouverte, ou au moins une émission déjà inscrite.
+
+    Une émission inscrite reste consultable même si la porte est refermée ensuite : le registre
+    est en ajout seulement et ses pièces ne disparaissent pas.
+    """
+    readable = _first(db.execute("""SELECT coalesce(bool_and(to_regclass(t) IS NOT NULL
+                                 AND has_table_privilege(to_regclass(t), 'SELECT')), false) AS ok
+                        FROM unnest(%s::text[]) AS t""", (list(LEDGER_TABLES),)).fetchone())
+    if not readable:
+        return False
+    return forecasting_enabled() or _first(db.execute("SELECT EXISTS (SELECT 1 FROM forecast) AS ok").fetchone())
 
 
 def gate(items=None):

@@ -165,8 +165,9 @@ if ($Action -eq 'setup') {
     }
     & "$pg/psql.exe" -X -v ON_ERROR_STOP=1 -c "ALTER DATABASE fluxivance SET timezone TO 'UTC'"
     Assert-Success 'Fuseau UTC de la base'
-    # La base de collecte reste sur la révision de S1 pendant la recette de G1.
-    & $python -m alembic upgrade 0003_contrat_requis
+    # Révision 0005 : import de la collecte en ligne (ADR 0005). Le registre de prévision créé
+    # par 0004 reste vide tant que la porte G1 de config/sources.yaml est fermée.
+    & $python -m alembic upgrade 0005_collecte_en_ligne
     Assert-Success 'Migration'
     & $python -m services.collectors.provision
     Assert-Success 'Configuration du rôle et des sites'

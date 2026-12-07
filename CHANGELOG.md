@@ -4,6 +4,17 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 7 décembre 2026
 
+### Activer la collecte en ligne et passer la base réelle à la migration 0005
+
+Travaux du 7 décembre, de 10 h 15 à 10 h 40 UTC, après l'acceptation de l'ADR 0005 par le titulaire.
+
+- Collecte en ligne activée : variable de dépôt `COLLECTE_EN_LIGNE` à `actif`, premier passage réussi (HTTP 200, trois sites validés) et création de la branche `archive`.
+- Base réelle sauvegardée, puis migrée de `0003_contrat_requis` à `0005_collecte_en_ligne` ; la capture en ligne y est importée sans doublon. Les tables de prévision restent vides.
+- API : le registre de prévision n'est plus tenu pour ouvert du seul fait que ses tables existent. Il faut que la porte `forecasting` soit ouverte ou qu'une émission soit déjà inscrite. Message d'attente de G1 mis à jour. Nouveau test dans `tests/test_ledger_api.py`.
+- Conteneurs : `infra/entrypoint.py` vise `0005_collecte_en_ligne`, pour accepter une base restaurée depuis le poste.
+- Installation locale : `local_archive.ps1 setup` applique `0005_collecte_en_ligne` ; `provision_reader.py` accorde la lecture de `online_run`.
+- ADR 0005 acceptée, avec la décision du titulaire et sa mise en œuvre ; ADR 0001 annotée. Guide de la collecte en ligne, README, backlog et recette mis à jour, journal `reports/observatoire/collecte_en_ligne_20261207.txt` et rapport de contrôle de l'archive.
+
 ### Rendre le schéma d'architecture lisible et consigner la première CI
 
 - README : le schéma Mermaid se lit maintenant de haut en bas. En disposition horizontale, ses treize blocs devenaient illisibles dans la largeur de la page du dépôt.
