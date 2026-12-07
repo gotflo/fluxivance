@@ -20,3 +20,7 @@ Ce dépôt n'est affilié ni au MSSS ni à Temps aux Urgences, qui ne l'approuve
 - `state/<source>.json` : dernier appel, suspension et prochaine tentative permise.
 
 Format et import local : `infra/COLLECTE_EN_LIGNE.md` sur la branche principale.
+
+## Contrôle en ligne
+
+Le workflow `controle` reconstruit une base jetable à partir de cette branche et vérifie la couverture de G1. Résumé : `controle/ETAT.md`. Rapport complet : `controle/etat.json`. Historique, une ligne par contrôle : `controle/historique.jsonl`.
