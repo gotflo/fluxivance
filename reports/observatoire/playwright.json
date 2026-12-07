@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "started_at": "2026-12-07T06:00:48.490802+00:00",
+  "finished_at": "2026-12-07T06:00:58.724082+00:00",
+  "browser": "158.0.8127.108",
+  "base_url": "http://127.0.0.1:8765",
+  "checks": [
+    "Observer : trois pistes ouest-est, chiffres confrontés à l'API, chaîne, battement global, Poppins chargée.",
+    "Établissement Jonquière : 7 j, occupation, tableau, provenance et CSV de 35 relevés sourcés.",
+    "Moteur : 6 modules, 6 modèles et 9 outils de l'agent, états lus dans /engine.",
+    "Palette : Ctrl+K, recherche « La Baie », ouverture de l'établissement.",
+    "Anticiper et Vérifier : registre en attente de G1, aucun score affiché.",
+    "Fiche de preuve synthétique : sceau, tampon, recalcul identique au registre, contrôles verts.",
+    "Comprendre : semaine du 25 décembre 2026 (2 semaine(s) en avant), férié affiché.",
+    "Sources : 13 sources classées par cycle de qualification.",
+    "Interroger : réponse en lecture seule avec 1 pièce(s) du registre.",
+    "Administration : jeton masqué, journal refusé sans jeton (401).",
+    "Thème : bascule de light à dark.",
+    "Mobile 390 px : barre d’onglets, Comprendre et fiche de preuve sans défilement horizontal."
+  ],
+  "page_errors": [],
+  "external_requests": []
+}

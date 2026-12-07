@@ -1,0 +1,112 @@
+# unittest
+# Commande : .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+# Début : 2026-12-07T05:59:58Z
+# Code de sortie : 0
+
+test_bank_has_at_least_fifty_questions (test_agent_t17.AgentReferenceSet.test_bank_has_at_least_fifty_questions) ... ok
+test_numbers_are_bound_to_tool_outputs (test_agent_t17.AgentReferenceSet.test_numbers_are_bound_to_tool_outputs) ... ok
+test_open_registry_forecast_and_metrics_are_sourced (test_agent_t17.AgentReferenceSet.test_open_registry_forecast_and_metrics_are_sourced) ... ok
+test_qwen_plan_outside_intent_is_rejected (test_agent_t17.AgentReferenceSet.test_qwen_plan_outside_intent_is_rejected) ... ok
+test_reference_questions_with_registry_closed (test_agent_t17.AgentReferenceSet.test_reference_questions_with_registry_closed) ... ok
+test_sources_gates_proof_and_database_failure (test_api_archive.ApiOfflineTests.test_sources_gates_proof_and_database_failure) ... ok
+test_collection_slots_and_archive_coverage (test_api_archive.SyntheticArchiveApiTests.test_collection_slots_and_archive_coverage) ... ok
+test_no_data_unknown_site_and_gates (test_api_archive.SyntheticArchiveApiTests.test_no_data_unknown_site_and_gates) ... ok
+test_revisions_stable_pagination_timezone_and_export (test_api_archive.SyntheticArchiveApiTests.test_revisions_stable_pagination_timezone_and_export) ... ok
+test_fifty_concurrent_readers (test_api_load.LocalReadLoadTests.test_fifty_concurrent_readers) ... skipped 'Mesure locale T10 sur demande.'
+test_bad_csv (test_audit_sources.AuditPayloadTests.test_bad_csv) ... ok
+test_catalog_not_fetched (test_audit_sources.AuditPayloadTests.test_catalog_not_fetched) ... ok
+test_csv (test_audit_sources.AuditPayloadTests.test_csv) ... ok
+test_html_rejected (test_audit_sources.AuditPayloadTests.test_html_rejected) ... ok
+test_json (test_audit_sources.AuditPayloadTests.test_json) ... ok
+test_missing_keys (test_audit_sources.AuditPayloadTests.test_missing_keys) ... ok
+test_non_https_rejected (test_audit_sources.AuditPayloadTests.test_non_https_rejected) ... ok
+test_synthetic_http_completion_and_truncation (test_audit_sources.AuditPayloadTests.test_synthetic_http_completion_and_truncation) ... ok
+test_gate_requires_flag_and_documented_decision (test_backtest.ForecastGate.test_gate_requires_flag_and_documented_decision) ... ok
+test_repository_registry_keeps_the_gate_closed (test_backtest.ForecastGate.test_repository_registry_keeps_the_gate_closed) ... ok
+test_grid_keeps_gaps_and_rejects_misaligned_points (test_backtest.GridAndSplits.test_grid_keeps_gaps_and_rejects_misaligned_points) ... ok
+test_local_time_ambiguity_is_excluded (test_backtest.GridAndSplits.test_local_time_ambiguity_is_excluded) ... ok
+test_splits_are_disjoint_with_purge (test_backtest.GridAndSplits.test_splits_are_disjoint_with_purge) ... ok
+test_baselines_abstain_without_reference_and_pairing_uses_same_targets (test_backtest.RollingOrigin.test_baselines_abstain_without_reference_and_pairing_uses_same_targets) ... ok
+test_bootstrap_is_deterministic_and_requires_enough_blocks (test_backtest.RollingOrigin.test_bootstrap_is_deterministic_and_requires_enough_blocks) ... ok
+test_cli_refuses_real_archive_without_decision (test_backtest.RollingOrigin.test_cli_refuses_real_archive_without_decision) ... usage: python.exe -m unittest [-h] (--csv CSV | --synthetic)
+                              [--format {boussole,github}]
+                              [--metric {occupancy_pct,patients_present,patients_waiting}]
+                              [--horizons HORIZONS] [--context {24,72,168}]
+                              [--allow-real-data] --out OUT
+python.exe -m unittest: error: Le calcul sur archive réelle exige --allow-real-data (décision documentée).
+ok
+test_cli_runs_on_labelled_synthetic_series (test_backtest.RollingOrigin.test_cli_runs_on_labelled_synthetic_series) ... ok
+test_conformal_bounds_learned_on_validation_only (test_backtest.RollingOrigin.test_conformal_bounds_learned_on_validation_only) ... ok
+test_models_never_see_the_target (test_backtest.RollingOrigin.test_models_never_see_the_target) ... ok
+test_t08_scores_pinball_and_relative_mae (test_backtest.RollingOrigin.test_t08_scores_pinball_and_relative_mae) ... ok
+test_download_deadline_cancels_slow_async_transport (test_collector.SyntheticContractTests.test_download_deadline_cancels_slow_async_transport) ... ok
+test_fetch_refuses_insecure_redirect_html_and_oversized_body (test_collector.SyntheticContractTests.test_fetch_refuses_insecure_redirect_html_and_oversized_body) ... ok
+test_freshness_boundary_and_future_provider_timestamps (test_collector.SyntheticContractTests.test_freshness_boundary_and_future_provider_timestamps) ... ok
+test_gzip_roundtrip_content_addressing_and_corruption (test_collector.SyntheticContractTests.test_gzip_roundtrip_content_addressing_and_corruption) ... ok
+test_missing_or_duplicate_site_and_schema_drift (test_collector.SyntheticContractTests.test_missing_or_duplicate_site_and_schema_drift) ... ok
+test_second_scheduler_process_skips_and_lock_is_released (test_collector.SyntheticContractTests.test_second_scheduler_process_skips_and_lock_is_released) ... ok
+test_three_configured_sites_and_extra_site (test_collector.SyntheticContractTests.test_three_configured_sites_and_extra_site) ... ok
+test_zero_denominator_and_inconsistent_measurements (test_collector.SyntheticContractTests.test_zero_denominator_and_inconsistent_measurements) ... ok
+test_429_retry_after_is_honoured_and_retry_budget_bounded (test_collector.SyntheticPostgresTests.test_429_retry_after_is_honoured_and_retry_budget_bounded) ... ok
+test_advisory_lock_and_disabled_source_prevent_http (test_collector.SyntheticPostgresTests.test_advisory_lock_and_disabled_source_prevent_http) ... ok
+test_database_failure_mid_batch_rolls_back_records (test_collector.SyntheticPostgresTests.test_database_failure_mid_batch_rolls_back_records) ... ok
+test_finishing_transaction_failure_rolls_back_and_records_failure (test_collector.SyntheticPostgresTests.test_finishing_transaction_failure_rolls_back_and_records_failure) ... ok
+test_invalid_batch_quarantined_stale_batch_preserved (test_collector.SyntheticPostgresTests.test_invalid_batch_quarantined_stale_batch_preserved) ... ok
+test_invalid_representation_preserves_http_200_in_job (test_collector.SyntheticPostgresTests.test_invalid_representation_preserves_http_200_in_job) ... ok
+test_new_snapshot_must_reference_its_qualification (test_collector.SyntheticPostgresTests.test_new_snapshot_must_reference_its_qualification) ... ok
+test_site_selection_is_frozen_per_capture (test_collector.SyntheticPostgresTests.test_site_selection_is_frozen_per_capture) ... ok
+test_snapshots_and_revisions_a_a_b_a (test_collector.SyntheticPostgresTests.test_snapshots_and_revisions_a_a_b_a) ... ok
+test_timeout_then_forbidden_suspends_access (test_collector.SyntheticPostgresTests.test_timeout_then_forbidden_suspends_access) ... ok
+test_truncated_existing_archive_finishes_job_without_new_observations (test_collector.SyntheticPostgresTests.test_truncated_existing_archive_finishes_job_without_new_observations) ... ok
+test_imported_modules_are_in_the_image (test_container_context.ContainerContext.test_imported_modules_are_in_the_image) ... ok
+test_facility_name_with_service_in_its_title (test_context_agent.AgentTests.test_facility_name_with_service_in_its_title) ... ok
+test_numeric_answer_bound_to_source_and_timezone (test_context_agent.AgentTests.test_numeric_answer_bound_to_source_and_timezone) ... ok
+test_qwen_plan_is_local_typed_and_falls_back (test_context_agent.AgentTests.test_qwen_plan_is_local_typed_and_falls_back) ... ok
+test_refusals_and_abstention_before_tool_calls (test_context_agent.AgentTests.test_refusals_and_abstention_before_tool_calls) ... ok
+test_stream_and_operator_boundary (test_context_agent.AgentTests.test_stream_and_operator_boundary) ... ok
+test_civil_and_conditional_days (test_context_agent.CalendarTests.test_civil_and_conditional_days) ... ok
+test_transitions_in_toronto (test_context_agent.CalendarTests.test_transitions_in_toronto) ... ok
+test_chronos_requests_three_quantiles_and_preserves_nan (test_deep_contract.DeepContractTests.test_chronos_requests_three_quantiles_and_preserves_nan) ... ok
+test_context_preserves_mask_utc_grid_and_target (test_deep_contract.DeepContractTests.test_context_preserves_mask_utc_grid_and_target) ... ok
+test_invalid_shapes_nan_and_crossing_fail_closed (test_deep_contract.DeepContractTests.test_invalid_shapes_nan_and_crossing_fail_closed) ... ok
+test_local_loader_checks_exact_weights_and_uses_local_only (test_deep_contract.DeepContractTests.test_local_loader_checks_exact_weights_and_uses_local_only) ... ok
+test_timesfm_deciles_and_refusal_of_internal_interpolation (test_deep_contract.DeepContractTests.test_timesfm_deciles_and_refusal_of_internal_interpolation) ... ok
+test_empty_archive_then_one_collection (test_engine_api.EngineApiTests.test_empty_archive_then_one_collection) ... ok
+test_models_declare_missing_weights_and_hardware_parsing (test_engine_api.EngineOfflineTests.test_models_declare_missing_weights_and_hardware_parsing) ... ok
+test_asof_revisions_and_idempotence_across_dst_fold (test_forecast_ledger.ForecastPostgres.test_asof_revisions_and_idempotence_across_dst_fold) ... ok
+test_concurrent_same_run_creates_one_frozen_forecast (test_forecast_ledger.ForecastPostgres.test_concurrent_same_run_creates_one_frozen_forecast) ... ok
+test_context_skips_future_and_keeps_missing_zero_stale_and_percent (test_forecast_ledger.ForecastPostgres.test_context_skips_future_and_keeps_missing_zero_stale_and_percent) ... ok
+test_full_week_baselines_use_actual_history_and_same_cutoff_reference (test_forecast_ledger.ForecastPostgres.test_full_week_baselines_use_actual_history_and_same_cutoff_reference) ... ok
+test_ledger_blocks_mutation_for_owner_and_restricted_role (test_forecast_ledger.ForecastPostgres.test_ledger_blocks_mutation_for_owner_and_restricted_role) ... ok
+test_one_observation_cannot_validate_two_target_times (test_forecast_ledger.ForecastPostgres.test_one_observation_cannot_validate_two_target_times) ... ok
+test_t07_late_revision_keeps_original_and_scores_as_of (test_forecast_ledger.ForecastPostgres.test_t07_late_revision_keeps_original_and_scores_as_of) ... ok
+test_tolerance_conflict_and_invalid_after_grace (test_forecast_ledger.ForecastPostgres.test_tolerance_conflict_and_invalid_after_grace) ... ok
+test_demo_refuses_another_database_before_connecting (test_forecast_ledger.ForecastRules.test_demo_refuses_another_database_before_connecting) ... ok
+test_seasonal_baselines_are_anchored_at_target_with_seven_valid_days (test_forecast_ledger.ForecastRules.test_seasonal_baselines_are_anchored_at_target_with_seven_valid_days) ... ok
+test_t08_fixture_and_denominators (test_forecast_ledger.ForecastRules.test_t08_fixture_and_denominators) ... ok
+test_conflict_zero_missing_and_overflow (test_hospital_profile.HospitalProfileTests.test_conflict_zero_missing_and_overflow) ... ok
+test_dst_fold_is_excluded (test_hospital_profile.HospitalProfileTests.test_dst_fold_is_excluded) ... ok
+test_ministry_image_duration_and_occupancy (test_hospital_profile.HospitalProfileTests.test_ministry_image_duration_and_occupancy) ... ok
+test_ministry_publication_after_midnight (test_hospital_profile.HospitalProfileTests.test_ministry_publication_after_midnight) ... ok
+test_forecast_proof_metrics_and_exports (test_ledger_api.LedgerApiTests.test_forecast_proof_metrics_and_exports) ... ok
+test_worker_cycle_is_idempotent_and_never_targets_the_past (test_ledger_api.LedgerApiTests.test_worker_cycle_is_idempotent_and_never_targets_the_past) ... ok
+test_orphan_branch_append_and_replay_after_concurrent_push (test_online_collect.GitArchiveTests.test_orphan_branch_append_and_replay_after_concurrent_push) ... ok
+test_forbidden_suspends_until_human_decision (test_online_collect.OnlineWriterTests.test_forbidden_suspends_until_human_decision) ... ok
+test_invalid_batch_quarantined_and_disabled_source_not_requested (test_online_collect.OnlineWriterTests.test_invalid_batch_quarantined_and_disabled_source_not_requested) ... ok
+test_long_retry_after_is_deferred_to_later_runs (test_online_collect.OnlineWriterTests.test_long_retry_after_is_deferred_to_later_runs) ... ok
+test_minimum_spacing_between_runs (test_online_collect.OnlineWriterTests.test_minimum_spacing_between_runs) ... ok
+test_server_errors_retry_once_after_spacing_and_record_failure (test_online_collect.OnlineWriterTests.test_server_errors_retry_once_after_spacing_and_record_failure) ... ok
+test_snapshot_stored_once_and_manifest_line_every_run (test_online_collect.OnlineWriterTests.test_snapshot_stored_once_and_manifest_line_every_run) ... ok
+test_transport_error_then_success (test_online_collect.OnlineWriterTests.test_transport_error_then_success) ... ok
+test_dry_run_through_command_line_writes_nothing (test_online_import.OnlineImportTests.test_dry_run_through_command_line_writes_nothing) ... ok
+test_out_of_order_captures_keep_revision_sequence_verifiable (test_online_import.OnlineImportTests.test_out_of_order_captures_keep_revision_sequence_verifiable) ... ok
+test_replay_is_idempotent_and_known_at_comes_from_manifest (test_online_import.OnlineImportTests.test_replay_is_idempotent_and_known_at_comes_from_manifest) ... ok
+test_hourly_receipts_can_hide_missed_quarter_hours (test_verify_archive.PollCoverageTests.test_hourly_receipts_can_hide_missed_quarter_hours) ... ok
+test_retry_after_jitter_and_suspension (test_verify_archive.PollCoverageTests.test_retry_after_jitter_and_suspension) ... ok
+test_trailing_gap_and_window_boundary (test_verify_archive.PollCoverageTests.test_trailing_gap_and_window_boundary) ... ok
+
+----------------------------------------------------------------------
+Ran 95 tests in 34.106s
+
+OK (skipped=1)
+{"out": "%TEMP%\\tmpgiceme1g", "series": 1, "availability": "synthetic"}

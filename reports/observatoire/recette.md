@@ -1,0 +1,95 @@
+# Recette de l’observatoire
+
+Recette du 7 décembre 2026 entre 05 h 59 et 06 h 01 UTC, soit vers 1 h HNE. Elle porte sur l’interface conforme à la revue « pli cacheté », décrite dans la [recherche design](../../docs/design/DESIGN_RESEARCH.md), l’[ADR 0004](../../docs/decisions/0004-interface-pli-cachete.md) et l’[ADR 0006](../../docs/decisions/0006-typographie-poppins-et-retour-a-la-revue.md). Elle couvre aussi les corrections de l’[ADR 0002](../../docs/decisions/0002-corrections-architecture.md) et la collecte en ligne préparée selon l’[ADR 0005](../../docs/decisions/0005-collecte-en-ligne.md).
+
+Environnement du poste :
+
+| Élément | Version ou état |
+| --- | --- |
+| Système | Windows 11 |
+| Python | 3.12.16 (`.venv`) |
+| Node | 20.18.0 |
+| PostgreSQL | 16, sur `127.0.0.1:55432` |
+| Navigateur de recette | Chrome 158.0.8127.108, sans affichage |
+| Docker | Absent du poste |
+
+L’observatoire est servi par `scripts\observatoire.ps1 start` sur `http://127.0.0.1:8765`. L’API sert le site compilé sur la même origine.
+
+## Résultats
+
+Les tests Python s’exécutent sur la base isolée `fluxivance_synthetic` : `PGHOST=127.0.0.1`, `PGPORT=55432`, `PGUSER=fluxivance_admin`, `PGDATABASE=fluxivance_synthetic`, `PYTHONUTF8=1`. Le mot de passe est lu dans `PGPASSFILE` et n’est pas reproduit ici.
+
+| Contrôle | Commande | Résultat | Preuve |
+| --- | --- | --- | --- |
+| Tests du produit | `python -m pytest tests -q -rs -p no:cacheprovider` | **PASS** : 94 réussis, 1 ignoré (mesure de charge T10, lancée sur demande), 116 sous-tests | [pytest_20261207.txt](pytest_20261207.txt) |
+| Tests du kit | `python -m unittest discover -s tests -v` | **PASS** : 95 tests, dont 1 ignoré | [unittest_20261207.txt](unittest_20261207.txt) |
+| Backtest de démonstration | Lancé par la suite `unittest` | **PASS** : disponibilité `synthetic`. Ce n’est pas un résultat de performance. | [unittest_20261207.txt](unittest_20261207.txt) |
+| Paquet de migration cloud | `python -m pytest scripts/cloud -q` | **PASS** : 5 réussis | [frontend_20261207.txt](frontend_20261207.txt), en fin de fichier |
+| Interface : tests et types | `npm test` · `npx tsc --noEmit` | **PASS** : 16 sur 16 · code 0 | [frontend_20261207.txt](frontend_20261207.txt) |
+| Interface : compilation | `npm run build` | **PASS**, avec un avertissement : le bloc ECharts pèse 555 kB (187 kB compressé). Il n’est chargé que par les vues à graphique ; le bloc principal pèse 267 kB (86 kB compressé). | [frontend_20261207.txt](frontend_20261207.txt) |
+| Parcours navigateur | `python tests/browser/observatoire.py --url http://127.0.0.1:8765 --out reports/observatoire` | **PASS** : 12 parcours, 0 erreur de page, 0 requête externe | [playwright.json](playwright.json) · [accueil.png](accueil.png) · [moteur.png](moteur.png) · [mobile.png](mobile.png) · [preuve-demo.png](preuve-demo.png) |
+| Archive hospitalière réelle | `python -B -X utf8 -m scripts.verify_archive --out reports/data_audit --require-review-ready` | Code 3 : G1 **INCOMPLET**, revue requise. Intégrité **PASS** (102 gzip relus). Privilèges du collecteur **PASS**. Contrôle du 7 décembre à 03 h 05 UTC. | [verification_archive_20261207T030516860330Z.json](../data_audit/verification_archive_20261207T030516860330Z.json) |
+| Images Docker | `docker compose -f infra/compose.yaml build` | **NON EXÉCUTÉ** : Docker est absent du poste. La CI construit les images à chaque poussée. | Sans objet |
+| Charge T10 | `tests/test_api_load.py` | **NON EXÉCUTÉ** : la mesure se fait sur le serveur cible | Sans objet |
+| Collecte en ligne sur GitHub Actions | Workflow `collecte` | **NON EXÉCUTÉ** : le workflow est livré inactif en attendant la décision du titulaire. Le collecteur en ligne et l’import sont couverts par les tests du produit. | [ADR 0005](../../docs/decisions/0005-collecte-en-ligne.md) |
+| Agent Qwen3-4B, Chronos-2, TimesFM | Sans objet | **NON EXÉCUTÉ** : les poids ne sont pas téléchargés. Le téléchargement attend une autorisation. | Sans objet |
+| Backtest sur l’archive réelle | `run_backtest --allow-real-data` | **BLOQUÉ** avant G1, par décision ([ADR 0001](../../docs/decisions/0001-developpement-pendant-g1.md)) | Sans objet |
+
+### Parcours Playwright
+
+Le script confronte les valeurs affichées à l’API servie par la même origine.
+
+1. **Observer.** Trois pistes, ordonnées d’ouest en est selon la longitude. Le chiffre principal de chaque piste est égal à `/sites/{id}/latest` et la phrase de synthèse reprend la somme des personnes en attente. La chaîne en cinq étapes et le battement de collecte sont présents, et la police Poppins est chargée.
+2. **Établissement de Jonquière.** Fenêtre de 7 jours, indicateur Occupation, vue tableau, onglet Provenance. L’export CSV contient 35 relevés, chacun avec son empreinte brute.
+3. **Moteur.** Six modules, six modèles et neuf outils de l’agent, avec leurs états lus dans `/engine`.
+4. **Palette.** `Ctrl+K`, recherche « La Baie », puis ouverture de la fiche de l’établissement.
+5. **Anticiper et Vérifier.** Le registre est en attente de G1 et aucun score n’est affiché.
+6. **Fiche de preuve synthétique.** Sceau et tampon présents, recalcul local identique au registre, aucun contrôle en échec.
+7. **Comprendre.** La semaine du 25 décembre 2026 affiche le férié de Noël.
+8. **Sources.** Les 13 sources du registre, classées par cycle de qualification.
+9. **Interroger.** La réponse en lecture seule cite une pièce du registre.
+10. **Administration.** Le champ du jeton est masqué. Sans jeton, `/admin/jobs` répond 401.
+11. **Thème.** La bascule passe du thème clair au thème sombre.
+12. **Mobile (390 px).** Barre d’onglets basse. Comprendre et la fiche de preuve s’affichent sans défilement horizontal.
+
+Les captures `accueil.png`, `moteur.png`, `mobile.png`, `preuve-demo.png` et le fichier `playwright.json` sont ceux de cette recette. Les fichiers non datés de ce dossier (`pytest.txt`, `unittest.txt`, `frontend.txt`, `api_charge.json`, mesures de charge) restent ceux du 4 décembre.
+
+### Vérification manuelle dans le navigateur
+
+Pages parcourues dans le navigateur intégré, en thème clair et en largeur de bureau : Observer, Moteur, Interroger, Établissement, Anticiper et la fiche de preuve de démonstration. L’accueil a ensuite été revu en thème sombre, puis à 375 px.
+
+Défauts corrigés lors des recettes du 6 et du 7 décembre :
+
+- **Heures et effectifs dans les phrases.** Composés en chasse fixe, ils paraissaient trop espacés. Ils sont maintenant en Poppins ; seules les mesures des pistes, les empreintes et les identifiants restent en Geist Mono ([ADR 0006](../../docs/decisions/0006-typographie-poppins-et-retour-a-la-revue.md)).
+- **Ordre des blocs sur mobile.** Le chiffre s’affichait avant le nom de l’établissement. L’ordre est maintenant : nom, dernier relevé, tracé.
+- **Piste compacte.** Elle n’indiquait pas « Aucun relevé » quand l’interruption couvrait la majeure partie de la fenêtre. Le libellé s’affiche maintenant dès qu’un trou couvre au moins le tiers de la fenêtre.
+- **Calendrier de Comprendre.** On ne pouvait pas parcourir les semaines à venir. Le calendrier civil étant déterministe, la navigation couvre maintenant 52 semaines dans chaque sens. La saison n’est plus libellée « aujourd’hui » hors de la semaine courante.
+- **Test `test_container_context`.** Il échouait dans la suite complète, alors que l’image n’était pas en cause : il comptait les modules importés par d’autres tests. Il interroge maintenant un interpréteur neuf.
+
+## État de l’archive réelle
+
+Relevé le 7 décembre 2026 à 03 h 05 UTC, par `verify_archive` et `/api/v1/archive/coverage`.
+
+- **Contenu.** Trois sites. Premier relevé le 2026-12-03 à 07:50Z, dernier le 2026-12-07 à 01:50Z. 32 relevés horaires par site, aucune révision. 102 instantanés bruts relus et intègres.
+- **Passages du collecteur : 161 au total.**
+  - 97 réussis ;
+  - 5 réussis, mais avec une source signalée ancienne ;
+  - 31 nouvelles tentatives et 28 échecs, tous pour `ConnectError` (le réseau du poste était indisponible), entre le 2026-12-03 à 21:11 et le 2026-12-05 à 01:47 UTC.
+- **Interruption.** Aucun passage entre le 2026-12-05 à 06:17 et le 2026-12-07 à 01:54 UTC : le poste et le planificateur étaient arrêtés. Depuis la reprise, chaque passage réussit toutes les 15 minutes ; le dernier relevé lu par l’API à 05 h 59 UTC date de 04:50Z.
+- **G1 : INCOMPLET.** Points de revue : `couverture_horaire` et `echeances_de_collecte_manquees`. 215 échéances de 15 minutes manquées. 32 heures couvertes sur 168 par site.
+
+**Conséquence.** G1 exige sept jours de collecte suivie : la fenêtre exploitable recommence à la reprise du 7 décembre. Trois mesures complémentaires permettent de la tenir :
+
+- la réinscription de la tâche Windows de reprise par le titulaire : `scripts\local_archive.ps1 install-startup` ;
+- la collecte en ligne sur GitHub Actions, prête mais inactive tant que le titulaire n’a pas tranché les points de l’[ADR 0005](../../docs/decisions/0005-collecte-en-ligne.md) ;
+- l’hôte permanent gratuit de l’[ADR 0003](../../docs/decisions/0003-hebergement-prototype.md), décrit dans le [guide de déploiement](../../infra/DEPLOIEMENT_GRATUIT.md).
+
+Le poste ne doit pas se mettre en veille pendant la collecte.
+
+## Limites connues
+
+- **Bloc ECharts de 555 kB.** Il est déjà chargé à la demande et importé module par module. Un découpage plus fin réduirait encore le premier affichage des vues à graphique.
+- **Relecture à une date passée (`as_of`).** Elle n’est pas proposée : l’API ne l’expose pas encore.
+- **Bande « plage habituelle » autour de la trace.** Reportée tant que l’archive ne couvre pas assez de semaines pour être représentative.
+- **Mentions 911 et Info-Santé 811 en pied de page.** Leur libellé reste à valider avant toute exposition publique.
+- **Captures.** Elles contiennent des relevés publics agrégés du MSSS (CC BY 4.0), avec attribution. Elles ne contiennent aucune donnée personnelle.

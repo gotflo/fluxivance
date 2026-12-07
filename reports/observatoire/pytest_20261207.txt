@@ -1,0 +1,10 @@
+# pytest
+# Commande : .\.venv\Scripts\python.exe -m pytest tests -q -rs -p no:cacheprovider
+# Début : 2026-12-07T05:59:20Z
+# Code de sortie : 0
+
+.........s.. [ 12%]
+...................................................................................      [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_api_load.py:26: Mesure locale T10 sur demande.
+94 passed, 1 skipped, 116 subtests passed in 35.33s

@@ -1,0 +1,389 @@
+{
+  "status": "PASS",
+  "started_at": "2026-12-04T18:52:32.573433+00:00",
+  "finished_at": "2026-12-04T18:52:42.921839+00:00",
+  "postgres_version": "16.16",
+  "migration": "0003_contrat_requis",
+  "backup_path": "data/local/restore_checks/20261204T185232573433Z",
+  "dump_bytes": 33770,
+  "dump_sha256": "ce567ffa7dd5dab9fdf11b1ea596392720a81aa983bcf1e1086f07c5f4241272",
+  "restore_and_compare_seconds": 5.594,
+  "tables_compared": {
+    "alembic_version": {
+      "rows": 1,
+      "sha256": "940251a5afefadbff03253b13f6b8774206b8535f7ff601b5552184dcec8b588"
+    },
+    "ed_observation": {
+      "rows": 60,
+      "sha256": "7ec04cebe07df3da03bdc8b5a6549bf53e18a421de7026acdbf4dde06da50104"
+    },
+    "job_run": {
+      "rows": 105,
+      "sha256": "453244637e02ae914b6a6ed2c1148fae9f055a38ff138bbbc4eacc815d59950a"
+    },
+    "raw_snapshot": {
+      "rows": 68,
+      "sha256": "edb1adb962277dee1a6c5d8950193031063cfcb363671a21d6e6349210597a27"
+    },
+    "site": {
+      "rows": 3,
+      "sha256": "da4d667189cd8719a032cc4843cbe69e28e06e2212b996e88cb1aeef8d589113"
+    },
+    "source": {
+      "rows": 1,
+      "sha256": "c98d10ad8e593203c65af551dcbefc54bf04c4186b97e8a9a0f40b8a17e66290"
+    },
+    "source_contract": {
+      "rows": 2,
+      "sha256": "4b24083e0b9ed04bcea7d205ac582dc3d60df8dadda243a4eccaa26c5f807a21"
+    },
+    "territory": {
+      "rows": 1,
+      "sha256": "e1b70eb4efa4b738a2ef6fb837b9c1f46b48825f43f93f69552f38e873af52b2"
+    }
+  },
+  "worker_privileges": "PASS",
+  "copied_blobs": [
+    {
+      "sha256": "0ffd8ccd2fe65b00c0ae44c9ba7d4a66b3969452141340eed5fe2a5d2e85a040",
+      "uri": "data/archive/patient_quebec/0f/0ffd8ccd2fe65b00c0ae44c9ba7d4a66b3969452141340eed5fe2a5d2e85a040.json.gz",
+      "compressed_bytes": 13099
+    },
+    {
+      "sha256": "10c01940eaeefc278457fbaa114da741efe42ee049b2f3513e647475825a6f1a",
+      "uri": "data/archive/patient_quebec/10/10c01940eaeefc278457fbaa114da741efe42ee049b2f3513e647475825a6f1a.json.gz",
+      "compressed_bytes": 13017
+    },
+    {
+      "sha256": "10c65c6c260ed522f2e5a844639228d28fa6d110127a9f59828fe6843247b342",
+      "uri": "data/archive/patient_quebec/10/10c65c6c260ed522f2e5a844639228d28fa6d110127a9f59828fe6843247b342.json.gz",
+      "compressed_bytes": 10280
+    },
+    {
+      "sha256": "1177a669c3cb15aaa719e53b9c34c52ad9c710921a2bd0b95733a50ef6671f0b",
+      "uri": "data/archive/patient_quebec/11/1177a669c3cb15aaa719e53b9c34c52ad9c710921a2bd0b95733a50ef6671f0b.json.gz",
+      "compressed_bytes": 13102
+    },
+    {
+      "sha256": "1301fb779be44bbfbe4f33ff10e4aee331674d78760517bc521170c0323655dc",
+      "uri": "data/archive/patient_quebec/13/1301fb779be44bbfbe4f33ff10e4aee331674d78760517bc521170c0323655dc.json.gz",
+      "compressed_bytes": 10270
+    },
+    {
+      "sha256": "140957ed65b43cf9d6b71d562d6e034ab7a37f25a0fc64bafe1f759740d0d525",
+      "uri": "data/archive/patient_quebec/14/140957ed65b43cf9d6b71d562d6e034ab7a37f25a0fc64bafe1f759740d0d525.json.gz",
+      "compressed_bytes": 13071
+    },
+    {
+      "sha256": "1988d2d746ed899677008fc75023353eff7e2de6319d7329dac0370355ef8d84",
+      "uri": "data/archive/patient_quebec/19/1988d2d746ed899677008fc75023353eff7e2de6319d7329dac0370355ef8d84.json.gz",
+      "compressed_bytes": 10322
+    },
+    {
+      "sha256": "1ab3269e9af34bdfdaf17224ee92136076dd20fa4c291326949200183002acec",
+      "uri": "data/archive/patient_quebec/1a/1ab3269e9af34bdfdaf17224ee92136076dd20fa4c291326949200183002acec.json.gz",
+      "compressed_bytes": 10321
+    },
+    {
+      "sha256": "2739235e37da113300fed02da51931629b09108757d49ffc501a78edcff49342",
+      "uri": "data/archive/patient_quebec/27/2739235e37da113300fed02da51931629b09108757d49ffc501a78edcff49342.json.gz",
+      "compressed_bytes": 13017
+    },
+    {
+      "sha256": "285f38b940fcf208af9bb20768958cfd059a51bc078d6a984aadf591b9eff631",
+      "uri": "data/archive/patient_quebec/28/285f38b940fcf208af9bb20768958cfd059a51bc078d6a984aadf591b9eff631.json.gz",
+      "compressed_bytes": 13044
+    },
+    {
+      "sha256": "2f92f5b534195683907d6bccfa432a3a9475ccd0d544ebd4dee06cfde096ce9c",
+      "uri": "data/archive/patient_quebec/2f/2f92f5b534195683907d6bccfa432a3a9475ccd0d544ebd4dee06cfde096ce9c.json.gz",
+      "compressed_bytes": 10280
+    },
+    {
+      "sha256": "34e5c7392570a3458debda88967202a1d3e049fbb46d1ab8d1d2c9f714a94938",
+      "uri": "data/archive/patient_quebec/34/34e5c7392570a3458debda88967202a1d3e049fbb46d1ab8d1d2c9f714a94938.json.gz",
+      "compressed_bytes": 13016
+    },
+    {
+      "sha256": "376211aa91ed202272202a20a5f320b98db9903a91e298cd8c517e52ffce9300",
+      "uri": "data/archive/patient_quebec/37/376211aa91ed202272202a20a5f320b98db9903a91e298cd8c517e52ffce9300.json.gz",
+      "compressed_bytes": 13103
+    },
+    {
+      "sha256": "396feb18e17f2392bfd799a596a411f9bb0e8445385c595dc2e6e9a0ca430b28",
+      "uri": "data/archive/patient_quebec/39/396feb18e17f2392bfd799a596a411f9bb0e8445385c595dc2e6e9a0ca430b28.json.gz",
+      "compressed_bytes": 10282
+    },
+    {
+      "sha256": "3a3fcb6a2e612f6845882466b479fc70a9a6356b7d1292e3572a4e825d6b4cc4",
+      "uri": "data/archive/patient_quebec/3a/3a3fcb6a2e612f6845882466b479fc70a9a6356b7d1292e3572a4e825d6b4cc4.json.gz",
+      "compressed_bytes": 13039
+    },
+    {
+      "sha256": "3a8034d17719594d4983414175cb2a852bdd5127c9d85cb24edfe294e7ee6d1a",
+      "uri": "data/archive/patient_quebec/3a/3a8034d17719594d4983414175cb2a852bdd5127c9d85cb24edfe294e7ee6d1a.json.gz",
+      "compressed_bytes": 10330
+    },
+    {
+      "sha256": "422d2219a6fb572beab561be134fa69b6ab02bfc90bcf502f1acb7b2c6dbcbb0",
+      "uri": "data/archive/patient_quebec/42/422d2219a6fb572beab561be134fa69b6ab02bfc90bcf502f1acb7b2c6dbcbb0.json.gz",
+      "compressed_bytes": 13103
+    },
+    {
+      "sha256": "48a2ede9a589f560fd3c463b529c9d58db1e997c445249c59b041c7b9815d948",
+      "uri": "data/archive/patient_quebec/48/48a2ede9a589f560fd3c463b529c9d58db1e997c445249c59b041c7b9815d948.json.gz",
+      "compressed_bytes": 10322
+    },
+    {
+      "sha256": "4a6ed7f155473154623ca5954b9f25e83e7232d7444f191b4d000f67c698ac53",
+      "uri": "data/archive/patient_quebec/4a/4a6ed7f155473154623ca5954b9f25e83e7232d7444f191b4d000f67c698ac53.json.gz",
+      "compressed_bytes": 13108
+    },
+    {
+      "sha256": "4e7c2916ce7cb801ea3df44748bfafd860d33430e51db7db5296960be56fccbb",
+      "uri": "data/archive/patient_quebec/4e/4e7c2916ce7cb801ea3df44748bfafd860d33430e51db7db5296960be56fccbb.json.gz",
+      "compressed_bytes": 10289
+    },
+    {
+      "sha256": "515895c32f57081de92a202fb19681069837de67c6df2c5489f3d647b6c7dc30",
+      "uri": "data/archive/patient_quebec/51/515895c32f57081de92a202fb19681069837de67c6df2c5489f3d647b6c7dc30.json.gz",
+      "compressed_bytes": 10258
+    },
+    {
+      "sha256": "520a8b3b5709a14c539ea64ef4612976328ed0528ffa32be18d609d9f7a343d8",
+      "uri": "data/archive/patient_quebec/52/520a8b3b5709a14c539ea64ef4612976328ed0528ffa32be18d609d9f7a343d8.json.gz",
+      "compressed_bytes": 13103
+    },
+    {
+      "sha256": "6405f9fa3b5c3a254ca91d0ccd7b22fb4f18fef0bf36bdac6b4032e6df8575c2",
+      "uri": "data/archive/patient_quebec/64/6405f9fa3b5c3a254ca91d0ccd7b22fb4f18fef0bf36bdac6b4032e6df8575c2.json.gz",
+      "compressed_bytes": 10330
+    },
+    {
+      "sha256": "641c6ae983bd856b2a52416150c01e9311997294edb8daf39401c092a4a901ea",
+      "uri": "data/archive/patient_quebec/64/641c6ae983bd856b2a52416150c01e9311997294edb8daf39401c092a4a901ea.json.gz",
+      "compressed_bytes": 13071
+    },
+    {
+      "sha256": "6cc7b78be8881eb77361610714c962c42714102507387e8eba367b21da7f6963",
+      "uri": "data/archive/patient_quebec/6c/6cc7b78be8881eb77361610714c962c42714102507387e8eba367b21da7f6963.json.gz",
+      "compressed_bytes": 13098
+    },
+    {
+      "sha256": "6d949a51ba5800c978538bd29b2c3a9903ac565ec9d2da7fa63e346c218bf78d",
+      "uri": "data/archive/patient_quebec/6d/6d949a51ba5800c978538bd29b2c3a9903ac565ec9d2da7fa63e346c218bf78d.json.gz",
+      "compressed_bytes": 10258
+    },
+    {
+      "sha256": "7046a5a0c93dafada1069e48a0d11e70a789935713583b65004af51b134a57dd",
+      "uri": "data/archive/patient_quebec/70/7046a5a0c93dafada1069e48a0d11e70a789935713583b65004af51b134a57dd.json.gz",
+      "compressed_bytes": 13062
+    },
+    {
+      "sha256": "7250c0f84a0ba8a1b14cc68205df74c62123726f0c5ea2e2a94b0dec38bb1f00",
+      "uri": "data/archive/patient_quebec/72/7250c0f84a0ba8a1b14cc68205df74c62123726f0c5ea2e2a94b0dec38bb1f00.json.gz",
+      "compressed_bytes": 10280
+    },
+    {
+      "sha256": "75505ebdd828e480f4738a1e1fcfc9e6cf09e4fe6ea22f2784b7855a4eec0529",
+      "uri": "data/archive/patient_quebec/75/75505ebdd828e480f4738a1e1fcfc9e6cf09e4fe6ea22f2784b7855a4eec0529.json.gz",
+      "compressed_bytes": 13071
+    },
+    {
+      "sha256": "7758989da256eda02fc254f37b99bee0a6ac2c35873d2a56c1b08e98505a08d2",
+      "uri": "data/archive/patient_quebec/77/7758989da256eda02fc254f37b99bee0a6ac2c35873d2a56c1b08e98505a08d2.json.gz",
+      "compressed_bytes": 13089
+    },
+    {
+      "sha256": "7a1eb9235fca5c75b1441642aec92364802d5a0a433b2ca6dde4485a69864ccd",
+      "uri": "data/archive/patient_quebec/7a/7a1eb9235fca5c75b1441642aec92364802d5a0a433b2ca6dde4485a69864ccd.json.gz",
+      "compressed_bytes": 10270
+    },
+    {
+      "sha256": "8198a550a515b18d0f196755d73c22435dc03b813f8c6862645a1b03ba4b2833",
+      "uri": "data/archive/patient_quebec/81/8198a550a515b18d0f196755d73c22435dc03b813f8c6862645a1b03ba4b2833.json.gz",
+      "compressed_bytes": 13093
+    },
+    {
+      "sha256": "8dfd3797a40d4c6cc2e1aa3c1ee17cd45ed4da17419d258dc7769cd6516ef075",
+      "uri": "data/archive/patient_quebec/8d/8dfd3797a40d4c6cc2e1aa3c1ee17cd45ed4da17419d258dc7769cd6516ef075.json.gz",
+      "compressed_bytes": 13099
+    },
+    {
+      "sha256": "9488559a1a5821afc4e22ecea6710be6fa95c20758fc48784713e371c20a5981",
+      "uri": "data/archive/patient_quebec/94/9488559a1a5821afc4e22ecea6710be6fa95c20758fc48784713e371c20a5981.json.gz",
+      "compressed_bytes": 13089
+    },
+    {
+      "sha256": "98bef3acce59469f2031eaeec05638d785bbe7f602bc9ccf085a24e017ba354a",
+      "uri": "data/archive/patient_quebec/98/98bef3acce59469f2031eaeec05638d785bbe7f602bc9ccf085a24e017ba354a.json.gz",
+      "compressed_bytes": 13107
+    },
+    {
+      "sha256": "9bd6abd4eb666bde764c54bf482a64778fb8461e98df47459702517c9c4d2888",
+      "uri": "data/archive/patient_quebec/9b/9bd6abd4eb666bde764c54bf482a64778fb8461e98df47459702517c9c4d2888.json.gz",
+      "compressed_bytes": 13071
+    },
+    {
+      "sha256": "9c2f6e090b7a66a9f4b0d3592bb6a79769618e349adfcc03bf8d03dc06d58fe2",
+      "uri": "data/archive/patient_quebec/9c/9c2f6e090b7a66a9f4b0d3592bb6a79769618e349adfcc03bf8d03dc06d58fe2.json.gz",
+      "compressed_bytes": 10322
+    },
+    {
+      "sha256": "9f4c197a1cc26316b1f42783af6c674c74c21b49f4d73f51ca3817f27e35a86a",
+      "uri": "data/archive/patient_quebec/9f/9f4c197a1cc26316b1f42783af6c674c74c21b49f4d73f51ca3817f27e35a86a.json.gz",
+      "compressed_bytes": 10269
+    },
+    {
+      "sha256": "a731a3e2b823dd7c22966ddfe7b3553a06ebfd6a5592580ca1280d078466933d",
+      "uri": "data/archive/patient_quebec/a7/a731a3e2b823dd7c22966ddfe7b3553a06ebfd6a5592580ca1280d078466933d.json.gz",
+      "compressed_bytes": 10280
+    },
+    {
+      "sha256": "a7bdeeb8c0ce42282f71de02de1368f79877f5673857842a00596046ca5f5529",
+      "uri": "data/archive/patient_quebec/a7/a7bdeeb8c0ce42282f71de02de1368f79877f5673857842a00596046ca5f5529.json.gz",
+      "compressed_bytes": 13118
+    },
+    {
+      "sha256": "a9885b4e42bc6ed960a095848dd2b65985b257ab0ed4e221e95531f60b660e8f",
+      "uri": "data/archive/patient_quebec/a9/a9885b4e42bc6ed960a095848dd2b65985b257ab0ed4e221e95531f60b660e8f.json.gz",
+      "compressed_bytes": 10281
+    },
+    {
+      "sha256": "aa33e260acb72b876ba0cadd9ad548f026f2c2993150fcbb3f0da9df8e59a43e",
+      "uri": "data/archive/patient_quebec/aa/aa33e260acb72b876ba0cadd9ad548f026f2c2993150fcbb3f0da9df8e59a43e.json.gz",
+      "compressed_bytes": 13096
+    },
+    {
+      "sha256": "b4a3397e21b4a2e3859bcc201fb74dbdbb3046a73ccf75a31bde5394664305be",
+      "uri": "data/archive/patient_quebec/b4/b4a3397e21b4a2e3859bcc201fb74dbdbb3046a73ccf75a31bde5394664305be.json.gz",
+      "compressed_bytes": 13063
+    },
+    {
+      "sha256": "b4d94511e446b53b90e4ec3d16d5d7901325c34129cf58b93e24b8ab96bbc4ef",
+      "uri": "data/archive/patient_quebec/b4/b4d94511e446b53b90e4ec3d16d5d7901325c34129cf58b93e24b8ab96bbc4ef.json.gz",
+      "compressed_bytes": 13108
+    },
+    {
+      "sha256": "bb4973bd99e836ce68f308476698bb52d3be7c16600c71149aa79d69443bc0ca",
+      "uri": "data/archive/patient_quebec/bb/bb4973bd99e836ce68f308476698bb52d3be7c16600c71149aa79d69443bc0ca.json.gz",
+      "compressed_bytes": 10321
+    },
+    {
+      "sha256": "bc7afe9169f111443a96f68319ea7726b2af6fc0e1ff157ce0593381af0a5166",
+      "uri": "data/archive/patient_quebec/bc/bc7afe9169f111443a96f68319ea7726b2af6fc0e1ff157ce0593381af0a5166.json.gz",
+      "compressed_bytes": 10282
+    },
+    {
+      "sha256": "be1a2c1125dde820a73e167fac521f7e6b050c76490e678caf7bee43c1e8c484",
+      "uri": "data/archive/patient_quebec/be/be1a2c1125dde820a73e167fac521f7e6b050c76490e678caf7bee43c1e8c484.json.gz",
+      "compressed_bytes": 13118
+    },
+    {
+      "sha256": "be44c1172e74719b75830d0d8188f0d140070f26c4c1e169aed5b87c6dc5b3bb",
+      "uri": "data/archive/patient_quebec/be/be44c1172e74719b75830d0d8188f0d140070f26c4c1e169aed5b87c6dc5b3bb.json.gz",
+      "compressed_bytes": 13093
+    },
+    {
+      "sha256": "c7a089ad551a25cfedf43a8a8e09d6994811e84215661d14f17d60468c499481",
+      "uri": "data/archive/patient_quebec/c7/c7a089ad551a25cfedf43a8a8e09d6994811e84215661d14f17d60468c499481.json.gz",
+      "compressed_bytes": 10330
+    },
+    {
+      "sha256": "c818f8ae7ec60ae9596581d2886acb312bdc773fc1efb00c04a64f16c42dcfe1",
+      "uri": "data/archive/patient_quebec/c8/c818f8ae7ec60ae9596581d2886acb312bdc773fc1efb00c04a64f16c42dcfe1.json.gz",
+      "compressed_bytes": 13043
+    },
+    {
+      "sha256": "c8b632c0a4e30ab1e5b0dc34b739996a4224b705905bcdc2444a116850595664",
+      "uri": "data/archive/patient_quebec/c8/c8b632c0a4e30ab1e5b0dc34b739996a4224b705905bcdc2444a116850595664.json.gz",
+      "compressed_bytes": 13017
+    },
+    {
+      "sha256": "ca989f693dec9fa266e571e1338641d7bee0e60df90ab1e2c996425ff85893d3",
+      "uri": "data/archive/patient_quebec/ca/ca989f693dec9fa266e571e1338641d7bee0e60df90ab1e2c996425ff85893d3.json.gz",
+      "compressed_bytes": 13098
+    },
+    {
+      "sha256": "cc0a147e6f3d775c1fa848a25b014cd7192f40323378897761525352da4ff747",
+      "uri": "data/archive/patient_quebec/cc/cc0a147e6f3d775c1fa848a25b014cd7192f40323378897761525352da4ff747.json.gz",
+      "compressed_bytes": 10257
+    },
+    {
+      "sha256": "ccdae2190c997ba6df05296691a3563b6487c9d33f3dc7416579f85b3c258190",
+      "uri": "data/archive/patient_quebec/cc/ccdae2190c997ba6df05296691a3563b6487c9d33f3dc7416579f85b3c258190.json.gz",
+      "compressed_bytes": 13099
+    },
+    {
+      "sha256": "ce565937197dd0431957087c6bcb0234f0f0d80a8b3064bded24135c78db2a35",
+      "uri": "data/archive/patient_quebec/ce/ce565937197dd0431957087c6bcb0234f0f0d80a8b3064bded24135c78db2a35.json.gz",
+      "compressed_bytes": 13039
+    },
+    {
+      "sha256": "cf989516ddcf2bcd06f3306571099bc6071275d4d565bcacf47ac105f1fb462a",
+      "uri": "data/archive/patient_quebec/cf/cf989516ddcf2bcd06f3306571099bc6071275d4d565bcacf47ac105f1fb462a.json.gz",
+      "compressed_bytes": 13089
+    },
+    {
+      "sha256": "d482c10d2993f3821947f835ed691e986fb1194e2335f2c5bed36c4ba30bf395",
+      "uri": "data/archive/patient_quebec/d4/d482c10d2993f3821947f835ed691e986fb1194e2335f2c5bed36c4ba30bf395.json.gz",
+      "compressed_bytes": 13098
+    },
+    {
+      "sha256": "db7191fb73c8ca320619b6860f355fcc7cea9a7561e447177fe63c8c5f211a68",
+      "uri": "data/archive/patient_quebec/db/db7191fb73c8ca320619b6860f355fcc7cea9a7561e447177fe63c8c5f211a68.json.gz",
+      "compressed_bytes": 13017
+    },
+    {
+      "sha256": "dda1461d250c826c232e7435a999798f2f458d60d14ca7a239a9ebfe2ebe4404",
+      "uri": "data/archive/patient_quebec/dd/dda1461d250c826c232e7435a999798f2f458d60d14ca7a239a9ebfe2ebe4404.json.gz",
+      "compressed_bytes": 13063
+    },
+    {
+      "sha256": "e4f64b854e57f9ca50036d004772a4e94992f3ee1acbc52f80a79c5956a999f8",
+      "uri": "data/archive/patient_quebec/e4/e4f64b854e57f9ca50036d004772a4e94992f3ee1acbc52f80a79c5956a999f8.json.gz",
+      "compressed_bytes": 13093
+    },
+    {
+      "sha256": "e5642d23a7e98f886af69acbbaf017d067adb4931b3b8e5389ce3124c487b716",
+      "uri": "data/archive/patient_quebec/e5/e5642d23a7e98f886af69acbbaf017d067adb4931b3b8e5389ce3124c487b716.json.gz",
+      "compressed_bytes": 10270
+    },
+    {
+      "sha256": "f0caeff116d2c8dbe493da64f93c6f0fec387eea4f5bd664f861995a72e44c58",
+      "uri": "data/archive/patient_quebec/f0/f0caeff116d2c8dbe493da64f93c6f0fec387eea4f5bd664f861995a72e44c58.json.gz",
+      "compressed_bytes": 13040
+    },
+    {
+      "sha256": "f14b95dc168c5660f7e71dee325816126f7a3075dd92f880dfe803c104672108",
+      "uri": "data/archive/patient_quebec/f1/f14b95dc168c5660f7e71dee325816126f7a3075dd92f880dfe803c104672108.json.gz",
+      "compressed_bytes": 13089
+    },
+    {
+      "sha256": "f9a4fc98fc89d035d1d02b25615248e5c34ce9dd04f34d489bd8b878ca4199c4",
+      "uri": "data/archive/patient_quebec/f9/f9a4fc98fc89d035d1d02b25615248e5c34ce9dd04f34d489bd8b878ca4199c4.json.gz",
+      "compressed_bytes": 13039
+    },
+    {
+      "sha256": "fa646e9c88e09176c7e09787181075917e3c21c6479fa21cb0f0706d386d9fee",
+      "uri": "data/archive/patient_quebec/fa/fa646e9c88e09176c7e09787181075917e3c21c6479fa21cb0f0706d386d9fee.json.gz",
+      "compressed_bytes": 13042
+    },
+    {
+      "sha256": "fb0b0ee566f9c732841acaf6d07d4bc0ad277115f3c99116494d5b91d9980be7",
+      "uri": "data/archive/patient_quebec/fb/fb0b0ee566f9c732841acaf6d07d4bc0ad277115f3c99116494d5b91d9980be7.json.gz",
+      "compressed_bytes": 13098
+    },
+    {
+      "sha256": "fd1728152666b1800f029b892932c4a57341075125889ec23c2eb8e6086eeb13",
+      "uri": "data/archive/patient_quebec/fd/fd1728152666b1800f029b892932c4a57341075125889ec23c2eb8e6086eeb13.json.gz",
+      "compressed_bytes": 10282
+    },
+    {
+      "sha256": "fdef02c96da1b6dba1aea70809c2e284516886be54a8d2cd71611cd865bd01ae",
+      "uri": "data/archive/patient_quebec/fd/fdef02c96da1b6dba1aea70809c2e284516886be54a8d2cd71611cd865bd01ae.json.gz",
+      "compressed_bytes": 13094
+    }
+  ],
+  "temporary_database_removed": true
+}

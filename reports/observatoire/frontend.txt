@@ -1,0 +1,34 @@
+
+> fluxivance-observatoire@0.1.0 test
+> tsx --test test/*.test.ts
+
+ok une lacune de plus d’une heure interrompt le tracé, zéro et null restent distincts (201.0536ms)
+ok la révision la plus récente prévaut même si la pagination inverse l’ordre (0.8152ms)
+ok l’export utilise le territoire temporel de la requête de courbe et le permis (2.1943ms)
+ok les libellés conservent la localité et les noms complets restent disponibles (4.5793ms)
+ok sept et trente jours demandent chaque page avec le même intervalle UTC (135.4085ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1007.3666
+
+> fluxivance-observatoire@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+ok 2801 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                             0.68 kB │ gzip:   0.40 kB
+dist/assets/dm-sans-latin-ext-wght-normal-BOFOeGcA.woff2   18.22 kB
+dist/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2       36.93 kB
+dist/assets/index-DK7lJzvi.css                             14.98 kB │ gzip:   4.45 kB
+dist/assets/index-oYwmhMhe.js                             261.57 kB │ gzip:  82.27 kB
+dist/assets/Chart-z4s7bRSv.js                             497.69 kB │ gzip: 168.81 kB
+
+ok built in 9.54s

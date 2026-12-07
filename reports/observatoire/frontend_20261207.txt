@@ -1,0 +1,188 @@
+# npm test
+# Commande : npm test
+# Début : 2026-12-07T06:00:39Z
+# Code de sortie : 0
+
+
+> fluxivance-observatoire@0.1.0 test
+> node test/run.mjs
+
+TAP version 13
+# Subtest: une lacune de plus de 90 min interrompt le tracé, zéro et null restent distincts
+ok 1 - une lacune de plus de 90 min interrompt le tracé, zéro et null restent distincts
+  ---
+  duration_ms: 67.3798
+  ...
+# Subtest: la révision la plus récente prévaut même si la pagination inverse l’ordre
+ok 2 - la révision la plus récente prévaut même si la pagination inverse l’ordre
+  ---
+  duration_ms: 0.258
+  ...
+# Subtest: l’export utilise le territoire temporel de la requête de courbe et le permis
+ok 3 - l’export utilise le territoire temporel de la requête de courbe et le permis
+  ---
+  duration_ms: 0.9259
+  ...
+# Subtest: les libellés conservent la localité et les noms complets restent disponibles
+ok 4 - les libellés conservent la localité et les noms complets restent disponibles
+  ---
+  duration_ms: 1.4173
+  ...
+# Subtest: sept et trente jours demandent chaque page avec le même intervalle UTC
+ok 5 - sept et trente jours demandent chaque page avec le même intervalle UTC
+  ---
+  duration_ms: 35.2879
+  ...
+# Subtest: formats fr-CA : heure locale, fuseau nommé, nombres, signe moins typographique
+ok 6 - formats fr-CA : heure locale, fuseau nommé, nombres, signe moins typographique
+  ---
+  duration_ms: 34.9622
+  ...
+# Subtest: anciennes adresses redirigées vers les verbes, chemins inconnus vers l’accueil
+ok 7 - anciennes adresses redirigées vers les verbes, chemins inconnus vers l’accueil
+  ---
+  duration_ms: 1.8314
+  ...
+# Subtest: trous : au-delà de 90 min sans publication ; un relevé publié vide n’est pas un trou
+ok 8 - trous : au-delà de 90 min sans publication ; un relevé publié vide n’est pas un trou
+  ---
+  duration_ms: 0.2688
+  ...
+# Subtest: échelles : comptes depuis 0, occupation jamais plafonnée à 100 %, jauge au-delà de la valeur
+ok 9 - échelles : comptes depuis 0, occupation jamais plafonnée à 100 %, jauge au-delà de la valeur
+  ---
+  duration_ms: 0.2195
+  ...
+# Subtest: graduations à l’heure de Toronto, minuit local compris le jour du changement d’heure
+ok 10 - graduations à l’heure de Toronto, minuit local compris le jour du changement d’heure
+  ---
+  duration_ms: 1.1534
+  ...
+# Subtest: ordre géographique d’ouest en est, indépendant des valeurs et du nom
+ok 11 - ordre géographique d’ouest en est, indépendant des valeurs et du nom
+  ---
+  duration_ms: 0.3139
+  ...
+# Subtest: battement : 96 créneaux, nouveauté, passage, échec et absence distincts
+ok 12 - battement : 96 créneaux, nouveauté, passage, échec et absence distincts
+  ---
+  duration_ms: 0.5624
+  ...
+# Subtest: matrice de couverture : relevé, révision, publication vide, trou et à venir
+ok 13 - matrice de couverture : relevé, révision, publication vide, trou et à venir
+  ---
+  duration_ms: 1.7218
+  ...
+# Subtest: profil horaire : médiane et quartiles par heure locale, valeurs nulles exclues
+ok 14 - profil horaire : médiane et quartiles par heure locale, valeurs nulles exclues
+  ---
+  duration_ms: 0.6423
+  ...
+# Subtest: fiche de preuve : recalcul identique au registre et contrôles d’ordre
+ok 15 - fiche de preuve : recalcul identique au registre et contrôles d’ordre
+  ---
+  duration_ms: 0.6954
+  ...
+# Subtest: sceau : glyphe déterministe, 32 rayons tirés de l’empreinte
+ok 16 - sceau : glyphe déterministe, 32 rayons tirés de l’empreinte
+  ---
+  duration_ms: 0.4805
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 681.2953
+ 
+ # tsc
+# Commande : npx tsc --noEmit
+# Début : 2026-12-07T06:00:42Z
+# Code de sortie : 0
+
+ 
+ # vite build
+# Commande : npm run build
+# Début : 2026-12-07T06:00:44Z
+# Code de sortie : 0
+
+
+> fluxivance-observatoire@0.1.0 build
+> tsc --noEmit && vite build
+
+You are using Node.js 20.18.0. Vite requires Node.js version 20.19+ or 22.12+. Please upgrade your Node.js version.
+vite v8.4.1 building client environment for production...
+transforming...
+ok 2832 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                   0.86 kB | gzip:   0.48 kB
+dist/assets/poppins-latin-ext-700-normal-cby-RkWa.woff2           5.43 kB
+dist/assets/poppins-latin-ext-500-normal-CK-6C4Hw.woff2           5.48 kB
+dist/assets/poppins-latin-ext-600-normal-CAhIAdZj.woff2           5.52 kB
+dist/assets/poppins-latin-ext-400-normal-by3JarPu.woff2           5.64 kB
+dist/assets/geist-mono-symbols2-wght-normal-CO5SzqOn.woff2        5.81 kB
+dist/assets/geist-mono-cyrillic-ext-wght-normal-X_5orZeX.woff2    6.17 kB
+dist/assets/poppins-latin-ext-700-normal-DctTR6Tg.woff            7.32 kB
+dist/assets/poppins-latin-ext-500-normal-CgAe2rWW.woff            7.37 kB
+dist/assets/poppins-latin-ext-600-normal-Df5ffKXP.woff            7.43 kB
+dist/assets/poppins-latin-ext-400-normal-DaBSavcJ.woff            7.46 kB
+dist/assets/geist-mono-vietnamese-wght-normal-DadHysG0.woff2      7.69 kB
+dist/assets/poppins-latin-500-normal-C8OXljZJ.woff2               7.74 kB
+dist/assets/poppins-latin-700-normal-Qrb0O0WB.woff2               7.81 kB
+dist/assets/poppins-latin-400-normal-cpxAROuN.woff2               7.88 kB
+dist/assets/poppins-latin-600-normal-zEkxB9Mr.woff2               8.00 kB
+dist/assets/poppins-latin-500-normal-DGXqpDMm.woff               10.37 kB
+dist/assets/poppins-latin-700-normal-BVuQR_eA.woff               10.43 kB
+dist/assets/poppins-latin-400-normal-BOb3E3N0.woff               10.53 kB
+dist/assets/poppins-latin-600-normal-BJdTmd5m.woff               10.60 kB
+dist/assets/geist-mono-cyrillic-wght-normal-DiZS0aHC.woff2       12.94 kB
+dist/assets/geist-mono-latin-ext-wght-normal-Bwz-egvJ.woff2      14.69 kB
+dist/assets/geist-mono-latin-wght-normal-XN7g48iV.woff2          23.12 kB
+dist/assets/poppins-devanagari-500-normal-BIdkeU1p.woff2         39.08 kB
+dist/assets/poppins-devanagari-700-normal-O-jipLrW.woff2         39.25 kB
+dist/assets/poppins-devanagari-600-normal-STEjXBNN.woff2         39.29 kB
+dist/assets/poppins-devanagari-400-normal-CJDn6rn8.woff2         39.66 kB
+dist/assets/poppins-devanagari-700-normal-fHs-vx92.woff          52.24 kB
+dist/assets/poppins-devanagari-500-normal-DMPDjHtT.woff          52.42 kB
+dist/assets/poppins-devanagari-600-normal-ClASKHrr.woff          52.56 kB
+dist/assets/poppins-devanagari-400-normal-CqVvlrh5.woff          52.98 kB
+dist/assets/index-DCQwxAK8.css                                   57.05 kB | gzip:  11.65 kB
+dist/assets/common-BLjZKNYT.js                                    0.07 kB | gzip:   0.09 kB
+dist/assets/chevron-right-Bdy16_1J.js                             0.16 kB | gzip:   0.15 kB
+dist/assets/circle-check-CHNbHxf0.js                              0.24 kB | gzip:   0.20 kB
+dist/assets/visuals-Bhov8IYp.js                                   0.36 kB | gzip:   0.29 kB
+dist/assets/external-link-DM1y9NBD.js                             0.48 kB | gzip:   0.29 kB
+dist/assets/profile-CrDehlBN.js                                   1.63 kB | gzip:   0.83 kB
+dist/assets/latest-BCDCahyF.js                                    2.02 kB | gzip:   1.05 kB
+dist/assets/Boucle-DMKaoLN6.js                                    3.12 kB | gzip:   1.48 kB
+dist/assets/Administration-D3mSRc84.js                            4.64 kB | gzip:   1.67 kB
+dist/assets/Territoire-0qlnbFZi.js                                5.16 kB | gzip:   2.15 kB
+dist/assets/Comprendre-CdCUz6tQ.js                                6.65 kB | gzip:   2.59 kB
+dist/assets/TerritoirePistes-BgKsinSo.js                          8.29 kB | gzip:   3.17 kB
+dist/assets/Anticiper-BXHGVamn.js                                 8.35 kB | gzip:   3.33 kB
+dist/assets/Interroger-DbaDV-5M.js                                8.48 kB | gzip:   3.62 kB
+dist/assets/trace-BqLQcH0c.js                                     8.60 kB | gzip:   3.71 kB
+dist/assets/Moteur-C6xUz0Cs.js                                   12.41 kB | gzip:   4.08 kB
+dist/assets/Etablissement-D3h4qLwN.js                            14.33 kB | gzip:   4.76 kB
+dist/assets/Verifier-x3DM00_9.js                                 28.71 kB | gzip:   8.75 kB
+dist/assets/index-DdxyoaSK.js                                   267.00 kB | gzip:  86.01 kB
+dist/assets/EChart-B4csnHPh.js                                  555.34 kB | gzip: 187.48 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+ok built in 848ms
+ 
+ # scripts/cloud
+# Commande : .\.venv\Scripts\python.exe -m pytest scripts/cloud -q -p no:cacheprovider
+# Début : 2026-12-07T06:00:37Z
+# Code de sortie : 0
+
+.....                                                                    [100%]
+5 passed in 0.29s

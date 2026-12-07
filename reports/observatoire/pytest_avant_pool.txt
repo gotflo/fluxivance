@@ -1,0 +1,40 @@
+...F.........................................................                                                    [100%]
+================================== FAILURES ===================================
+______________ LocalReadLoadTests.test_fifty_concurrent_readers _______________
+
+self = <test_api_load.LocalReadLoadTests testMethod=test_fifty_concurrent_readers>
+
+    def test_fifty_concurrent_readers(self):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.bind(("127.0.0.1", 0))
+            sock.listen(128)
+            base_url = f"http://127.0.0.1:{sock.getsockname()[1]}"
+            server = uvicorn.Server(uvicorn.Config(app, lifespan="off", access_log=False, log_level="error"))
+            thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
+            thread.start()
+            try:
+                start = time.monotonic()
+                while not server.started and thread.is_alive() and time.monotonic()-start < 6:
+                    time.sleep(0.05)
+                self.assertTrue(server.started)
+>               asyncio.run(self.measure(base_url))
+
+tests\test_api_load.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+data\tooling\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+data\tooling\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+data\tooling\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests\test_api_load.py:76: in measure
+    self.assertLess(p95, 1000, "Objectif p95 de lecture sur la machine mesurée")
+E   AssertionError: 3765.8559000119567 not less than 1000 : Objectif p95 de lecture sur la machine mesurée
+---------------------------- Captured stdout call -----------------------------
+T10 local, 50 lectures HTTP 200 : p50=1631.04 ms, p95=3765.86 ms, max=3957.86 ms.
+=========================== short test summary info ===========================
+FAILED tests/test_api_load.py::LocalReadLoadTests::test_fifty_concurrent_readers
+1 failed, 60 passed, 32 subtests passed in 86.60s (0:01:26)
