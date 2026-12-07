@@ -1,0 +1,56 @@
+{
+  "attribution": "Source : MSSS, Données Québec (CC BY 4.0). Agrégation et géolocalisation : Temps aux Urgences, https://patient.quebec. Transformations : Fluxivance.",
+  "audit_evidence": "reports/data_audit/hopitaux/qualification.md",
+  "audited_interval_utc": [
+    "2026-12-03T04:50:00Z",
+    "2026-12-03T04:50:00Z"
+  ],
+  "checked_at": "2026-12-03T06:03:51.511184Z",
+  "collection_scope": {
+    "site_ids": [
+      "51218394",
+      "51224541",
+      "51221364"
+    ],
+    "territory": "saguenay",
+    "timezone": "America/Toronto"
+  },
+  "documentation": "https://patient.quebec/donnees",
+  "enabled": true,
+  "expected_keys": [
+    "schemaVersion",
+    "generatedAt",
+    "dataUpdatedAt",
+    "msssUpdatedAt",
+    "stale",
+    "source",
+    "attribution",
+    "count",
+    "hospitals"
+  ],
+  "format": "json",
+  "id": "patient_quebec",
+  "licence_hint": "CC BY 4.0 (données MSSS) ; attribution complémentaire avec lien vers patient.quebec",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "min_interval_seconds": 300,
+  "poll_interval_seconds": 900,
+  "prior_evidence": "JSON consulté le 2026-12-03",
+  "priority": "P0",
+  "qualification_status": "qualified",
+  "qualified_scope": "Collecte et archivage du JSON agrégé des trois permis. Heure déclarée pour le lot.",
+  "qualified_url": "https://patient.quebec/api/public/v1/urgences",
+  "quality_evidence": "reports/data_audit/hopitaux/quality_hospital.json",
+  "rights_evidence": [
+    "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
+    "https://patient.quebec/donnees"
+  ],
+  "rights_scope": {
+    "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées. Pour les données de l’API, créditer Temps aux Urgences et lier https://patient.quebec. L’évaluation porte sur les indicateurs agrégés et leur archivage dans Fluxivance.",
+    "deployment": "Utilisation dans un service, y compris commercial, sous les conditions de la licence.",
+    "redistribution": "Les données MSSS peuvent être partagées sous CC BY 4.0. Le fournisseur demande un lien vers patient.quebec pour toute réutilisation de son agrégation. La licence distincte d’une redistribution autonome de tous ses enrichissements géographiques n’est pas explicitée.",
+    "training": "Analyse et adaptation des données couvertes permises, y compris à des fins commerciales."
+  },
+  "rows_downloaded": 120,
+  "sample_sha256": "284ea8d43a51a45b9dd104bfdb2a3424b26cc700e92a55664089c2219cc6bb79",
+  "url": "https://patient.quebec/api/public/v1/urgences"
+}
