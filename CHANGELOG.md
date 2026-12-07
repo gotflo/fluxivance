@@ -1,0 +1,125 @@
+# Journal des modifications
+
+Une entrée par commit, du plus récent au plus ancien. La date est celle du commit, en heure de l'Est (America/Toronto). Quand un commit regroupe des travaux menés sur plusieurs jours, la période est indiquée. Les décisions qui encadrent ces changements sont consignées dans [`docs/decisions`](docs/decisions).
+
+## 7 décembre 2026
+
+### Documenter le projet : README, journal des modifications et backlog
+
+- README réécrit : présentation, limites (ni triage, ni diagnostic, ni recommandation de lieu de soins), fonctionnalités par vue, architecture et modules, règles temporelles, pile technique et versions, jalons G1 à G7, démarrage local, collecte, tests et licence des données.
+- Ajout de ce journal des modifications.
+- Backlog V6 mis à jour au 7 décembre : nouvelle recette, ADR 0005 et 0006.
+
+### Consigner la recette de l'observatoire et la dernière vérification de l'archive
+
+Preuves produites du 4 au 7 décembre.
+
+- `reports/observatoire/recette.md` : résultats du 7 décembre (tests Python, tests et compilation du site, 12 parcours navigateur) et état de l'archive réelle.
+- Journaux bruts des tests, captures de l'accueil, du moteur, du mobile et de la fiche de preuve, mesures de charge locales et contrôles de restauration du 4 et du 5 décembre.
+- Vérification de l'archive réelle du 7 décembre à 03 h 05 UTC : intégrité PASS, privilèges du collecteur PASS, G1 INCOMPLET après l'arrêt du poste du 5 au 7 décembre.
+
+### Préparer une collecte en ligne, désactivée par défaut
+
+Travaux du 7 décembre.
+
+- Workflow GitHub Actions `collecte`, toutes les 15 minutes : lecture du flux public, archive gzip et manifeste JSONL écrits dans une branche orpheline `archive`.
+- Interrupteur : le workflow ne s'exécute pas tant que la variable de dépôt `COLLECTE_EN_LIGNE` ne vaut pas `actif`.
+- `services/collectors/online.py` : même contrat que le collecteur local (HTTPS, espacement d'au moins 5 minutes, `Retry-After`, suspension sur 401, 403, 410 et 451).
+- Migration 0005 : journal `online_run` en ajout seulement.
+- `scripts/import_online_archive.py` : réimport de la branche `archive` dans la base locale, avec recalcul des révisions.
+- Vérificateur d'archive : les exécutions en ligne importées comptent dans la couverture de G1.
+- Guide [`infra/COLLECTE_EN_LIGNE.md`](infra/COLLECTE_EN_LIGNE.md) et ADR 0005, au statut proposé : trois décisions restent au titulaire.
+- Tests : `tests/test_online_collect.py`, `tests/test_online_import.py`.
+
+### Conteneuriser l'application et préparer un hébergement gratuit
+
+Travaux du 4 au 6 décembre.
+
+- `infra/compose.yaml` : PostgreSQL 16, initialisation des migrations, API, serveur web Caddy et planificateur de collecte dans des conteneurs séparés. Les secrets sont générés sur l'hôte, hors du dépôt (`infra/generate_secrets.py`).
+- Images de l'application et du site, contexte de construction en liste blanche (`.dockerignore`).
+- Variante d'exposition publique facultative (`compose.public.yaml`, `Caddyfile.public`).
+- Guide de déploiement gratuit et paquet de migration (`scripts/cloud`) : sauvegarde vérifiée, restauration et reçu horodaté.
+- CI GitHub Actions : tests Python sur un PostgreSQL 16 éphémère, tests et compilation du site, construction des images.
+- ADR 0003, au statut proposé : la création du compte d'hébergement reste au titulaire.
+- Test `tests/test_container_context.py` : l'image embarque chaque module importé par l'API et les workers.
+
+### Construire l'observatoire web selon la revue « pli cacheté »
+
+Travaux du 4 au 7 décembre.
+
+- `apps/web` : React 19, TypeScript, Vite et ECharts. Vues Observer, Établissement, Comprendre, Anticiper, Vérifier, Moteur, Interroger et Administration.
+- En-tête bleu nuit portant les quatre verbes, battement de collecte global (96 créneaux de 15 minutes), accueil en pistes ordonnées d'ouest en est, zone scellée des prévisions, trous hachurés et nommés.
+- Fiche de preuve : chronologie, empreintes, sceau, recalcul local de l'erreur et impression. La démonstration synthétique est produite par `scripts/build_demo_proof.py`.
+- Poppins pour le texte et Geist Mono pour les mesures et empreintes, servies localement. Thèmes clair et sombre, palette `Ctrl+K`, barre d'onglets sur mobile.
+- Revue design (`docs/design/DESIGN_RESEARCH.md`), ADR 0004 (pistes plutôt que cartes) et ADR 0006 (typographie et retour à la revue).
+- Parcours navigateur Playwright (`tests/browser/observatoire.py`).
+
+### Ajouter l'agent à outils en lecture seule
+
+Travaux du 4 au 6 décembre.
+
+- `services/agent` : graphe LangGraph (garde-fou, plan, appels d'outils, réponse, contrôle de fidélité) et progression en SSE.
+- Neuf outils en lecture seule sur l'archive, le registre et le contexte. Aucune requête SQL libre, aucun outil d'écriture, aucun accès web.
+- Client pour Qwen3-4B-Instruct-2507 servi localement, avec repli déterministe en l'absence du modèle. Délais et nombre d'appels bornés.
+- Refus des demandes de triage, de diagnostic ou de choix d'un lieu de soins. Abstention quand aucune pièce ne répond.
+- Tests : scénarios T17 (`tests/test_agent_t17.py` et sa fixture), contexte et agent.
+
+### Exposer l'archive, le contexte et le registre par une API en lecture seule
+
+Travaux du 4 au 6 décembre.
+
+- `apps/api` (FastAPI) : derniers relevés, historique paginé, couverture, export CSV sourcé, registre des prévisions, fiches de preuve, état du moteur (`/engine`) et administration protégée par jeton.
+- Rôle PostgreSQL lecteur dédié (`scripts/provision_reader.py`), pool de connexions, transactions en lecture seule.
+- `services/context` : calendrier America/Toronto (fériés, changements d'heure, saisons) et ses routes.
+- `scripts/observatoire.ps1` : lancement local de l'API, qui sert aussi le site compilé.
+- Tests : archive, registre, moteur ; mesure de charge T10, lancée sur demande.
+
+### Ajouter le registre prospectif, les baselines et l'évaluation rolling-origin
+
+Travaux du 4 au 6 décembre.
+
+- Migration 0004 : registre des modèles, captures de features, prévisions, cibles observées et évaluations. Tables en ajout seulement, protégées par déclencheurs. Contrainte `origin_at <= cutoff_at <= generated_at < target_at`.
+- `packages/features` : entrées connues au cutoff, rejet de toute valeur future.
+- `ml/baselines` : persistance, naïf quotidien, naïf hebdomadaire.
+- `ml/deep` : adaptateurs Chronos-2 et TimesFM 2.5, révisions et empreintes des poids épinglées. Aucun poids téléchargé.
+- `ml/evaluation` : backtest rolling-origin et scores (MAE, RMSE, biais, effectifs).
+- `services/forecasting` : émission soumise à la porte G1, fermée dans `config/sources.yaml` tant que G1 n'est pas décidé, et démonstration synthétique isolée.
+- `services/validation` : rapprochement entre prévision et relevé (tolérance de dix minutes, délai de grâce, corrections tardives), évaluations en ajout seulement.
+- ADR 0002 : corrections d'architecture.
+- Tests : registre, backtest, contrats des adaptateurs.
+
+### Fiabiliser la collecte locale pendant la recette G1
+
+Travaux du 4 au 7 décembre.
+
+- `scripts/local_archive.ps1` : verrou du lanceur, arrêt du planificateur seulement entre deux collectes (verrou consultatif PostgreSQL), commandes `pause-collection` et `resume-collection`. La tâche planifiée utilise le Windows PowerShell du système et se relance toutes les 15 minutes. La base de collecte reste à la migration 0003 pendant G1.
+- `services/collectors/provision.py` : fichier de mot de passe configurable, droits en ajout seulement sur les tables du registre lorsqu'elles existent.
+- `.gitattributes` (fins de ligne) et `.env.example` (variables, sans aucun secret).
+- ADR 0001 : le développement continue pendant G1, sur la base synthétique uniquement.
+
+## 3 décembre 2026
+
+### Revalider les sources MSSS et fiabiliser la recette de l'archive S1
+
+- Revue S1 du 3 décembre (`reports/data_audit/revue_s1_20261203`) : droits et licence CC BY 4.0 des données du MSSS, rapprochement entre le miroir patient.quebec et les fichiers du ministère, couverture et qualité cumulées.
+- Migration 0003 : contrat de source obligatoire pour chaque nouvel instantané brut.
+- Périmètre des premiers instantanés (`config/archive_legacy_scope.json`).
+- Contrôle de restauration de l'archive (`scripts/check_archive_restore.py`) et comparaison avec le MSSS (`scripts/compare_msss.py`).
+- Vérificateur d'archive renforcé, backlog V6 initial.
+- Tests du vérificateur, de l'audit et du collecteur.
+
+### Qualifier les ressources de Saguenay et lancer leur archivage hospitalier local
+
+- Audit de l'environnement : Python, PostgreSQL, GPU et CUDA (`reports/data_audit/environnement.*`).
+- Qualification des sources hospitalières, météo et routières pour les trois urgences du Saguenay, avec preuves HTTP, couverture et qualité. Registre des sources mis à jour.
+- Schéma PostgreSQL initial avec Alembic (migrations 0001 et 0002) : archive brute, relevés révisés, journal de collecte, contrat de source.
+- Collecteur hospitalier (`services/collectors`) : appel HTTPS toutes les 15 minutes, archive gzip avec SHA-256, révisions en ajout seulement, rôle PostgreSQL à droits minimaux.
+- Lanceur local Windows (`scripts/local_archive.ps1`) et vérificateur d'archive (`scripts/verify_archive.py`).
+- Tests du collecteur et du profil hospitalier.
+
+### Importer le kit de référence Fluxivance V6.0
+
+- Cahier des charges V6.0, qui fait référence, et documents d'appui : architecture, sources de données, feuille de route, entraînement des modèles, spécification de l'agent, protocole de validation, critères de recette, identité de marque.
+- Règles de contribution (`CONTRIBUTING.md`) et registre initial des sources (`config/sources.yaml`).
+- Outil de diagnostic initial des sources (`scripts/audit_sources.py`) et son test.
+- Logo (`assets/fluxivance-mark.svg`).
