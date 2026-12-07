@@ -1,0 +1,11 @@
+# Projet de restauration sur des volumes neufs. Le nom fluxivance est réservé
+# à la candidate, après la vérification du dump et du volume.
+services:
+  db:
+    environment:
+      POSTGRES_DB: postgres
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-d", "postgres", "-U", "fluxivance_admin"]
+  init:
+    volumes:
+      - archives:/app/data

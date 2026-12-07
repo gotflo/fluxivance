@@ -1,0 +1,18 @@
+FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 PYTHONPATH=/app
+WORKDIR /app
+COPY apps/api/requirements.txt /tmp/api.txt
+COPY services/collectors/requirements.txt /tmp/collectors.txt
+RUN python -m pip install --no-cache-dir --disable-pip-version-check -r /tmp/api.txt -r /tmp/collectors.txt && python -m pip check
+COPY apps/api/ apps/api/
+COPY packages/ packages/
+COPY ml/ ml/
+COPY services/ services/
+COPY config/ config/
+COPY migrations/ migrations/
+COPY scripts/__init__.py scripts/provision_reader.py scripts/
+COPY alembic.ini .
+COPY infra/entrypoint.py infra/entrypoint.py
+RUN groupadd --gid 10001 fluxivance && useradd --no-create-home --uid 10001 --gid 10001 fluxivance && mkdir -p data/archive data/local && chown -R 10001:10001 data
+USER 10001:10001
+ENTRYPOINT ["python", "-m", "infra.entrypoint"]

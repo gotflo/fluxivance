@@ -1,0 +1,87 @@
+# Intégration continue : aucun secret, aucune donnée réelle, aucun appel aux sources.
+# Les tests du registre s'exécutent sur une base PostgreSQL 16 éphémère nommée fluxivance_synthetic.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16.16-bookworm
+        env:
+          POSTGRES_USER: fluxivance_admin
+          POSTGRES_DB: fluxivance_synthetic
+          # Conteneur jetable propre à la tâche, joignable seulement depuis le runner.
+          POSTGRES_HOST_AUTH_METHOD: trust
+          TZ: UTC
+        ports: ["127.0.0.1:5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fluxivance_admin -d fluxivance_synthetic"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: fluxivance_admin
+      PGDATABASE: fluxivance_synthetic
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            apps/api/requirements.txt
+            services/collectors/requirements.txt
+            tests/requirements.txt
+      - name: Dépendances verrouillées
+        run: |
+          python -m pip install --disable-pip-version-check -r apps/api/requirements.txt \
+            -r services/collectors/requirements.txt -r tests/requirements.txt
+          python -m pip check
+      - name: Tests (unitaires, contrats, registre synthétique)
+        run: python -m pytest tests -q -rs -p no:cacheprovider
+      - name: Backtest synthétique étiqueté
+        run: python -m ml.evaluation.run_backtest --synthetic --out "$RUNNER_TEMP/backtest"
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.12"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secrets jetables de construction
+        run: python3 infra/generate_secrets.py
+      - name: Modèle Compose
+        run: docker compose -f infra/compose.yaml config --quiet
+      - name: Construction des images (sans démarrage de la collecte)
+        run: docker compose -f infra/compose.yaml build

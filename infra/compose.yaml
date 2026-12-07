@@ -1,0 +1,102 @@
+name: fluxivance-observatoire
+
+x-application: &application
+  build:
+    context: ..
+    dockerfile: infra/App.Dockerfile
+  image: fluxivance-observatoire-app:local
+  read_only: true
+  tmpfs:
+    - /tmp
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+services:
+  db:
+    image: postgres:16.16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fluxivance
+      POSTGRES_USER: fluxivance_admin
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      TZ: UTC
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    networks: [database]
+    secrets: [db_admin]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-d", "fluxivance", "-U", "fluxivance_admin"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  init:
+    <<: *application
+    command: ["init"]
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [database]
+    secrets: [db_admin, db_worker, db_reader]
+
+  api:
+    <<: *application
+    command: ["api"]
+    restart: unless-stopped
+    depends_on:
+      init: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:8181:8000"]
+    networks: [database, ui]
+    secrets: [db_reader, operator_token]
+    environment:
+      FLUXIVANCE_ADMIN_TOKEN_FILE: /run/secrets/operator_token
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health',timeout=4).close()"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/Web.Dockerfile
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    ports: ["127.0.0.1:8180:8080"]
+    networks: [ui]
+    depends_on:
+      api: {condition: service_healthy}
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+  scheduler:
+    <<: *application
+    profiles: [collecte]
+    command: ["scheduler"]
+    restart: unless-stopped
+    depends_on:
+      init: {condition: service_completed_successfully}
+    networks: [database, collecte]
+    secrets: [db_worker]
+    volumes:
+      - archives:/app/data
+
+networks:
+  database: {internal: true}
+  ui: {}
+  collecte: {}
+
+volumes:
+  postgres: {}
+  archives: {}
+
+secrets:
+  db_admin: {file: ../data/compose-secrets/db_admin}
+  db_worker: {file: ../data/compose-secrets/db_worker}
+  db_reader: {file: ../data/compose-secrets/db_reader}
+  operator_token: {file: ../data/compose-secrets/operator_token}

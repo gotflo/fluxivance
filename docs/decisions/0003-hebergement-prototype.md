@@ -1,0 +1,35 @@
+# ADR 0003 : Hébergement gratuit du prototype et de la collecte
+
+Proposition du 6 décembre 2026, à la demande du titulaire : un hébergement gratuit pour le premier prototype et une collecte en continu. **Statut : proposée.** La création du compte, la carte de vérification et l’exposition publique restent des décisions du titulaire.
+
+## Contexte
+
+L’archive réelle tourne sur le poste Windows. Le 5 décembre à 06 h 17 UTC, la collecte s’est arrêtée : la tâche planifiée lançait un `pwsh.exe` embarqué par un outil tiers, disparu lors d’une mise à jour. Elle a repris le 7 décembre à 01 h 54 UTC. La veille du poste crée aussi des trous. G1 exige une couverture continue. Le cahier des charges (§ budget) prévoit un VPS de 15 à 35 $/mois ; l’utilisateur demande une option gratuite pour le prototype.
+
+Besoin minimal : un processus permanent (collecte toutes les 15 min), PostgreSQL 16 persistant, l’API et le site. L’archive brute compressée pèse environ 1,2 Mo pour 4 jours : le stockage n’est pas une contrainte.
+
+## Options examinées (vérifiées le 6 décembre 2026)
+
+| Offre | Processus permanent | PostgreSQL persistant | Coût réel | Verdict |
+| --- | --- | --- | --- | --- |
+| Oracle Cloud Always Free | Oui : VM A1 ARM 2 OCPU / 12 Go au total (réduit en 2026), ou 2 × E2.1.Micro 1 Go | Oui, sur la VM (200 Go de bloc) | 0 $ dans la région d’origine ; carte demandée à l’inscription | **Retenue** |
+| Google Cloud e2-micro | Oui, 1 Go de RAM, régions US seulement | Oui, 30 Go de disque standard | IPv4 externe facturée selon des sources tierces | Écartée : pas réellement gratuite |
+| Render (gratuit) | Non : mise en veille après 15 min | Base gratuite supprimée après 30 jours | 0 $ | Écartée |
+| Koyeb, Neon, Supabase | Mise à l’échelle à zéro ou quotas de calcul mensuels | Neon/Supabase : oui (0,5–1 Go), mais calcul plafonné ou pause après inactivité | 0 $ | Écartées pour le collecteur |
+
+Sources : [Oracle, ressources Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm) · [InfoQ, réduction des quotas A1 (juillet 2026)](https://www.infoq.com/news/2026/07/oracle-cloud-free-tier-limits/) · [Free tier GCP 2026 (source tierce)](https://dev.to/controlcloud/gcps-free-vm-still-bills-usd-365-a-month-of-ipv4-usd-300-of-balanced-disk-and-the-wrong-region-iod) · [Comparatif des offres gratuites 2026 (source tierce)](https://dev.to/octave_nkurunziza_afb0512/free-tier-hosting-for-side-projects-in-2026-real-limits-6ab). Les chiffres des sources tierces sont à reconfirmer sur les pages des fournisseurs.
+
+## Décision proposée
+
+1. **Héberger le socle sur une VM Oracle Always Free**, région d’origine canadienne si disponible, Ubuntu 24.04, avec le modèle Compose existant. Les quatre images épinglées sont publiées en ARM64 et AMD64.
+2. **Basculer le collecteur après une restauration vérifiée**, selon l’ADR 0001 : pause du poste, lot signé, reçu, `restore_compose.sh`, contrôle du dernier journal, puis profil `collecte`. Un seul producteur à la fois.
+3. **Fiabiliser le poste en attendant** : `local_archive.ps1 install-startup` installe ou répare la tâche avec Windows PowerShell (livré avec le système) et ajoute une relance de `start` toutes les 15 minutes ; `start` est idempotent et respecte la pause. La réinscription de la tâche reste à lancer par l’utilisateur (configuration persistante du poste).
+4. **Exposition publique facultative et séparée** : surcouche `infra/compose.public.yaml` (HTTPS automatique via Caddy, nom `sslip.io` sans inscription, administration jamais publiée, pas d’indexation). À activer seulement sur accord explicite.
+
+## Conséquences et risques
+
+- Oracle peut récupérer une VM gratuite jugée inactive sur 7 jours ; la collecte est légère, le risque est réel. Atténuation : sauvegarde quotidienne, copie hors VM, procédure de reprise documentée. Le passage en paiement à l’usage serait une dépense : décision de l’utilisateur.
+- La réduction des quotas A1 en 2026 montre que l’offre peut encore changer. Le modèle Compose reste portable vers un VPS payant (§ budget du cahier).
+- La recette T10 (50 lecteurs, p95 < 1 s) et la reprise après redémarrage restent à mesurer sur la VM.
+
+[Guide de déploiement](../../infra/DEPLOIEMENT_GRATUIT.md) · [ADR 0001](0001-developpement-pendant-g1.md)

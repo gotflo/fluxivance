@@ -1,0 +1,19 @@
+# Surcouche facultative : publie le site en HTTPS sur Internet.
+#   FLUXIVANCE_PUBLIC_HOST=<ip>.sslip.io docker compose -f infra/compose.yaml -f infra/compose.public.yaml up -d web
+# À n'utiliser qu'après la décision d'exposition publique (ADR 0003). L'API et PostgreSQL restent internes.
+services:
+  web:
+    # Ajoutés au port loopback 127.0.0.1:8180 du modèle de base.
+    ports:
+      - "80:8080"
+      - "443:8443"
+    environment:
+      FLUXIVANCE_PUBLIC_HOST: ${FLUXIVANCE_PUBLIC_HOST:?Définir FLUXIVANCE_PUBLIC_HOST}
+    volumes:
+      - ./Caddyfile.public:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data: {}
+  caddy_config: {}

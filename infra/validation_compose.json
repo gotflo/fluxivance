@@ -1,0 +1,78 @@
+{
+  "checked_at_utc": "2026-12-04T18:53:24.091220+00:00",
+  "compose_version": "Docker Compose version v5.8.1",
+  "compose_binary_sha256": "7a0e8c884521adfb5dbf7c6250f89172cd7f5cb68ce284c401cc3fe1a116f988",
+  "compose_sha256": "4d93959612684f6a78b5aa63a92fabada046cb7eabc0050b2c9bec94e3da7182",
+  "config_command": "docker-compose -f infra/compose.yaml config --quiet",
+  "config_exit_code": 0,
+  "default_services": [
+    "api",
+    "db",
+    "init",
+    "web"
+  ],
+  "collection_profile_services": [
+    "api",
+    "db",
+    "init",
+    "scheduler",
+    "web"
+  ],
+  "services": {
+    "api": {
+      "published_ports": [
+        "127.0.0.1:8181:8000"
+      ],
+      "restart": "unless-stopped",
+      "secrets": [
+        "db_reader",
+        "operator_token"
+      ]
+    },
+    "db": {
+      "published_ports": [],
+      "restart": "unless-stopped",
+      "secrets": [
+        "db_admin"
+      ]
+    },
+    "init": {
+      "published_ports": [],
+      "restart": "no",
+      "secrets": [
+        "db_admin",
+        "db_reader",
+        "db_worker"
+      ]
+    },
+    "scheduler": {
+      "published_ports": [],
+      "restart": "unless-stopped",
+      "secrets": [
+        "db_worker"
+      ]
+    },
+    "web": {
+      "published_ports": [
+        "127.0.0.1:8180:8080"
+      ],
+      "restart": "unless-stopped",
+      "secrets": []
+    }
+  },
+  "persistent_volumes": [
+    "fluxivance-observatoire_archives",
+    "fluxivance-observatoire_postgres"
+  ],
+  "python_dependencies": {
+    "x86_64-unknown-linux-gnu": 54,
+    "aarch64-unknown-linux-gnu": 54
+  },
+  "engine_executables_in_path": {
+    "docker": false,
+    "dockerd": false,
+    "podman": false
+  },
+  "container_build_and_start": "NON EXÉCUTÉ",
+  "public_deployment": "NON EXÉCUTÉ"
+}
