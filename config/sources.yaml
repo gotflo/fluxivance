@@ -7,6 +7,13 @@
     "51224541",
     "51221364"
   ],
+  "forecasting": {
+    "enabled": false,
+    "g1_decision": null,
+    "note": "Ouverture réservée à une décision G1 documentée (docs/decisions). Le worker refuse sinon.",
+    "models": ["persistence-v1", "daily-naive-v1", "weekly-naive-v1"],
+    "horizons": [1, 3, 6]
+  },
   "sources": [
     {
       "id": "patient_quebec",
