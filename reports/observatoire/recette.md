@@ -120,6 +120,20 @@ Constat du 7 décembre 2026 à 23 h 13 UTC.
 
 Conséquence : G1 ne peut pas reposer sur le seul planificateur de GitHub ni sur le poste. L’[ADR 0007](../../docs/decisions/0007-exploitation-sans-poste.md) propose un déclenchement externe et un contrôle G1 en ligne.
 
+## Complément : plateforme démarrée dans la CI (x86 et ARM64)
+
+Exécution [47963544615](https://github.com/gotflo/fluxivance/actions/runs/47963544615) du 8 décembre 2026 à 01 h 34 UTC, commit `0656a1d`. Les images sont construites et démarrées sur `ubuntu-24.04` (x86) et `ubuntu-24.04-arm` (ARM64, l’architecture des VM Oracle A1). Le collecteur n’est jamais démarré : aucun appel aux sources.
+
+| Contrôle | x86 | ARM64 |
+| --- | --- | --- |
+| Démarrage sur base vide : `init`, API, site (`scripts/cloud/check_stack.sh`) | **PASS** : santé `no_data`, site et route servis, migration `0005_collecte_en_ligne` | **PASS**, mêmes résultats |
+| Sauvegarde relue (`pg_dump` puis `pg_restore --list`, archive brute en `tar`) | **PASS** | **PASS** |
+| Arrêt puis redémarrage sur la base existante | **PASS** | **PASS** |
+| Import de la branche (`import-archive`, archive synthétique vide) | **PASS** : 0 ligne, rôle `fluxivance_worker` | **PASS**, même résultat |
+| Contrôle G1 de la base en service (`controle`) | **PASS** : `ETAT.md` écrit sur le volume, G1 INCOMPLET, intégrité NON_EXÉCUTÉ faute de capture | **PASS**, même résultat |
+
+Restent à exécuter sur la VM elle-même : `provision_vm.sh`, `restore_compose.sh` avec le lot du poste, les minuteries systemd, le collecteur et la charge T10.
+
 ## Limites connues
 
 - **Bloc ECharts de 555 kB.** Il est déjà chargé à la demande et importé module par module. Un découpage plus fin réduirait encore le premier affichage des vues à graphique.

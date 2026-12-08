@@ -4,6 +4,10 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 7 décembre 2026
 
+### Consigner la recette de la plateforme démarrée dans la CI
+
+- Recette de l'observatoire : résultats de la première exécution du job `compose` qui démarre la plateforme, sur x86 et sur ARM64 (exécution 47963544615, commit `0656a1d`) : démarrage, sauvegarde relue, redémarrage, import de la branche et contrôle G1, tous PASS.
+
 ### Préparer la plateforme pour la VM gratuite Oracle et la démarrer dans la CI
 
 Travaux du 8 décembre, de 1 h 19 à 1 h 31 UTC, après le choix du serveur Oracle par le titulaire.
