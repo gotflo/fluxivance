@@ -10,7 +10,7 @@ COPY ml/ ml/
 COPY services/ services/
 COPY config/ config/
 COPY migrations/ migrations/
-COPY scripts/__init__.py scripts/provision_reader.py scripts/
+COPY scripts/__init__.py scripts/provision_reader.py scripts/import_online_archive.py scripts/online_control.py scripts/verify_archive.py scripts/
 COPY alembic.ini .
 COPY infra/entrypoint.py infra/entrypoint.py
 RUN groupadd --gid 10001 fluxivance && useradd --no-create-home --uid 10001 --gid 10001 fluxivance && mkdir -p data/archive data/local && chown -R 10001:10001 data

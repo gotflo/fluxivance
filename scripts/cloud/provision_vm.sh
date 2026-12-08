@@ -12,7 +12,8 @@ test -f "$repo/infra/compose.yaml" || { echo "Lancer depuis la racine du dépôt
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-apt-get install -y -q --no-install-recommends docker.io docker-compose-v2 python3 git unattended-upgrades ca-certificates
+apt-get install -y -q --no-install-recommends docker.io docker-compose-v2 python3 git curl \
+  unattended-upgrades ca-certificates
 systemctl enable --now docker
 usermod -aG docker "$operator"
 # Correctifs de sécurité automatiques ; redémarrage éventuel à 4 h UTC, les conteneurs repartent seuls.
@@ -41,6 +42,8 @@ cat >/etc/systemd/system/fluxivance-backup.service <<EOF
 Description=Sauvegarde Fluxivance (pg_dump + archive brute)
 Requires=docker.service
 After=docker.service
+# Le fichier est écrit au démarrage du service (DEPLOIEMENT_GRATUIT.md) : rien ne tourne avant.
+ConditionPathExists=/etc/default/fluxivance
 
 [Service]
 Type=oneshot
@@ -66,7 +69,37 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 EOF
-systemctl daemon-reload
-systemctl enable --now fluxivance-backup.timer
 
-echo "VM prête. Se reconnecter (groupe docker), puis suivre infra/DEPLOIEMENT_GRATUIT.md à l’étape « Secrets et démarrage »."
+# Import horaire de la branche archive (collecte GitHub) et contrôle G1 de la base en service.
+install -d -m 755 -o "$operator" -g "$operator" /var/lib/fluxivance
+cat >/etc/systemd/system/fluxivance-archive.service <<EOF
+[Unit]
+Description=Import de la collecte en ligne et contrôle G1 Fluxivance
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/default/fluxivance
+
+[Service]
+Type=oneshot
+User=$operator
+WorkingDirectory=$repo
+EnvironmentFile=/etc/default/fluxivance
+ExecStart=/bin/bash $repo/scripts/cloud/archive_sync.sh
+TimeoutStartSec=20min
+EOF
+cat >/etc/systemd/system/fluxivance-archive.timer <<'EOF'
+[Unit]
+Description=Import horaire de la collecte en ligne Fluxivance
+
+[Timer]
+OnCalendar=*-*-* *:57:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+systemctl daemon-reload
+systemctl enable --now fluxivance-backup.timer fluxivance-archive.timer
+
+echo "VM prête. Se reconnecter (groupe docker), puis suivre infra/DEPLOIEMENT_GRATUIT.md à l’étape « Secrets »."

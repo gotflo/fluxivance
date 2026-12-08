@@ -50,6 +50,11 @@ class OnlineControlTests(unittest.TestCase):
         self.assertIn("| Statut G1 | Prêt pour la revue |", ready)
         self.assertIn("| Points de revue | aucun |", ready)
         self.assertIn("lignes à reprendre (code 1)", ready)
+        self.assertIn("# État de l'archive en ligne", text)
+        service = online_control.summary(synthetic_report(), {}, "vm", "abc", 0, "service").decode()
+        self.assertIn("# État de la base en service", service)
+        self.assertIn("captures de son collecteur", service)
+        self.assertNotIn("seules les captures de la collecte en ligne", service)
 
     def test_history_is_appended_and_readme_extended_once(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -72,6 +77,27 @@ class OnlineControlTests(unittest.TestCase):
             online_control.publish(store, b"{}\n", b"# Etat\n", line, "Contrôle", sleep=lambda _: None)
             self.assertEqual(store.calls, 2)
             self.assertEqual(len((Path(folder) / online_control.HISTORY).read_text("utf-8").splitlines()), 1)
+
+
+class VmArchiveModesTests(unittest.TestCase):
+    """Modes Compose de la VM : import de la branche archive puis contrôle écrit sur le volume."""
+
+    def test_commands_are_fixed_and_environment_is_validated(self):
+        from infra import entrypoint
+        self.assertEqual(entrypoint.archive_command("import-archive", {}),
+                         ["-m", "scripts.import_online_archive", "--archive-dir", "/archive", "--root", "/app"])
+        self.assertEqual(entrypoint.archive_command("controle", {}),
+                         ["-m", "scripts.online_control", "--out-dir", "/app/data/local", "--scope", "service",
+                          "--import-code", "0"])
+        command = entrypoint.archive_command("controle", {"FLUXIVANCE_IMPORT_CODE": "1",
+                                                          "FLUXIVANCE_CODE_VERSION": "82d1544abc"})
+        self.assertEqual(command[-4:], ["--import-code", "1", "--code-version", "82d1544abc"])
+        for bad in ({"FLUXIVANCE_IMPORT_CODE": "1 --remote=x"}, {"FLUXIVANCE_CODE_VERSION": "--remote=x"},
+                    {"FLUXIVANCE_IMPORT_CODE": ""}):
+            with self.subTest(env=bad), self.assertRaises(SystemExit):
+                entrypoint.archive_command("controle", bad)
+        self.assertEqual(entrypoint.MODES["import-archive"], "worker")
+        self.assertEqual(entrypoint.MODES["controle"], "worker")
 
 
 if __name__ == "__main__":

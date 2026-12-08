@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Recette de la plateforme Compose en service, sans appel aux sources :
+# site et API derrière Caddy, migration attendue, sauvegarde de la base et de l'archive brute.
+# Lancé par la CI (images amd64 et arm64) et sur la VM après chaque déploiement, depuis la racine
+# du dépôt. Le projet Compose vient de COMPOSE_PROJECT_NAME ; FLUXIVANCE_EXPECT_HEALTH fixe
+# l'état attendu de /api/v1/health (no_data sur une base vide, ok sur la VM en collecte).
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+dc=(docker compose -f infra/compose.yaml)
+site=${FLUXIVANCE_CHECK_URL:-http://127.0.0.1:8180}
+expected=${FLUXIVANCE_EXPECT_HEALTH:-}
+target=$(sed -n 's/^TARGET = "\(.*\)"$/\1/p' infra/entrypoint.py)
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+
+for _ in $(seq 1 80); do
+  curl -fsS -o "$scratch/health.json" "$site/api/v1/health" 2>/dev/null && break
+  sleep 3
+done
+[[ -s $scratch/health.json ]] || { echo "L'API ne répond pas derrière le site." >&2; exit 1; }
+status=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' "$scratch/health.json")
+echo "Santé de l'archive : $status"
+if [[ -n $expected && $status != "$expected" ]]; then
+  echo "État attendu : $expected." >&2
+  exit 1
+fi
+
+curl -fsS -o "$scratch/index.html" "$site/"
+grep -q '<div id="root"></div>' "$scratch/index.html" || { echo "Page d'accueil inattendue." >&2; exit 1; }
+curl -fsS -o "$scratch/route.html" "$site/verifier"
+cmp -s "$scratch/index.html" "$scratch/route.html" || { echo "Route du site non servie par l'application." >&2; exit 1; }
+echo "Site servi."
+
+version=$("${dc[@]}" exec -T --user postgres db psql -X -qtA -U fluxivance_admin -d fluxivance \
+  -c 'SELECT version_num FROM alembic_version')
+[[ $version == "$target" ]] || { echo "Migration $version, attendue $target." >&2; exit 1; }
+echo "Migration : $version."
+
+# Mêmes commandes que fluxivance-backup.service, vérifiées par relecture.
+"${dc[@]}" exec -T --user postgres db pg_dump -U fluxivance_admin -Fc fluxivance >"$scratch/base.dump"
+"${dc[@]}" exec -T --user postgres db pg_restore --list <"$scratch/base.dump" >"$scratch/base.list"
+grep -q 'TABLE DATA public raw_snapshot' "$scratch/base.list" || { echo "Sauvegarde de la base illisible." >&2; exit 1; }
+"${dc[@]}" --profile collecte run --rm --no-deps -T --entrypoint tar scheduler czf - -C /app/data archive \
+  >"$scratch/archive.tgz"
+tar tzf "$scratch/archive.tgz" >"$scratch/archive.list"
+grep -q '^archive/' "$scratch/archive.list" || { echo "Sauvegarde de l'archive brute illisible." >&2; exit 1; }
+echo "Sauvegarde relue : base $(wc -c <"$scratch/base.dump") octets, archive $(wc -c <"$scratch/archive.tgz") octets."
+echo "Recette de la plateforme : PASS."

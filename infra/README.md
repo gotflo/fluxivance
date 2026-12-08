@@ -4,6 +4,8 @@ Cette configuration lance une base PostgreSQL 16 indépendante, l’API de lectu
 
 Collecte sans serveur : le workflow GitHub Actions `collecte` archive le flux hospitalier toutes les 15 minutes dans la branche `archive` du dépôt, sans base de données. Voir [Collecte en ligne](COLLECTE_EN_LIGNE.md) pour le format, l'import local et l'arrêt.
 
+Hébergement permanent : [VM gratuite Oracle Cloud](DEPLOIEMENT_GRATUIT.md). Sur la VM, deux actions ponctuelles du conteneur applicatif s'ajoutent à `init`, `api` et `scheduler`, toutes deux avec le rôle du collecteur : `import-archive` importe la branche `archive` montée en lecture seule sur `/archive`, et `controle` écrit la revue G1 de la base dans `data/local/controle/` sur le volume de données. `scripts/cloud/archive_sync.sh` les enchaîne chaque heure ; `scripts/cloud/check_stack.sh` est la recette de la plateforme en service, sans appel aux sources.
+
 ## Premier démarrage
 
 Depuis la racine du projet, sur un hôte disposant de Python 3 et du moteur Docker avec Compose, exécuter les commandes suivantes. Sous Windows, remplacer `python3` par `python` ou le chemin du Python du projet.
@@ -27,8 +29,8 @@ Le profil `collecte` est facultatif. Les deux installations ont des verrous loca
 Sur le poste Windows, après vérification de l’hôte de destination, exécuter la pause depuis la racine et attendre le message de confirmation avant de prendre la copie finale.
 
 ```powershell
-pwsh -NoProfile -File scripts/local_archive.ps1 pause-collection
-pwsh -NoProfile -File scripts/local_archive.ps1 status
+powershell -NoProfile -File scripts/local_archive.ps1 pause-collection
+powershell -NoProfile -File scripts/local_archive.ps1 status
 ```
 
 La pause crée `data/local/collection.paused`, attend la fin de la requête en cours et l’écriture du journal sous le verrou PostgreSQL du collecteur. Elle arrête ensuite le planificateur identifié et maintient la base disponible pour le transfert. En cas d’erreur, le marqueur persiste. Relancer la pause et vérifier son succès avant de copier. La tâche de connexion Windows appelle `start`. Tant que le marqueur existe, les actions `start`, `restart` et `once` du lanceur s’abstiennent de collecter. Employer le lanceur pour toute collecte native, y compris au redémarrage. Une invocation directe du module Python se trouve hors de ce mécanisme.
@@ -46,8 +48,8 @@ Les connexions sortantes du collecteur passent par son réseau dédié. Une fois
 Pour reprendre sur Windows, confirmer l’arrêt du producteur distant. S’il a collecté depuis la bascule, reprendre son état d’archive et son dernier journal avant toute réactivation, en respectant la prochaine tentative ou la suspension qu’il a enregistrée. Si aucun autre producteur n’a pris le relais, la base Windows contient déjà cet état.
 
 ```powershell
-pwsh -NoProfile -File scripts/local_archive.ps1 resume-collection
-pwsh -NoProfile -File scripts/local_archive.ps1 status
+powershell -NoProfile -File scripts/local_archive.ps1 resume-collection
+powershell -NoProfile -File scripts/local_archive.ps1 status
 ```
 
 La reprise enlève le marqueur et lance le planificateur. Le worker applique le `next_attempt_at` déjà inscrit dans sa base. La pause et la reprise ne modifient aucune observation ni aucune ligne de journal.

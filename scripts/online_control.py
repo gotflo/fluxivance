@@ -9,6 +9,8 @@ module. La base est lue en lecture seule avec le rôle du collecteur, par la mê
 - `controle/historique.jsonl` : une ligne par contrôle, en ajout seulement.
 
 Le contrôle ne dépend d'aucun poste : seules les captures de la collecte en ligne y figurent.
+Sur la VM, le même module écrit dans `data/local/controle` la revue de la base en service, qui
+réunit le collecteur de la VM et les captures importées depuis la branche (`--out-dir`).
 """
 import argparse
 import json
@@ -79,7 +81,17 @@ def history_line(report, run_id, code_version, import_code):
     return (json.dumps(line, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
 
 
-def summary(report, names, run_id, code_version, import_code):
+SCOPES = {
+    "branche": ("# État de l'archive en ligne",
+                "La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte "
+                "en ligne y figurent."),
+    "service": ("# État de la base en service",
+                "Base de la VM : captures de son collecteur et captures importées depuis la branche archive."),
+}
+
+
+def summary(report, names, run_id, code_version, import_code, scope="branche"):
+    title, origin = SCOPES[scope]
     g1, latest = report["g1"], report.get("latest_readable_snapshot") or {}
     runs = (report.get("online_runs") or {}).get("counts", {})
     points = [POINT_LABELS.get(p, p) for p in g1["review_points"]] or ["aucun"]
@@ -97,11 +109,10 @@ def summary(report, names, run_id, code_version, import_code):
     ]
     expected = g1["job_hours"]["expected_hours"]
     lines = [
-        "# État de l'archive en ligne",
+        title,
         "",
         f"Contrôle du {moment(report['as_of']['at'])}, exécution `{run_id}`, code `{(code_version or 'local')[:7]}`.",
-        "La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte "
-        "en ligne y figurent.",
+        origin,
         "",
         "| Élément | Valeur |",
         "| --- | --- |",
@@ -164,9 +175,12 @@ def main(argv=None):
     parser.add_argument("--work-dir", type=Path, help="Répertoire parent du clone temporaire")
     parser.add_argument("--run-id", help="Identifiant de l'exécution (par défaut : local-<instant UTC>)")
     parser.add_argument("--import-code", type=int, default=0, help="Code de sortie de l'import qui précède")
+    parser.add_argument("--code-version", help="Commit du code exécuté (par défaut : GITHUB_SHA)")
+    parser.add_argument("--scope", choices=sorted(SCOPES), default="branche",
+                        help="Base contrôlée : reconstruite depuis la branche, ou base en service de la VM")
     args = parser.parse_args(argv)
     run_id = args.run_id or "local-" + datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    code_version = os.environ.get("GITHUB_SHA")
+    code_version = args.code_version or os.environ.get("GITHUB_SHA")
     try:
         report, names = read_report()
     except (ValueError, OSError, psycopg.Error) as exc:
@@ -176,7 +190,7 @@ def main(argv=None):
     report_bytes = (json.dumps(report, default=utc_text, ensure_ascii=False, indent=2, allow_nan=False)
                     + "\n").encode("utf-8")
     report = json.loads(report_bytes)
-    summary_bytes = summary(report, names, run_id, code_version, args.import_code)
+    summary_bytes = summary(report, names, run_id, code_version, args.import_code, args.scope)
     line = history_line(report, run_id, code_version, args.import_code)
     store = DirectoryStore(args.out_dir) if args.out_dir else GitStore(args.remote, args.branch, args.work_dir)
     try:

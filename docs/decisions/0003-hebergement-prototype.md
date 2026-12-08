@@ -1,6 +1,6 @@
 # ADR 0003 : Hébergement gratuit du prototype et de la collecte
 
-Proposition du 6 décembre 2026, à la demande du titulaire : un hébergement gratuit pour le premier prototype et une collecte en continu. **Statut : proposée.** La création du compte, la carte de vérification et l’exposition publique restent des décisions du titulaire.
+Proposition du 6 décembre 2026, à la demande du titulaire : un hébergement gratuit pour le premier prototype et une collecte en continu. **Statut : acceptée le 7 décembre 2026 pour les points 1 à 3.** Le point 4 (exposition publique) reste à décider. La création du compte, la carte de vérification et la VM restent des gestes du titulaire.
 
 ## Contexte
 
@@ -31,5 +31,17 @@ Sources : [Oracle, ressources Always Free](https://docs.oracle.com/en-us/iaas/Co
 - Oracle peut récupérer une VM gratuite jugée inactive sur 7 jours ; la collecte est légère, le risque est réel. Atténuation : sauvegarde quotidienne, copie hors VM, procédure de reprise documentée. Le passage en paiement à l’usage serait une dépense : décision de l’utilisateur.
 - La réduction des quotas A1 en 2026 montre que l’offre peut encore changer. Le modèle Compose reste portable vers un VPS payant (§ budget du cahier).
 - La recette T10 (50 lecteurs, p95 < 1 s) et la reprise après redémarrage restent à mesurer sur la VM.
+
+## Décision du titulaire (7 décembre 2026)
+
+Après la mesure du planificateur de GitHub ([ADR 0007](0007-exploitation-sans-poste.md)), le titulaire a choisi le serveur Oracle plutôt qu’un observatoire statique public sur GitHub Pages, pour faire tourner toute la plateforme sans le poste. Il crée le compte et la VM ; le déploiement se fait ensuite depuis le poste, par SSH, selon le [guide](../../infra/DEPLOIEMENT_GRATUIT.md).
+
+Mise en œuvre préparée le 8 décembre 2026 (UTC) :
+
+- la VM importe chaque heure la branche `archive` et écrit la revue G1 de sa base (`scripts/cloud/archive_sync.sh`, minuterie `fluxivance-archive.timer`) ; la collecte GitHub devient la copie publique indépendante de la collecte de la VM ;
+- les minuteries de la VM restent inactives tant que le nom du projet Compose en service n’est pas inscrit dans `/etc/default/fluxivance` ;
+- la CI démarre la plateforme sur x86 et sur ARM64, l’architecture des VM A1, et lui applique la recette `scripts/cloud/check_stack.sh`.
+
+L’exposition publique (point 4) n’est pas incluse dans ce choix : elle demande un accord distinct.
 
 [Guide de déploiement](../../infra/DEPLOIEMENT_GRATUIT.md) · [ADR 0001](0001-developpement-pendant-g1.md)

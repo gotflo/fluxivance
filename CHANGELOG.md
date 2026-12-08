@@ -4,6 +4,19 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 7 décembre 2026
 
+### Préparer la plateforme pour la VM gratuite Oracle et la démarrer dans la CI
+
+Travaux du 8 décembre, de 1 h 19 à 1 h 31 UTC, après le choix du serveur Oracle par le titulaire.
+
+- CI : le job `compose` démarre désormais la plateforme, sur x86 et sur ARM64 (l'architecture des VM Oracle A1) : base vide, migrations, rôles, API derrière le site, redémarrage sur la base existante, sauvegarde relue, import de la branche `archive` et contrôle G1 sur une archive synthétique vide. Le collecteur n'est jamais démarré : aucun appel aux sources.
+- Nouveau `scripts/cloud/check_stack.sh` : recette de la plateforme en service, commune à la CI et à la VM.
+- Nouveau `scripts/cloud/archive_sync.sh` : sur la VM, mise à jour d'une copie en lecture seule de la branche `archive`, import dans la base avec le rôle du collecteur, puis revue G1 écrite dans `data/local/controle/`.
+- Conteneur applicatif : actions `import-archive` et `controle` (`infra/entrypoint.py`), scripts d'import et de contrôle copiés dans l'image.
+- `scripts/online_control.py` : options `--code-version` et `--scope` ; le résumé de la VM se présente comme celui de la base en service.
+- `provision_vm.sh` : minuterie horaire `fluxivance-archive.timer` ; les deux minuteries restent inactives tant que le projet Compose en service n'est pas inscrit dans `/etc/default/fluxivance`.
+- Tests : modes de la VM et validation de leurs paramètres, migrations présentes dans le contexte de construction, révision visée par l'entrée Compose égale à la dernière migration.
+- Guide de la VM réécrit (partie du titulaire, clé SSH, bascule, suivi, mise à jour) ; ADR 0003 acceptée pour les points 1 à 3 avec le choix du titulaire ; ADR 0007, README, backlog et guides annotés.
+
 ### Contrôler G1 en ligne et préparer un déclenchement fiable de la collecte
 
 Travaux du 7 décembre, de 23 h 13 à 23 h 45 UTC.

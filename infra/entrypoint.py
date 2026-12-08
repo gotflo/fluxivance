@@ -18,6 +18,10 @@ TARGET = "0005_collecte_en_ligne"
 PREVIOUS = ("0001_collecte", "0002_contrat", "0003_contrat_requis", "0004_prevision")
 HOST, PORT, DATABASE = "db", "5432", "fluxivance"
 ROLES = {"admin": "fluxivance_admin", "reader": "fluxivance_reader", "worker": "fluxivance_worker"}
+# Import horaire de la branche archive et contrôle G1 sur la VM (scripts/cloud/archive_sync.sh).
+ARCHIVE_MOUNT = "/archive"
+CONTROL_DIR = "/app/data/local"  # le contrôle écrit dans controle/ sous ce répertoire
+MODES = {"init": "admin", "api": "reader", "scheduler": "worker", "import-archive": "worker", "controle": "worker"}
 
 
 def password(label):
@@ -61,11 +65,23 @@ def initialize(directory):
     print(f"PostgreSQL 16, migration {TARGET} et deux logins vérifiés.")
 
 
+def archive_command(mode, environ):
+    """Import de la branche archive montée en /archive, ou contrôle G1 écrit sur le volume de données."""
+    if mode == "import-archive":
+        return ["-m", "scripts.import_online_archive", "--archive-dir", ARCHIVE_MOUNT, "--root", "/app"]
+    code = environ.get("FLUXIVANCE_IMPORT_CODE", "0")
+    version = environ.get("FLUXIVANCE_CODE_VERSION", "")
+    if not re.fullmatch(r"[0-9]{1,3}", code) or not re.fullmatch(r"(?:[0-9a-f]{7,40})?", version):
+        raise SystemExit("Code d’import ou version du code invalide.")
+    command = ["-m", "scripts.online_control", "--out-dir", CONTROL_DIR, "--scope", "service", "--import-code", code]
+    return command + (["--code-version", version] if version else [])
+
+
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in ("init", "api", "scheduler"):
-        raise SystemExit("Action attendue : init, api ou scheduler.")
+    if len(sys.argv) != 2 or sys.argv[1] not in MODES:
+        raise SystemExit("Action attendue : " + ", ".join(MODES) + ".")
     mode = sys.argv[1]
-    label = {"init": "admin", "api": "reader", "scheduler": "worker"}[mode]
+    label = MODES[mode]
     os.umask(0o077)
     directory = Path(tempfile.mkdtemp(prefix="fluxivance-pg-"))
     credentials = passfile(directory, label)
@@ -78,8 +94,10 @@ def main():
                           FLUXIVANCE_DB_NAME=DATABASE, FLUXIVANCE_DB_PASSFILE=credentials)
         os.execv(sys.executable, [sys.executable, "-m", "uvicorn", "apps.api.main:app", "--host",
                                   "0.0.0.0", "--port", "8000", "--no-proxy-headers"])
-    else:
+    elif mode == "scheduler":
         os.execv(sys.executable, [sys.executable, "-m", "services.collectors.worker"])
+    else:
+        os.execv(sys.executable, [sys.executable, *archive_command(mode, os.environ)])
 
 
 if __name__ == "__main__":

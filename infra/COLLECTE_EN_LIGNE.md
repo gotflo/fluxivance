@@ -17,6 +17,8 @@ Pour suspendre sans toucher au code : `gh variable set COLLECTE_EN_LIGNE --body 
 
 Le déclenchement planifié de GitHub ne tient pas la cadence : le 7 décembre 2026, entre 10 h 15 et 23 h 13 UTC, il n'a lancé qu'un passage sur 52 créneaux ([ADR 0007](../docs/decisions/0007-exploitation-sans-poste.md)). Un service externe lance donc les workflows par l'API de GitHub. Ces étapes demandent la création d'un compte et d'un jeton : elles reviennent au titulaire.
 
+Une fois la [VM](DEPLOIEMENT_GRATUIT.md) en service, son collecteur tient la cadence de G1 et importe chaque heure cette branche. Le déclenchement externe reste utile pour que la copie publique soit régulière, mais il n'est plus indispensable.
+
 **1. Jeton à granularité fine.** Sur GitHub : Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token.
 
 | Champ | Valeur |

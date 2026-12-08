@@ -74,14 +74,43 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  # Démarrage réel de la plateforme sur les deux architectures, dont ARM64 comme la VM Oracle A1.
+  # Le collecteur n'est jamais démarré : aucun appel aux sources.
   compose:
-    runs-on: ubuntu-24.04
+    name: compose (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
+    env:
+      COMPOSE_PROJECT_NAME: fluxivance-ci
     steps:
       - uses: actions/checkout@v7
       - name: Secrets jetables de construction
         run: python3 infra/generate_secrets.py
-      - name: Modèle Compose
-        run: docker compose -f infra/compose.yaml config --quiet
-      - name: Construction des images (sans démarrage de la collecte)
-        run: docker compose -f infra/compose.yaml build
+      - name: Modèles Compose
+        run: |
+          docker compose -f infra/compose.yaml config --quiet
+          FLUXIVANCE_PUBLIC_HOST=ci.invalid docker compose -f infra/compose.yaml -f infra/compose.public.yaml config --quiet
+      - name: Construction des images
+        run: docker compose -f infra/compose.yaml --profile collecte build
+      - name: Démarrage sur une base vide (migrations, rôles, API, site)
+        run: docker compose -f infra/compose.yaml up -d web
+      - name: Recette de la plateforme
+        run: FLUXIVANCE_EXPECT_HEALTH=no_data bash scripts/cloud/check_stack.sh
+      - name: Redémarrage sur la base existante
+        run: |
+          docker compose -f infra/compose.yaml down
+          docker compose -f infra/compose.yaml up -d web
+          FLUXIVANCE_EXPECT_HEALTH=no_data bash scripts/cloud/check_stack.sh
+      - name: Import de la branche archive et contrôle G1 (archive synthétique vide)
+        run: |
+          mkdir -p "$RUNNER_TEMP/archive/manifest"
+          FLUXIVANCE_ARCHIVE_CLONE="$RUNNER_TEMP/archive" bash scripts/cloud/archive_sync.sh
+          docker compose -f infra/compose.yaml --profile collecte run --rm --no-deps -T --entrypoint cat \
+            scheduler /app/data/local/controle/ETAT.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: docker compose -f infra/compose.yaml --profile collecte logs --no-color --tail 200
