@@ -4,6 +4,16 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 11 décembre 2026
 
+### Reprendre la création de la VM Oracle après un redémarrage du poste
+
+Travaux du 11 décembre, de 12 h 40 à 13 h 05 UTC.
+
+- Constat : le poste a redémarré dans la nuit (6 h 32 UTC). PostgreSQL et le collecteur se sont arrêtés à 6 h 15 UTC et n'ont repris qu'à 10 h 37 UTC, relancés à la main. La tâche Windows de reprise visait un PowerShell disparu ; elle a été réparée avec `local_archive.ps1 install-startup` (PowerShell du système), essai manuel au code 0.
+- Nouveau `scripts/cloud/oracle_launch_task.ps1` (`install`, `status`, `remove`) : tâche Windows `Fluxivance-VM-Oracle` qui relance la boucle de création à l'ouverture de session et toutes les 15 minutes, sans fenêtre et sans limite de durée.
+- `oracle_launch_retry.py` : une seule boucle à la fois (verrou sous `data/local/`) ; plus rien à faire une fois la VM enregistrée ; sans console, les erreurs imprévues vont au journal.
+- Borne de l'offre gratuite corrigée : 2 OCPU et 12 Go Ampere pour tout le compte depuis la réduction de 2026, au lieu de 4 OCPU et 24 Go. Les tailles demandées (2:12 puis 1:6) restaient dans la limite.
+- Tests : seconde boucle refusée tant que la première tient le verrou, tailles au-delà de 2 OCPU ou 12 Go refusées.
+
 ### Relancer automatiquement la création de la VM Oracle
 
 Travaux du 11 décembre, de 9 h 20 à 10 h 45 UTC.

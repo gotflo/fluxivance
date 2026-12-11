@@ -5,9 +5,14 @@ Dans la région de départ, la forme VM.Standard.A1.Flex est souvent indisponibl
 que l'instance tourne. Avant chaque essai, il vérifie qu'aucune instance active ne
 porte déjà le même nom : il ne crée jamais de doublon.
 
-Il ne demande que des tailles comprises dans l'offre gratuite (4 OCPU et 24 Go au
-plus, disque de 50 à 200 Go). Il lit la clé d'API dans ~/.oci/config, hors du dépôt,
-et écrit son journal et l'adresse IP obtenue sous data/local/, qui n'est pas suivi.
+Il ne demande que des tailles comprises dans l'offre gratuite (2 OCPU et 12 Go au
+plus depuis la réduction de 2026, disque de 50 à 200 Go). Il lit la clé d'API dans
+~/.oci/config, hors du dépôt, et écrit son journal et l'adresse IP obtenue sous
+data/local/, qui n'est pas suivi.
+
+Une seule boucle à la fois : un verrou sous data/local/ empêche une seconde copie,
+par exemple celle que relance la tâche Windows (oracle_launch_task.ps1). Une fois la
+VM enregistrée dans data/local/oracle_vm.json, le script ne fait plus rien.
 
 Le kit Oracle (paquet oci) n'est pas une dépendance du produit : il s'installe dans
 un environnement séparé (voir infra/DEPLOIEMENT_GRATUIT.md).
@@ -16,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import sys
 import time
@@ -24,8 +30,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SHAPE = "VM.Standard.A1.Flex"
-FREE_OCPUS = 4
-FREE_MEMORY_GB = 24
+# Offre Always Free Ampere réduite en 2026 : 1 500 OCPU-heures et 9 000 Go-heures par mois,
+# soit 2 OCPU et 12 Go en continu pour l'ensemble du compte.
+FREE_OCPUS = 2
+FREE_MEMORY_GB = 12
 ACTIVE_STATES = {"PROVISIONING", "STARTING", "RUNNING", "STOPPING", "STOPPED", "CREATING_IMAGE", "MOVING"}
 
 
@@ -76,6 +84,24 @@ def next_delay(interval, jitter, throttled=False, rng=random):
     return base + rng.uniform(0, jitter)
 
 
+def single_instance(path):
+    """Verrou exclusif tenu tant que le fichier reste ouvert ; None si une autre boucle le tient."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle = open(path, "a+b")
+    try:
+        if os.name == "nt":
+            import msvcrt
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        handle.close()
+        return None
+    return handle
+
+
 def utc_now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -104,6 +130,7 @@ def build_parser():
     parser.add_argument("--max-rounds", type=int, default=0, help="0 : sans limite")
     parser.add_argument("--state", type=Path, default=ROOT / "data" / "local" / "oracle_vm.json")
     parser.add_argument("--log", type=Path, default=ROOT / "data" / "local" / "oracle_launch.log")
+    parser.add_argument("--lock", type=Path, default=ROOT / "data" / "local" / "oracle_launch.lock")
     parser.add_argument("--dry-run", action="store_true", help="résout tout sans rien créer")
     return parser
 
@@ -197,11 +224,23 @@ def main(argv=None):
     if not ssh_key.startswith(("ssh-rsa ", "ssh-ed25519 ", "ecdsa-")):
         raise SystemExit("Clé SSH publique illisible.")
 
+    lock = None
+    if not args.dry_run:
+        lock = single_instance(args.lock)
+        if lock is None:
+            print("Une autre boucle tourne déjà : rien à faire.")
+            return 0
+        if args.state.exists():
+            print(f"VM déjà enregistrée dans {args.state} : rien à faire.")
+            return 0
+
     import oci  # environnement séparé, pas une dépendance du produit
 
     config = oci.config.from_file()
     oci.config.validate_config(config)
     journal = Journal(args.log)
+    if sys.stderr is None:  # lancé sans console (pythonw) : les erreurs imprévues vont au journal
+        sys.stderr = args.log.open("a", encoding="utf-8")
     ctx = resolve(oci, config, args)
     journal(f"Cible : {args.name}, {ctx['ad']}, image {ctx['image'].display_name}, "
             f"sous-réseau {ctx['subnet'].display_name}, tailles {args.shapes}, disque {args.boot_gb} Go.")

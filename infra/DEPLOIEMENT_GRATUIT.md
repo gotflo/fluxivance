@@ -50,7 +50,8 @@ L’erreur « Out of capacity for shape VM.Standard.A1.Flex » signifie qu’Ora
 
 - un essai toutes les 10 minutes environ (plus au plus une minute au hasard), en alternant 2 OCPU et 12 Go puis 1 OCPU et 6 Go ; chaque essai est un seul appel, sans relance interne du kit, car Oracle refuse (429) deux créations à une minute d’écart ;
 - jamais de doublon : avant chaque série, il vérifie qu’aucune instance active ne s’appelle `fluxivance` ;
-- uniquement des tailles de l’offre gratuite ; rythme triplé si Oracle limite le débit (erreur 429) ; une coupure du réseau du poste ou une panne passagère d’Oracle ne l’arrête pas ; toute autre erreur l’arrête ;
+- uniquement des tailles de l’offre gratuite, ramenée en 2026 à 2 OCPU et 12 Go Ampere pour tout le compte ([ADR 0003](../docs/decisions/0003-hebergement-prototype.md)) ; rythme triplé si Oracle limite le débit (erreur 429) ; une coupure du réseau du poste ou une panne passagère d’Oracle ne l’arrête pas ; toute autre erreur l’arrête ;
+- une seule boucle à la fois (verrou `data/local/oracle_launch.lock`) ; une fois la VM enregistrée, le script ne fait plus rien ;
 - journal dans `data/local/oracle_launch.log`, adresse IP et état final dans `data/local/oracle_vm.json` (non suivis).
 
 Prérequis, une seule fois :
@@ -66,27 +67,35 @@ python -m venv data\local\oci-venv
 data\local\oci-venv\Scripts\python.exe -m pip install oci
 ```
 
-Essai à blanc (lecture seule), puis lancement en arrière-plan :
+Essai à blanc (lecture seule) :
 
 ```powershell
 data\local\oci-venv\Scripts\python.exe -m scripts.cloud.oracle_launch_retry --dry-run
 ```
 
-```powershell
-Start-Process -WindowStyle Hidden -FilePath data\local\oci-venv\Scripts\python.exe -ArgumentList "-m","scripts.cloud.oracle_launch_retry" -WorkingDirectory (Get-Location)
-```
-
-Suivi, et arrêt si besoin :
+Lancement par une tâche Windows, qui relance la boucle à l’ouverture de session et toutes les 15 minutes si elle s’est arrêtée (sans fenêtre, sans limite de durée) :
 
 ```powershell
-Get-Content data\local\oracle_launch.log -Tail 5
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\cloud\oracle_launch_task.ps1 install
+```
+
+Suivi (état de la tâche, processus, dernières lignes du journal) :
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\cloud\oracle_launch_task.ps1 status
+```
+
+Arrêt : retirer la tâche, puis arrêter la boucle en cours.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\cloud\oracle_launch_task.ps1 remove
 ```
 
 ```powershell
-Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object CommandLine -like '*oracle_launch_retry*' | ForEach-Object { Stop-Process -Id $_.ProcessId }
+Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object CommandLine -like '*oracle_launch_retry*' | ForEach-Object { Stop-Process -Id $_.ProcessId }
 ```
 
-Le poste doit rester allumé pendant l’attente ; après un redémarrage, relancer la commande. Une fois la VM créée, la clé d’API peut être supprimée de la console ; la garder permet de recréer la VM de la même façon si Oracle la récupère.
+Le poste doit rester allumé pendant l’attente ; après un redémarrage, la tâche reprend la boucle à l’ouverture de session. Une fois la VM créée, retirer la tâche ; la clé d’API peut être supprimée de la console, la garder permet de recréer la VM de la même façon si Oracle la récupère (supprimer alors `data/local/oracle_vm.json`).
 
 Autre repli : `VM.Standard.E2.1.Micro` (processeur x86, 1 Go de mémoire, le swap de 2 Go devient indispensable). Les images du projet sont construites et démarrées par la CI sur ARM64 comme sur x86.
 
