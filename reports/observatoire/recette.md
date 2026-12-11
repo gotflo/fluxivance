@@ -134,6 +134,26 @@ Exécution [47963544615](https://github.com/gotflo/fluxivance/actions/runs/47963
 
 Restent à exécuter sur la VM elle-même : `provision_vm.sh`, `restore_compose.sh` avec le lot du poste, les minuteries systemd, le collecteur et la charge T10.
 
+## Complément : plateforme en service sur la VM Micro
+
+Le 11 décembre 2026, faute de capacité Ampere à Montréal, la plateforme est déployée sur une VM Oracle `VM.Standard.E2.1.Micro` toujours gratuite, nommée `fluxivance-micro` : x86, 2 processeurs virtuels, 952 Mo de mémoire vus par le système, swap de 2 Go, disque de 48 Go, Ubuntu 24.04. Code déployé : commit `8490973`, dont la CI est au vert. Procédure suivie : [DEPLOIEMENT_GRATUIT.md](../../infra/DEPLOIEMENT_GRATUIT.md), sections 2 à 4.
+
+| Étape | Heure (UTC) | Résultat |
+| --- | --- | --- |
+| Création (`oracle_launch_retry --micro`) | 16 h 05 à 16 h 06 | **PASS** : acceptée au premier essai, état RUNNING 33 s plus tard |
+| `provision_vm.sh` | jusqu’à 16 h 17 | **PASS** : Docker et Compose, swap de 2 Go, minuteries de sauvegarde et d’import actives |
+| Construction des images (`docker compose build`) | jusqu’à 16 h 20 | **PASS** en 190 s : image applicative de 360 Mo, site de 94 Mo |
+| Pause de la collecte du poste, puis lot (`python -m scripts.check_archive_restore`) | 16 h 21 | **PASS** : restauration comparée table par table, migration `0005_collecte_en_ligne`, privilèges du collecteur **PASS**, dump de 93 962 octets ; reçu écrit par `verify_bundle` |
+| Reprise (`restore_compose.sh`) | 16 h 23 | **PASS** : dump, gzip et reçu comparés, « Reprise vérifiée » |
+| Démarrage de la plateforme et du collecteur | 16 h 24 | **PASS** : `db` et `api` en bonne santé, `web` démarré ; premier passage du collecteur `ok` à 16 h 24 min 50 s |
+| Import de la branche `archive` (`fluxivance-archive.service`) | 16 h 25 | **PASS** : 10 lignes, 9 importées, 1 déjà présente, aucune erreur ; revue G1 : À_REVOIR, intégrité **PASS** |
+| Recette (`check_stack.sh`) | 16 h 25 | **PASS** : santé `ok`, site et route servis, migration `0005_collecte_en_ligne`, sauvegarde relue |
+| Sauvegarde (`fluxivance-backup.service`) | 16 h 25 | **PASS** : dump de 96 659 octets, archive brute de 3 262 070 octets, empreintes SHA-256 |
+
+Continuité de la collecte : dernier passage du poste à 16 h 07 UTC, pause à 16 h 21, premier passage de la VM à 16 h 24, soit 17 minutes entre deux appels à la source pendant la bascule.
+
+Non exécuté : la charge T10 et l’exposition publique du site, qui reste une décision distincte. L’agent et les modèles ne tournent pas sur cette VM : 1 Go de mémoire n’y suffit pas.
+
 ## Limites connues
 
 - **Bloc ECharts de 555 kB.** Il est déjà chargé à la demande et importé module par module. Un découpage plus fin réduirait encore le premier affichage des vues à graphique.

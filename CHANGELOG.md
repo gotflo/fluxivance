@@ -4,6 +4,17 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 11 décembre 2026
 
+### Mettre la plateforme en service sur une VM Micro gratuite
+
+Travaux du 11 décembre, de 16 h 00 à 16 h 45 UTC.
+
+- Constat : la capacité Ampere manque toujours à Montréal (série 18 de la boucle à 15 h 59 UTC, refusée). La forme x86 `VM.Standard.E2.1.Micro`, elle aussi toujours gratuite, est prise sur un autre stock.
+- `oracle_launch_retry.py --micro` : crée la VM Micro `fluxivance-micro` avec un verrou, un journal et un état distincts ; la boucle Ampere continue sans la voir. La taille ne se règle que sur une forme Flex.
+- VM Micro créée au premier essai, puis plateforme déployée selon le guide : préparation, secrets, images, pause de la collecte du poste, lot vérifié, reprise, démarrage, import de la branche `archive`, recette et sauvegarde, toutes au vert. Détail dans la recette de l'observatoire.
+- Le collecteur tourne désormais sur la VM, toutes les 15 minutes ; la collecte du poste est en pause.
+- Guide de la VM : section « En attendant l'Ampere », commande d'export corrigée (`python -m scripts.check_archive_restore`, le lancement direct du fichier échouait à l'import du paquet `scripts`).
+- Tests : valeurs par défaut de l'Ampere inchangées, rien de partagé entre les deux boucles, taille absente de la demande Micro.
+
 ### Reprendre la création de la VM Oracle après un redémarrage du poste
 
 Travaux du 11 décembre, de 12 h 40 à 13 h 05 UTC.

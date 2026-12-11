@@ -9,6 +9,8 @@ Ce guide met en ligne la plateforme sur une VM **Oracle Cloud Always Free**, l�
 
 Une fois la bascule vérifiée, le poste Windows peut rester éteint.
 
+**En service depuis le 11 décembre 2026** sur une VM Micro (`fluxivance-micro`, section « En attendant l’Ampere »), faute de capacité Ampere à Montréal ; la boucle de création de la VM Ampere continue sur le poste. Recette : [reports/observatoire/recette.md](../reports/observatoire/recette.md).
+
 > **Ce que seul le titulaire peut faire.** Créer le compte, saisir la carte de vérification, choisir la région d’origine, et autoriser l’accès à la VM : par la console, ou par une clé d’API de son profil si la capacité manque (section « Capacité Ampere épuisée »). Le reste se fait depuis le poste, par SSH.
 
 ## 1. Partie du titulaire (environ 20 minutes)
@@ -97,7 +99,15 @@ Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object Comman
 
 Le poste doit rester allumé pendant l’attente ; après un redémarrage, la tâche reprend la boucle à l’ouverture de session. Une fois la VM créée, retirer la tâche ; la clé d’API peut être supprimée de la console, la garder permet de recréer la VM de la même façon si Oracle la récupère (supprimer alors `data/local/oracle_vm.json`).
 
-Autre repli : `VM.Standard.E2.1.Micro` (processeur x86, 1 Go de mémoire, le swap de 2 Go devient indispensable). Les images du projet sont construites et démarrées par la CI sur ARM64 comme sur x86.
+### En attendant l’Ampere : VM Micro
+
+`VM.Standard.E2.1.Micro` est elle aussi toujours gratuite (deux instances par compte), avec un processeur x86 et 1 Go de mémoire, prise sur un autre stock que l’Ampere. Le même script la crée avec `--micro` : nom `fluxivance-micro`, verrou, journal et état distincts (`data/local/oracle_launch_micro.*`, `data/local/oracle_vm_micro.json`), si bien que la boucle Ampere continue sans la voir.
+
+```powershell
+data\local\oci-venv\Scripts\python.exe -m scripts.cloud.oracle_launch_retry --micro
+```
+
+La plateforme s’y déploie comme ci-dessous ; le swap de 2 Go de `provision_vm.sh` y devient indispensable, et la construction des images y prend plusieurs minutes. Les images du projet sont construites et démarrées par la CI sur ARM64 comme sur x86. Les deux VM et leurs disques de 50 Go restent dans l’offre gratuite (200 Go de stockage par compte). Quand l’Ampere arrive, la plateforme devra y passer depuis la Micro : la section 4 décrit le transfert depuis le poste, son équivalent depuis une VM reste à écrire et à vérifier.
 
 Ne rien ouvrir d’autre que le port 22 (réglage par défaut). Quand l’instance est en état **Running**, transmettre son **adresse IPv4 publique**. Rien d’autre n’est nécessaire.
 
@@ -140,7 +150,7 @@ Sur le poste, depuis la racine :
 
 ```powershell
 powershell -NoProfile -File scripts/local_archive.ps1 pause-collection
-.\.venv\Scripts\python.exe scripts/check_archive_restore.py --out reports/observatoire
+.\.venv\Scripts\python.exe -m scripts.check_archive_restore --out reports/observatoire
 ```
 
 Le second script produit `data/local/restore_checks/<horodatage>/` (dump et gzip) et son rapport `restauration_<horodatage>.json`. Créer le reçu, conservé à part, puis copier le lot :

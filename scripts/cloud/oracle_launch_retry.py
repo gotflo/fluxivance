@@ -14,6 +14,11 @@ Une seule boucle à la fois : un verrou sous data/local/ empêche une seconde co
 par exemple celle que relance la tâche Windows (oracle_launch_task.ps1). Une fois la
 VM enregistrée dans data/local/oracle_vm.json, le script ne fait plus rien.
 
+Avec --micro, le script crée à la place une VM x86 VM.Standard.E2.1.Micro (1 OCPU,
+1 Go), elle aussi toujours gratuite et prise sur un autre stock que l'Ampere : nom,
+verrou, journal et état distincts, pour qu'elle serve en attendant sans arrêter la
+boucle Ampere.
+
 Le kit Oracle (paquet oci) n'est pas une dépendance du produit : il s'installe dans
 un environnement séparé (voir infra/DEPLOIEMENT_GRATUIT.md).
 """
@@ -30,6 +35,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SHAPE = "VM.Standard.A1.Flex"
+MICRO_SHAPE = "VM.Standard.E2.1.Micro"
 # Offre Always Free Ampere réduite en 2026 : 1 500 OCPU-heures et 9 000 Go-heures par mois,
 # soit 2 OCPU et 12 Go en continu pour l'ensemble du compte.
 FREE_OCPUS = 2
@@ -120,7 +126,8 @@ class Journal:
 
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--name", default="fluxivance")
+    parser.add_argument("--micro", action="store_true", help="VM x86 E2.1.Micro (1 OCPU, 1 Go) au lieu de l'Ampere")
+    parser.add_argument("--name", help="fluxivance, ou fluxivance-micro avec --micro")
     parser.add_argument("--vcn", default="fluxivance-vcn", help="réseau créé par l'assistant Oracle")
     parser.add_argument("--shapes", default="2:12,1:6", help="OCPU:Go par ordre de préférence")
     parser.add_argument("--boot-gb", type=int, default=50)
@@ -128,11 +135,24 @@ def build_parser():
     parser.add_argument("--interval", type=int, default=600, help="secondes entre deux séries d'essais")
     parser.add_argument("--jitter", type=int, default=60)
     parser.add_argument("--max-rounds", type=int, default=0, help="0 : sans limite")
-    parser.add_argument("--state", type=Path, default=ROOT / "data" / "local" / "oracle_vm.json")
-    parser.add_argument("--log", type=Path, default=ROOT / "data" / "local" / "oracle_launch.log")
-    parser.add_argument("--lock", type=Path, default=ROOT / "data" / "local" / "oracle_launch.lock")
+    parser.add_argument("--state", type=Path, help="data/local/oracle_vm.json (_micro avec --micro)")
+    parser.add_argument("--log", type=Path, help="data/local/oracle_launch.log (_micro avec --micro)")
+    parser.add_argument("--lock", type=Path, help="data/local/oracle_launch.lock (_micro avec --micro)")
     parser.add_argument("--dry-run", action="store_true", help="résout tout sans rien créer")
     return parser
+
+
+def parse_args(argv=None):
+    """Valeurs par défaut propres à chaque forme : la VM Micro ne partage rien avec la boucle Ampere."""
+    args = build_parser().parse_args(argv)
+    suffix = "_micro" if args.micro else ""
+    local = ROOT / "data" / "local"
+    args.shape = MICRO_SHAPE if args.micro else SHAPE
+    args.name = args.name or ("fluxivance-micro" if args.micro else "fluxivance")
+    args.state = args.state or local / f"oracle_vm{suffix}.json"
+    args.log = args.log or local / f"oracle_launch{suffix}.log"
+    args.lock = args.lock or local / f"oracle_launch{suffix}.lock"
+    return args
 
 
 def resolve(oci, config, args):
@@ -146,11 +166,11 @@ def resolve(oci, config, args):
     ad = identity.list_availability_domains(tenancy).data[0].name
     images = compute.list_images(
         tenancy, operating_system="Canonical Ubuntu", operating_system_version="24.04",
-        shape=SHAPE, sort_by="TIMECREATED", sort_order="DESC",
+        shape=args.shape, sort_by="TIMECREATED", sort_order="DESC",
     ).data
     image = pick_image(images)
     if image is None:
-        raise SystemExit("Aucune image Ubuntu 24.04 pour la forme Ampere.")
+        raise SystemExit(f"Aucune image Ubuntu 24.04 pour la forme {args.shape}.")
     vcns = [v for v in network.list_vcns(tenancy, display_name=args.vcn).data if v.lifecycle_state == "AVAILABLE"]
     if len(vcns) != 1:
         raise SystemExit(f"Réseau {args.vcn!r} introuvable ou ambigu ({len(vcns)}).")
@@ -203,21 +223,27 @@ def record(args, ctx, instance, journal, rounds):
     return state
 
 
-def launch(oci, ctx, args, ocpus, memory, ssh_key):
-    models = oci.core.models
-    details = models.LaunchInstanceDetails(
-        availability_domain=ctx["ad"], compartment_id=ctx["tenancy"], display_name=args.name, shape=SHAPE,
-        shape_config=models.LaunchInstanceShapeConfigDetails(ocpus=ocpus, memory_in_gbs=memory),
+def launch_details(models, ctx, args, ocpus, memory, ssh_key):
+    """Demande de création ; la taille ne se règle que sur une forme Flex, la Micro est fixe."""
+    flexible = args.shape.endswith(".Flex")
+    return models.LaunchInstanceDetails(
+        availability_domain=ctx["ad"], compartment_id=ctx["tenancy"], display_name=args.name, shape=args.shape,
+        shape_config=models.LaunchInstanceShapeConfigDetails(ocpus=ocpus, memory_in_gbs=memory) if flexible else None,
         source_details=models.InstanceSourceViaImageDetails(image_id=ctx["image"].id, boot_volume_size_in_gbs=args.boot_gb),
         create_vnic_details=models.CreateVnicDetails(subnet_id=ctx["subnet"].id, assign_public_ip=True),
         metadata={"ssh_authorized_keys": ssh_key},
     )
+
+
+def launch(oci, ctx, args, ocpus, memory, ssh_key):
+    details = launch_details(oci.core.models, ctx, args, ocpus, memory, ssh_key)
     return ctx["compute"].launch_instance(details).data
 
 
 def main(argv=None):
-    args = build_parser().parse_args(argv)
-    shapes = parse_shapes(args.shapes)
+    args = parse_args(argv)
+    # La Micro a une taille fixe (1 OCPU, 1 Go) : --shapes ne vaut que pour l'Ampere.
+    shapes = [(1.0, 1.0)] if args.micro else parse_shapes(args.shapes)
     if not 50 <= args.boot_gb <= 200:
         raise SystemExit("Disque hors de l'offre gratuite (50 à 200 Go).")
     ssh_key = args.ssh_key.read_text(encoding="ascii").strip()
@@ -243,7 +269,8 @@ def main(argv=None):
         sys.stderr = args.log.open("a", encoding="utf-8")
     ctx = resolve(oci, config, args)
     journal(f"Cible : {args.name}, {ctx['ad']}, image {ctx['image'].display_name}, "
-            f"sous-réseau {ctx['subnet'].display_name}, tailles {args.shapes}, disque {args.boot_gb} Go.")
+            f"sous-réseau {ctx['subnet'].display_name}, "
+            f"{'forme ' + args.shape if args.micro else 'tailles ' + args.shapes}, disque {args.boot_gb} Go.")
     if args.dry_run:
         existing = active_instance(ctx["compute"], ctx["tenancy"], args.name)
         journal(f"Essai à blanc : instance active existante : {existing.lifecycle_state if existing else 'aucune'}.")

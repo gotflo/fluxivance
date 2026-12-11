@@ -29,6 +29,32 @@ class ShapeTests(unittest.TestCase):
             self.assertLessEqual(memory, retry.FREE_MEMORY_GB)
 
 
+class MicroTests(unittest.TestCase):
+    def test_ampere_defaults_are_unchanged(self):
+        args = retry.parse_args([])
+        self.assertEqual((args.shape, args.name), (retry.SHAPE, "fluxivance"))
+        self.assertEqual((args.state.name, args.log.name, args.lock.name),
+                         ("oracle_vm.json", "oracle_launch.log", "oracle_launch.lock"))
+
+    def test_micro_shares_nothing_with_the_ampere_loop(self):
+        ampere, micro = retry.parse_args([]), retry.parse_args(["--micro"])
+        self.assertEqual((micro.shape, micro.name), (retry.MICRO_SHAPE, "fluxivance-micro"))
+        for field in ("name", "state", "log", "lock"):
+            with self.subTest(field=field):
+                self.assertNotEqual(getattr(micro, field), getattr(ampere, field))
+
+    def test_size_is_set_only_on_a_flexible_shape(self):
+        models = SimpleNamespace(LaunchInstanceDetails=dict, LaunchInstanceShapeConfigDetails=dict,
+                                 InstanceSourceViaImageDetails=dict, CreateVnicDetails=dict)
+        ctx = {"ad": "AD-1", "tenancy": "t", "image": SimpleNamespace(id="i"), "subnet": SimpleNamespace(id="s")}
+        ampere = retry.launch_details(models, ctx, retry.parse_args([]), 2, 12, "ssh-ed25519 x")
+        micro = retry.launch_details(models, ctx, retry.parse_args(["--micro"]), 1, 1, "ssh-ed25519 x")
+        self.assertEqual(ampere["shape_config"], {"ocpus": 2, "memory_in_gbs": 12})
+        self.assertIsNone(micro["shape_config"])
+        self.assertEqual((micro["shape"], micro["display_name"]), (retry.MICRO_SHAPE, "fluxivance-micro"))
+        self.assertEqual(micro["source_details"]["boot_volume_size_in_gbs"], 50)
+
+
 class SingleInstanceTests(unittest.TestCase):
     def test_second_loop_is_refused_until_the_first_ends(self):
         with tempfile.TemporaryDirectory() as folder:
