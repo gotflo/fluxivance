@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-11 21:30 UTC, exécution `48879839347.1`, code `bd049f3`.
+Contrôle du 2026-12-11 21:52 UTC, exécution `48883474218.1`, code `bd049f3`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
@@ -9,9 +9,9 @@ La base est reconstruite à partir de cette branche seulement : seules les captu
 | Points de revue | couverture horaire inférieure aux 168 heures attendues ; échéances de 15 minutes manquées |
 | Fenêtre examinée | du 2026-12-04 21:00 UTC au 2026-12-11 21:00 UTC |
 | Échéances de 15 minutes manquées | 401 |
-| Exécutions en ligne importées | ok 24 |
-| Captures brutes | 24 ; intégrité PASS (24 gzip relus) |
-| Dernière capture reçue | 2026-12-11 21:19 UTC |
+| Exécutions en ligne importées | ok 26 |
+| Captures brutes | 26 ; intégrité PASS (26 gzip relus) |
+| Dernière capture reçue | 2026-12-11 21:49 UTC |
 | Dernier lot du fournisseur | 2026-12-11 20:50 UTC |
 | Import de la branche | complet |
 
