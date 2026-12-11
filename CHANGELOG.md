@@ -4,6 +4,15 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 11 décembre 2026
 
+### Mettre en service le déclenchement externe de la collecte en ligne
+
+Travaux du 11 décembre, de 17 h 50 à 19 h 00 UTC.
+
+- Jeton à granularité fine `fluxivance-declencheur` créé par le titulaire : dépôt `gotflo/fluxivance` seul, Actions en lecture et écriture, échéance au 10 décembre 2027. Sa valeur n'apparaît nulle part dans le dépôt.
+- Deux tâches cron-job.org créées par le titulaire : `collecte` aux minutes 4, 19, 34 et 49 de chaque heure, `controle` à la minute 52, en POST sur l'API de GitHub.
+- Premiers lancements, tous réussis : `collecte` à 18 h 04, 18 h 19, 18 h 34 et 18 h 49 UTC, `controle` à 18 h 52 UTC avec l'intégrité de l'archive PASS. Du 9 au 11 décembre, le planificateur de GitHub n'avait lancé qu'un ou deux passages de `collecte` par jour.
+- ADR 0007 acceptée et en service, avec une section « Mise en œuvre ». Guide de la collecte en ligne : date de mise en service, échéance du jeton, fuseau des tâches sans effet sur les minutes. README et ticket F02 à jour : collecteur sur la VM, poste en pause, déclenchement externe en place.
+
 ### Mettre la plateforme en service sur une VM Micro gratuite
 
 Travaux du 11 décembre, de 16 h 00 à 16 h 45 UTC.

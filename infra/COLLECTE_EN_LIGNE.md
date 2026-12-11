@@ -19,6 +19,8 @@ Le déclenchement planifié de GitHub ne tient pas la cadence : le 7 décembre 2
 
 Une fois la [VM](DEPLOIEMENT_GRATUIT.md) en service, son collecteur tient la cadence de G1 et importe chaque heure cette branche. Le déclenchement externe reste utile pour que la copie publique soit régulière, mais il n'est plus indispensable.
 
+**En service depuis le 11 décembre 2026.** Le titulaire a créé le jeton et les deux tâches selon les étapes ci-dessous. Premiers lancements externes, tous réussis (événement `workflow_dispatch`) : `collecte` à 18 h 04, 18 h 19, 18 h 34 et 18 h 49 UTC, de 22 à 24 secondes chacun ; `controle` à 18 h 52 UTC, intégrité de l'archive PASS. Le jeton expire le 10 décembre 2027 : le renouveler avant, puis remplacer sa valeur dans les deux tâches.
+
 **1. Jeton à granularité fine.** Sur GitHub : Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token.
 
 | Champ | Valeur |
@@ -35,10 +37,12 @@ Le jeton n'est affiché qu'une fois. Il ne doit être écrit ni dans le dépôt,
 | Champ | Tâche `collecte` | Tâche `controle` |
 | --- | --- | --- |
 | URL | `https://api.github.com/repos/gotflo/fluxivance/actions/workflows/collecte.yml/dispatches` | `https://api.github.com/repos/gotflo/fluxivance/actions/workflows/controle.yml/dispatches` |
-| Planification | Personnalisée, fuseau UTC, minutes 4, 19, 34 et 49 de chaque heure | Personnalisée, fuseau UTC, minute 52 de chaque heure |
+| Planification | Personnalisée, minutes 4, 19, 34 et 49 de chaque heure | Personnalisée, minute 52 de chaque heure |
 | Méthode | POST | POST |
 | En-têtes | `Accept: application/vnd.github+json`, `Authorization: Bearer <jeton>`, `X-GitHub-Api-Version: 2022-11-28`, `Content-Type: application/json` | Les mêmes |
 | Corps | `{"ref":"main"}` | `{"ref":"main"}` |
+
+Le fuseau de la tâche ne change pas les minutes : celui proposé par le compte (America/Toronto) diffère de l'UTC d'un nombre entier d'heures. Les tâches en service l'ont gardé.
 
 GitHub répond `204` quand l'exécution est créée. Dans l'onglet Actions, les exécutions apparaissent avec l'événement `workflow_dispatch` toutes les 15 minutes.
 
