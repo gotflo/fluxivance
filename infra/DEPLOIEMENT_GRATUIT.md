@@ -9,7 +9,7 @@ Ce guide met en ligne la plateforme sur une VM **Oracle Cloud Always Free**, l�
 
 Une fois la bascule vérifiée, le poste Windows peut rester éteint.
 
-> **Ce que seul le titulaire peut faire.** Créer le compte, saisir la carte de vérification, choisir la région d’origine, créer la VM et y déposer la clé SSH. Aucun outil du dépôt ne le fait à sa place. Le reste se fait depuis le poste, par SSH.
+> **Ce que seul le titulaire peut faire.** Créer le compte, saisir la carte de vérification, choisir la région d’origine, et autoriser l’accès à la VM : par la console, ou par une clé d’API de son profil si la capacité manque (section « Capacité Ampere épuisée »). Le reste se fait depuis le poste, par SSH.
 
 ## 1. Partie du titulaire (environ 20 minutes)
 
@@ -36,11 +36,59 @@ Console Oracle, **Compute**, **Instances**, **Create instance** :
 | Nom | `fluxivance` |
 | Image | Canonical Ubuntu 24.04 (pas la variante Minimal) |
 | Forme | Ampere `VM.Standard.A1.Flex`, 2 OCPU et 12 Go de mémoire |
-| Réseau | nouveau réseau virtuel, sous-réseau public, adresse IPv4 publique attribuée |
+| Réseau | « Select existing », réseau `fluxivance-vcn` et son sous-réseau public, adresse IPv4 publique attribuée |
 | Clés SSH | « Paste public keys », puis coller le presse-papiers |
 | Volume de démarrage | 50 Go |
 
-En cas d’erreur « Out of host capacity », réessayer plus tard ou dans un autre domaine de disponibilité. Repli possible : 1 OCPU et 6 Go, ou `VM.Standard.E2.1.Micro` (processeur x86, 1 Go de mémoire, le swap de 2 Go devient indispensable). Les images du projet sont construites et démarrées par la CI sur ARM64 comme sur x86.
+Créer le réseau **avant** l’instance : Networking, Virtual cloud networks, Actions, « Start VCN Wizard », « Create VCN with Internet Connectivity », nom `fluxivance-vcn`. Créé depuis le formulaire de l’instance, le réseau ne permet pas d’attribuer l’adresse IPv4 publique (option grisée).
+
+### Capacité Ampere épuisée : relance automatique
+
+L’erreur « Out of capacity for shape VM.Standard.A1.Flex » signifie qu’Oracle n’a plus de machine Ampere gratuite dans la région d’origine à cet instant (Montréal n’a qu’un domaine de disponibilité). Changer de région n’y échappe pas : les ressources gratuites n’existent que dans la région d’origine, qui ne se change pas, et Oracle n’autorise qu’un compte gratuit par personne.
+
+`scripts/cloud/oracle_launch_retry.py` retente alors la création :
+
+- un essai toutes les 10 minutes environ (plus au plus une minute au hasard), en alternant 2 OCPU et 12 Go puis 1 OCPU et 6 Go ; chaque essai est un seul appel, sans relance interne du kit, car Oracle refuse (429) deux créations à une minute d’écart ;
+- jamais de doublon : avant chaque série, il vérifie qu’aucune instance active ne s’appelle `fluxivance` ;
+- uniquement des tailles de l’offre gratuite ; rythme triplé si Oracle limite le débit (erreur 429) ; une coupure du réseau du poste ou une panne passagère d’Oracle ne l’arrête pas ; toute autre erreur l’arrête ;
+- journal dans `data/local/oracle_launch.log`, adresse IP et état final dans `data/local/oracle_vm.json` (non suivis).
+
+Prérequis, une seule fois :
+
+1. Une clé d’API dans le profil du titulaire : « Tokens and keys », « Add API key », « Paste a public key », avec une clé RSA générée sur le poste. L’aperçu de configuration affiché ensuite donne `~/.oci/config` ; y pointer `key_file` vers la clé privée, lisible par le seul compte Windows.
+2. Le kit Oracle, dans un environnement séparé : ce n’est pas une dépendance du produit.
+
+```powershell
+python -m venv data\local\oci-venv
+```
+
+```powershell
+data\local\oci-venv\Scripts\python.exe -m pip install oci
+```
+
+Essai à blanc (lecture seule), puis lancement en arrière-plan :
+
+```powershell
+data\local\oci-venv\Scripts\python.exe -m scripts.cloud.oracle_launch_retry --dry-run
+```
+
+```powershell
+Start-Process -WindowStyle Hidden -FilePath data\local\oci-venv\Scripts\python.exe -ArgumentList "-m","scripts.cloud.oracle_launch_retry" -WorkingDirectory (Get-Location)
+```
+
+Suivi, et arrêt si besoin :
+
+```powershell
+Get-Content data\local\oracle_launch.log -Tail 5
+```
+
+```powershell
+Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object CommandLine -like '*oracle_launch_retry*' | ForEach-Object { Stop-Process -Id $_.ProcessId }
+```
+
+Le poste doit rester allumé pendant l’attente ; après un redémarrage, relancer la commande. Une fois la VM créée, la clé d’API peut être supprimée de la console ; la garder permet de recréer la VM de la même façon si Oracle la récupère.
+
+Autre repli : `VM.Standard.E2.1.Micro` (processeur x86, 1 Go de mémoire, le swap de 2 Go devient indispensable). Les images du projet sont construites et démarrées par la CI sur ARM64 comme sur x86.
 
 Ne rien ouvrir d’autre que le port 22 (réglage par défaut). Quand l’instance est en état **Running**, transmettre son **adresse IPv4 publique**. Rien d’autre n’est nécessaire.
 

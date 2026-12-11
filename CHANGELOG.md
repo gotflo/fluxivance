@@ -2,6 +2,19 @@
 
 Une entrée par commit, du plus récent au plus ancien. La date est celle du commit, en heure de l'Est (America/Toronto). Quand un commit regroupe des travaux menés sur plusieurs jours, la période est indiquée. Les décisions qui encadrent ces changements sont consignées dans [`docs/decisions`](docs/decisions).
 
+## 11 décembre 2026
+
+### Relancer automatiquement la création de la VM Oracle
+
+Travaux du 11 décembre, de 9 h 20 à 10 h 45 UTC.
+
+- Constat : dans la région d'origine (Montréal, un seul domaine de disponibilité), la création de la VM Ampere échoue avec « Out of capacity for shape VM.Standard.A1.Flex », en 2 OCPU et 12 Go comme en 1 OCPU et 6 Go. Changer de région n'est pas possible pour une VM gratuite : la région d'origine est définitive et le compte ne peut pas en ajouter.
+- Réseau `fluxivance-vcn` créé par l'assistant d'Oracle (sous-réseau public, passerelle Internet) : créé depuis le formulaire de l'instance, il ne permettait pas d'attribuer l'adresse IPv4 publique.
+- Nouveau `scripts/cloud/oracle_launch_retry.py` : un essai de création toutes les 10 minutes environ, en alternant 2 OCPU et 12 Go puis 1 OCPU et 6 Go, uniquement dans l'offre gratuite ; jamais de doublon (vérification préalable d'une instance active du même nom) ; rythme triplé sur limitation de débit (429), reprise après une coupure réseau ou une panne passagère, arrêt sur toute autre erreur ; journal et adresse IP sous `data/local/`, non suivi. Le kit Oracle reste hors des dépendances du produit, dans un environnement séparé.
+- Constat pendant la mise au point : deux créations à une minute d'écart reçoivent un 429, d'où un seul essai par série et aucune relance interne du kit.
+- Tests : tailles limitées à l'offre gratuite, alternance des tailles, tri des erreurs, choix de l'image complète plutôt que Minimal.
+- Guide de la VM : création préalable du réseau, relance automatique (clé d'API du titulaire, essai à blanc, lancement, suivi, arrêt).
+
 ## 7 décembre 2026
 
 ### Consigner la recette de la plateforme démarrée dans la CI

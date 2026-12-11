@@ -4,7 +4,7 @@ Cette configuration lance une base PostgreSQL 16 indépendante, l’API de lectu
 
 Collecte sans serveur : le workflow GitHub Actions `collecte` archive le flux hospitalier toutes les 15 minutes dans la branche `archive` du dépôt, sans base de données. Voir [Collecte en ligne](COLLECTE_EN_LIGNE.md) pour le format, l'import local et l'arrêt.
 
-Hébergement permanent : [VM gratuite Oracle Cloud](DEPLOIEMENT_GRATUIT.md). Sur la VM, deux actions ponctuelles du conteneur applicatif s'ajoutent à `init`, `api` et `scheduler`, toutes deux avec le rôle du collecteur : `import-archive` importe la branche `archive` montée en lecture seule sur `/archive`, et `controle` écrit la revue G1 de la base dans `data/local/controle/` sur le volume de données. `scripts/cloud/archive_sync.sh` les enchaîne chaque heure ; `scripts/cloud/check_stack.sh` est la recette de la plateforme en service, sans appel aux sources.
+Hébergement permanent : [VM gratuite Oracle Cloud](DEPLOIEMENT_GRATUIT.md). Sur la VM, deux actions ponctuelles du conteneur applicatif s'ajoutent à `init`, `api` et `scheduler`, toutes deux avec le rôle du collecteur : `import-archive` importe la branche `archive` montée en lecture seule sur `/archive`, et `controle` écrit la revue G1 de la base dans `data/local/controle/` sur le volume de données. `scripts/cloud/archive_sync.sh` les enchaîne chaque heure ; `scripts/cloud/check_stack.sh` est la recette de la plateforme en service, sans appel aux sources. Quand la capacité Ampere manque, `scripts/cloud/oracle_launch_retry.py` crée la VM en réessayant à intervalle régulier, sans jamais dépasser l'offre gratuite ni créer de doublon.
 
 ## Premier démarrage
 
