@@ -102,15 +102,22 @@ def temporal_split(size, *, train=0.6, validation=0.2, purge=24):
             "test": range(b, max(b, size - purge))}
 
 
+def context_window(values, origin, context):
+    """Passé disponible à l'origine, valeur de l'origine comprise ; None si l'origine n'est pas observée."""
+    if origin < 0 or origin >= len(values) or values[origin] is None:
+        return None
+    return values[max(0, origin - context + 1): origin + 1]
+
+
 def rolling_origin(series: Series, models: dict[str, Model], horizons: Sequence[int], origins: Iterable[int], *,
                    context=168):
     """Produit, pour chaque origine observée, les prévisions de chaque modèle à partir du seul passé."""
     rows, abstentions = [], defaultdict(int)
     values = series.values
     for origin in origins:
-        if origin < 0 or origin >= len(values) or values[origin] is None:
+        window = context_window(values, origin, context)
+        if window is None:
             continue
-        window = values[max(0, origin - context + 1): origin + 1]
         for horizon in horizons:
             target = origin + horizon
             if target >= len(values):
@@ -124,6 +131,31 @@ def rolling_origin(series: Series, models: dict[str, Model], horizons: Sequence[
                 if actual is not None:
                     rows.append(Row(origin, horizon, name, prediction, actual))
     return rows, dict(abstentions)
+
+
+def precomputed(predict_batch, series: Series, origins: Iterable[int], horizons: Sequence[int], *, context=168):
+    """Modèle appelable dont les prévisions sont calculées d'avance, par lots, sur les fenêtres des origines.
+
+    `predict_batch(fenêtres, horizon)` renvoie une Prediction ou None par fenêtre. Le résultat ne dépend que de la
+    fenêtre et de l'horizon : deux origines au passé identique reçoivent donc la même prévision.
+    """
+    windows = {}
+    for origin in origins:
+        window = context_window(series.values, origin, context)
+        if window is not None:
+            windows.setdefault(window, None)
+    batch = list(windows)
+    table = {}
+    for horizon in horizons:
+        predictions = predict_batch(batch, horizon) if batch else []
+        if len(predictions) != len(batch):
+            raise ValueError("Nombre de prévisions différent du nombre de fenêtres.")
+        table.update(((window, horizon), prediction) for window, prediction in zip(batch, predictions))
+
+    def model(context_values, horizon):
+        return table[(tuple(context_values), horizon)]
+
+    return model
 
 
 def paired(rows: Sequence[Row], models: Sequence[str]):
@@ -231,7 +263,7 @@ def conformal_intervals(model: Model, validation_rows: Sequence[Row], *, coverag
     for horizon, values in residuals.items():
         values.sort()
         last = len(values) - 1
-        # Rangs symétriques ; la tolérance absorbe l'arrondi binaire (1 − 0,8 ≠ 0,2 en flottant).
+        # Rangs symétriques ; la tolérance absorbe l'arrondi binaire (1 - 0,8 n'égale pas exactement 0,2 en flottant).
         low = values[max(0, math.floor(tail * last + 1e-9))]
         high = values[min(last, math.ceil((1 - tail) * last - 1e-9))]
         bounds[horizon] = (min(0.0, low), max(0.0, high))

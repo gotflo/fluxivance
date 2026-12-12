@@ -1,4 +1,4 @@
-"""T09/F16–F17 : backtest rolling-origin sans fuite, métriques appariées, calibration, porte G1 du worker."""
+"""T09, F16 et F17 : backtest rolling-origin sans fuite, métriques appariées, calibration, porte G1 du worker."""
 import math
 import tempfile
 import unittest
@@ -7,8 +7,9 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from ml.evaluation.backtest import (BASELINES, Prediction, Row, block_bootstrap_ci, conformal_intervals, hourly_grid,
-                                    paired, pinball, rolling_origin, score, seasonal_scale, temporal_split)
-from ml.evaluation.run_backtest import local_to_utc, main as backtest_main
+                                    paired, pinball, precomputed, rolling_origin, score, seasonal_scale,
+                                    temporal_split)
+from ml.evaluation.run_backtest import NeuralBatch, local_to_utc, main as backtest_main, merge_points
 from services.forecasting.worker import GateClosed, gate
 
 START = datetime(2026, 1, 5, tzinfo=UTC)
@@ -94,6 +95,57 @@ class RollingOrigin(unittest.TestCase):
         low, high = block_bootstrap_ci(diffs)
         self.assertLess(low, high)
         self.assertIsNone(block_bootstrap_ci(diffs[:30]))
+
+    def test_precomputed_model_answers_from_batches_on_the_same_windows(self):
+        values = [float(i % 24) for i in range(240)]
+        values[215] = None
+        series = hourly_grid([(START + i * HOUR, v) for i, v in enumerate(values)], site="s", metric="m")
+        calls = []
+
+        def batch(windows, horizon):
+            calls.append((len(windows), horizon))
+            return [None if any(v is None for v in w) else Prediction(w[-1] + horizon) for w in windows]
+
+        origins = range(200, 230)
+        model = precomputed(batch, series, origins, (1, 3), context=24)
+        self.assertEqual(calls, [(29, 1), (29, 3)])  # l'origine 215 n'est pas observée
+        rows, abstentions = rolling_origin(series, {"lot": model}, (1, 3), origins, context=24)
+        # Les fenêtres des origines 216 à 229 contiennent le trou de 215 : 14 abstentions par horizon.
+        self.assertEqual(abstentions, {"lot": 2 * 14})
+        self.assertTrue(all(r.prediction.q50 == r.origin % 24 + r.horizon for r in rows))
+        with self.assertRaises(KeyError):
+            model(tuple(values[:24]), 1)
+
+    def test_merge_keeps_one_copy_fills_gaps_and_drops_conflicts(self):
+        a, b, c = (START + i * HOUR for i in range(3))
+        first = {"s": {a: 4.0, b: None, c: 7.0}}
+        second = {"s": {a: 4.0, b: 5.0, c: 8.0, c + HOUR: 0.0}}
+        merged, stats = merge_points([first, second], ["s"])
+        self.assertEqual(merged["s"], {a: 4.0, b: 5.0, c: None, c + HOUR: 0.0})
+        self.assertEqual(stats["s"], {"overlap_hours": 3, "conflicts": 1})
+
+    def test_neural_batch_maps_quantiles_and_keeps_abstentions(self):
+        challenger = type("Fixture", (), {"quantiles": lambda self, windows, horizon: [(1.0, 2.0, 3.0), None]})()
+        batch = NeuralBatch(challenger)
+        out = batch([(1.0,), (None,)], 3)
+        self.assertEqual(out, [Prediction(2.0, 1.0, 3.0), None])
+        self.assertEqual(batch.windows, 2)
+
+    def test_cli_merges_archives_of_both_formats(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            github, boussole = Path(tmp, "g.csv"), Path(tmp, "b.csv")
+            rows = [f"2026-01-{1 + h // 24:02d}T{h % 24:02d}:00" for h in range(24 * 12)]
+            github.write_text("ts_local,facility_id,waiting\n" + "".join(
+                f"{t},51218394,{i % 9}\n" for i, t in enumerate(rows[100:])), encoding="utf-8")
+            boussole.write_text("ts,facility_id,waiting\n" + "".join(
+                f"{t},51218394,{i % 9}\n" for i, t in enumerate(rows[:120])), encoding="utf-8")
+            self.assertEqual(backtest_main(["--archives", f"github={github}", f"boussole={boussole}",
+                                            "--allow-real-data", "--out", tmp]), 0)
+            text = Path(tmp, "backtest.md").read_text(encoding="utf-8")
+            self.assertIn("51218394 (20 heures en double, 20 conflit(s))", text)
+            self.assertIn("**reconstructed**", text)
+            with self.assertRaises(SystemExit):
+                backtest_main(["--archives", f"inconnu={github}", "--allow-real-data", "--out", tmp])
 
     def test_cli_refuses_real_archive_without_decision(self):
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(SystemExit):

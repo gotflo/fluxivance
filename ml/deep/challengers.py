@@ -84,7 +84,7 @@ class Challenger:
     revision: str
 
     @classmethod
-    def load(cls, key, checkpoint_dir):
+    def load(cls, key, checkpoint_dir, device="cpu"):
         spec = json.loads(CHECKPOINTS.read_text(encoding="utf-8"))[key]
         root = check_files(checkpoint_dir, spec)
         if version(spec["package"]) != spec["package_version"]:
@@ -93,7 +93,7 @@ class Challenger:
             from chronos import Chronos2Pipeline
 
             model = Chronos2Pipeline.from_pretrained(
-                str(root), local_files_only=True, trust_remote_code=False, use_safetensors=True
+                str(root), local_files_only=True, trust_remote_code=False, use_safetensors=True, device_map=device
             )
         else:
             import timesfm
@@ -104,6 +104,9 @@ class Challenger:
                 timesfm.ForecastConfig(
                     max_context=168,
                     max_horizon=24,
+                    # Avec la valeur par défaut (1), TimesFM traite les fenêtres une à une : 128 ms chacune sur la
+                    # RTX 4060 contre quelques millisecondes par lot de 32. Les séries restent indépendantes.
+                    per_core_batch_size=32,
                     normalize_inputs=True,
                     use_continuous_quantile_head=True,
                     fix_quantile_crossing=True,
@@ -111,41 +114,61 @@ class Challenger:
             )
         return cls(key, model, spec["revision"])
 
+    def quantiles(self, windows, horizon):
+        """q10, q50 et q90 à l'horizon pour chaque fenêtre horaire (None = heure manquante).
+
+        Une fenêtre sans réponse admissible reçoit None : c'est une abstention, jamais une valeur de remplacement.
+        Les sorties négatives sont ramenées à zéro, les cibles étant non négatives.
+        """
+        if self.key == "chronos2":
+            import torch
+
+            inputs = [
+                torch.tensor([float("nan") if v is None else v for v in values], dtype=torch.float32)
+                for values in windows
+            ]
+            batch, _ = self.model.predict_quantiles(
+                inputs=inputs, prediction_length=horizon, quantile_levels=[0.1, 0.5, 0.9]
+            )
+            if len(batch) != len(windows) or any(tuple(item.shape) != (1, horizon, 3) for item in batch):
+                raise ValueError("Sortie Chronos-2 de dimensions inattendues.")
+            raw = [item[0, -1, :].tolist() for item in batch]
+        elif self.key == "timesfm25":
+            # La méthode publique forecast() interpole les NaN internes. Une fenêtre trouée entraîne une abstention.
+            complete = [i for i, values in enumerate(windows) if all(v is not None for v in values)]
+            raw = [None] * len(windows)
+            if complete:
+                import numpy as np
+
+                _, batch = self.model.forecast(
+                    horizon=horizon, inputs=[np.asarray(windows[i], dtype=np.float32) for i in complete]
+                )
+                if tuple(batch.shape) != (len(complete), horizon, 10):
+                    raise ValueError("Sortie TimesFM 2.5 de dimensions inattendues.")
+                # Le canal zéro est réservé par TimesFM, puis suivent les neuf déciles de 0,1 à 0,9.
+                for position, i in enumerate(complete):
+                    row = batch[position, -1, :].tolist()
+                    raw[i] = [row[1], row[5], row[9]]
+        else:
+            raise ValueError("Challenger inconnu.")
+        results = []
+        for quantiles in raw:
+            if quantiles is None:
+                results.append(None)
+                continue
+            if not all(math.isfinite(q) for q in quantiles) or not quantiles[0] <= quantiles[1] <= quantiles[2]:
+                raise ValueError("Quantiles non finis ou désordonnés.")
+            results.append(tuple(max(0.0, q) for q in quantiles))
+        return results
+
     def forecast(self, snapshot, *, context_hours, horizon, generated_at):
         window = prepare_window(
             snapshot, context_hours=context_hours, horizon=horizon, generated_at=generated_at
         )
-        if self.key == "chronos2":
-            import torch
-
-            values = torch.tensor(
-                [float("nan") if v is None else v for v in window.values], dtype=torch.float32
-            )
-            batch, _ = self.model.predict_quantiles(
-                inputs=[values], prediction_length=horizon, quantile_levels=[0.1, 0.5, 0.9]
-            )
-            if len(batch) != 1 or tuple(batch[0].shape) != (1, horizon, 3):
-                raise ValueError("Sortie Chronos-2 de dimensions inattendues.")
-            quantiles = batch[0][0, -1, :].tolist()
-        elif self.key == "timesfm25":
-            # La méthode publique forecast() interpole les NaN internes. Une série trouée entraîne une abstention.
-            if not all(window.observed_mask):
-                raise ValueError("TimesFM 2.5 exige ici une fenêtre complète pour éviter l’interpolation.")
-            import numpy as np
-
-            _, batch = self.model.forecast(
-                horizon=horizon, inputs=[np.asarray(window.values, dtype=np.float32)]
-            )
-            if tuple(batch.shape) != (1, horizon, 10):
-                raise ValueError("Sortie TimesFM 2.5 de dimensions inattendues.")
-            # Le canal zéro est réservé par TimesFM, puis suivent les neuf déciles de 0,1 à 0,9.
-            row = batch[0, -1, :].tolist()
-            quantiles = [row[1], row[5], row[9]]
-        else:
-            raise ValueError("Challenger inconnu.")
-        if not all(math.isfinite(q) for q in quantiles) or not quantiles[0] <= quantiles[1] <= quantiles[2]:
-            raise ValueError("Quantiles non finis ou désordonnés.")
-        q10, q50, q90 = [max(0.0, q) for q in quantiles]
+        (quantiles,) = self.quantiles([window.values], horizon)
+        if quantiles is None:
+            raise ValueError("TimesFM 2.5 exige ici une fenêtre complète pour éviter l'interpolation.")
+        q10, q50, q90 = quantiles
         return {
             "model": self.key,
             "checkpoint_revision": self.revision,

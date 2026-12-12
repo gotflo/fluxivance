@@ -94,6 +94,21 @@ class DeepContractTests(unittest.TestCase):
                 adapter.forecast(data, **ARGS)
         self.assertEqual(model.forecast.call_count, 1)
 
+    def test_timesfm_batch_skips_incomplete_windows_and_keeps_order(self):
+        model = Mock()
+        batch = MagicMock()
+        batch.shape = (2, 3, 10)
+        batch.__getitem__.side_effect = lambda key: SimpleNamespace(
+            tolist=lambda: [0, 10 * key[0] + 1, 0, 0, 0, 10 * key[0] + 5, 0, 0, 0, 10 * key[0] + 9]
+        )
+        model.forecast.return_value = (None, batch)
+        np = SimpleNamespace(asarray=lambda seq, dtype: seq, float32="float32")
+        adapter = challengers.Challenger("timesfm25", model, "synthetic")
+        with patch.dict(sys.modules, {"numpy": np}):
+            out = adapter.quantiles([(1.0, 2.0), (1.0, None), (3.0, 4.0)], 3)
+        self.assertEqual(model.forecast.call_args.kwargs["inputs"], [(1.0, 2.0), (3.0, 4.0)])
+        self.assertEqual(out, [(1.0, 5.0, 9.0), None, (11.0, 15.0, 19.0)])
+
     def test_invalid_shapes_nan_and_crossing_fail_closed(self):
         model = Mock()
         adapter = challengers.Challenger("chronos2", model, "synthetic")
@@ -137,6 +152,7 @@ class DeepContractTests(unittest.TestCase):
                     local_files_only=True,
                     trust_remote_code=False,
                     use_safetensors=True,
+                    device_map="cpu",
                 )
                 challengers.Challenger.load("timesfm25", model_dir)
                 timesfm.TimesFM_2p5_200M_torch.return_value.load_checkpoint.assert_called_once_with(
@@ -153,3 +169,35 @@ class DeepContractTests(unittest.TestCase):
                 (model_dir / "adapter_config.json").write_text("{}", encoding="utf-8")
                 with self.assertRaisesRegex(ValueError, "étrangers"):
                     challengers.Challenger.load("chronos2", model_dir)
+
+    def test_fetch_downloads_pinned_revision_once_and_rejects_altered_bytes(self):
+        import io
+
+        from scripts import fetch_checkpoints
+
+        payload = {"config.json": b'{"synthetic":true}', "model.safetensors": b"weights explicitly synthetic"}
+        spec = {
+            "repository": "fixture/model",
+            "revision": "7" * 40,
+            "config_sha256": hashlib.sha256(payload["config.json"]).hexdigest(),
+            "weights_sha256": hashlib.sha256(payload["model.safetensors"]).hexdigest(),
+            "weights_bytes": len(payload["model.safetensors"]),
+        }
+        urls = []
+
+        def urlopen(url, timeout):
+            urls.append(url)
+            return io.BytesIO(payload[url.rsplit("/", 1)[1]])
+
+        with tempfile.TemporaryDirectory() as temp, patch("urllib.request.urlopen", urlopen):
+            out = Path(temp)
+            root, downloaded = fetch_checkpoints.fetch("chronos2", spec, out)
+            self.assertTrue(downloaded)
+            self.assertEqual(sorted(p.name for p in root.iterdir()), ["config.json", "model.safetensors"])
+            self.assertIn("/fixture/model/resolve/" + "7" * 40 + "/model.safetensors", urls[1])
+            self.assertFalse(fetch_checkpoints.fetch("chronos2", spec, out)[1])
+            self.assertEqual(len(urls), 2)
+            payload["model.safetensors"] = b"x" * spec["weights_bytes"]
+            (root / "model.safetensors").unlink()
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                fetch_checkpoints.fetch("chronos2", spec, out)

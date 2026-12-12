@@ -11,7 +11,7 @@
 | G3 Registre prospectif | Features au cutoff, baselines, `forecast` append-only, rapprochement | Code testé en base synthétique. Tables créées dans la base réelle le 7 décembre (migrations 0004 et 0005), vides et porte fermée. Ouverture après G1 |
 | G4 MVP expérimental | Validation, preuve, exports, tests UTC, sauvegarde et reprise | Écrans et fiche de preuve livrés et recettés sur la démonstration synthétique. Première fiche réelle après les premières échéances |
 | G5 Démonstration | Agent Qwen3-4B, LangGraph, SSE, sécurité ; bilan G3+30 si échu | Consultation déterministe en SSE disponible. Poids Qwen à télécharger sur autorisation |
-| G6 Rapport neuronal | Chronos-2, TimesFM et ML contre les baselines ; champion ou repli | Contrats des adaptateurs testés avec des doubles. Inférence réelle à réaliser |
+| G6 Rapport neuronal | Chronos-2, TimesFM et ML contre les baselines ; champion ou repli | Comparatif rétrospectif du 12 décembre : poids réels sur GPU, mêmes origines que les baselines, champion simple choisi sur la validation ([rapport](../reports/backtest/retrospectif_20261212/README.md)). Volet ML classique et validation prospective à réaliser |
 | G7 Livraison technique | LoRA ou TFT si éligibles, ablations, robustesse, déploiement | À réaliser |
 | G3 + 30, 60 et 90 jours | Bilans prospectifs distincts par site, cible et horizon | Démarrent avec les premières émissions de G3 |
 
@@ -34,7 +34,7 @@
 | F13 Scores | S3–S4, F12 | T08 | Scores sur fixtures et effectifs par site et horizon | MAE, RMSE, biais, effectifs et dénominateurs vérifiés sur fixtures |
 | F14 Preuve par prévision | S4, F09–F13 | T07, T10 | Reconstruction d’une émission et de son évaluation | Fiche en sept sections avec sceau, chronologie et recalcul local, recettée sur la démonstration synthétique. Première fiche d’émission réelle en attente |
 | F15 Abstention | S3–S4, F05, F09–F12 | T01, T07, T15 | Trace d’abstention et taux de couverture | Origine périmée, mesure absente et semaine incomplète testées sur fixtures |
-| F16 ML et Deep Learning | S6, F09–F13 | T09, T13–T16 | Comparaison Chronos-2, TimesFM, ML et baselines sur les mêmes origines | Contrats des deux adaptateurs vérifiés avec des doubles, inférence sur poids réels et comparatif en attente |
+| F16 ML et Deep Learning | S6, F09 à F13 | T09, T13 à T16 | Comparaison Chronos-2, TimesFM, ML et baselines sur les mêmes origines | Chronos-2 et TimesFM comparés aux baselines le 12 décembre sur 45 combinaisons (rétrospectif, disponibilité reconstruite). Modèle ML classique en attente |
 | F17 Intervalles | S6, F13, F16 | T09, T16 | Calibration hors test et couverture des quantiles par horizon | Forme et ordre des quantiles testés sur sorties synthétiques, calibration en attente |
 | F18 Ablations | S6–S7, F08, F16 | T09, T16 | Comparaisons appariées et résultats négatifs conservés | À réaliser |
 | F19 Bilans prospectifs | G3 + 30/60/90 jours, F11–F13 | T07–T09 | Trois bilans datés avec effectifs, exclusions et couverture | En attente des émissions de G3 |

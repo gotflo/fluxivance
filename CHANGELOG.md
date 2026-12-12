@@ -2,6 +2,20 @@
 
 Une entrée par commit, du plus récent au plus ancien. La date est celle du commit, en heure de l'Est (America/Toronto). Quand un commit regroupe des travaux menés sur plusieurs jours, la période est indiquée. Les décisions qui encadrent ces changements sont consignées dans [`docs/decisions`](docs/decisions).
 
+## 12 décembre 2026
+
+### Comparer Chronos-2 et TimesFM 2.5 aux méthodes simples sur l'historique
+
+Travaux du 12 décembre, de 21 h 50 à 22 h 45 UTC.
+
+- Comparatif rétrospectif G6 sur les deux archives historiques qualifiées (Boussole et miroir GitHub), relues depuis les copies de l'audit aux empreintes vérifiées : 3 hôpitaux, 3 mesures, horizons de 1 à 24 heures, test du 9 novembre au 1er décembre. Résultats rangés comme reconstruits : ils ne valident aucune prévision prospective.
+- Sur 45 combinaisons, TimesFM 2.5 bat le meilleur modèle simple dans 34 cas, fait jeu égal dans 10 et moins bien dans 1 ; Chronos-2 : 31, 12 et 2. Le champion simple est choisi sur la validation, jamais sur le test. L'occupation à 1 heure reste mieux servie par la dernière valeur. Rapport : `reports/backtest/retrospectif_20261212`.
+- Banc d'essai : réunion de plusieurs archives heure par heure (1 490 heures en double par hôpital, aucun conflit), challengers calculés par lots sur les mêmes fenêtres que les baselines, comparaison au champion avec intervalle bootstrap, mesures de mémoire GPU et de temps.
+- Adaptateurs : méthode `quantiles` par lots, partagée avec `forecast` ; choix du GPU pour Chronos-2 ; TimesFM 2.5 par lots de 32, soit 3 ms par fenêtre au lieu de 128 ms, sorties identiques à 0,000008 près.
+- Environnement séparé, versions testées verrouillées dans `ml/deep/requirements.txt` (PyTorch 2.11.0 avec CUDA 12.8). Nouveau `scripts/fetch_checkpoints.py` : télécharge les poids aux révisions du manifeste et vérifie leurs empreintes.
+- Tests : réunion des archives, prévisions par lots, abstentions de TimesFM au sein d'un lot, téléchargement épinglé et poids altérés. Suite complète sur la base synthétique : 121 réussis, 1 sauté (mesure de charge sur demande).
+- Ajout du rapport JSON de la vérification du lot du 11 décembre (16 h 21 UTC, PASS), cité par la recette de la bascule sur la VM et resté hors du commit précédent.
+
 ## 11 décembre 2026
 
 ### Mettre en service le déclenchement externe de la collecte en ligne

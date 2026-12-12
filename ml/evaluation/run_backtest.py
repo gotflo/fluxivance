@@ -3,6 +3,12 @@
 Exemples :
   python -m ml.evaluation.run_backtest --synthetic --out reports/backtest/synthetique
   python -m ml.evaluation.run_backtest --csv ARCHIVE.csv --format github --allow-real-data --out reports/backtest/...
+  python -m ml.evaluation.run_backtest --archives boussole=A.csv github=B.csv --models chronos2,timesfm25 \
+      --device cuda --allow-real-data --out reports/backtest/...
+
+Plusieurs archives d'une même origine sont réunies heure par heure : le recouvrement n'est compté qu'une fois et
+deux valeurs renseignées qui diffèrent sont écartées. Les challengers neuronaux (`--models`) sont chargés depuis
+`--checkpoints`, après contrôle des empreintes, et prévoient sur les mêmes origines que les baselines.
 
 Les archives historiques n'ont pas d'heure de première disponibilité vérifiable : leurs résultats sont
 étiquetés `availability=reconstructed` et restent séparés de la validation prospective. L'option
@@ -12,13 +18,14 @@ import argparse
 import csv
 import json
 import math
+import time
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from ml.evaluation.backtest import (BASELINES, conformal_intervals, hourly_grid, paired, rolling_origin, score,
-                                    seasonal_scale, temporal_split)
+from ml.evaluation.backtest import (BASELINES, Prediction, block_bootstrap_ci, conformal_intervals, hourly_grid, paired,
+                                    precomputed, rolling_origin, score, seasonal_scale, temporal_split)
 
 FORMATS = {
     "github": {"time": "ts_local", "site": "facility_id",
@@ -44,7 +51,7 @@ def local_to_utc(text, zone):
     return stamp
 
 
-def load_csv(path, fmt, metric, sites, zone):
+def read_points(path, fmt, metric, sites, zone):
     spec = FORMATS[fmt]
     column = spec["metrics"][metric]
     points = {site: {} for site in sites}
@@ -60,8 +67,99 @@ def load_csv(path, fmt, metric, sites, zone):
                 continue
             raw = (row.get(column) or "").strip()
             points[site][stamp] = float(raw) if raw else None
-    return {site: hourly_grid(values.items(), site=site, metric=metric)
-            for site, values in points.items() if values}, excluded
+    return points, excluded
+
+
+def merge_points(parts, sites):
+    """Réunit des archives de la même origine : une heure présente dans plusieurs archives n'est gardée qu'une fois.
+
+    Une valeur renseignée complète une heure vide. Deux valeurs renseignées et différentes s'écartent l'une l'autre :
+    l'heure devient un trou et le conflit est compté.
+    """
+    merged = {site: {} for site in sites}
+    stats = {site: {"overlap_hours": 0, "conflicts": 0} for site in sites}
+    for points in parts:
+        for site, values in points.items():
+            target, conflicted = merged[site], set()
+            for stamp, value in values.items():
+                if stamp not in target:
+                    target[stamp] = value
+                    continue
+                stats[site]["overlap_hours"] += 1
+                if stamp in conflicted or value is None:
+                    continue
+                if target[stamp] is None:
+                    target[stamp] = value
+                elif target[stamp] != value:
+                    target[stamp] = None
+                    conflicted.add(stamp)
+                    stats[site]["conflicts"] += 1
+    return merged, stats
+
+
+def load_archives(sources, metric, sites, zone):
+    parts, excluded = [], 0
+    for fmt, path in sources:
+        points, skipped = read_points(path, fmt, metric, sites, zone)
+        parts.append(points)
+        excluded += skipped
+    merged, stats = merge_points(parts, sites)
+    series = {site: hourly_grid(values.items(), site=site, metric=metric)
+              for site, values in merged.items() if values}
+    return series, excluded, stats
+
+
+class NeuralBatch:
+    """Relie un challenger au banc d'essai et mesure son temps de calcul et sa mémoire GPU."""
+
+    def __init__(self, challenger, torch=None):
+        self.challenger, self.torch = challenger, torch
+        self.windows, self.seconds, self.peak_extra_mb = 0, 0.0, 0.0
+
+    def __call__(self, windows, horizon):
+        cuda = self.torch is not None and self.torch.cuda.is_available()
+        if cuda:
+            self.torch.cuda.synchronize()
+            before = self.torch.cuda.memory_allocated()
+            self.torch.cuda.reset_peak_memory_stats()
+        started = time.perf_counter()
+        quantiles = self.challenger.quantiles(windows, horizon)
+        if cuda:
+            self.torch.cuda.synchronize()
+            extra = (self.torch.cuda.max_memory_allocated() - before) / 2**20
+            self.peak_extra_mb = max(self.peak_extra_mb, extra)
+        self.seconds += time.perf_counter() - started
+        self.windows += len(windows)
+        return [None if q is None else Prediction(q[1], q[0], q[2]) for q in quantiles]
+
+
+def load_challengers(keys, root, device):
+    from importlib.metadata import version
+
+    import torch
+
+    from ml.deep.challengers import CHECKPOINTS, Challenger
+
+    manifest = json.loads(CHECKPOINTS.read_text(encoding="utf-8"))
+    loaded, resources = {}, {}
+    for key in keys:
+        if device == "cuda":
+            torch.cuda.synchronize()
+        before = torch.cuda.memory_allocated() if device == "cuda" else 0
+        started = time.perf_counter()
+        challenger = Challenger.load(key, root / key, device=device)
+        resources[key] = {
+            "repository": manifest[key]["repository"], "revision": challenger.revision,
+            "package": f"{manifest[key]['package']} {version(manifest[key]['package'])}",
+            "device": device, "load_seconds": round(time.perf_counter() - started, 2),
+            "weights_gpu_mb": round((torch.cuda.memory_allocated() - before) / 2**20, 1) if device == "cuda" else None,
+        }
+        loaded[key] = NeuralBatch(challenger, torch if device == "cuda" else None)
+    resources["environment"] = {
+        "torch": torch.__version__, "cuda": torch.version.cuda,
+        "gpu": torch.cuda.get_device_name(0) if device == "cuda" else None,
+    }
+    return loaded, resources
 
 
 def synthetic_series(days=60, seed=7):
@@ -79,18 +177,22 @@ def synthetic_series(days=60, seed=7):
     return {"synthetic-site": hourly_grid(points, site="synthetic-site", metric="patients_waiting")}
 
 
-def evaluate(series, horizons, context):
+def evaluate(series, horizons, context, challengers=None):
     splits = temporal_split(len(series.values), purge=max(horizons))
     validation, _ = rolling_origin(series, BASELINES, horizons, splits["validation"], context=context)
     models = dict(BASELINES)
     for name in list(BASELINES):
         models[name + "+conformal80"] = conformal_intervals(
             BASELINES[name], [r for r in validation if r.model == name], coverage=0.8)
+    # Zéro-shot : les challengers ne voient ni l'entraînement ni la validation, seulement les fenêtres de test.
+    for name, predict_batch in (challengers or {}).items():
+        models[name] = precomputed(predict_batch, series, splits["test"], horizons, context=context)
     rows, abstentions = rolling_origin(series, models, horizons, splits["test"], context=context)
     common = paired(rows, list(models))
     train_values = series.values[:splits["train"].stop]
     scores = score(common, scale=seasonal_scale(train_values))
     return {
+        "versus_champion": versus_champion(validation, common, list(challengers or {}), horizons),
         "site": series.site, "metric": series.metric,
         "start_utc": series.start.isoformat(), "hours": len(series.values), "coverage": series.coverage,
         "splits": {k: [v.start, v.stop] for k, v in splits.items()},
@@ -100,48 +202,136 @@ def evaluate(series, horizons, context):
     }
 
 
+def versus_champion(validation_rows, test_rows, challengers, horizons):
+    """Compare chaque challenger au meilleur modèle simple de l'horizon, choisi sur la seule validation.
+
+    Le choix du champion ne regarde jamais le test. L'écart de MAE est apparié origine par origine et son intervalle
+    bootstrap par blocs tient compte de l'autocorrélation horaire.
+    """
+    champions = {}
+    for s in score(paired(validation_rows, list(BASELINES))):
+        if s.horizon not in champions or s.mae < champions[s.horizon][1]:
+            champions[s.horizon] = (s.model, s.mae)
+    rows = {(r.model, r.horizon, r.origin): r for r in test_rows}
+    entries = []
+    for name in challengers:
+        for horizon in horizons:
+            if horizon not in champions:
+                continue
+            champion = champions[horizon][0]
+            pairs = [(row, rows[(champion, horizon, origin)]) for (model, h, origin), row in sorted(rows.items())
+                     if model == name and h == horizon and (champion, horizon, origin) in rows]
+            if not pairs:
+                continue
+            errors = [abs(a.prediction.q50 - a.actual) for a, _ in pairs]
+            reference = [abs(b.prediction.q50 - b.actual) for _, b in pairs]
+            model_mae, champion_mae = math.fsum(errors) / len(pairs), math.fsum(reference) / len(pairs)
+            entries.append({
+                "model": name, "horizon": horizon, "champion": champion, "n": len(pairs),
+                "model_mae": model_mae, "champion_mae": champion_mae,
+                "ratio": model_mae / champion_mae if champion_mae else None,
+                "mae_diff_ci": block_bootstrap_ci([e - r for e, r in zip(errors, reference)]),
+            })
+    return entries
+
+
 def markdown(report):
     lines = [f"# Backtest rolling-origin : {report['label']}", "",
              f"Disponibilité : **{report['availability']}**. Généré le {report['generated_at']}. "
              "Résultats rétrospectifs : ils ne valident aucune prévision prospective.", ""]
+    if report.get("merge"):
+        lines += ["Archives réunies heure par heure : " + ", ".join(
+            f"{site} ({stats['overlap_hours']} heures en double, {stats['conflicts']} conflit(s))"
+            for site, stats in report["merge"].items()) + ".", ""]
+    for key, info in (report.get("challengers") or {}).items():
+        if key == "environment":
+            continue
+        gpu = "" if info["weights_gpu_mb"] is None else (
+            f", poids {info['weights_gpu_mb']:.0f} Mo en mémoire GPU, pic de calcul {info['peak_extra_mb']:.0f} Mo")
+        lines.append(f"- {key} : {info['repository']} à la révision `{info['revision'][:12]}`, {info['package']}, "
+                     f"{info['device']}, chargement {info['load_seconds']:.1f} s, "
+                     f"{info['ms_per_window']:.1f} ms par fenêtre sur {info['windows']} fenêtres{gpu}.")
+    if report.get("challengers"):
+        lines.append("")
     for result in report["results"]:
         lines += [f"## {result['site']} · {result['metric']}", "",
                   f"{result['hours']} heures, couverture {result['coverage']:.1%}, "
-                  f"{result['test_origins_paired']} couples origine×horizon appariés en test.", "",
+                  f"{result['test_origins_paired']} couples (origine, horizon) appariés en test.", "",
                   "| Modèle | h | n | MAE | RMSE | Biais | Pinball | Couverture 80 % | MAE relative |",
                   "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
         for s in result["scores"]:
-            cov = "—" if s["coverage"] is None else f"{s['coverage']:.1%}"
-            rel = "—" if s["relative_mae"] is None else f"{s['relative_mae']:.3f}"
+            cov = "s.o." if s["coverage"] is None else f"{s['coverage']:.1%}"
+            rel = "s.o." if s["relative_mae"] is None else f"{s['relative_mae']:.3f}"
             lines.append(f"| {s['model']} | {s['horizon']} | {s['n']} | {s['mae']:.2f} | {s['rmse']:.2f} | "
                          f"{s['bias']:+.2f} | {s['pinball']:.2f} | {cov} | {rel} |")
         lines.append("")
+        if result.get("versus_champion"):
+            lines += ["Challengers contre le champion simple de chaque horizon, choisi sur la validation :", "",
+                      "| Challenger | h | Champion | n | MAE | MAE champion | Rapport | Écart IC 90 % |",
+                      "| --- | ---: | --- | ---: | ---: | ---: | ---: | --- |"]
+            for v in result["versus_champion"]:
+                ci = "non calculé" if v["mae_diff_ci"] is None else (
+                    f"[{v['mae_diff_ci'][0]:+.2f} ; {v['mae_diff_ci'][1]:+.2f}]")
+                ratio = "non calculé" if v["ratio"] is None else f"{v['ratio']:.3f}"
+                lines.append(f"| {v['model']} | {v['horizon']} | {v['champion']} | {v['n']} | {v['model_mae']:.2f} | "
+                             f"{v['champion_mae']:.2f} | {ratio} | {ci} |")
+            lines.append("")
     return "\n".join(lines)
+
+
+def parse_archive(text):
+    fmt, sep, path = text.partition("=")
+    if not sep or fmt not in FORMATS or not path:
+        raise argparse.ArgumentTypeError("Format attendu : FORMAT=CHEMIN, FORMAT parmi " + ", ".join(sorted(FORMATS)))
+    return fmt, Path(path)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--csv", type=Path)
+    source.add_argument("--archives", nargs="+", type=parse_archive, metavar="FORMAT=CHEMIN")
     source.add_argument("--synthetic", action="store_true")
     parser.add_argument("--format", choices=sorted(FORMATS), default="github")
     parser.add_argument("--metric", choices=sorted(FORMATS["github"]["metrics"]), default="patients_waiting")
     parser.add_argument("--horizons", default="1,3,6")
     parser.add_argument("--context", type=int, default=168, choices=(24, 72, 168))
+    parser.add_argument("--models", default="", help="Challengers neuronaux, par exemple chronos2,timesfm25")
+    parser.add_argument("--checkpoints", type=Path, default=Path("data/models"))
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--allow-real-data", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     horizons = tuple(int(h) for h in args.horizons.split(","))
-    if args.csv and not args.allow_real_data:
+    keys = [key for key in args.models.split(",") if key]
+    if (args.csv or args.archives) and not args.allow_real_data:
         parser.error("Le calcul sur archive réelle exige --allow-real-data (décision documentée).")
+    merge = None
     if args.synthetic:
         series, excluded, label, availability = synthetic_series(), 0, "série synthétique", "synthetic"
     else:
-        series, excluded = load_csv(args.csv, args.format, args.metric, SITES, ZoneInfo("America/Toronto"))
-        label, availability = f"{args.csv.name} ({args.format})", "reconstructed"
+        sources = args.archives or [(args.format, args.csv)]
+        series, excluded, merge = load_archives(sources, args.metric, SITES, ZoneInfo("America/Toronto"))
+        label = " + ".join(f"{path.name} ({fmt})" for fmt, path in sources)
+        availability = "reconstructed"
+        if len(sources) == 1:
+            merge = None
+    challengers, resources = load_challengers(keys, args.checkpoints, args.device) if keys else ({}, None)
     report = {"label": label, "availability": availability, "generated_at": datetime.now(UTC).isoformat(),
               "excluded_ambiguous_local_hours": excluded, "horizons": horizons, "context_hours": args.context,
-              "results": [evaluate(s, horizons, args.context) for s in series.values()]}
+              "merge": merge, "results": [evaluate(s, horizons, args.context, challengers) for s in series.values()]}
+    if resources:
+        for key, batch in challengers.items():
+            resources[key].update(windows=batch.windows, seconds=round(batch.seconds, 2),
+                                  ms_per_window=1000 * batch.seconds / batch.windows if batch.windows else 0.0,
+                                  peak_extra_mb=round(batch.peak_extra_mb, 1))
+        try:
+            import psutil
+
+            resources["environment"]["process_peak_ram_mb"] = round(psutil.Process().memory_info().peak_wset / 2**20)
+        except (ImportError, AttributeError):
+            resources["environment"]["process_peak_ram_mb"] = None
+        report["challengers"] = resources
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "backtest.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     (args.out / "backtest.md").write_text(markdown(report), encoding="utf-8")
