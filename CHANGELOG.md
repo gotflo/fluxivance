@@ -2,6 +2,20 @@
 
 Une entrée par commit, du plus récent au plus ancien. La date est celle du commit, en heure de l'Est (America/Toronto). Quand un commit regroupe des travaux menés sur plusieurs jours, la période est indiquée. Les décisions qui encadrent ces changements sont consignées dans [`docs/decisions`](docs/decisions).
 
+## 13 décembre 2026
+
+### Ajouter LightGBM au comparatif G6 et le mettre à l'épreuve
+
+Travaux du 13 décembre, de 1 h 10 à 2 h 15 UTC.
+
+- Modèle d'apprentissage classique prévu par V6 : LightGBM 4.7.0 en régression quantile directe (q10, q50, q90 par horizon), sur l'écart à la dernière valeur, avec des variables connues à l'origine et le calendrier de Toronto. Apprentissage sur l'entraînement, arrêt anticipé et calibration conforme sur deux moitiés de la validation, réapprentissage avant le test. Code : `ml/classical`.
+- Comparatif sur les mêmes archives et les mêmes couples que Chronos-2 et TimesFM 2.5 (champion, effectifs et MAE du champion identiques dans les 45 combinaisons) : LightGBM fait mieux que le meilleur modèle simple dans 37 cas, jeu égal dans 8, moins bien dans aucun. Sur toutes les origines de test : 35, 10 et 0. Intervalles à 80 % : couverture de 78 à 80 % selon l'horizon. Point faible : il sous-estime quand le niveau monte, notamment à Jonquière. Rapport : `reports/backtest/apprentissage_classique_20261212`.
+- Relecture indépendante du modèle et du banc d'essai : aucune fuite, calcul déterministe, verdicts stables. Corrigés à sa suite : intervalles trop étroits, erreur de validation optimiste, arrêt du calcul quand un modèle appris s'abstient, purge plus courte que l'horizon acceptée sans erreur, prévision sur tous les fils du processeur.
+- Banc d'essai : appariement horizon par horizon entre les méthodes qui peuvent y répondre (les contextes de 24 et 72 heures et les horizons au-delà de 24 heures ne donnaient aucun score), option `--complete-windows` pour retrouver les couples du comparatif neuronal, verdicts avec 2 000 tirages bootstrap (mêmes verdicts qu'avec 500 sur ce comparatif).
+- Ressources : 8 à 15 s d'apprentissage par mesure sur le processeur du poste, moins de 100 Mo de mémoire, moins d'une milliseconde par prévision.
+- Dépendances verrouillées dans `ml/classical/requirements.txt`, installées par la CI, qui lance aussi le backtest synthétique avec LightGBM. Séparateur «, » retiré des titres des rapports du comparatif neuronal.
+- Tests : variables sans lecture du futur, calendrier, abstentions, purge, calibration, contextes courts et horizons longs, commande complète.
+
 ## 12 décembre 2026
 
 ### Comparer Chronos-2 et TimesFM 2.5 aux méthodes simples sur l'historique

@@ -130,7 +130,7 @@ Le projet avance par jalons de revue. Une prévision réelle ne sort qu'après G
 | **G3 Registre prospectif** | Features au cutoff, baselines, registre append-only, rapprochement | Code testé sur la base synthétique. Tables créées dans la base réelle le 7 décembre, vides ; ouverture après G1 |
 | **G4 MVP expérimental** | Validation, fiches de preuve, exports, sauvegarde et reprise | Écrans et fiche de preuve recettés sur la démonstration synthétique |
 | **G5 Démonstration** | Agent Qwen3-4B, LangGraph, SSE, sécurité | Agent en repli déterministe disponible ; poids Qwen à installer |
-| **G6 Rapport neuronal** | Chronos-2 et TimesFM contre les baselines, champion ou repli | Comparatif rétrospectif du 12 décembre sur les archives historiques : TimesFM 2.5 bat le meilleur modèle simple dans 34 cas sur 45, Chronos-2 dans 31 ([rapport](reports/backtest/retrospectif_20261212/README.md)). Modèle d'apprentissage classique et validation prospective à faire ; champion officiel inchangé |
+| **G6 Rapport neuronal** | Chronos-2 et TimesFM contre les baselines, champion ou repli | Comparatif rétrospectif du 12 décembre sur les archives historiques : TimesFM 2.5 bat le meilleur modèle simple dans 34 cas sur 45, Chronos-2 dans 31 ([rapport](reports/backtest/retrospectif_20261212/README.md)). LightGBM, sur les mêmes couples : 37 sur 45, sans aucun cas moins bien ([rapport](reports/backtest/apprentissage_classique_20261212/README.md)). Validation prospective à faire ; champion officiel inchangé |
 | **G7 Livraison technique** | LoRA si le corpus le permet, ablations, robustesse, déploiement | À réaliser |
 | **G3 + 30, 60 et 90 jours** | Bilans prospectifs par site, cible et horizon | Démarrent avec les premières émissions |
 

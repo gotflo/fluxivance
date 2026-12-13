@@ -7,9 +7,10 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from ml.evaluation.backtest import (BASELINES, Prediction, Row, block_bootstrap_ci, conformal_intervals, hourly_grid,
-                                    paired, pinball, precomputed, rolling_origin, score, seasonal_scale,
-                                    temporal_split)
-from ml.evaluation.run_backtest import NeuralBatch, local_to_utc, main as backtest_main, merge_points
+                                    paired, pinball, precomputed, reachable, rolling_origin, score,
+                                    seasonal_scale, temporal_split)
+from ml.evaluation.run_backtest import (NeuralBatch, evaluate, local_to_utc, main as backtest_main, merge_points,
+                                        synthetic_series)
 from services.forecasting.worker import GateClosed, gate
 
 START = datetime(2026, 1, 5, tzinfo=UTC)
@@ -146,6 +147,19 @@ class RollingOrigin(unittest.TestCase):
             self.assertIn("**reconstructed**", text)
             with self.assertRaises(SystemExit):
                 backtest_main(["--archives", f"inconnu={github}", "--allow-real-data", "--out", tmp])
+
+    def test_short_context_and_long_horizons_keep_the_methods_that_can_answer(self):
+        series = synthetic_series()["synthetic-site"]
+        short = evaluate(series, (1, 6), 24)
+        self.assertEqual({s["model"].split("+")[0] for s in short["scores"]}, {"persistence-v1", "daily-naive-v1"})
+        self.assertEqual({v for v in short["champion_validation"]}, {1, 6})
+        far = evaluate(series, (1, 48), 168)
+        at_48 = {s["model"].split("+")[0] for s in far["scores"] if s["horizon"] == 48}
+        self.assertEqual(at_48, {"persistence-v1", "weekly-naive-v1"})
+        self.assertIn(1, {s["horizon"] for s in far["scores"]})
+        self.assertTrue(reachable(BASELINES["weekly-naive-v1"], 1, 168))
+        self.assertFalse(reachable(BASELINES["weekly-naive-v1"], 1, 72))
+        self.assertFalse(reachable(BASELINES["daily-naive-v1"], 25, 168))
 
     def test_cli_refuses_real_archive_without_decision(self):
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(SystemExit):

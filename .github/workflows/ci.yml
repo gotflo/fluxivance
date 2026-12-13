@@ -47,15 +47,16 @@ jobs:
             apps/api/requirements.txt
             services/collectors/requirements.txt
             tests/requirements.txt
+            ml/classical/requirements.txt
       - name: Dépendances verrouillées
         run: |
           python -m pip install --disable-pip-version-check -r apps/api/requirements.txt \
-            -r services/collectors/requirements.txt -r tests/requirements.txt
+            -r services/collectors/requirements.txt -r tests/requirements.txt -r ml/classical/requirements.txt
           python -m pip check
       - name: Tests (unitaires, contrats, registre synthétique)
         run: python -m pytest tests -q -rs -p no:cacheprovider
       - name: Backtest synthétique étiqueté
-        run: python -m ml.evaluation.run_backtest --synthetic --out "$RUNNER_TEMP/backtest"
+        run: python -m ml.evaluation.run_backtest --synthetic --models lightgbm --out "$RUNNER_TEMP/backtest"
 
   web:
     runs-on: ubuntu-24.04

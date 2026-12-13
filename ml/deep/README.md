@@ -14,7 +14,7 @@ Chaque résultat contient le quantile médian comme point, les quantiles q10 et 
 
 ## Vérifications réalisées
 
-Les métadonnées publiques et les deux fichiers de configuration ont été lus sur les révisions exactes. Les méthodes, leurs paramètres et leurs dimensions de sortie ont été examinés dans les wheels PyPI des deux clients. [Révision Chronos-2](https://huggingface.co/amazon/chronos-2/tree/29ec3766d36d6f73f0696f85560a422f50e8498c) · [Révision TimesFM 2.5](https://huggingface.co/google/timesfm-2.5-200m-pytorch/tree/1d952420fba87f3c6dee4f240de0f1a0fbc790e3) · [Client Chronos](https://pypi.org/project/chronos-forecasting/2.3.2/) · [Client TimesFM](https://pypi.org/project/timesfm/2.0.2/)
+Les métadonnées publiques et les deux fichiers de configuration ont été lus sur les révisions exactes. Les méthodes, leurs paramètres et leurs dimensions de sortie ont été examinés dans les wheels PyPI des deux clients. [Révision Chronos-2](https://huggingface.co/amazon/chronos-2/tree/29ec3766d36d6f73f0696f85560a422f50e8498c), [Révision TimesFM 2.5](https://huggingface.co/google/timesfm-2.5-200m-pytorch/tree/1d952420fba87f3c6dee4f240de0f1a0fbc790e3), [Client Chronos](https://pypi.org/project/chronos-forecasting/2.3.2/), [Client TimesFM](https://pypi.org/project/timesfm/2.0.2/)
 
 **12 décembre 2026, comparatif G6.** Les poids ont été téléchargés à ces révisions ; leur taille et leurs SHA-256 concordent avec le manifeste. Les deux modèles ont tourné avec les vrais clients sur la RTX 4060 du poste (PyTorch 2.11.0, CUDA 12.8), sur les archives historiques qualifiées et sur les mêmes origines que les baselines. Résultats, mémoire et temps de calcul : [rapport du comparatif rétrospectif](../../reports/backtest/retrospectif_20261212/README.md).
 
@@ -38,4 +38,4 @@ La dernière commande dépose environ 1,4 Go dans `data/models` (hors Git) et v�
 
 ## Contrôles restant
 
-Calibrer les intervalles hors test (F17), ajouter un modèle d'apprentissage classique au même protocole, mesurer le temps d'un appel isolé, puis faire tourner les challengers en mode ombre sur les émissions prospectives une fois la porte G1 ouverte. L'adaptation LoRA et toute promotion relèvent des critères de l'annexe B.
+Calibrer les intervalles hors test (F17), comme pour le [modèle d'apprentissage classique](../classical/README.md), conserver les prévisions origine par origine pour un test apparié avec lui, mesurer le temps d'un appel isolé, puis faire tourner les challengers en mode ombre sur les émissions prospectives une fois la porte G1 ouverte. L'adaptation LoRA et toute promotion relèvent des critères de l'annexe B.

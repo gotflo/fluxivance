@@ -150,7 +150,7 @@ Chaque mesure demande 7 420 fenêtres par modèle (trois hôpitaux, cinq horizon
 - **Une seule période de test**, 23 jours en novembre. Rien ne dit comment les modèles se comportent en hiver ou pendant une vague de grippe.
 - **Échantillon réduit à Chicoutimi.** La règle de TimesFM 2.5 (fenêtre de 168 heures sans trou) y ramène l'échantillon apparié à 177 couples par horizon, contre 374 à 376 ailleurs. Les autres modèles sont jugés sur ces mêmes couples.
 - **Trois hôpitaux** d'une seule région.
-- **Pas encore de modèle d'apprentissage classique** (régression sur retards, gradient boosting) : ce volet de G6 reste à faire. LoRA n'a pas été tenté.
+- **Pas de modèle d'apprentissage classique dans ce comparatif.** Ce volet a été traité ensuite, sur les mêmes couples : [LightGBM](../apprentissage_classique_20261212/README.md). LoRA n'a pas été tenté.
 - **Pas en ligne.** La VM Micro (1 Go de mémoire) ne peut pas faire tourner ces modèles. Une exécution en ligne attend la VM Ampere ; d'ici là, seul le poste peut les servir.
 
 ## 8. Ce que ce comparatif permet de décider

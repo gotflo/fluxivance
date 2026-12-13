@@ -7,7 +7,7 @@ Archives réunies heure par heure : 51218394 (1490 heures en double, 0 conflit(s
 - chronos2 : amazon/chronos-2 à la révision `29ec3766d36d`, chronos-forecasting 2.3.2, cuda, chargement 7.7 s, 0.9 ms par fenêtre sur 7420 fenêtres, poids 456 Mo en mémoire GPU, pic de calcul 185 Mo.
 - timesfm25 : google/timesfm-2.5-200m-pytorch à la révision `1d952420fba8`, timesfm 2.0.2, cuda, chargement 4.2 s, 3.3 ms par fenêtre sur 7420 fenêtres, poids 882 Mo en mémoire GPU, pic de calcul 72 Mo.
 
-## 51218394 · occupancy_pct
+## 51218394, occupancy_pct
 
 2723 heures, couverture 97.7%, 885 couples (origine, horizon) appariés en test.
 
@@ -69,7 +69,7 @@ Challengers contre le champion simple de chaque horizon, choisi sur la validatio
 | timesfm25 | 12 | daily-naive-v1 | 177 | 14.56 | 17.45 | 0.834 | [-5.79 ; -0.07] |
 | timesfm25 | 24 | daily-naive-v1 | 177 | 14.18 | 17.46 | 0.812 | [-5.84 ; -1.58] |
 
-## 51224541 · occupancy_pct
+## 51224541, occupancy_pct
 
 2723 heures, couverture 98.1%, 1872 couples (origine, horizon) appariés en test.
 
@@ -131,7 +131,7 @@ Challengers contre le champion simple de chaque horizon, choisi sur la validatio
 | timesfm25 | 12 | persistence-v1 | 374 | 18.08 | 21.36 | 0.847 | [-5.24 ; -1.25] |
 | timesfm25 | 24 | weekly-naive-v1 | 374 | 19.60 | 21.24 | 0.923 | [-4.84 ; +1.22] |
 
-## 51221364 · occupancy_pct
+## 51221364, occupancy_pct
 
 2723 heures, couverture 98.1%, 1872 couples (origine, horizon) appariés en test.
 

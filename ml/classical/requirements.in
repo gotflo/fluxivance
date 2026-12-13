@@ -1,0 +1,4 @@
+# Modèle d'apprentissage classique (G6) : LightGBM en régression quantile.
+# numpy suit la version verrouillée dans ml/deep/requirements.txt, pour un environnement commun possible.
+lightgbm>=4.6,<5
+numpy==2.5.5

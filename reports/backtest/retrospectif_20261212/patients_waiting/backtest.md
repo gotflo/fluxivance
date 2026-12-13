@@ -7,7 +7,7 @@ Archives réunies heure par heure : 51218394 (1490 heures en double, 0 conflit(s
 - chronos2 : amazon/chronos-2 à la révision `29ec3766d36d`, chronos-forecasting 2.3.2, cuda, chargement 5.7 s, 0.9 ms par fenêtre sur 7420 fenêtres, poids 456 Mo en mémoire GPU, pic de calcul 185 Mo.
 - timesfm25 : google/timesfm-2.5-200m-pytorch à la révision `1d952420fba8`, timesfm 2.0.2, cuda, chargement 3.5 s, 3.8 ms par fenêtre sur 7420 fenêtres, poids 882 Mo en mémoire GPU, pic de calcul 72 Mo.
 
-## 51218394 · patients_waiting
+## 51218394, patients_waiting
 
 2723 heures, couverture 97.7%, 885 couples (origine, horizon) appariés en test.
 
@@ -69,7 +69,7 @@ Challengers contre le champion simple de chaque horizon, choisi sur la validatio
 | timesfm25 | 12 | daily-naive-v1 | 177 | 7.20 | 10.49 | 0.687 | [-5.06 ; -1.30] |
 | timesfm25 | 24 | daily-naive-v1 | 177 | 7.80 | 10.17 | 0.767 | [-4.62 ; -1.81] |
 
-## 51224541 · patients_waiting
+## 51224541, patients_waiting
 
 2723 heures, couverture 98.1%, 1872 couples (origine, horizon) appariés en test.
 
@@ -131,7 +131,7 @@ Challengers contre le champion simple de chaque horizon, choisi sur la validatio
 | timesfm25 | 12 | daily-naive-v1 | 374 | 4.83 | 6.29 | 0.767 | [-2.11 ; -0.63] |
 | timesfm25 | 24 | daily-naive-v1 | 374 | 5.39 | 6.20 | 0.870 | [-1.29 ; -0.20] |
 
-## 51221364 · patients_waiting
+## 51221364, patients_waiting
 
 2723 heures, couverture 98.1%, 1872 couples (origine, horizon) appariés en test.
 

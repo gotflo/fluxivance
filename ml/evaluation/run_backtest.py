@@ -5,10 +5,15 @@ Exemples :
   python -m ml.evaluation.run_backtest --csv ARCHIVE.csv --format github --allow-real-data --out reports/backtest/...
   python -m ml.evaluation.run_backtest --archives boussole=A.csv github=B.csv --models chronos2,timesfm25 \
       --device cuda --allow-real-data --out reports/backtest/...
+  python -m ml.evaluation.run_backtest --archives boussole=A.csv github=B.csv --models lightgbm \
+      --allow-real-data --out reports/backtest/...
 
 Plusieurs archives d'une même origine sont réunies heure par heure : le recouvrement n'est compté qu'une fois et
 deux valeurs renseignées qui diffèrent sont écartées. Les challengers neuronaux (`--models`) sont chargés depuis
-`--checkpoints`, après contrôle des empreintes, et prévoient sur les mêmes origines que les baselines.
+`--checkpoints`, après contrôle des empreintes, et prévoient sur les mêmes origines que les baselines. Le modèle
+d'apprentissage classique (`lightgbm`) est entraîné sur chaque série, sans jamais lire le test.
+`--complete-windows` limite le test aux origines dont la fenêtre de contexte est complète : c'est la règle
+d'abstention de TimesFM 2.5, qui permet de retrouver les couples du comparatif neuronal sans recharger ses poids.
 
 Les archives historiques n'ont pas d'heure de première disponibilité vérifiable : leurs résultats sont
 étiquetés `availability=reconstructed` et restent séparés de la validation prospective. L'option
@@ -24,8 +29,9 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from ml.evaluation.backtest import (BASELINES, Prediction, block_bootstrap_ci, conformal_intervals, hourly_grid, paired,
-                                    precomputed, rolling_origin, score, seasonal_scale, temporal_split)
+from ml.evaluation.backtest import (BASELINES, Prediction, block_bootstrap_ci, by_origin, conformal_intervals,
+                                    context_window, hourly_grid, paired, precomputed, reachable, rolling_origin,
+                                    score, seasonal_scale, temporal_split)
 
 FORMATS = {
     "github": {"time": "ts_local", "site": "facility_id",
@@ -36,6 +42,8 @@ FORMATS = {
                              "occupancy_pct": "occ_pct"}},
 }
 SITES = ("51218394", "51224541", "51221364")
+LEARNERS = ("lightgbm",)
+CHAMPION_DRAWS = 2000
 
 
 def local_to_utc(text, zone):
@@ -177,8 +185,25 @@ def synthetic_series(days=60, seed=7):
     return {"synthetic-site": hourly_grid(points, site="synthetic-site", metric="patients_waiting")}
 
 
-def evaluate(series, horizons, context, challengers=None):
+def load_learners(keys):
+    from ml.classical.boosting import QuantileBoosting
+
+    return {key: QuantileBoosting() for key in keys}
+
+
+def complete_origins(series, origins, context):
+    """Origines dont la fenêtre compte `context` heures, toutes observées."""
+    complete = []
+    for origin in origins:
+        window = context_window(series.values, origin, context)
+        if window is not None and len(window) == context and None not in window:
+            complete.append(origin)
+    return complete
+
+
+def evaluate(series, horizons, context, challengers=None, learners=None, complete_windows=False):
     splits = temporal_split(len(series.values), purge=max(horizons))
+    test = complete_origins(series, splits["test"], context) if complete_windows else splits["test"]
     validation, _ = rolling_origin(series, BASELINES, horizons, splits["validation"], context=context)
     models = dict(BASELINES)
     for name in list(BASELINES):
@@ -186,13 +211,23 @@ def evaluate(series, horizons, context, challengers=None):
             BASELINES[name], [r for r in validation if r.model == name], coverage=0.8)
     # Zéro-shot : les challengers ne voient ni l'entraînement ni la validation, seulement les fenêtres de test.
     for name, predict_batch in (challengers or {}).items():
-        models[name] = precomputed(predict_batch, series, splits["test"], horizons, context=context)
-    rows, abstentions = rolling_origin(series, models, horizons, splits["test"], context=context)
-    common = paired(rows, list(models))
+        models[name] = precomputed(predict_batch, series, test, horizons, context=context)
+    # Apprentissage sur l'entraînement et la validation, jamais sur le test (voir ml/classical/boosting.py).
+    learned = {}
+    for name, learner in (learners or {}).items():
+        table, learned[name] = learner.fit_predict(series, splits, horizons, context, test_origins=test)
+        models[name] = by_origin(table)
+    rows, abstentions = rolling_origin(series, models, horizons, test, context=context)
+    common = pair_by_horizon(rows, models, horizons, context)
     train_values = series.values[:splits["train"].stop]
     scores = score(common, scale=seasonal_scale(train_values))
+    chosen = champions(validation, horizons, context)
+    second_half = splits["validation"].start + len(splits["validation"]) // 2
     return {
-        "versus_champion": versus_champion(validation, common, list(challengers or {}), horizons),
+        "versus_champion": versus_champion(chosen, common, [*(challengers or {}), *(learners or {})], horizons),
+        "champion_validation": champion_validation(validation, chosen, second_half),
+        "learners": learned,
+        "complete_windows": complete_windows,
         "site": series.site, "metric": series.metric,
         "start_utc": series.start.isoformat(), "hours": len(series.values), "coverage": series.coverage,
         "splits": {k: [v.start, v.stop] for k, v in splits.items()},
@@ -202,23 +237,51 @@ def evaluate(series, horizons, context, challengers=None):
     }
 
 
-def versus_champion(validation_rows, test_rows, challengers, horizons):
-    """Compare chaque challenger au meilleur modèle simple de l'horizon, choisi sur la seule validation.
+def pair_by_horizon(rows, models, horizons, context):
+    """Appariement horizon par horizon, entre les modèles qui peuvent y prévoir.
 
-    Le choix du champion ne regarde jamais le test. L'écart de MAE est apparié origine par origine et son intervalle
-    bootstrap par blocs tient compte de l'autocorrélation horaire.
+    Une méthode saisonnière hors de portée (contexte trop court, horizon au-delà de sa période) est écartée de cet
+    horizon, au lieu d'en vider tous les couples.
     """
-    champions = {}
-    for s in score(paired(validation_rows, list(BASELINES))):
-        if s.horizon not in champions or s.mae < champions[s.horizon][1]:
-            champions[s.horizon] = (s.model, s.mae)
+    return [row for horizon in horizons
+            for row in paired([r for r in rows if r.horizon == horizon],
+                              [name for name, model in models.items() if reachable(model, horizon, context)])]
+
+
+def champions(validation_rows, horizons, context):
+    """Méthode simple de plus faible MAE pour chaque horizon, choisie sur la seule validation."""
+    best = {}
+    for s in score(pair_by_horizon(validation_rows, BASELINES, horizons, context)):
+        if s.horizon not in best or s.mae < best[s.horizon][1]:
+            best[s.horizon] = (s.model, s.mae)
+    return {horizon: name for horizon, (name, _) in best.items()}
+
+
+def champion_validation(validation_rows, chosen, since):
+    """MAE du champion sur la seconde moitié de la validation (origines >= since), là où le modèle appris est jugé
+    sans avoir servi à l'arrêt anticipé. Permet de comparer une variante sans regarder le test."""
+    result = {}
+    for horizon, name in chosen.items():
+        errors = [abs(r.prediction.q50 - r.actual) for r in validation_rows
+                  if r.model == name and r.horizon == horizon and r.origin >= since]
+        if errors:
+            result[horizon] = {"model": name, "n": len(errors), "mae": math.fsum(errors) / len(errors)}
+    return result
+
+
+def versus_champion(chosen, test_rows, challengers, horizons):
+    """Compare chaque challenger au champion simple de l'horizon (`champions`, choisi sur la seule validation).
+
+    L'écart de MAE est apparié origine par origine ; son intervalle bootstrap par blocs tient compte de
+    l'autocorrélation horaire, avec assez de tirages pour qu'un verdict proche de la limite ne dépende pas du hasard.
+    """
     rows = {(r.model, r.horizon, r.origin): r for r in test_rows}
     entries = []
     for name in challengers:
         for horizon in horizons:
-            if horizon not in champions:
+            if horizon not in chosen:
                 continue
-            champion = champions[horizon][0]
+            champion = chosen[horizon]
             pairs = [(row, rows[(champion, horizon, origin)]) for (model, h, origin), row in sorted(rows.items())
                      if model == name and h == horizon and (champion, horizon, origin) in rows]
             if not pairs:
@@ -230,7 +293,7 @@ def versus_champion(validation_rows, test_rows, challengers, horizons):
                 "model": name, "horizon": horizon, "champion": champion, "n": len(pairs),
                 "model_mae": model_mae, "champion_mae": champion_mae,
                 "ratio": model_mae / champion_mae if champion_mae else None,
-                "mae_diff_ci": block_bootstrap_ci([e - r for e, r in zip(errors, reference)]),
+                "mae_diff_ci": block_bootstrap_ci([e - r for e, r in zip(errors, reference)], draws=CHAMPION_DRAWS),
             })
     return entries
 
@@ -253,10 +316,31 @@ def markdown(report):
                      f"{info['ms_per_window']:.1f} ms par fenêtre sur {info['windows']} fenêtres{gpu}.")
     if report.get("challengers"):
         lines.append("")
+    if report.get("complete_windows"):
+        lines += ["Test limité aux origines dont la fenêtre de contexte est complète (règle d'abstention de "
+                  "TimesFM 2.5).", ""]
     for result in report["results"]:
-        lines += [f"## {result['site']} · {result['metric']}", "",
+        lines += [f"## {result['site']}, {result['metric']}", "",
                   f"{result['hours']} heures, couverture {result['coverage']:.1%}, "
-                  f"{result['test_origins_paired']} couples (origine, horizon) appariés en test.", "",
+                  f"{result['test_origins_paired']} couples (origine, horizon) appariés en test.", ""]
+        for name, info in (result.get("learners") or {}).items():
+            lines.append(f"- {name} : apprentissage {info['fit_seconds']:.1f} s, prévision en lot "
+                         f"{1000 * info['predict_seconds'] / max(1, info['windows']):.2f} ms par fenêtre, "
+                         f"modèles {info['model_bytes'] / 1024:.0f} Ko. Seconde moitié de la validation :")
+            champion = result.get("champion_validation") or {}
+            for horizon, check in (info.get("validation") or {}).items():
+                if check is None:
+                    lines.append(f"  - h={horizon} : historique insuffisant, abstention.")
+                    continue
+                best = champion.get(horizon) or champion.get(str(horizon))
+                reference = "" if best is None else f" (champion simple {best['model']} : {best['mae']:.2f})"
+                rounds = info["rounds"].get(horizon) or info["rounds"].get(str(horizon)) or {}
+                lines.append(f"  - h={horizon} : MAE {check['mae']:.2f}{reference}, couverture brute "
+                             f"{check['raw_coverage']:.1%}, marge de calibration {check['margin']:+.2f} ; itérations "
+                             + ", ".join(f"q{float(q) * 100:.0f} {r}" for q, r in rounds.items()) + ".")
+        if result.get("learners"):
+            lines.append("")
+        lines += [
                   "| Modèle | h | n | MAE | RMSE | Biais | Pinball | Couverture 80 % | MAE relative |",
                   "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
         for s in result["scores"]:
@@ -296,7 +380,10 @@ def main(argv=None):
     parser.add_argument("--metric", choices=sorted(FORMATS["github"]["metrics"]), default="patients_waiting")
     parser.add_argument("--horizons", default="1,3,6")
     parser.add_argument("--context", type=int, default=168, choices=(24, 72, 168))
-    parser.add_argument("--models", default="", help="Challengers neuronaux, par exemple chronos2,timesfm25")
+    parser.add_argument("--models", default="",
+                        help="Challengers, par exemple chronos2,timesfm25 (neuronaux) ou lightgbm (classique)")
+    parser.add_argument("--complete-windows", action="store_true",
+                        help="Tester seulement les origines dont la fenêtre de contexte est complète")
     parser.add_argument("--checkpoints", type=Path, default=Path("data/models"))
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--allow-real-data", action="store_true")
@@ -304,6 +391,12 @@ def main(argv=None):
     args = parser.parse_args(argv)
     horizons = tuple(int(h) for h in args.horizons.split(","))
     keys = [key for key in args.models.split(",") if key]
+    known = set(LEARNERS) | set(json.loads(Path(__file__).parents[1].joinpath("deep", "checkpoints.json")
+                                           .read_text(encoding="utf-8")))
+    if unknown := sorted(set(keys) - known):
+        parser.error("Modèle inconnu : " + ", ".join(unknown) + ". Choix : " + ", ".join(sorted(known)))
+    neural = [key for key in keys if key not in LEARNERS]
+    learners = load_learners([key for key in keys if key in LEARNERS])
     if (args.csv or args.archives) and not args.allow_real_data:
         parser.error("Le calcul sur archive réelle exige --allow-real-data (décision documentée).")
     merge = None
@@ -316,10 +409,19 @@ def main(argv=None):
         availability = "reconstructed"
         if len(sources) == 1:
             merge = None
-    challengers, resources = load_challengers(keys, args.checkpoints, args.device) if keys else ({}, None)
+    challengers, resources = load_challengers(neural, args.checkpoints, args.device) if neural else ({}, None)
     report = {"label": label, "availability": availability, "generated_at": datetime.now(UTC).isoformat(),
               "excluded_ambiguous_local_hours": excluded, "horizons": horizons, "context_hours": args.context,
-              "merge": merge, "results": [evaluate(s, horizons, args.context, challengers) for s in series.values()]}
+              "merge": merge, "complete_windows": args.complete_windows,
+              "results": [evaluate(s, horizons, args.context, challengers, learners, args.complete_windows)
+                          for s in series.values()]}
+    if learners:
+        from importlib.metadata import version
+
+        from ml.classical.boosting import PARAMS
+
+        report["learners"] = {key: {"package": f"lightgbm {version('lightgbm')}", "params": PARAMS}
+                              for key in learners}
     if resources:
         for key, batch in challengers.items():
             resources[key].update(windows=batch.windows, seconds=round(batch.seconds, 2),

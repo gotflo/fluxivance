@@ -87,10 +87,18 @@ def seasonal(period):
         return Prediction(value) if value is not None else None
 
     model.__name__ = f"seasonal_{period}"
+    model.period = period
     return model
 
 
 BASELINES = {"persistence-v1": persistence, "daily-naive-v1": seasonal(24), "weekly-naive-v1": seasonal(168)}
+
+
+def reachable(model, horizon, context):
+    """Faux si le modèle ne peut jamais prévoir : méthode saisonnière dont l'heure de référence est postérieure à
+    l'origine (horizon au-delà de la période) ou hors de la fenêtre de contexte."""
+    period = getattr(model, "period", None)
+    return period is None or 0 <= period - horizon < context
 
 
 def temporal_split(size, *, train=0.6, validation=0.2, purge=24):
@@ -124,7 +132,8 @@ def rolling_origin(series: Series, models: dict[str, Model], horizons: Sequence[
                 continue
             actual = values[target]
             for name, model in models.items():
-                prediction = model(window, horizon)
+                prediction = (model(window, horizon, origin=origin) if getattr(model, "uses_origin", False)
+                              else model(window, horizon))
                 if prediction is None:
                     abstentions[name] += 1
                     continue
@@ -155,6 +164,20 @@ def precomputed(predict_batch, series: Series, origins: Iterable[int], horizons:
     def model(context_values, horizon):
         return table[(tuple(context_values), horizon)]
 
+    return model
+
+
+def by_origin(table):
+    """Modèle appelable qui lit des prévisions calculées d'avance pour chaque couple (origine, horizon).
+
+    Il sert aux modèles qui ont besoin de l'heure de l'origine (calendrier) et qui sont entraînés sur la série :
+    le banc d'essai lui transmet l'origine, jamais la valeur cible.
+    """
+    def model(context_values, horizon, *, origin):
+        # Une origine absente de la table est une abstention du modèle, comptée comme telle.
+        return table.get((origin, horizon))
+
+    model.uses_origin = True
     return model
 
 
@@ -276,4 +299,5 @@ def conformal_intervals(model: Model, validation_rows: Sequence[Row], *, coverag
         return Prediction(point.q50, max(0.0, point.q50 + low), point.q50 + high)
 
     calibrated.bounds = bounds
+    calibrated.period = getattr(model, "period", None)
     return calibrated
