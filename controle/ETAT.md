@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-13 03:21 UTC, exécution `49061088870.1`, code `2dc0523`.
+Contrôle du 2026-12-13 03:52 UTC, exécution `49063701319.1`, code `2dc0523`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
@@ -9,9 +9,9 @@ La base est reconstruite à partir de cette branche seulement : seules les captu
 | Points de revue | couverture horaire inférieure aux 168 heures attendues ; échéances de 15 minutes manquées |
 | Fenêtre examinée | du 2026-12-06 03:00 UTC au 2026-12-13 03:00 UTC |
 | Échéances de 15 minutes manquées | 401 |
-| Exécutions en ligne importées | ok 116, stale 30 |
-| Captures brutes | 146 ; intégrité PASS (146 gzip relus) |
-| Dernière capture reçue | 2026-12-13 03:19 UTC |
+| Exécutions en ligne importées | ok 118, stale 30 |
+| Captures brutes | 148 ; intégrité PASS (148 gzip relus) |
+| Dernière capture reçue | 2026-12-13 03:49 UTC |
 | Dernier lot du fournisseur | 2026-12-13 02:50 UTC |
 | Import de la branche | complet |
 
