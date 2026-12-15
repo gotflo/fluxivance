@@ -1,6 +1,6 @@
 {
   "as_of": {
-    "at": "2026-12-15T21:52:37.917844Z",
+    "at": "2026-12-15T22:52:44.245094Z",
     "database": "fluxivance",
     "db_role": "fluxivance_worker",
     "read_only": "on",
@@ -27,8 +27,8 @@
     "status": "PASS",
     "failures": {},
     "examples": [],
-    "verified_distinct_gzip": 414,
-    "manifest_sha256": "96403f9b8a21e60778a1569ef8f9f2362b87e4c00546f8405304a63f7a0f6550",
+    "verified_distinct_gzip": 418,
+    "manifest_sha256": "08020655565e8790795fd889217e3dffe75826a2ac73f577e9bb0fb586f94142",
     "snapshots_before_contract_link": [],
     "snapshots_using_original_site_selection": []
   },
@@ -118,18 +118,18 @@
     ],
     "unexpected": []
   },
-  "raw_snapshots": 414,
-  "observation_revisions": 309,
+  "raw_snapshots": 418,
+  "observation_revisions": 312,
   "latest_readable_snapshot": {
-    "raw_id": 414,
-    "sha256": "ba6b95e8a381be28c9039b4a1a115a75ae574f6a6c9c1577bf9db71a0acfc1fa",
-    "received_at": "2026-12-15T21:49:20.674232Z",
-    "provider_batch_at": "2026-12-15T20:50:00Z",
+    "raw_id": 418,
+    "sha256": "5076e2d84a4084ae9a7022e051effa7dac26b47789988eb3ce4671b4821a2de3",
+    "received_at": "2026-12-15T22:49:22.778085Z",
+    "provider_batch_at": "2026-12-15T21:50:00Z",
     "provider_stale": false,
     "stale_at_fetch": false,
-    "provider_age_at_fetch_seconds": 3560.674232,
-    "seconds_since_receipt": 197.243612,
-    "provider_age_as_of_check_seconds": 3757.917844,
+    "provider_age_at_fetch_seconds": 3562.778085,
+    "seconds_since_receipt": 201.467009,
+    "provider_age_as_of_check_seconds": 3764.245094,
     "stale_as_of_check": false
   },
   "job_counts": {},
@@ -137,13 +137,13 @@
     "journal_available": true,
     "counts": {
       "skipped": 2,
-      "ok": 384,
+      "ok": 388,
       "stale": 30
     },
-    "attempts": 414
+    "attempts": 418
   },
   "poll_intervals_seconds": {
-    "count": 413,
+    "count": 417,
     "min": 305.012556,
     "max": 61449.542037
   },
@@ -154,18 +154,18 @@
       "echeances_de_collecte_manquees"
     ],
     "polling": {
-      "start_utc": "2026-12-08T21:52:37.917844Z",
-      "end_utc": "2026-12-15T21:52:37.917844Z",
+      "start_utc": "2026-12-08T22:52:44.245094Z",
+      "end_utc": "2026-12-15T22:52:44.245094Z",
       "interval_minutes": 15,
-      "missed_intervals": 266,
+      "missed_intervals": 262,
       "gaps": [
         {
           "after_job_id": 5,
           "journal": "en_ligne",
-          "first_due_utc": "2026-12-08T21:53:21.166446Z",
+          "first_due_utc": "2026-12-08T22:53:21.166446Z",
           "until_utc": "2026-12-09T04:09:26.179835Z",
           "resumed": true,
-          "missed_intervals": 25
+          "missed_intervals": 21
         },
         {
           "after_job_id": 6,
@@ -210,18 +210,18 @@
       ]
     },
     "first_job_started_at": "2026-12-07T10:16:20.998884Z",
-    "last_job_started_at": "2026-12-15T21:49:20.224037Z",
-    "elapsed_since_first_job_seconds": 732976.91896,
-    "start_utc": "2026-12-08T21:00:00Z",
-    "end_exclusive_utc": "2026-12-15T21:00:00Z",
+    "last_job_started_at": "2026-12-15T22:49:22.093109Z",
+    "elapsed_since_first_job_seconds": 736583.24621,
+    "start_utc": "2026-12-08T22:00:00Z",
+    "end_exclusive_utc": "2026-12-15T22:00:00Z",
     "partial_current_hour_excluded": true,
     "job_hours": {
       "expected_hours": 168,
-      "covered_hours": 104,
-      "missing_hours": 64,
+      "covered_hours": 105,
+      "missing_hours": 63,
       "gaps_utc": [
         {
-          "start_utc": "2026-12-08T21:00:00Z",
+          "start_utc": "2026-12-08T22:00:00Z",
           "end_exclusive_utc": "2026-12-09T04:00:00Z"
         },
         {
@@ -248,11 +248,11 @@
     },
     "receipt_hours": {
       "expected_hours": 168,
-      "covered_hours": 104,
-      "missing_hours": 64,
+      "covered_hours": 105,
+      "missing_hours": 63,
       "gaps_utc": [
         {
-          "start_utc": "2026-12-08T21:00:00Z",
+          "start_utc": "2026-12-08T22:00:00Z",
           "end_exclusive_utc": "2026-12-09T04:00:00Z"
         },
         {
@@ -280,11 +280,11 @@
     "hours_in_window_before_first_job": 0,
     "receipt_hours_since_start_in_window": {
       "expected_hours": 168,
-      "covered_hours": 104,
-      "missing_hours": 64,
+      "covered_hours": 105,
+      "missing_hours": 63,
       "gaps_utc": [
         {
-          "start_utc": "2026-12-08T21:00:00Z",
+          "start_utc": "2026-12-08T22:00:00Z",
           "end_exclusive_utc": "2026-12-09T04:00:00Z"
         },
         {
@@ -313,11 +313,11 @@
       "51218394": {
         "batch": {
           "expected_hours": 168,
-          "covered_hours": 98,
-          "missing_hours": 70,
+          "covered_hours": 99,
+          "missing_hours": 69,
           "gaps_utc": [
             {
-              "start_utc": "2026-12-08T21:00:00Z",
+              "start_utc": "2026-12-08T22:00:00Z",
               "end_exclusive_utc": "2026-12-09T03:00:00Z"
             },
             {
@@ -352,11 +352,11 @@
         },
         "patients_waiting": {
           "expected_hours": 168,
-          "covered_hours": 65,
-          "missing_hours": 103,
+          "covered_hours": 66,
+          "missing_hours": 102,
           "gaps_utc": [
             {
-              "start_utc": "2026-12-08T21:00:00Z",
+              "start_utc": "2026-12-08T22:00:00Z",
               "end_exclusive_utc": "2026-12-09T03:00:00Z"
             },
             {
@@ -395,11 +395,11 @@
         },
         "patients_present": {
           "expected_hours": 168,
-          "covered_hours": 65,
-          "missing_hours": 103,
+          "covered_hours": 66,
+          "missing_hours": 102,
           "gaps_utc": [
             {
-              "start_utc": "2026-12-08T21:00:00Z",
+              "start_utc": "2026-12-08T22:00:00Z",
               "end_exclusive_utc": "2026-12-09T03:00:00Z"
             },
             {
@@ -438,11 +438,11 @@
         },
         "occupancy_pct": {
           "expected_hours": 168,
-          "covered_hours": 98,
-          "missing_hours": 70,
+          "covered_hours": 99,
+          "missing_hours": 69,
           "gaps_utc": [
             {
-              "start_utc": "2026-12-08T21:00:00Z",
+              "start_utc": "2026-12-08T22:00:00Z",
               "end_exclusive_utc": "2026-12-09T03:00:00Z"
             },
             {
@@ -479,11 +479,11 @@
       "51224541": {
         "batch": {
           "expected_hours": 168,
-          "covered_hours": 98,
-          "missing_hours": 70,
+          "covered_hours": 99,
+          "missing_hours": 69,
           "gaps_utc": [
             {
-              "start_utc": "2026-12-08T21:00:00Z",
+              "start_utc": "2026-12-08T22:00:00Z",
               "end_exclusive_utc": "2026-12-09T03:00:00Z"
             },
             {
@@ -518,11 +518,11 @@
         },
         "patients_waiting": {
           "expected_hours": 168,
-          "covered_hours": 65,
-          "missing_hours": 103,
+          "covered_hours": 66,
+          "missing_hours": 102,
           "gaps_utc": [
             {
-              "start_utc": "2026-12-08T21:00:00Z",
+              "start_utc": "2026-12-08T22:00:00Z",
               "end_exclusive_utc": "2026-12-09T03:00:00Z"
             },
             {
@@ -561,11 +561,11 @@
         },
         "patients_present": {
           "expected_hours": 168,
-          "covered_hours": 65,
-          "missing_hours": 103,
+          "covered_hours": 66,
+          "missing_hours": 102,
           "gaps_utc": [
             {
-              "start_utc": "2026-12-08T21:00:00Z",
+              "start_utc": "2026-12-08T22:00:00Z",
               "end_exclusive_utc": "2026-12-09T03:00:00Z"
             },
             {
@@ -604,11 +604,11 @@
         },
         "occupancy_pct": {
           "expected_hours": 168,
-          "covered_hours": 98,
-          "missing_hours": 70,
+          "covered_hours": 99,
+          "missing_hours": 69,
           "gaps_utc": [
             {
-              "start_utc": "2026-12-08T21:00:00Z",
+              "start_utc": "2026-12-08T22:00:00Z",
               "end_exclusive_utc": "2026-12-09T03:00:00Z"
             },
             {
@@ -645,11 +645,11 @@
       "51221364": {
         "batch": {
           "expected_hours": 168,
-          "covered_hours": 98,
-          "missing_hours": 70,
+          "covered_hours": 99,
+          "missing_hours": 69,
           "gaps_utc": [
             {
-              "start_utc": "2026-12-08T21:00:00Z",
+              "start_utc": "2026-12-08T22:00:00Z",
               "end_exclusive_utc": "2026-12-09T03:00:00Z"
             },
             {
@@ -684,11 +684,11 @@
         },
         "patients_waiting": {
           "expected_hours": 168,
-          "covered_hours": 65,
-          "missing_hours": 103,
+          "covered_hours": 66,
+          "missing_hours": 102,
           "gaps_utc": [
             {
-              "start_utc": "2026-12-08T21:00:00Z",
+              "start_utc": "2026-12-08T22:00:00Z",
               "end_exclusive_utc": "2026-12-09T03:00:00Z"
             },
             {
@@ -727,11 +727,11 @@
         },
         "patients_present": {
           "expected_hours": 168,
-          "covered_hours": 65,
-          "missing_hours": 103,
+          "covered_hours": 66,
+          "missing_hours": 102,
           "gaps_utc": [
             {
-              "start_utc": "2026-12-08T21:00:00Z",
+              "start_utc": "2026-12-08T22:00:00Z",
               "end_exclusive_utc": "2026-12-09T03:00:00Z"
             },
             {
@@ -770,11 +770,11 @@
         },
         "occupancy_pct": {
           "expected_hours": 168,
-          "covered_hours": 98,
-          "missing_hours": 70,
+          "covered_hours": 99,
+          "missing_hours": 69,
           "gaps_utc": [
             {
-              "start_utc": "2026-12-08T21:00:00Z",
+              "start_utc": "2026-12-08T22:00:00Z",
               "end_exclusive_utc": "2026-12-09T03:00:00Z"
             },
             {
