@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-16 21:52 UTC, exécution `49913944093.1`, code `2d922cf`.
+Contrôle du 2026-12-16 21:57 UTC, exécution `49914868333.1`, code `2d922cf`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
