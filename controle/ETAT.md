@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-16 12:52 UTC, exécution `49800959332.1`, code `2d922cf`.
+Contrôle du 2026-12-16 12:55 UTC, exécution `49801462805.1`, code `2d922cf`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
@@ -8,7 +8,7 @@ La base est reconstruite à partir de cette branche seulement : seules les captu
 | Statut G1 | À revoir |
 | Points de revue | couverture horaire inférieure aux 168 heures attendues ; échéances de 15 minutes manquées |
 | Fenêtre examinée | du 2026-12-09 12:00 UTC au 2026-12-16 12:00 UTC |
-| Échéances de 15 minutes manquées | 207 |
+| Échéances de 15 minutes manquées | 206 |
 | Exécutions en ligne importées | ok 444, skipped 3, stale 30 |
 | Captures brutes | 474 ; intégrité PASS (474 gzip relus) |
 | Dernière capture reçue | 2026-12-16 12:49 UTC |
