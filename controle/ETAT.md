@@ -1,26 +1,26 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-19 12:52 UTC, exécution `50489643017.1`, code `2d922cf`.
+Contrôle du 2026-12-19 13:52 UTC, exécution `50495376448.1`, code `2d922cf`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
 | --- | --- |
 | Statut G1 | À revoir |
 | Points de revue | couverture horaire inférieure aux 168 heures attendues |
-| Fenêtre examinée | du 2026-12-12 12:00 UTC au 2026-12-19 12:00 UTC |
+| Fenêtre examinée | du 2026-12-12 13:00 UTC au 2026-12-19 13:00 UTC |
 | Échéances de 15 minutes manquées | 0 |
-| Exécutions en ligne importées | ok 727, skipped 10, stale 40 |
-| Captures brutes | 767 ; intégrité PASS (767 gzip relus) |
-| Dernière capture reçue | 2026-12-19 12:49 UTC |
-| Dernier lot du fournisseur | 2026-12-19 11:50 UTC |
+| Exécutions en ligne importées | ok 731, skipped 11, stale 40 |
+| Captures brutes | 771 ; intégrité PASS (771 gzip relus) |
+| Dernière capture reçue | 2026-12-19 13:49 UTC |
+| Dernier lot du fournisseur | 2026-12-19 12:50 UTC |
 | Import de la branche | complet |
 
 ## Heures couvertes par site, sur 168
 
 | Site | Établissement | Heures avec un lot |
 | --- | --- | --- |
-| 51218394 | HÔPITAL DE CHICOUTIMI | 164 |
-| 51221364 | HÔPITAL DE LA BAIE | 164 |
-| 51224541 | HÔPITAL ET CENTRE DE RÉADAPTATION DE JONQUIÈRE | 164 |
+| 51218394 | HÔPITAL DE CHICOUTIMI | 165 |
+| 51221364 | HÔPITAL DE LA BAIE | 165 |
+| 51224541 | HÔPITAL ET CENTRE DE RÉADAPTATION DE JONQUIÈRE | 165 |
 
 G1 demande sept jours de collecte suivie par site ; la décision reste une revue humaine documentée.
