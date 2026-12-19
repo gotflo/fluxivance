@@ -1,18 +1,18 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-19 16:52 UTC, exécution `50513587324.1`, code `2d922cf`.
+Contrôle du 2026-12-19 17:52 UTC, exécution `50519852988.1`, code `2d922cf`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
 | --- | --- |
 | Statut G1 | À revoir |
 | Points de revue | couverture horaire inférieure aux 168 heures attendues |
-| Fenêtre examinée | du 2026-12-12 16:00 UTC au 2026-12-19 16:00 UTC |
+| Fenêtre examinée | du 2026-12-12 17:00 UTC au 2026-12-19 17:00 UTC |
 | Échéances de 15 minutes manquées | 0 |
-| Exécutions en ligne importées | ok 743, skipped 11, stale 40 |
-| Captures brutes | 783 ; intégrité PASS (783 gzip relus) |
-| Dernière capture reçue | 2026-12-19 16:49 UTC |
-| Dernier lot du fournisseur | 2026-12-19 15:50 UTC |
+| Exécutions en ligne importées | ok 748, skipped 11, stale 40 |
+| Captures brutes | 788 ; intégrité PASS (788 gzip relus) |
+| Dernière capture reçue | 2026-12-19 17:49 UTC |
+| Dernier lot du fournisseur | 2026-12-19 16:50 UTC |
 | Import de la branche | complet |
 
 ## Heures couvertes par site, sur 168
