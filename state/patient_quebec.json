@@ -1,9 +1,9 @@
 {
   "source_id": "patient_quebec",
-  "last_requested_at": "2026-12-19T07:19:18.201530Z",
+  "last_requested_at": "2026-12-19T07:34:20.509667Z",
   "not_before": null,
   "suspended": false,
   "reason": null,
   "http_status": 200,
-  "run_id": "50459087398.1"
+  "run_id": "50460454398.1"
 }
