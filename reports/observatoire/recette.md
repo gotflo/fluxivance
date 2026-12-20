@@ -171,14 +171,25 @@ Le 20 décembre 2026, après la décision G1 ([ADR 0008](../../docs/decisions/00
 
 Mémoire du service de prévision au repos : moins de 10 Mo, sur une limite de 320 Mo. Douze vérifications ne disent rien de la qualité d'un modèle : le premier bilan est prévu le 19 janvier 2027.
 
-**Charge T10 : cible non atteinte.** 50 lectures simultanées, trois séries, mesurées depuis le poste à travers le tunnel SSH, 95e centile attendu sous 1 000 ms :
+**Charge T10 à 10 h 40, version `8dc3e0e` : cible non atteinte.** 50 lectures simultanées, trois séries, mesurées depuis le poste à travers le tunnel SSH, 95e centile attendu sous 1 000 ms :
 
 | Lecture | 95e centile des trois séries (ms) | Résultat |
 | --- | --- | --- |
 | `/sites/{id}/latest` | 1 131, 852, 989 | À la limite |
 | `/sites/{id}/forecasts` | 2 027, 1 149, 1 620 | **FAIL** |
 
-Une lecture seule prend 76 ms, tunnel compris : c'est le calcul répété pour chaque lecteur qui coûte. La correction (réponses partagées pendant 10 secondes, `FLUXIVANCE_CACHE_SECONDS`) est écrite et testée. Sur le poste, le 95e centile du dernier relevé passe de 125 à 153 ms à 58 à 69 ms. Sur la VM : **NON EXÉCUTÉ**.
+Une lecture seule prend 76 ms, tunnel compris : c'est le calcul répété pour chaque lecteur qui coûte. La correction (réponses partagées pendant 10 secondes, `FLUXIVANCE_CACHE_SECONDS`) est écrite et testée. Sur le poste, le 95e centile du dernier relevé passe de 125 à 153 ms à 58 à 69 ms.
+
+**Charge T10 à 12 h 10, version `1975597` : cible atteinte.** Mêmes demandes, même tunnel. « Mémoire vide » : 12 secondes d'attente avant chaque série, donc tout est à recalculer. « Mémoire pleine » : la réponse date de quelques secondes.
+
+| Lecture | Mémoire vide, trois séries (ms) | Mémoire pleine, deux séries (ms) | Résultat |
+| --- | --- | --- | --- |
+| `/sites/{id}/latest` | 617, 490, 595 | 320, 343 | **PASS** |
+| `/sites/{id}/forecasts` | 951, 944, 629 | 335, 576 | **PASS**, avec peu de marge quand la mémoire est vide |
+
+Les 500 lectures ont répondu 200. La mesure porte sur un registre qui vient d'ouvrir (environ 200 émissions et abstentions) : elle est à refaire quand il aura grossi.
+
+**Mise à jour vers `1975597`**, CI au vert ([exécution](https://github.com/gotflo/fluxivance/actions/runs/50622301129)) : sauvegarde relue à 12 h 02, services redémarrés de 12 h 08 à 12 h 09, entre deux passages de collecte. Première recette interrompue à 12 h 09 sur l'état `stale` : le lot de 11 h 50 n'était pas encore publié par le fournisseur au passage de 12 h 06. Relancée à 12 h 22, après l'arrivée du lot : **PASS** sur tous les contrôles.
 
 ## Limites connues
 

@@ -4,6 +4,14 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 20 décembre 2026
 
+### Mesurer la charge sur la VM après le partage des lectures
+
+Travaux du 20 décembre, de 12 h 02 à 12 h 23 UTC.
+
+- VM mise à jour vers `1975597`, sans passage de collecte manqué. Recette complète réussie à 12 h 22, après une première tentative interrompue par un lot en retard chez le fournisseur.
+- Charge T10 refaite avec 50 lecteurs simultanés : au plus 617 ms au 95e centile pour le dernier relevé et 951 ms pour les prévisions quand tout est à recalculer, au plus 576 ms quand la réponse est déjà en mémoire. La cible de 1 s est atteinte, avec peu de marge pour les prévisions.
+- Recette de l'observatoire, backlog et ADR 0003 à jour.
+
 ### Constater la mise en service des prévisions et partager les lectures de l'API
 
 Travaux du 20 décembre, de 10 h 25 à 12 h 00 UTC.
