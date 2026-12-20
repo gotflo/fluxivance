@@ -97,7 +97,7 @@ class AgentReferenceSet(unittest.TestCase):
                  "status": "experimental", "evaluation_status": "awaiting_target", "point": 31.0, "q10": 25.0,
                  "q90": 37.0, "target_at": NOW + timedelta(hours=3), "generated_at": NOW}]
         metrics = [{"site_id": "51218394", "metric": "patients_waiting", "horizon_h": 3,
-                    "model_version": "persistence-v1", "mae": 4.2, "n": 40, "eligible": 42, "baseline_mae": 4.2}]
+                    "model_version": "persistence-v1", "role": "reference", "versions": 1, "mae": 4.2, "n": 40, "eligible": 42, "baseline_mae": 4.2}]
         extra = (patch("services.agent.tools.list_forecasts", return_value=rows),
                  patch("services.agent.tools.validation_metrics", return_value=metrics))
         _, result = self.run_question("Quelle prévision pour Chicoutimi à +3 h ?", ledger=True, extra=extra)

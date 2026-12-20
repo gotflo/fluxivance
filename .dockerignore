@@ -2,6 +2,7 @@
 !alembic.ini
 !config/
 !config/sources.yaml
+!docs/decisions/*.md
 !apps/
 !apps/api/
 !apps/api/*.py

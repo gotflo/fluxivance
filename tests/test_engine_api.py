@@ -32,6 +32,12 @@ class EngineOfflineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as empty, patch.dict(os.environ, {"FLUXIVANCE_CHECKPOINT_ROOT": empty}):
             models = {m["id"]: m for m in engine._models(gate_open=False)}
         self.assertEqual(models["persistence-v1"]["state"], "awaiting_g1")
+        self.assertEqual(models["lightgbm"]["state"], "awaiting_g1")
+        self.assertRegex(models["lightgbm"]["package"], r"^lightgbm \d+\.\d+")
+        opened = {m["id"]: m["state"] for m in engine._models(gate_open=True)}
+        self.assertEqual((opened["daily-naive-v2"], opened["lightgbm"]), ("ready", "weights_absent"))
+        loaded = {m["id"]: m["state"] for m in engine._models(gate_open=True, registered={"lightgbm"})}
+        self.assertEqual(loaded["lightgbm"], "ready")
         self.assertEqual(models["chronos2"]["state"], "weights_absent")
         self.assertEqual(models["timesfm25"]["state"], "weights_absent")
         self.assertEqual(models["chronos2-lora"]["state"], "awaiting_corpus")
@@ -74,6 +80,8 @@ class EngineApiTests(unittest.TestCase):
         cls.client = TestClient(app)
 
     def setUp(self):
+        # Porte fermée, quel que soit l'état du registre du dépôt.
+        self.enterContext(patch.dict(os.environ, {"FLUXIVANCE_REGISTRY": os.devnull}))
         self.db.execute("BEGIN")
         self.addCleanup(self.db.execute, "ROLLBACK")
         app.dependency_overrides[connection] = lambda: self.db
@@ -87,7 +95,7 @@ class EngineApiTests(unittest.TestCase):
         self.assertIsNone(body["forecasting"]["forecasts"])
         self.assertEqual(body["agent"]["write_tools"], 0)
         self.assertIn("get_latest", body["agent"]["tools"])
-        self.assertEqual({m["family"] for m in body["models"]}, {"baseline", "deep"})
+        self.assertEqual({m["family"] for m in body["models"]}, {"baseline", "classical", "deep"})
 
         rid = self.db.execute("""INSERT INTO raw_snapshot(source_id,fetched_at,http_status,sha256,uri,schema_version,
                provider_fetched_at,provider_stale,stale_at_fetch,contract_sha256)

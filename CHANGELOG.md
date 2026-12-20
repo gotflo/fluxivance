@@ -2,6 +2,24 @@
 
 Une entrée par commit, du plus récent au plus ancien. La date est celle du commit, en heure de l'Est (America/Toronto). Quand un commit regroupe des travaux menés sur plusieurs jours, la période est indiquée. Les décisions qui encadrent ces changements sont consignées dans [`docs/decisions`](docs/decisions).
 
+## 20 décembre 2026
+
+### Ouvrir la porte des prévisions et mettre LightGBM en ombre
+
+Travaux du 20 décembre, de 8 h 00 à 10 h 24 UTC.
+
+- G1 accepté par décision du titulaire ([ADR 0008](docs/decisions/0008-ouverture-g1.md)) : sur sept jours et par site, aucun passage manqué, un lot pour 165 heures sur 168, les nombres de patients pour 122. Les trous viennent du fournisseur ; aucun n'est comblé. `forecasting.enabled` passe à vrai dans le registre.
+- Contrôle horaire de G1 : il montre désormais les heures avec une valeur pour chaque mesure, et plus seulement les heures avec un lot. La décision s'affiche à côté du résultat du calcul, sans le remplacer.
+- LightGBM en ombre ([ADR 0009](docs/decisions/0009-modeles-en-ombre.md)) : ses prévisions sont scellées et vérifiées dans le même registre que les modèles simples, ses scores sont publiés, ses prévisions ne sont pas affichées. Il passe en dernier : une panne de sa part ne bloque ni les modèles simples ni la vérification. Un paquet remplacé entre deux relevés n'émet pas deux fois à la même origine.
+- Paquets de modèles immuables (`ml.classical.train`, `ml.classical.bundle`) : empreinte de chaque fichier, versions des bibliothèques, commit du code. Fichier altéré, autre version de LightGBM, données synthétiques ou modèle appris après l'heure de coupure : refusés. L'apprentissage sur données réelles exige un code validé dans Git.
+- Rejeu sur les relevés reçus du 13 au 20 décembre (`ml.evaluation.replay`) : LightGBM ne fait pas mieux que le dernier relevé connu à 1 et 3 heures, et réduit l'erreur de 10 % à 6 heures (6 % contre le meilleur modèle simple), avec des intervalles trop étroits. Rapport : `reports/backtest/rejeu_20261220`.
+- Naïfs journalier et hebdomadaire en version 2 : seule l'heure de référence est exigée. La version 1 voulait 168 heures sans trou et n'aurait rien prévu de la semaine.
+- Service de prévision `forecaster` dans Compose (profil `prevision`), dans une image à part avec LightGBM. La CI l'essaie sur x86 et ARM64 avec un modèle synthétique ; `check_stack.sh` vérifie que son dernier passage est récent et réussi.
+- Vérification des échéances : une prévision déjà vérifiée n'est relue que si un relevé plus récent est arrivé. Sur deux jours de registre, un passage descend de 3 s à 0,1 s.
+- Interface : état réel du registre sur Observer, LightGBM sur Moteur, mention « en ombre » sur Vérifier, motifs d'abstention en clair, tableaux de scores et de preuves en fiches sur téléphone, étiquettes d'horizon qui ne se chevauchent plus.
+- Relecture indépendante avant publication. Corrigés à sa suite : double émission possible au changement de paquet, paquet synthétique accepté par le service, fichier altéré découvert au milieu d'un passage, prévisions en ombre lisibles avant leur échéance, porte vue ouverte par l'API sans le fichier de la décision, rejeu comparé au seul dernier relevé.
+- Tests : paquets, refus, émission en ombre, panne isolée, révision tardive, filtrage de l'API, fichiers présents dans l'image. Suite complète sur la base synthétique : 151 réussis, 1 sauté (mesure de charge sur demande). Répétition du service sur une copie jetable de la base réelle, supprimée ensuite.
+
 ## 13 décembre 2026
 
 ### Ajouter LightGBM au comparatif G6 et le mettre à l'épreuve

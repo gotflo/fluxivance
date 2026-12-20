@@ -21,7 +21,8 @@ ROLES = {"admin": "fluxivance_admin", "reader": "fluxivance_reader", "worker": "
 # Import horaire de la branche archive et contrôle G1 sur la VM (scripts/cloud/archive_sync.sh).
 ARCHIVE_MOUNT = "/archive"
 CONTROL_DIR = "/app/data/local"  # le contrôle écrit dans controle/ sous ce répertoire
-MODES = {"init": "admin", "api": "reader", "scheduler": "worker", "import-archive": "worker", "controle": "worker"}
+MODES = {"init": "admin", "api": "reader", "scheduler": "worker", "forecaster": "worker", "import-archive": "worker",
+         "controle": "worker"}
 
 
 def password(label):
@@ -96,6 +97,8 @@ def main():
                                   "0.0.0.0", "--port", "8000", "--no-proxy-headers"])
     elif mode == "scheduler":
         os.execv(sys.executable, [sys.executable, "-m", "services.collectors.worker"])
+    elif mode == "forecaster":
+        os.execv(sys.executable, [sys.executable, "-m", "services.forecasting.worker"])
     else:
         os.execv(sys.executable, [sys.executable, *archive_command(mode, os.environ)])
 

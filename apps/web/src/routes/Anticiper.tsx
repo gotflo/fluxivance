@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { ChevronRight, LockKeyhole } from "lucide-react";
 import {
+  abstentionText,
   historyFor,
   metrics,
   request,
@@ -44,7 +45,7 @@ export function Anticiper({ route, territory, sites, zone }: ViewProps) {
   const list = useResource(
     site ? `fc|${site.id}|${metric}` : null,
     (signal) =>
-      request<ForecastList>("/sites/" + encodeURIComponent(site!.id) + "/forecasts", { metric, limit: "300" }, { signal }),
+      request<ForecastList>("/sites/" + encodeURIComponent(site!.id) + "/forecasts", { metric, limit: "600" }, { signal }),
     { refreshMs: 2 * 60_000 },
   );
   const latest = useResource(
@@ -73,7 +74,10 @@ export function Anticiper({ route, territory, sites, zone }: ViewProps) {
   const opened = items.filter(
     (f) => f.evaluation_status !== "awaiting_target" && Date.parse(f.target_at) >= pastWindow && f.actual !== null,
   );
-  const models = [...new Set(sealed.map((f) => f.model_version))].sort();
+  // La persistance d'abord : c'est la référence du service tant qu'aucun champion n'est désigné.
+  const models = [...new Set(sealed.map((f) => f.model_version))].sort(
+    (a, b) => Number(b === "persistence-v1") - Number(a === "persistence-v1") || a.localeCompare(b),
+  );
   const model = route.query.get("modele") && models.includes(route.query.get("modele")!) ? route.query.get("modele")! : models[0];
   const shownSealed = sealed.filter((f) => f.model_version === model);
   const shown = unsealed ? [...shownSealed, ...opened.filter((f) => f.model_version === model)] : shownSealed;
@@ -202,8 +206,8 @@ export function Anticiper({ route, territory, sites, zone }: ViewProps) {
         <section className="bloc">
           <h2 className="h3">Avancement de l’archive avant la revue G1</h2>
           <p className="muted">
-            Critère de la recette S1 : sept jours de collecte continue et une couverture documentée par site. Les heures
-            ci-dessous comptent les heures UTC avec au moins un relevé publié.
+            Critère de la recette S1 : une collecte continue et une couverture documentée par site. Les heures ci-dessous
+            comptent les heures UTC avec au moins un lot publié.
           </p>
           <ul className="avancement">
             {sites.map((s, i) => {
@@ -254,6 +258,8 @@ function SealedCard({
   const first = forecasts[0];
   const sorted = [...forecasts].sort((a, b) => a.horizon_h - b.horizon_h);
   const unit = metric === "occupancy_pct" ? " %" : "";
+  // Les références donnent un point sans intervalle : ses deux colonnes resteraient vides.
+  const interval = forecasts.some((f) => f.q10 !== null || f.q90 !== null);
   return (
     <div className="scelle">
       <p className="eyebrow">Prévision en cours</p>
@@ -270,9 +276,9 @@ function SealedCard({
             <tr>
               <th scope="col">Horizon</th>
               <th scope="col">Échéance</th>
-              <th scope="col">q10</th>
-              <th scope="col">Médiane</th>
-              <th scope="col">q90</th>
+              {interval ? <th scope="col">q10</th> : null}
+              <th scope="col">{interval ? "Médiane" : "Prévu"}</th>
+              {interval ? <th scope="col">q90</th> : null}
               <th scope="col">Base</th>
             </tr>
           </thead>
@@ -284,16 +290,16 @@ function SealedCard({
                 </th>
                 <td className="num">{clock(f.target_at, zone)}</td>
                 {f.status === "abstained" ? (
-                  <td colSpan={4}>
-                    <StatusTag kind="abstained" detail={f.abstention_reason ?? undefined} />
+                  <td colSpan={interval ? 4 : 2}>
+                    <StatusTag kind="abstained" detail={abstentionText(f.abstention_reason)} />
                   </td>
                 ) : (
                   <>
-                    <td className="num">{num(f.q10, 0)}</td>
+                    {interval ? <td className="num">{num(f.q10, 0)}</td> : null}
                     <td className="num">
                       <strong>{num(f.point, 0) + (f.point !== null ? unit : "")}</strong>
                     </td>
-                    <td className="num">{num(f.q90, 0)}</td>
+                    {interval ? <td className="num">{num(f.q90, 0)}</td> : null}
                     <td className="num">{num(f.baseline, 0)}</td>
                   </>
                 )}

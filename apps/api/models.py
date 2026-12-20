@@ -143,6 +143,7 @@ class ForecastItem(BaseModel):
     abstention_reason: str | None
     sha256: str
     evaluation_status: EvaluationState
+    role: Literal["reference", "shadow"]
     actual: float | None
     error: float | None
     abs_error: float | None
@@ -162,6 +163,8 @@ class MetricRow(BaseModel):
     metric: ForecastMetric
     horizon_h: int
     model_version: str
+    role: Literal["reference", "shadow"]
+    versions: int
     eligible: int
     verified: int
     pending: int

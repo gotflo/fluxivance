@@ -20,6 +20,7 @@ export function stages(engine: Engine, zone: string): Stage[] {
   const f = engine.forecasting;
   const baselines = engine.models.filter((m) => m.family === "baseline").length;
   const deep = engine.models.filter((m) => m.family === "deep" && m.state !== "awaiting_corpus").length;
+  const shadow = engine.models.filter((m) => m.family === "classical").length;
   const open = f.ledger === "open";
   return [
     {
@@ -48,7 +49,7 @@ export function stages(engine: Engine, zone: string): Stage[] {
       key: "modeles",
       verb: "Anticiper",
       title: "Modèles",
-      detail: `${baselines} références · ${deep} modèles de fondation (Chronos-2, TimesFM)`,
+      detail: `${baselines} références, ${shadow} modèle en ombre (LightGBM), ${deep} modèles de fondation (Chronos-2, TimesFM)`,
       state: open && f.enabled ? "actif" : "attente",
       stateText: open && f.enabled ? "En service" : "En attente de G1",
       icon: ChartSpline,
@@ -60,7 +61,7 @@ export function stages(engine: Engine, zone: string): Stage[] {
       title: "Registre scellé",
       detail: open
         ? `${num(f.forecasts, 0)} prévisions scellées · ${num(f.evaluations, 0)} évaluations`
-        : `Fenêtre G1 : ${a.min_hours_7d} h couvertes sur ${a.g1_target_hours}`,
+        : `Fenêtre G1 : ${a.min_hours_7d} h avec un lot sur ${a.g1_target_hours}`,
       state: open ? "actif" : "attente",
       stateText: open ? "Ouvert" : "Fermé jusqu'à G1",
       icon: Stamp,

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Calculator, CircleCheck, CircleDashed, CircleX, Copy, Download, Printer, Link as LinkIcon } from "lucide-react";
-import { ApiError, metrics, request, siteFullName, type DemoProof, type Proof } from "../data";
+import { abstentionText, ApiError, metrics, request, siteFullName, type DemoProof, type Proof } from "../data";
 import { clock, duration, isoUtc, num, shortHash, signed, stamp } from "../lib/format";
 import { href } from "../lib/router";
 import { compareWithLedger, latestVerified, type Comparison } from "../lib/proof";
@@ -155,7 +155,7 @@ export function FichePreuve({ id, sites, zone }: ViewProps & { id: string }) {
             </h2>
             {f.status === "abstained" ? (
               <p>
-                <StatusTag kind="abstained" detail={f.abstention_reason ?? undefined} />
+                <StatusTag kind="abstained" detail={abstentionText(f.abstention_reason)} />
               </p>
             ) : (
               <dl className="scelle-valeurs">
@@ -181,7 +181,8 @@ export function FichePreuve({ id, sites, zone }: ViewProps & { id: string }) {
               <p className="muted">Ce modèle n’émet pas d’intervalle (q10 et q90 absents) : aucun contrôle de couverture.</p>
             ) : null}
             <p className="muted">
-              Modèle <strong>{proof.model.version}</strong> (famille {proof.model.family}) · exécution{" "}
+              Modèle <strong>{proof.model.version}</strong> (famille {proof.model.family}
+              {f.role === "shadow" ? ", en ombre : mesuré sans être affiché" : ""}) · exécution{" "}
               <span className="hash">{shortHash(f.run_id, 8, 4)}</span> · instantané d’entrées{" "}
               <span className="hash">{shortHash(proof.features.sha256)}</span> · délai d’anticipation {duration(f.lead_min)}
             </p>

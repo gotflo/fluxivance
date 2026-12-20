@@ -169,7 +169,10 @@ export default function TerritoirePistes({
             (f) => f.evaluation_status === "awaiting_target" && Date.parse(f.target_at) > end,
           );
           const latestRun = sealed.reduce((m, f) => (f.generated_at > m ? f.generated_at : m), "");
-          const shown = sealed.filter((f) => f.generated_at === latestRun);
+          const run = sealed.filter((f) => f.generated_at === latestRun);
+          // Une seule méthode par piste : la persistance, ou la première disponible. Les autres se comparent dans Anticiper.
+          const method = run.some((f) => f.model_version === "persistence-v1") ? "persistence-v1" : run[0]?.model_version;
+          const shown = run.filter((f) => f.model_version === method);
           return (
             <Piste
               key={site.id}

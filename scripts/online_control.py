@@ -39,13 +39,15 @@ README_SECTION = (
 )
 STATUS_LABELS = {"INCOMPLET": "INCOMPLET", "À_REVOIR": "À revoir", "PRÊT_POUR_REVUE": "Prêt pour la revue"}
 POINT_LABELS = {
-    "couverture_horaire": "couverture horaire inférieure aux 168 heures attendues",
+    "couverture_horaire": "heures sans lot ou sans valeur sur les 168 de la fenêtre",
     "echeances_de_collecte_manquees": "échéances de 15 minutes manquées",
     "absence_de_lot_frais": "aucun lot frais du fournisseur",
     "source_inactive": "source inactive",
     "acces_suspendu": "accès local suspendu",
     "acces_en_ligne_suspendu": "accès en ligne suspendu",
 }
+MEASURES = ("batch", "occupancy_pct", "patients_waiting", "patients_present")
+REGISTRY = Path(__file__).resolve().parents[1] / "config/sources.yaml"
 
 
 def moment(value):
@@ -57,6 +59,21 @@ def moment(value):
 
 def batch_hours(report):
     return {site: hours["batch"]["covered_hours"] for site, hours in report["g1"]["site_hours"].items()}
+
+
+def value_hours(report):
+    """Heures avec une valeur, par site et par mesure. Un lot reçu peut arriver sans nombre de patients."""
+    return {site: {name: hours[name]["covered_hours"] for name in MEASURES[1:] if name in hours}
+            for site, hours in report["g1"]["site_hours"].items()}
+
+
+def g1_decision(path=REGISTRY):
+    """Référence de la décision qui a ouvert la porte des prévisions, sinon None."""
+    try:
+        settings = json.loads(path.read_text(encoding="utf-8")).get("forecasting") or {}
+    except (OSError, ValueError):
+        return None
+    return settings.get("g1_decision") if settings.get("enabled") is True else None
 
 
 def history_line(report, run_id, code_version, import_code):
@@ -72,6 +89,7 @@ def history_line(report, run_id, code_version, import_code):
         "review_points": g1["review_points"],
         "missed_intervals": g1["polling"]["missed_intervals"],
         "batch_hours": batch_hours(report),
+        "value_hours": value_hours(report),
         "expected_hours": g1["job_hours"]["expected_hours"],
         "online_runs": (report.get("online_runs") or {}).get("counts", {}),
         "raw_snapshots": report["raw_snapshots"],
@@ -90,14 +108,17 @@ SCOPES = {
 }
 
 
-def summary(report, names, run_id, code_version, import_code, scope="branche"):
+def summary(report, names, run_id, code_version, import_code, scope="branche", decision=None):
     title, origin = SCOPES[scope]
     g1, latest = report["g1"], report.get("latest_readable_snapshot") or {}
     runs = (report.get("online_runs") or {}).get("counts", {})
     points = [POINT_LABELS.get(p, p) for p in g1["review_points"]] or ["aucun"]
+    status = STATUS_LABELS.get(g1["status"], g1["status"])
+    accepted = decision is not None and g1["status"] != "FAIL"
     rows = [
-        ("Statut G1", STATUS_LABELS.get(g1["status"], g1["status"])),
-        ("Points de revue", " ; ".join(points)),
+        ("Statut G1", f"Accepté par décision ({decision})" if accepted else status),
+        *([("Résultat du calcul", status)] if accepted else []),
+        ("Points à surveiller" if accepted else "Points de revue", " ; ".join(points)),
         ("Fenêtre examinée", f"du {moment(g1['start_utc'])} au {moment(g1['end_exclusive_utc'])}"),
         ("Échéances de 15 minutes manquées", str(g1["polling"]["missed_intervals"])),
         ("Exécutions en ligne importées", ", ".join(f"{k} {v}" for k, v in sorted(runs.items())) or "aucune"),
@@ -120,11 +141,15 @@ def summary(report, names, run_id, code_version, import_code, scope="branche"):
         "",
         f"## Heures couvertes par site, sur {expected}",
         "",
-        "| Site | Établissement | Heures avec un lot |",
-        "| --- | --- | --- |",
-        *[f"| {site} | {names.get(site, 'inconnu')} | {hours} |" for site, hours in sorted(batch_hours(report).items())],
+        "| Site | Établissement | Heures avec un lot | Occupation | Patients en attente | Patients présents |",
+        "| --- | --- | --- | --- | --- | --- |",
+        *[f"| {site} | {names.get(site, 'inconnu')} | " + " | ".join(
+            str(hours[name]["covered_hours"]) if name in hours else "non compté" for name in MEASURES) + " |"
+          for site, hours in sorted(g1["site_hours"].items())],
         "",
-        "G1 demande sept jours de collecte suivie par site ; la décision reste une revue humaine documentée.",
+        "Les trois dernières colonnes comptent les heures avec une valeur : un lot peut arriver sans nombre de patients.",
+        "",
+        "La décision G1 est une revue humaine documentée ; ce contrôle ne l'ouvre ni ne la ferme.",
         "",
     ]
     return "\n".join(lines).encode("utf-8")
@@ -190,7 +215,7 @@ def main(argv=None):
     report_bytes = (json.dumps(report, default=utc_text, ensure_ascii=False, indent=2, allow_nan=False)
                     + "\n").encode("utf-8")
     report = json.loads(report_bytes)
-    summary_bytes = summary(report, names, run_id, code_version, args.import_code, args.scope)
+    summary_bytes = summary(report, names, run_id, code_version, args.import_code, args.scope, g1_decision())
     line = history_line(report, run_id, code_version, args.import_code)
     store = DirectoryStore(args.out_dir) if args.out_dir else GitStore(args.remote, args.branch, args.work_dir)
     try:

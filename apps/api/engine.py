@@ -5,6 +5,7 @@ rien n'est estimé. Un modèle dont les poids ne sont pas installés est déclar
 """
 import json
 import os
+import re
 from datetime import timedelta
 from pathlib import Path
 from typing import Annotated, Literal
@@ -12,7 +13,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from ml.baselines.hospital import MODELS as BASELINES
+from ml.baselines.hospital import CURRENT as BASELINES
 from services.agent.assistant import DEADLINE_S, MAX_CALLS
 from services.agent.qwen import MODEL as AGENT_MODEL, configured_port
 from services.agent.routes import CONCURRENCY
@@ -24,6 +25,7 @@ from .models import UTCInstant
 
 ROOT = Path(__file__).resolve().parents[2]
 CHECKPOINTS = ROOT / "ml/deep/checkpoints.json"
+CLASSICAL = ROOT / "ml/classical/requirements.txt"
 CADENCE_MIN = 15
 G1_HOURS = 168
 HORIZONS_H = [1, 3, 6]
@@ -34,8 +36,8 @@ Db = Annotated[object, Depends(connection)]
 
 BASELINE_TEXT = {
     "persistence-v1": ("Persistance", "Dernier relevé connu au cutoff, prolongé sur l'horizon."),
-    "daily-naive-v1": ("Naïf journalier", "Même heure, la veille."),
-    "weekly-naive-v1": ("Naïf hebdomadaire", "Même heure, la semaine précédente."),
+    "daily-naive-v2": ("Naïf journalier", "Même heure, la veille."),
+    "weekly-naive-v2": ("Naïf hebdomadaire", "Même heure, la semaine précédente."),
 }
 DEEP_TEXT = {
     "chronos2": ("Chronos-2", "Modèle de fondation pour séries temporelles, utilisé sans entraînement local."),
@@ -85,7 +87,7 @@ class Agent(BaseModel):
 class EngineModel(BaseModel):
     id: str
     name: str
-    family: Literal["baseline", "deep"]
+    family: Literal["baseline", "classical", "deep"]
     method: str
     role: str
     state: Literal["ready", "awaiting_g1", "weights_absent", "weights_present", "awaiting_corpus"]
@@ -123,12 +125,26 @@ def _checkpoint_state(key, spec):
         return "weights_absent"
 
 
-def _models(gate_open):
+def _lightgbm(gate_open, registered):
+    """État lu au registre : le service de prévision y inscrit le paquet qu'il a chargé."""
+    try:
+        pinned = re.search(r"^lightgbm==(\S+)", CLASSICAL.read_text(encoding="utf-8"), re.M)
+    except OSError:
+        pinned = None
+    return {"id": "lightgbm", "name": "LightGBM", "family": "classical",
+            "method": "Arbres de régression sur les dernières heures et le calendrier, quantiles 10 à 90.",
+            "role": "en ombre : mesuré, non affiché", "license": "MIT",
+            "state": "awaiting_g1" if not gate_open else "ready" if "lightgbm" in registered else "weights_absent",
+            "package": f"lightgbm {pinned[1]}" if pinned else None}
+
+
+def _models(gate_open, registered=()):
     items = []
     for key in BASELINES:
         name, method = BASELINE_TEXT.get(key, (key, ""))
         items.append({"id": key, "name": name, "family": "baseline", "method": method, "role": "référence",
                       "state": "ready" if gate_open else "awaiting_g1"})
+    items.append(_lightgbm(gate_open, registered))
     try:
         specs = json.loads(CHECKPOINTS.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -206,8 +222,11 @@ def engine(db: Db):
     is_open = ledger.ledger_ready(db)
     forecasts = evaluations = None
     if is_open:
-        counts = db.execute("""SELECT (SELECT count(*) FROM forecast) AS f,
-                                      (SELECT count(*) FROM evaluation) AS e""").fetchone()
+        # Une abstention n'est pas une prévision ; une échéance ne compte que si sa dernière vérification a abouti.
+        counts = db.execute("""SELECT (SELECT count(*) FROM forecast WHERE status<>'abstained') AS f,
+                                      (SELECT count(*) FROM (SELECT DISTINCT ON (forecast_id) status FROM evaluation
+                                                              ORDER BY forecast_id,revision DESC) v
+                                       WHERE v.status='verified') AS e""").fetchone()
         forecasts, evaluations = counts["f"], counts["e"]
     enabled = ledger.forecasting_enabled()
 
@@ -223,6 +242,6 @@ def engine(db: Db):
         "agent": {"model": AGENT_MODEL, "planner": "local_model" if configured_port() else "deterministic",
                   "tools": sorted(AGENT_TOOLS), "max_tool_calls": MAX_CALLS, "deadline_s": DEADLINE_S,
                   "concurrency": CONCURRENCY, "write_tools": 0},
-        "models": _models(is_open),
+        "models": _models(is_open, ledger.shadow_families(db) if is_open else ()),
         "hardware": _hardware(),
     }

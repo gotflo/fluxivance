@@ -101,27 +101,26 @@ function Validation({ route, sites, zone }: ViewProps) {
       ) : (
         <>
           <div className="table-scroll">
-            <table className="table-validation">
+            <table className="table-validation table-fiches">
               <caption>
-                Erreurs calculées sur les prévisions échues. n = nombre d’évaluations vérifiées. Indice = 1 − MAE / MAE de
-                la baseline, sans test statistique : un écart n’est pas un gain démontré.
+                Erreurs calculées sur les prévisions échues et vérifiées. MAE : erreur absolue moyenne. MAE base : celle du
+                dernier relevé prolongé, aux mêmes échéances. Indice = 1 - MAE / MAE base, sans test statistique : un écart
+                n'est pas un gain démontré.
               </caption>
               <thead>
                 <tr>
                   <th scope="col">Site</th>
                   <th scope="col">Horizon</th>
                   <th scope="col">Modèle</th>
-                  <th scope="col">Éligibles</th>
                   <th scope="col">Vérifiées</th>
                   <th scope="col">En attente</th>
-                  <th scope="col">Manquantes</th>
+                  <th scope="col">Sans valeur</th>
                   <th scope="col">Abstentions</th>
-                  <th scope="col">n</th>
                   <th scope="col">MAE</th>
                   <th scope="col">Biais</th>
-                  <th scope="col">MAE base (n)</th>
+                  <th scope="col">MAE base</th>
                   <th scope="col">Indice</th>
-                  <th scope="col">Couverture 80 % (n)</th>
+                  <th scope="col">Couverture 80 %</th>
                 </tr>
               </thead>
               <tbody>
@@ -138,22 +137,43 @@ function Validation({ route, sites, zone }: ViewProps) {
                           r.site_id
                         )}
                       </th>
-                      <td className="num">+{r.horizon_h} h</td>
-                      <td>{r.model_version}</td>
-                      <td className="num">{r.eligible}</td>
-                      <td className="num">{r.verified}</td>
-                      <td className="num">{r.pending}</td>
-                      <td className="num">{r.missing}</td>
-                      <td className="num">{r.abstained}</td>
-                      <td className="num">{r.n}</td>
-                      <td className="num">{num(r.mae, 2)}</td>
-                      <td className="num">{signed(r.bias, 2)}</td>
-                      <td className="num">
-                        {num(r.baseline_mae, 2)} ({r.baseline_n})
+                      <td className="num" data-label="Horizon">
+                        +{r.horizon_h} h
                       </td>
-                      <td className="num">{num(r.skill, 2)}</td>
-                      <td className="num">
-                        {r.interval_coverage === null ? "—" : pct(r.interval_coverage * 100, 0)} ({r.interval_n})
+                      <td data-label="Modèle">
+                        {r.model_version}
+                        {r.role === "shadow" ? (
+                          <span className="muted table-note">
+                            en ombre{r.versions > 1 ? `, ${r.versions} versions` : ""}
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="num" data-label="Vérifiées">
+                        {r.verified} sur {r.eligible}
+                      </td>
+                      <td className="num" data-label="En attente">
+                        {r.pending}
+                      </td>
+                      <td className="num" data-label="Sans valeur">
+                        {r.eligible - r.verified - r.pending}
+                      </td>
+                      <td className="num" data-label="Abstentions">
+                        {r.abstained}
+                      </td>
+                      <td className="num" data-label="MAE">
+                        {num(r.mae, 2)}
+                      </td>
+                      <td className="num" data-label="Biais">
+                        {signed(r.bias, 2)}
+                      </td>
+                      <td className="num" data-label="MAE base">
+                        {num(r.baseline_mae, 2)}
+                      </td>
+                      <td className="num" data-label="Indice">
+                        {num(r.skill, 2)}
+                      </td>
+                      <td className="num" data-label="Couverture">
+                        {r.interval_coverage === null ? "sans objet" : pct(r.interval_coverage * 100, 0)}
                       </td>
                     </tr>
                   );
@@ -161,7 +181,10 @@ function Validation({ route, sites, zone }: ViewProps) {
               </tbody>
             </table>
           </div>
-          <p className="muted">Les résultats défavorables sont publiés au même titre que les autres.</p>
+          <p className="muted">
+            Les résultats défavorables sont publiés au même titre que les autres. Un modèle en ombre est mesuré aux mêmes
+            échéances, mais ses prévisions ne sont pas affichées.
+          </p>
         </>
       )}
     </section>
@@ -222,16 +245,16 @@ function Registre({ route, sites, zone }: ViewProps) {
         <Empty title="Aucune prévision pour ces filtres." />
       ) : (
         <div className="table-scroll">
-          <table className="table-registre">
+          <table className="table-registre table-fiches">
             <thead>
               <tr>
                 <th scope="col">Échéance</th>
                 <th scope="col">Indicateur</th>
                 <th scope="col">Horizon</th>
                 <th scope="col">Modèle</th>
-                <th scope="col">q10 · médiane · q90</th>
+                <th scope="col">Prévu</th>
                 <th scope="col">Observé</th>
-                <th scope="col">Écart (prévu − observé)</th>
+                <th scope="col">Écart</th>
                 <th scope="col">Statut</th>
                 <th scope="col">
                   <span className="visually-hidden">Fiche</span>
@@ -241,21 +264,28 @@ function Registre({ route, sites, zone }: ViewProps) {
             <tbody>
               {items.map((f) => (
                 <tr key={f.id}>
-                  <td>
+                  <td data-label="Échéance">
                     <time dateTime={f.target_at}>{stamp(f.target_at, zone)}</time>
                   </td>
-                  <td>{metrics[f.metric]?.menu ?? f.metric}</td>
-                  <td className="num">+{f.horizon_h} h</td>
-                  <td>{f.model_version}</td>
-                  <td className="num">
-                    {num(f.q10, 0)} · <strong>{num(f.point, 0)}</strong> · {num(f.q90, 0)}
+                  <td data-label="Indicateur">{metrics[f.metric]?.menu ?? f.metric}</td>
+                  <td className="num" data-label="Horizon">
+                    +{f.horizon_h} h
                   </td>
-                  <td className="num">{num(f.actual, 0)}</td>
-                  <td className="num">{signed(f.error, 1)}</td>
-                  <td>
+                  <td data-label="Modèle">{f.model_version}</td>
+                  <td className="num" data-label="Prévu">
+                    <strong>{num(f.point, 0)}</strong>
+                    {f.q10 !== null && f.q90 !== null ? ` (${num(f.q10, 0)} à ${num(f.q90, 0)})` : null}
+                  </td>
+                  <td className="num" data-label="Observé">
+                    {num(f.actual, 0)}
+                  </td>
+                  <td className="num" data-label="Écart">
+                    {signed(f.error, 1)}
+                  </td>
+                  <td data-label="Statut">
                     <StatusTag kind={evaluationTag(f.evaluation_status)} />
                   </td>
-                  <td>
+                  <td data-label="Fiche">
                     <a href={href("/verifier/preuves/" + f.id)}>
                       Preuve <ChevronRight aria-hidden size={14} />
                     </a>

@@ -22,6 +22,9 @@ from packages.features.hospital import as_utc, digest
 from .db import ROOT, SOURCE
 
 LEDGER_TABLES = ("model_registry", "feature_snapshot", "forecast", "observation_target", "evaluation")
+# Un modèle en ombre est mesuré comme les autres, mais ses prévisions ne sont pas présentées comme celles du service.
+_SHADOW = "coalesce(m.configuration->>'role','') = 'shadow'"
+_ROLE = f"CASE WHEN {_SHADOW} THEN 'shadow' ELSE 'reference' END"
 FORECAST_METRICS = ("patients_waiting", "patients_present", "occupancy_pct")
 GATE_MESSAGE = ("La mise en service des prévisions attend la recette G1 de la collecte hospitalière : "
                 "aucune prévision n'a encore été émise.")
@@ -37,10 +40,12 @@ _LATEST_EVALUATION = """LEFT JOIN LATERAL (
 
 
 def forecasting_enabled() -> bool:
-    """Même lecture que le worker prospectif : section `forecasting` du registre des sources."""
+    """Même règle que le worker prospectif : porte ouverte et fichier de la décision G1 présent."""
     try:
         path = Path(os.getenv("FLUXIVANCE_REGISTRY", str(ROOT / "config/sources.yaml")))
-        return (json.loads(path.read_bytes()).get("forecasting") or {}).get("enabled") is True
+        settings = json.loads(path.read_bytes()).get("forecasting") or {}
+        decision = settings.get("g1_decision")
+        return settings.get("enabled") is True and isinstance(decision, str) and (ROOT / decision).is_file()
     except (OSError, ValueError, AttributeError):
         return False
 
@@ -78,11 +83,21 @@ def _filters(conditions, params, **values):
             params.append(value)
 
 
+def _model_filter(conditions, params, model):
+    """Version exacte, ou nom de famille d'un modèle en ombre : ses versions changent à chaque réapprentissage."""
+    if model is not None:
+        conditions.append(sql.SQL("(f.model_version = %s OR (m.family = %s AND " + _SHADOW + "))"))
+        params += [model, model]
+
+
 def list_forecasts(db, site_id, *, metric=None, horizon=None, model=None, start=None, end=None, limit=200,
                    due_only=False):
+    """Prévisions d'un site. Un modèle en ombre n'apparaît que demandé par son nom, et une fois l'échéance passée."""
     conditions = [sql.SQL("f.source_id = %s"), sql.SQL("f.site_id = %s")]
     params = [SOURCE, site_id]
-    _filters(conditions, params, metric=metric, horizon_h=horizon, model_version=model)
+    conditions.append(sql.SQL("NOT " + _SHADOW if model is None else f"(NOT {_SHADOW} OR f.target_at <= now())"))
+    _filters(conditions, params, metric=metric, horizon_h=horizon)
+    _model_filter(conditions, params, model)
     for stamp, clause in ((start, "f.target_at >= %s"), (end, "f.target_at < %s")):
         if stamp is not None:
             conditions.append(sql.SQL(clause))
@@ -92,12 +107,12 @@ def list_forecasts(db, site_id, *, metric=None, horizon=None, model=None, start=
     query = sql.SQL("""
         SELECT f.id,f.run_id,f.site_id,f.metric,f.horizon_h,f.model_version,f.origin_at,f.cutoff_at,
                f.generated_at,f.target_at,f.lead_min,f.point,f.q10,f.q90,f.risk,f.baseline,
-               f.status,f.abstention_reason,f.sha256,{state} AS evaluation_status,
+               f.status,f.abstention_reason,f.sha256,{state} AS evaluation_status,{role} AS role,
                e.actual,e.error,e.abs_error,e.covered,e.matched_at,e.revision AS evaluation_revision
-        FROM forecast f {latest}
+        FROM forecast f JOIN model_registry m ON m.version=f.model_version {latest}
         WHERE {where}
         ORDER BY f.target_at DESC,f.horizon_h,f.metric,f.model_version LIMIT %s""").format(
-        state=sql.SQL(_EVALUATION_STATE), latest=sql.SQL(_LATEST_EVALUATION),
+        state=sql.SQL(_EVALUATION_STATE), role=sql.SQL(_ROLE), latest=sql.SQL(_LATEST_EVALUATION),
         where=sql.SQL(" AND ").join(conditions))
     return db.execute(query, (*params, limit)).fetchall()
 
@@ -115,7 +130,7 @@ def get_proof(db, forecast_id):
     forecast = db.execute(f"""
         SELECT f.id,f.run_id,f.source_id,f.site_id,f.metric,f.horizon_h,f.model_version,f.origin_at,f.cutoff_at,
                f.generated_at,f.target_at,f.lead_min,f.point,f.q10,f.q90,f.risk,f.baseline,f.status,
-               f.abstention_reason,f.sha256,{_EVALUATION_STATE} AS evaluation_status,
+               f.abstention_reason,f.sha256,{_EVALUATION_STATE} AS evaluation_status,{_ROLE} AS role,
                m.family,m.configuration,m.created_at AS model_created_at,
                s.id AS feature_id,s.feature_version,s.feature_values,s.source_revision_ids,
                s.sha256 AS feature_sha256,s.latest_known_at,
@@ -162,7 +177,7 @@ def get_proof(db, forecast_id):
     proof = {key: forecast[key] for key in (
         "id", "run_id", "site_id", "metric", "horizon_h", "model_version", "origin_at", "cutoff_at", "generated_at",
         "target_at", "lead_min", "point", "q10", "q90", "risk", "baseline", "status", "abstention_reason", "sha256",
-        "evaluation_status", "actual", "error", "abs_error", "covered", "matched_at", "evaluation_revision")}
+        "evaluation_status", "role", "actual", "error", "abs_error", "covered", "matched_at", "evaluation_revision")}
     return {
         "forecast": proof,
         # Dictionnaires libres : instants convertis ici en UTC (« Z »), comme les champs typés.
@@ -180,21 +195,28 @@ def get_proof(db, forecast_id):
 
 
 def validation_metrics(db, *, site=None, metric=None, horizon=None, model=None, start=None, end=None):
+    """Scores par site, mesure, horizon et modèle.
+
+    Un modèle en ombre change de version à chaque réapprentissage : ses versions sont réunies sous le nom de la
+    famille, car c'est ce modèle réappris régulièrement qui est évalué. `versions` en donne le nombre.
+    """
     conditions = [sql.SQL("f.source_id = %s"), sql.SQL("f.target_at <= now()")]
     params = [SOURCE]
-    _filters(conditions, params, site_id=site, metric=metric, horizon_h=horizon, model_version=model)
+    _filters(conditions, params, site_id=site, metric=metric, horizon_h=horizon)
+    _model_filter(conditions, params, model)
     for stamp, clause in ((start, "f.target_at >= %s"), (end, "f.target_at < %s")):
         if stamp is not None:
             conditions.append(sql.SQL(clause))
             params.append(stamp)
     rows = db.execute(sql.SQL("""
         SELECT f.site_id,f.metric,f.horizon_h,f.model_version,f.status AS forecast_status,e.status,
-               f.point,e.actual,f.q10,f.q90,f.baseline
-        FROM forecast f {latest} WHERE {where}""").format(
-        latest=sql.SQL(_LATEST_EVALUATION), where=sql.SQL(" AND ").join(conditions)), params).fetchall()
+               f.point,e.actual,f.q10,f.q90,f.baseline,m.family,{shadow} AS shadow
+        FROM forecast f JOIN model_registry m ON m.version=f.model_version {latest} WHERE {where}""").format(
+        shadow=sql.SQL(_SHADOW), latest=sql.SQL(_LATEST_EVALUATION), where=sql.SQL(" AND ").join(conditions)), params).fetchall()
     groups = defaultdict(list)
     for row in rows:
-        groups[(row["site_id"], row["metric"], row["horizon_h"], row["model_version"])].append(row)
+        name = row["family"] if row["shadow"] and model != row["model_version"] else row["model_version"]
+        groups[(row["site_id"], row["metric"], row["horizon_h"], name)].append(row)
     items = []
     for (site_id, metric_name, horizon_h, version), group in sorted(groups.items()):
         summary = summarize([(r["forecast_status"], r["status"], r["point"], r["actual"], r["q10"], r["q90"])
@@ -204,14 +226,17 @@ def validation_metrics(db, *, site=None, metric=None, horizon=None, model=None, 
         model_mae = math.fsum(abs(r["point"] - r["actual"]) for r in paired) / len(paired) if paired else None
         skill = (1 - model_mae / baseline_mae) if baseline_mae else None
         items.append({"site_id": site_id, "metric": metric_name, "horizon_h": horizon_h, "model_version": version,
-                      **summary, "baseline_n": len(paired), "baseline_mae": baseline_mae, "skill": skill})
+                      "role": "shadow" if group[0]["shadow"] else "reference",
+                      "versions": len({r["model_version"] for r in group}), **summary,
+                      "baseline_n": len(paired), "baseline_mae": baseline_mae, "skill": skill})
     return items
 
 
 def evaluation_rows(db, site_id, *, metric=None, horizon=None, model=None, start=None, end=None, limit=10_000):
     conditions = [sql.SQL("f.source_id = %s"), sql.SQL("f.site_id = %s")]
     params = [SOURCE, site_id]
-    _filters(conditions, params, metric=metric, horizon_h=horizon, model_version=model)
+    _filters(conditions, params, metric=metric, horizon_h=horizon)
+    _model_filter(conditions, params, model)
     for stamp, clause in ((start, "f.target_at >= %s"), (end, "f.target_at < %s")):
         if stamp is not None:
             conditions.append(sql.SQL(clause))
@@ -219,10 +244,17 @@ def evaluation_rows(db, site_id, *, metric=None, horizon=None, model=None, start
     return db.execute(sql.SQL("""
         SELECT f.id AS forecast_id,f.metric,f.horizon_h,f.model_version,f.generated_at,f.target_at,f.point,
                f.q10,f.q90,f.baseline,e.revision,e.evaluator_version,e.status,e.matched_at,e.actual,e.error,
-               e.abs_error,e.covered,e.delta_seconds,e.reason,e.sha256
-        FROM evaluation e JOIN forecast f ON f.id=e.forecast_id
-        WHERE {} ORDER BY f.target_at,f.id,e.revision LIMIT %s""").format(sql.SQL(" AND ").join(conditions)),
+               e.abs_error,e.covered,e.delta_seconds,e.reason,e.sha256,{role} AS role
+        FROM evaluation e JOIN forecast f ON f.id=e.forecast_id JOIN model_registry m ON m.version=f.model_version
+        WHERE {where} ORDER BY f.target_at,f.id,e.revision LIMIT %s""").format(
+        role=sql.SQL(_ROLE), where=sql.SQL(" AND ").join(conditions)),
         (*params, limit)).fetchall()
+
+
+def shadow_families(db):
+    """Familles en ombre dont au moins une version est inscrite au registre."""
+    return {row["family"] for row in db.execute(
+        f"SELECT DISTINCT m.family FROM model_registry m WHERE {_SHADOW}").fetchall()}
 
 
 def iso(value):

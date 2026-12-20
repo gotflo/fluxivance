@@ -5,7 +5,7 @@ import { HOUR } from "../charts/time";
 import { Boucle } from "../components/Boucle";
 import { ReadError, SiteMark, Skeleton } from "../components/ui";
 import { useLive } from "../live";
-import { clock, shortDate, ZONE_NAMES, zoneAbbr } from "../lib/format";
+import { clock, num, shortDate, ZONE_NAMES, zoneAbbr } from "../lib/format";
 import { change3h, freshness, latestAll, lede } from "../lib/latest";
 import { href } from "../lib/router";
 import { useNow, useResource } from "../useResource";
@@ -54,6 +54,9 @@ export function Territoire({ route, territory, sites, zone }: ViewProps) {
   const nextHoliday = context.data?.days?.find((d, i) => i > 0 && d.holiday);
   const minHours = engine?.archive.min_hours_7d ?? null;
   const target = engine?.archive.g1_target_hours ?? 168;
+  const open = engine?.forecasting.ledger === "open";
+  const issued = engine?.forecasting.forecasts ?? 0;
+  const checked = engine?.forecasting.evaluations ?? 0;
   const firstObserved = coverageRows
     .map((r) => (r.first_observed_at ? Date.parse(r.first_observed_at) : null))
     .filter((v): v is number => v !== null);
@@ -101,12 +104,21 @@ export function Territoire({ route, territory, sites, zone }: ViewProps) {
         <article className="bloc registre-bref" aria-labelledby="registre-titre">
           <p className="eyebrow">Registre en bref</p>
           <h2 id="registre-titre" className="h3">
-            Aucune prévision réelle émise
+            {!open
+              ? "Aucune prévision réelle émise"
+              : issued
+                ? `${num(issued, 0)} prévision${issued > 1 ? "s" : ""} inscrite${issued > 1 ? "s" : ""} au registre`
+                : "Registre ouvert, première émission attendue"}
           </h2>
           <p className="muted">
-            L'archive tourne depuis le {archiveSince ? shortDate(archiveSince, zone) : "début de la collecte"}. Le
-            registre s'ouvre quand chaque établissement compte 168 heures de relevés sur sept jours (revue G1). Le décompte
-            retient le site le moins couvert : <span className="num">{minHours ?? "—"}</span> h sur {target}.
+            L'archive tourne depuis le {archiveSince ? shortDate(archiveSince, zone) : "début de la collecte"}.{" "}
+            {open
+              ? checked
+                ? `${num(checked, 0)} déjà comparée${checked > 1 ? "s" : ""} au relevé publié, modèle en ombre compris.`
+                : "Aucune échéance n'a encore été comparée au relevé publié."
+              : "Le registre s'ouvre après la décision G1."}{" "}
+            Heures avec un lot sur les sept derniers jours, pour le site le moins couvert :{" "}
+            <span className="num">{minHours ?? "—"}</span> sur {target}.
           </p>
           <ul className="couverture-liste">
             {sites.map((site, index) => {
@@ -126,7 +138,7 @@ export function Territoire({ route, territory, sites, zone }: ViewProps) {
           </ul>
           <p className="liens">
             <a className="lien" href={href("/anticiper")}>
-              Voir l'avancement <ChevronRight aria-hidden size={14} />
+              {open ? "Voir les prévisions" : "Voir l'avancement"} <ChevronRight aria-hidden size={14} />
             </a>
             <a className="lien" href={href("/verifier/preuves/demo")}>
               Démonstration synthétique <ChevronRight aria-hidden size={14} />

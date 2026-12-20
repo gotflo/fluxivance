@@ -4,6 +4,7 @@ Ce guide met en ligne la plateforme sur une VM **Oracle Cloud Always Free**, l�
 
 - PostgreSQL 16, l’API et le site, derrière Caddy ;
 - le collecteur, toutes les 15 minutes, redémarré automatiquement par Docker ;
+- le service de prévision, toutes les 5 minutes, quand le profil `prevision` est activé : émission, vérification, LightGBM en ombre ;
 - chaque heure, l’import de la branche `archive` (collecte GitHub) puis la revue G1 de la base ;
 - chaque nuit, une sauvegarde de la base et des captures brutes.
 
@@ -172,6 +173,7 @@ export COMPOSE_PROJECT_NAME=$P
 docker compose -f infra/compose.yaml up -d --build
 docker compose -f infra/compose.yaml --profile collecte up -d scheduler
 docker compose -f infra/compose.yaml logs --tail 20 scheduler
+docker compose -f infra/compose.yaml --profile prevision up -d --build forecaster
 sudo systemctl start fluxivance-archive.service
 journalctl -u fluxivance-archive.service -n 30 --no-pager
 bash scripts/cloud/check_stack.sh
@@ -198,11 +200,22 @@ La dernière commande affiche la revue G1 de la base en service, mise à jour ch
 
 ```sh
 cd ~/fluxivance && git pull --ff-only
-docker compose -f infra/compose.yaml --profile collecte up -d --build
+docker compose -f infra/compose.yaml --profile collecte --profile prevision up -d --build
 bash scripts/cloud/check_stack.sh
 ```
 
 Ne déployer qu’un commit dont la CI est au vert.
+
+### Copier un paquet de modèles
+
+Une fois par semaine environ, après l'apprentissage sur le poste ([ml/classical](../ml/classical/README.md)). La première fois, créer `data/models/lightgbm` avant de démarrer `forecaster`, sinon Docker crée le dossier au nom de root. La copie passe par un nom provisoire, pour que le service ne lise jamais un paquet incomplet :
+
+```powershell
+scp -i "$HOME\.ssh\fluxivance_oracle" -r data/models/lightgbm/<version> ubuntu@<IP>:paquet
+ssh -i "$HOME\.ssh\fluxivance_oracle" ubuntu@<IP> "mkdir -p fluxivance/data/models/lightgbm && mv paquet fluxivance/data/models/lightgbm/<version>"
+```
+
+Au passage suivant, `docker compose -f infra/compose.yaml --profile prevision logs --tail 1 forecaster` donne la version utilisée. Un fichier altéré pendant la copie est refusé par son empreinte.
 
 ## 7. Exposer le site sur Internet (décision distincte)
 

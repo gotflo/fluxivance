@@ -28,6 +28,12 @@ const MODEL_STATE: Record<EngineModel["state"], { text: string; tone: string }> 
   awaiting_corpus: { text: "Corpus insuffisant", tone: "attente" },
 };
 
+const FAMILY_TEXT: Record<EngineModel["family"], string> = {
+  baseline: "Référence statistique",
+  classical: "Apprentissage classique",
+  deep: "Deep learning",
+};
+
 const TOOL_TEXT: Record<string, string> = {
   get_latest: "Dernier relevé",
   compare_sites: "Relevés côte à côte",
@@ -89,6 +95,7 @@ function modules(engine: Engine, zone: string): Module[] {
       icon: ChartSpline,
       lines: [
         `${engine.models.filter((m) => m.family === "baseline").length} références statistiques, toujours évaluées en parallèle`,
+        "LightGBM en ombre : mesuré aux mêmes échéances, non affiché",
         `${deep.length} modèles de deep learning épinglés (révision, licence, empreinte), ${installed} installé${installed > 1 ? "s" : ""}`,
         `Horizons ${f.horizons_h.join(", ")} h, contextes ${f.contexts_h.join(", ")} h, quantiles 10 à 90`,
       ],
@@ -104,7 +111,7 @@ function modules(engine: Engine, zone: string): Module[] {
         "Chaque prévision est scellée par empreinte avant son échéance, sans réécriture possible",
         open
           ? `${num(f.forecasts, 0)} prévisions, ${num(f.evaluations, 0)} évaluations au relevé publié`
-          : `Ouverture après la revue G1 : ${a.min_hours_7d} h couvertes sur ${a.g1_target_hours}`,
+          : `Ouverture après la décision G1 : ${a.min_hours_7d} h avec un lot sur ${a.g1_target_hours}`,
       ],
       state: open ? "actif" : "attente",
       stateText: open ? "Ouvert" : "Fermé jusqu'à G1",
@@ -228,14 +235,22 @@ export function Moteur({ zone }: ViewProps) {
                 </h2>
               </div>
               <p className="section-note">
-                Mêmes sites, mêmes cibles, mêmes origines. Le champion est choisi sur des scores mesurés ; un modèle profond
-                moins bon reste en observation, sans être publié.
+                Mêmes sites, mêmes cibles, mêmes origines. Le champion est choisi sur des scores mesurés ; un modèle qui n'a
+                pas encore fait ses preuves reste en ombre : il est mesuré, ses prévisions ne sont pas affichées.
               </p>
             </div>
             <p className="modeles-titre">Deep learning</p>
             <ul className="modeles">
               {engine.models
                 .filter((m) => m.family === "deep")
+                .map((m, i) => (
+                  <ModelCard key={m.id} model={m} index={i} />
+                ))}
+            </ul>
+            <p className="modeles-titre">Apprentissage classique</p>
+            <ul className="modeles">
+              {engine.models
+                .filter((m) => m.family === "classical")
                 .map((m, i) => (
                   <ModelCard key={m.id} model={m} index={i} />
                 ))}
@@ -342,7 +357,7 @@ function ModelCard({ model, index }: { model: EngineModel; index: number }) {
   const state = MODEL_STATE[model.state];
   return (
     <li className="modele" data-famille={model.family} data-etat={state.tone} style={{ "--i": index } as CSSProperties}>
-      <p className="modele-famille">{model.family === "deep" ? "Deep learning" : "Référence statistique"}</p>
+      <p className="modele-famille">{FAMILY_TEXT[model.family]}</p>
       <h3>{model.name}</h3>
       <p className="modele-methode">{model.method}</p>
       <p className="modele-etat">

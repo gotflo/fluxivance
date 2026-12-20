@@ -213,6 +213,9 @@ def tool_get_proof(db, ctx, args: ProofArgs):
         return _gated("get_proof", dump)
     proof = get_proof(db, args.forecast_id)
     f, zone = proof["forecast"], ctx["zone"]
+    if f["role"] == "shadow":
+        return _result("get_proof", dump, "no_data", limits=[
+            "Cette prévision vient d'un modèle en ombre, encore à l'essai : seuls ses scores sont présentés."])
     facts = [{"value": v} for v in (f["point"], f["actual"], f["error"], f["horizon_h"]) if v is not None]
     text = (f"Prévision {f['id']} : {number(f['point'])} pour le {stamp(f['target_at'], zone)}, "
             f"émise le {stamp(f['generated_at'], zone)} ({f['model_version']}).")
@@ -236,8 +239,9 @@ def tool_get_metrics(db, ctx, args: MetricsArgs):
     facts, statements = [], []
     for r in rows[:6]:
         facts += [{"value": v} for v in (r["mae"], r["n"], r["eligible"], r["horizon_h"], r["baseline_mae"]) if v is not None]
+        shadow = " (en ombre)" if r["role"] == "shadow" else ""
         line = (f"{names.get(r['site_id'], 'Établissement')} · {SHORT[r['metric']]} · +{r['horizon_h']} h · "
-                f"{r['model_version']} : MAE {number(r['mae'])} sur {r['n']} vérifiées / {r['eligible']} éligibles")
+                f"{r['model_version']}{shadow} : MAE {number(r['mae'])} sur {r['n']} vérifiées / {r['eligible']} éligibles")
         if r["baseline_mae"] is not None:
             line += f", baseline {number(r['baseline_mae'])}"
         statements.append(line + ".")

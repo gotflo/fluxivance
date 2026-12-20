@@ -76,7 +76,7 @@ jobs:
       - run: npm run build
 
   # Démarrage réel de la plateforme sur les deux architectures, dont ARM64 comme la VM Oracle A1.
-  # Le collecteur n'est jamais démarré : aucun appel aux sources.
+  # Le collecteur n'est jamais démarré : aucun appel aux sources. Le service de prévision tourne sans paquet de modèle.
   compose:
     name: compose (${{ matrix.runner }})
     strategy:
@@ -96,7 +96,7 @@ jobs:
           docker compose -f infra/compose.yaml config --quiet
           FLUXIVANCE_PUBLIC_HOST=ci.invalid docker compose -f infra/compose.yaml -f infra/compose.public.yaml config --quiet
       - name: Construction des images
-        run: docker compose -f infra/compose.yaml --profile collecte build
+        run: docker compose -f infra/compose.yaml --profile collecte --profile prevision build
       - name: Démarrage sur une base vide (migrations, rôles, API, site)
         run: docker compose -f infra/compose.yaml up -d web
       - name: Recette de la plateforme
@@ -106,6 +106,12 @@ jobs:
           docker compose -f infra/compose.yaml down
           docker compose -f infra/compose.yaml up -d web
           FLUXIVANCE_EXPECT_HEALTH=no_data bash scripts/cloud/check_stack.sh
+      - name: Service de prévision (modèle synthétique, puis service sur la base vide)
+        run: |
+          docker compose -f infra/compose.yaml --profile prevision run --rm --no-deps -T --entrypoint python \
+            forecaster -m ml.classical.train --synthetic --horizons 1 --out /tmp/modeles
+          docker compose -f infra/compose.yaml --profile prevision up -d forecaster
+          FLUXIVANCE_EXPECT_HEALTH=no_data bash scripts/cloud/check_stack.sh
       - name: Import de la branche archive et contrôle G1 (archive synthétique vide)
         run: |
           mkdir -p "$RUNNER_TEMP/archive/manifest"
@@ -114,4 +120,4 @@ jobs:
             scheduler /app/data/local/controle/ETAT.md | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Journaux en cas d'échec
         if: failure()
-        run: docker compose -f infra/compose.yaml --profile collecte logs --no-color --tail 200
+        run: docker compose -f infra/compose.yaml --profile collecte --profile prevision logs --no-color --tail 200

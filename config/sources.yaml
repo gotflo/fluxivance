@@ -8,10 +8,11 @@
     "51221364"
   ],
   "forecasting": {
-    "enabled": false,
-    "g1_decision": null,
-    "note": "Ouverture réservée à une décision G1 documentée (docs/decisions). Le worker refuse sinon.",
-    "models": ["persistence-v1", "daily-naive-v1", "weekly-naive-v1"],
+    "enabled": true,
+    "g1_decision": "docs/decisions/0008-ouverture-g1.md",
+    "note": "Ouverture réservée à une décision G1 documentée (docs/decisions). Le worker refuse sinon. Les modèles en ombre sont mesurés sans être affichés.",
+    "models": ["persistence-v1", "daily-naive-v2", "weekly-naive-v2"],
+    "shadow_models": ["lightgbm"],
     "horizons": [1, 3, 6]
   },
   "sources": [

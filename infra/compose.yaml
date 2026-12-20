@@ -4,6 +4,7 @@ x-application: &application
   build:
     context: ..
     dockerfile: infra/App.Dockerfile
+    target: app
   image: fluxivance-observatoire-app:local
   read_only: true
   tmpfs:
@@ -85,6 +86,29 @@ services:
     secrets: [db_worker]
     volumes:
       - archives:/app/data
+
+  # Émission et vérification des prévisions. Sans décision G1 dans config/sources.yaml, il n'ouvre même pas la base.
+  # Les paquets de modèles sont copiés dans data/models par l'exploitant (infra/README.md).
+  forecaster:
+    <<: *application
+    build:
+      context: ..
+      dockerfile: infra/App.Dockerfile
+      target: forecast
+    image: fluxivance-observatoire-forecast:local
+    profiles: [prevision]
+    command: ["forecaster"]
+    restart: unless-stopped
+    mem_limit: 320m
+    depends_on:
+      init: {condition: service_completed_successfully}
+    networks: [database]
+    secrets: [db_worker]
+    environment:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    volumes:
+      - ../data/models:/app/data/models:ro
 
 networks:
   database: {internal: true}

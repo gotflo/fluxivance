@@ -54,6 +54,20 @@ powershell -NoProfile -File scripts/local_archive.ps1 status
 
 La reprise enlève le marqueur et lance le planificateur. Le worker applique le `next_attempt_at` déjà inscrit dans sa base. La pause et la reprise ne modifient aucune observation ni aucune ligne de journal.
 
+## Activer les prévisions
+
+Le profil `prevision` lance `forecaster`, séparé du collecteur : il émet les prévisions au dernier relevé connu, vérifie les échéances, puis fait tourner LightGBM en ombre ([ADR 0009](../docs/decisions/0009-modeles-en-ombre.md)). Il refuse de démarrer un cycle sans la décision G1 du registre ([ADR 0008](../docs/decisions/0008-ouverture-g1.md)). Son image est la seule à contenir LightGBM ; il utilise le rôle du collecteur, sans accès à Internet.
+
+Le paquet de modèles n'est ni dans Git ni dans l'image. Il s'apprend sur le poste ([ml/classical](../ml/classical/README.md)) et se copie dans `data/models/lightgbm/`, monté en lecture seule. Le service prend le plus récent à chaque passage, sans redémarrage. Sans paquet valide, les modèles simples et la vérification continuent et le journal donne la raison.
+
+```sh
+mkdir -p data/models/lightgbm
+docker compose -f infra/compose.yaml --profile prevision up -d --build forecaster
+docker compose -f infra/compose.yaml --profile prevision logs --tail 5 forecaster
+```
+
+Arrêt : `docker compose -f infra/compose.yaml --profile prevision stop forecaster`. Les prévisions déjà inscrites restent dans le registre.
+
 ## Accès et conservation
 
 Sur un serveur distant, le tunnel `ssh -L 8180:127.0.0.1:8180 utilisateur@serveur` donne accès au site depuis la machine de travail, sans ouvrir de port web sur Internet. Le jeton opérateur de cette installation est conservé dans `data/compose-secrets/operator_token`.

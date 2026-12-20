@@ -150,7 +150,7 @@ def export(site_id: str, db: Db, type: Literal["observations", "forecasts", "eva
     items = ledger.evaluation_rows(db, site_id, metric=metric, start=start, end=end, limit=limit)
     keys = ["forecast_id", "metric", "horizon_h", "model_version", "generated_at", "target_at", "point", "q10", "q90",
             "baseline", "revision", "evaluator_version", "status", "matched_at", "actual", "error", "abs_error",
-            "covered", "delta_seconds", "reason", "sha256"]
+            "covered", "delta_seconds", "reason", "sha256", "role"]
     rows = [[ledger.iso(r[k]) if k.endswith("_at") else _value(r[k]) for k in keys] for r in items]
     return _csv(rows, keys, "evaluation.csv")
 

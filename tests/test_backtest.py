@@ -6,12 +6,13 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from ml.baselines.hospital import CURRENT
 from ml.evaluation.backtest import (BASELINES, Prediction, Row, block_bootstrap_ci, conformal_intervals, hourly_grid,
                                     paired, pinball, precomputed, reachable, rolling_origin, score,
                                     seasonal_scale, temporal_split)
 from ml.evaluation.run_backtest import (NeuralBatch, evaluate, local_to_utc, main as backtest_main, merge_points,
                                         synthetic_series)
-from services.forecasting.worker import GateClosed, gate
+from services.forecasting.worker import SHADOWS, GateClosed, gate
 
 START = datetime(2026, 1, 5, tzinfo=UTC)
 HOUR = timedelta(hours=1)
@@ -192,12 +193,16 @@ class ForecastGate(unittest.TestCase):
                 gate({"forecasting": {"enabled": True, "g1_decision": "docs/decisions/g1.md",
                                       "models": ["chronos2"]}}, root)
 
-    def test_repository_registry_keeps_the_gate_closed(self):
+    def test_repository_registry_opens_only_with_its_documented_decision(self):
         import json
 
-        registry = json.loads(Path("config/sources.yaml").read_text(encoding="utf-8"))
-        with self.assertRaises(GateClosed):
-            gate(registry)
+        root = Path(__file__).resolve().parents[1]
+        registry = json.loads((root / "config/sources.yaml").read_text(encoding="utf-8"))
+        models, horizons = gate(registry, root)
+        self.assertEqual((models, horizons), (list(CURRENT), [1, 3, 6]))
+        self.assertEqual(registry["forecasting"]["shadow_models"], list(SHADOWS))
+        with tempfile.TemporaryDirectory() as elsewhere, self.assertRaisesRegex(GateClosed, "decision"):
+            gate(registry, Path(elsewhere))
 
 
 if __name__ == "__main__":

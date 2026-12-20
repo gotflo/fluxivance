@@ -19,6 +19,7 @@ serveur, plusieurs fils ralentissent une prévision isolée et réservent de la 
 """
 import math
 import time
+from dataclasses import dataclass
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
@@ -107,6 +108,26 @@ def widen(prediction, margin):
     return Prediction(prediction.q50, low, high)
 
 
+@dataclass(frozen=True)
+class FittedHorizon:
+    """Trois modèles appris pour un horizon (q10, q50, q90), avec leur marge de calibration."""
+
+    boosters: tuple
+    margin: float | None
+    threads: int
+    rounds: dict
+    train_rows: int
+    validation: dict
+
+    def predict(self, rows, lasts):
+        """Une prévision par ligne de variables ; `lasts` donne la valeur observée à chaque origine."""
+        if len(rows) == 0:
+            return []
+        outputs = [booster.predict(rows, num_threads=self.threads) for booster in self.boosters]
+        raw = [assemble(last, [out[i] for out in outputs]) for i, last in enumerate(lasts)]
+        return raw if self.margin is None else [widen(p, self.margin) for p in raw]
+
+
 class QuantileBoosting:
     """Trois régressions quantiles LightGBM par horizon, entraînées sur une seule série."""
 
@@ -128,6 +149,43 @@ class QuantileBoosting:
         return lgb.train(params, train, num_boost_round=rounds, valid_sets=[check],
                          callbacks=[lgb.early_stopping(self.patience, verbose=False)])
 
+    def fit_horizon(self, series, train, validation, horizon, context):
+        """Apprend les trois quantiles d'un horizon sur les origines antérieures à `validation.stop`.
+
+        Retourne None si l'historique ne suffit pas : l'horizon s'abstiendra.
+        """
+        middle = validation.start + len(validation) // 2
+        threads = self.params["num_threads"]
+        x, y, origins = design(series, range(0, validation.stop), horizon, context)
+        observed = ~np.isnan(y)
+        learn = origins < train.stop
+        stop = (origins >= validation.start) & (origins < middle)
+        check = origins >= middle
+        if (np.count_nonzero(learn & observed) < 2 * self.params["min_data_in_leaf"]
+                or not np.any(stop & observed) or not np.any(check & observed)):
+            return None
+        checks, boosters, rounds = [], [], {}
+        for q in QUANTILES:
+            first = self._train(x[learn], y[learn], q, self.max_rounds, valid=(x[stop], y[stop]))
+            rounds[q] = max(1, first.best_iteration or self.max_rounds)
+            checks.append(first.predict(x[check], num_iteration=rounds[q], num_threads=threads))
+            boosters.append(self._train(x, y, q, rounds[q]))
+        pairs = []
+        for i, origin in enumerate(origins[check]):
+            delta = y[check][i]
+            if not math.isnan(delta):
+                last = series.values[origin]
+                pairs.append((assemble(last, [c[i] for c in checks]), last + delta))
+        margin = conformal_margin([max(p.q10 - a, a - p.q90) for p, a in pairs]) if self.calibrate else 0.0
+        return FittedHorizon(tuple(boosters), margin if self.calibrate else None, threads,
+                             {str(q): rounds[q] for q in QUANTILES}, int(np.count_nonzero(observed)), {
+            "n": len(pairs), "first_origin": int(middle),
+            "mae": math.fsum(abs(p.q50 - a) for p, a in pairs) / len(pairs),
+            "pinball": math.fsum(pinball(p, a) for p, a in pairs) / len(pairs),
+            "raw_coverage": sum(p.q10 <= a <= p.q90 for p, a in pairs) / len(pairs),
+            "margin": margin,
+        })
+
     def fit_predict(self, series, splits, horizons, context, test_origins=None):
         """Prévisions du test pour chaque (origine, horizon), et un relevé de l'apprentissage.
 
@@ -145,50 +203,20 @@ class QuantileBoosting:
         if validation.start - train.stop < longest or test.start - validation.stop < longest:
             raise ValueError("Purge plus courte que l'horizon le plus long : des cibles franchiraient les frontières.")
         test_origins = test if test_origins is None else test_origins
-        middle = validation.start + len(validation) // 2
-        threads = self.params["num_threads"]
         for horizon in horizons:
             started = time.perf_counter()
-            x, y, origins = design(series, range(0, validation.stop), horizon, context)
-            sx, _, kept = design(series, test_origins, horizon, context)
-            observed = ~np.isnan(y)
-            learn = origins < train.stop
-            stop = (origins >= validation.start) & (origins < middle)
-            check = origins >= middle
-            if (np.count_nonzero(learn & observed) < 2 * self.params["min_data_in_leaf"]
-                    or not np.any(stop & observed) or not np.any(check & observed)):
+            fitted = self.fit_horizon(series, train, validation, horizon, context)
+            if fitted is None:
                 continue
-            checks, outputs, rounds, predict_seconds = [], [], {}, 0.0
-            for q in QUANTILES:
-                first = self._train(x[learn], y[learn], q, self.max_rounds, valid=(x[stop], y[stop]))
-                rounds[q] = max(1, first.best_iteration or self.max_rounds)
-                checks.append(first.predict(x[check], num_iteration=rounds[q], num_threads=threads))
-                final = self._train(x, y, q, rounds[q])
-                info["model_bytes"] += len(final.model_to_string())
-                predict_started = time.perf_counter()
-                outputs.append(final.predict(sx, num_threads=threads) if len(sx) else np.empty(0))
-                predict_seconds += time.perf_counter() - predict_started
-
-            pairs = []
-            for i, origin in enumerate(origins[check]):
-                delta = y[check][i]
-                if not math.isnan(delta):
-                    last = series.values[origin]
-                    pairs.append((assemble(last, [c[i] for c in checks]), last + delta))
-            margin = conformal_margin([max(p.q10 - a, a - p.q90) for p, a in pairs]) if self.calibrate else 0.0
-            info["validation"][horizon] = {
-                "n": len(pairs), "first_origin": int(middle),
-                "mae": math.fsum(abs(p.q50 - a) for p, a in pairs) / len(pairs),
-                "pinball": math.fsum(pinball(p, a) for p, a in pairs) / len(pairs),
-                "raw_coverage": sum(p.q10 <= a <= p.q90 for p, a in pairs) / len(pairs),
-                "margin": margin,
-            }
-            info["rounds"][horizon] = {str(q): rounds[q] for q in QUANTILES}
-            info["train_rows"][horizon] = int(np.count_nonzero(observed))
-            info["predict_seconds"] += predict_seconds
-            info["fit_seconds"] += time.perf_counter() - started - predict_seconds
+            info["fit_seconds"] += time.perf_counter() - started
+            info["model_bytes"] += sum(len(b.model_to_string()) for b in fitted.boosters)
+            info["validation"][horizon] = fitted.validation
+            info["rounds"][horizon] = fitted.rounds
+            info["train_rows"][horizon] = fitted.train_rows
+            rows, _, kept = design(series, test_origins, horizon, context)
             info["windows"] += len(kept)
-            for i, origin in enumerate(kept):
-                raw = assemble(series.values[origin], [out[i] for out in outputs])
-                table[(int(origin), horizon)] = widen(raw, margin) if self.calibrate else raw
+            started = time.perf_counter()
+            predictions = fitted.predict(rows, [series.values[o] for o in kept])
+            info["predict_seconds"] += time.perf_counter() - started
+            table.update({(int(origin), horizon): p for origin, p in zip(kept, predictions)})
         return table, info

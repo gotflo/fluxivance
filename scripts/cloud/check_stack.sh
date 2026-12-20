@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Recette de la plateforme Compose en service, sans appel aux sources :
-# site et API derrière Caddy, migration attendue, sauvegarde de la base et de l'archive brute.
+# site et API derrière Caddy, migration attendue, dernier passage du service de prévision s'il est démarré,
+# sauvegarde de la base et de l'archive brute.
 # Lancé par la CI (images amd64 et arm64) et sur la VM après chaque déploiement, depuis la racine
 # du dépôt. Le projet Compose vient de COMPOSE_PROJECT_NAME ; FLUXIVANCE_EXPECT_HEALTH fixe
 # l'état attendu de /api/v1/health (no_data sur une base vide, ok sur la VM en collecte).
@@ -35,6 +36,34 @@ version=$("${dc[@]}" exec -T --user postgres db psql -X -qtA -U fluxivance_admin
   -c 'SELECT version_num FROM alembic_version')
 [[ $version == "$target" ]] || { echo "Migration $version, attendue $target." >&2; exit 1; }
 echo "Migration : $version."
+
+# Service de prévision, s'il est démarré : son dernier passage doit dater de moins de 30 minutes et avoir abouti.
+# Un modèle en ombre indisponible est signalé sans faire échouer la recette : les modèles simples et la vérification
+# n'en dépendent pas.
+if [[ -n $("${dc[@]}" --profile prevision ps -q forecaster) ]]; then
+  for _ in $(seq 1 40); do
+    "${dc[@]}" --profile prevision logs --no-color --no-log-prefix --tail 50 forecaster >"$scratch/forecaster.log" 2>&1
+    passage=0
+    python3 - "$scratch/forecaster.log" <<'PY' || passage=$?
+import json
+import sys
+from datetime import datetime, timedelta, timezone
+
+# Les avertissements du planificateur sont du texte : seules les lignes JSON décrivent un passage.
+lines = [line for line in open(sys.argv[1], encoding="utf-8") if line.startswith("{")]
+report = json.loads(lines[-1]) if lines else None
+if report is None or datetime.now(timezone.utc) - datetime.fromisoformat(report["at"]) > timedelta(minutes=30):
+    sys.exit(2)
+for family, shadow in (report.get("shadow") or {}).items():
+    print(f"Modèle en ombre {family} : {shadow['status']} {shadow.get('version') or shadow.get('reason')}.")
+print(f"Service de prévision : {report['status']}.")
+sys.exit(report["status"] not in ("ok", "busy"))
+PY
+    [[ $passage -eq 2 ]] || break
+    sleep 3
+  done
+  [[ $passage -eq 0 ]] || { echo "Service de prévision en échec ou sans passage récent." >&2; exit 1; }
+fi
 
 # Mêmes commandes que fluxivance-backup.service, vérifiées par relecture.
 "${dc[@]}" exec -T --user postgres db pg_dump -U fluxivance_admin -Fc fluxivance >"$scratch/base.dump"

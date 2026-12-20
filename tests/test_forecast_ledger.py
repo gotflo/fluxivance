@@ -53,6 +53,11 @@ class ForecastRules(unittest.TestCase):
         s["hourly_lags"][90] = None
         self.assertEqual(predict(s, ORIGIN, 1, "daily-naive-v1"), (None, "incomplete_valid_week"))
         self.assertEqual(predict(s, ORIGIN, 1, "persistence-v1"), (0, None))
+        # La v2 tolère un trou ailleurs dans la semaine, mais jamais à son heure de référence.
+        self.assertEqual(predict(s, ORIGIN, 3, "daily-naive-v2"), (21, None))
+        self.assertEqual(predict(s, ORIGIN, 3, "weekly-naive-v2"), (165, None))
+        s["hourly_lags"][21] = None
+        self.assertEqual(predict(s, ORIGIN, 3, "daily-naive-v2"), (None, "missing_seasonal_reference"))
         with self.assertRaises(ValueError):
             predict(s, ORIGIN + HOUR, 1, "persistence-v1")
         with self.assertRaises(ValueError):

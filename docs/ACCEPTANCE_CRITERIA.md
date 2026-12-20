@@ -9,7 +9,7 @@ P0 = socle ; P1 = réalisation produit, qualification des données conditionnell
 | ID/P | Exigence | Critère de recette |
 | --- | --- | --- |
 | F01 P0 | Configurer territoire, fuseau et sites. | Ajouter un site de test sans modifier le code. |
-| F02 P0 | Collecter JSON hospitalier toutes les 15 min. | 3 permis contrôlés, 7 jours de logs. |
+| F02 P0 | Collecter JSON hospitalier toutes les 15 min. | 3 permis contrôlés, 7 jours de logs. Trous du fournisseur admis s'ils sont expliqués ([ADR 0008](decisions/0008-ouverture-g1.md)). |
 | F03 P0 | Archiver et dédupliquer le brut. | Relance identique sans doublon métier. |
 | F04 P0 | Normaliser et contrôler les champs. | Null, taux >100 %, révision préservés. |
 | F05 P0 | Afficher état, fraîcheur et source. | Panne simulée → statut périmé. |

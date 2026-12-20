@@ -5,7 +5,7 @@ import type {
   CustomSeriesRenderItemReturn,
   EChartsOption,
 } from "echarts";
-import { chartPoints, latestRevisions, metrics, type ForecastItem, type Metric, type Point } from "../data";
+import { abstentionText, chartPoints, latestRevisions, metrics, type ForecastItem, type Metric, type Point } from "../data";
 import { FONT_MONO, FONT_SANS, type ChartTokens } from "../design/chartTokens";
 import { clock, dayLabel, duration, hourLabel, num, pct, stamp, utcClock, zoneAbbr } from "../lib/format";
 import { hatch } from "./patterns";
@@ -44,7 +44,7 @@ export function bothClocks(t: number, zone: string): string {
   return `${dayLabel(t, zone)} ${clock(t, zone)} ${zoneAbbr(t, zone)} (${utcClock(t)})`;
 }
 
-function lameRender(t: ChartTokens, compact: boolean) {
+function lameRender(t: ChartTokens, compact: boolean, crowded: boolean) {
   return (_params: CustomSeriesRenderItemParams, api: CustomSeriesRenderItemAPI): CustomSeriesRenderItemReturn => {
     const x = Number(api.value(0));
     const lo = api.value(1);
@@ -58,7 +58,8 @@ function lameRender(t: ChartTokens, compact: boolean) {
     const label = {
       type: "text" as const,
       style: {
-        text: `+${h} h`,
+        // Deux jours de prévisions décachetées se chevaucheraient : leur horizon se lit alors dans l'infobulle.
+        text: unsealed && crowded ? "" : `+${h} h`,
         x: cx,
         y: yBase + 4,
         align: "center" as const,
@@ -269,7 +270,7 @@ export function traceOption(input: TraceInput): EChartsOption {
       const interval = f.q10 !== null && f.q90 !== null ? ` · intervalle 80 % ${num(f.q10, 0)}–${num(f.q90, 0)}` : "";
       parts.push(
         f.status === "abstained"
-          ? `+${f.horizon_h} h · Abstention${f.abstention_reason ? " : " + escape(f.abstention_reason) : ""}`
+          ? `+${f.horizon_h} h · Abstention${f.abstention_reason ? " : " + escape(abstentionText(f.abstention_reason)!) : ""}`
           : `+${f.horizon_h} h · médiane ${num(f.point, 0)}${interval} · scellée ${escape(stamp(f.generated_at, zone))}` +
               (f.actual !== null ? ` · observé ${num(f.actual, 0)}` : ""),
       );
@@ -372,6 +373,8 @@ export function traceOption(input: TraceInput): EChartsOption {
           show: !compact,
           position: "left",
           distance: 8,
+          // Au-dessus du tracé : à gauche du point, une série stable passerait sur le chiffre.
+          offset: [0, -11],
           formatter: () => (last ? (occupancy ? pct(last.value, 0) : num(last.value, 0)) : ""),
           color: t.text,
           fontFamily: FONT_MONO,
@@ -397,7 +400,7 @@ export function traceOption(input: TraceInput): EChartsOption {
         name: "Prévision scellée",
         type: "custom",
         data: lames,
-        renderItem: lameRender(t, compact),
+        renderItem: lameRender(t, compact, lames.length > 6),
         encode: { x: 0, y: [1, 2, 3] },
         clip: false,
         z: 7,

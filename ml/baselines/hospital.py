@@ -4,8 +4,21 @@ from datetime import datetime, timedelta
 
 from packages.features.hospital import as_utc
 
-MODELS = {"persistence-v1": 0, "daily-naive-v1": 24, "weekly-naive-v1": 168}
+MODELS = {"persistence-v1": 0, "daily-naive-v1": 24, "weekly-naive-v1": 168,
+          "daily-naive-v2": 24, "weekly-naive-v2": 168}
+# La v1 exige sept jours sans aucun trou. La v2 exige seulement l'heure de référence, comme le comparatif G6 :
+# le fournisseur publie chaque jour quelques lots sans nombre de patients (ADR 0009).
+COMPLETE_WEEK = ("daily-naive-v1", "weekly-naive-v1")
+CURRENT = ("persistence-v1", "daily-naive-v2", "weekly-naive-v2")
 HORIZONS = (1, 3, 6, 12, 24)
+
+
+def configuration(model):
+    """Fiche du modèle au registre ; celles de la v1 sont inscrites par la migration 0004."""
+    if MODELS[model] == 0:
+        return {"period_hours": 0}
+    rule = {"required_valid_hours": 168} if model in COMPLETE_WEEK else {"required": "reference_hour"}
+    return {"period_hours": MODELS[model], **rule}
 
 
 def predict(features, generated_at, horizon, model):
@@ -24,7 +37,7 @@ def predict(features, generated_at, horizon, model):
     period = MODELS[model]
     if period == 0:
         return lags[0], None
-    if any(value is None for value in lags[:168]):
+    if model in COMPLETE_WEEK and any(value is None for value in lags[:168]):
         return None, "incomplete_valid_week"
     reference = lags[period - horizon]
     if reference is None:

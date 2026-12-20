@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTRYPOINTS = ("apps.api.main", "services.collectors.worker", "services.forecasting.worker", "infra.entrypoint",
-               "scripts.import_online_archive", "scripts.online_control")
+               "scripts.import_online_archive", "scripts.online_control", "ml.classical.bundle", "ml.classical.train")
 PROJECT = {"apps", "services", "packages", "ml", "infra", "scripts", "migrations"}
 
 
@@ -67,7 +67,9 @@ class ContainerContext(unittest.TestCase):
                        and not (f.name == "__init__.py" and not f.read_text(encoding="utf-8").strip()))
         self.assertIn("ml/evaluation/scores.py", local)
         self.assertIn("services/forecasting/worker.py", local)
-        for path in local:
+        # Lus au démarrage du service de prévision, sans être importés : la décision G1 et les versions verrouillées.
+        registry = json.loads((ROOT / "config/sources.yaml").read_text(encoding="utf-8"))
+        for path in [*local, registry["forecasting"]["g1_decision"], "ml/classical/requirements.txt"]:
             with self.subTest(path=path):
                 self.assertTrue(included(path, rules), f"{path} exclu du contexte Docker")
                 self.assertTrue(any(path == c or path.startswith(c + "/") for c in copied),

@@ -22,7 +22,9 @@ from psycopg.types.json import Jsonb
 from apps.api.db import SOURCE, connection
 from apps.api.main import app
 from packages.features.hospital import digest
-from services.forecasting.ledger import issue
+from ml.evaluation.backtest import Prediction
+from services.agent.tools import ProofArgs, tool_get_proof
+from services.forecasting.ledger import issue, register_model
 from services.forecasting.worker import emit_cycle, reconcile_cycle
 from services.validation.ledger import reconcile
 
@@ -30,6 +32,16 @@ ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "/api/v1"
 ORIGIN = datetime(2024, 11, 3, 5, 50, tzinfo=UTC)
 MIN, HOUR = timedelta(minutes=1), timedelta(hours=1)
+
+
+class Shadow:
+    """Modèle en ombre simulé : une prévision fixe, sans LightGBM."""
+
+    def __init__(self, version, point):
+        self.version, self.point = version, point
+
+    def predict(self, snapshot, generated_at, horizon):
+        return Prediction(self.point, self.point - 2, self.point + 2), None
 
 
 @unittest.skipUnless(os.environ.get("PGDATABASE") == "fluxivance_synthetic",
@@ -77,7 +89,8 @@ class LedgerApiTests(unittest.TestCase):
                      generated_at=ORIGIN + 3 * MIN, horizon=horizon, model="persistence-v1", run_id=uuid4())
 
     def test_empty_ledger_waits_for_g1_until_the_gate_opens(self):
-        # Base réelle depuis l'ADR 0005 : tables du registre présentes, porte fermée, aucune émission.
+        # Tables du registre présentes, porte fermée, aucune émission : l'état d'avant la décision G1.
+        self.enterContext(patch.dict(os.environ, {"FLUXIVANCE_REGISTRY": os.devnull}))
         listing = self.client.get(PREFIX + "/sites/100/forecasts").json()
         self.assertEqual((listing["status"], listing["gate"], listing["items"]), ("awaiting_g1", "G1", []))
         self.assertEqual(self.client.get(PREFIX + "/validation/metrics").json()["gate"], "G1")
@@ -88,8 +101,13 @@ class LedgerApiTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as folder:
             registry = Path(folder) / "sources.yaml"
-            registry.write_text(json.dumps({"forecasting": {"enabled": True}}), encoding="utf-8")
             with patch.dict(os.environ, {"FLUXIVANCE_REGISTRY": str(registry)}):
+                # Porte déclarée ouverte sans le fichier de la décision : fermée, comme pour le worker.
+                for settings in ({"enabled": True}, {"enabled": True, "g1_decision": "docs/decisions/absente.md"}):
+                    registry.write_text(json.dumps({"forecasting": settings}), encoding="utf-8")
+                    self.assertEqual(self.client.get(PREFIX + "/validation/metrics").json()["gate"], "G1")
+                registry.write_text(json.dumps({"forecasting": {
+                    "enabled": True, "g1_decision": "docs/decisions/0008-ouverture-g1.md"}}), encoding="utf-8")
                 opened = self.client.get(PREFIX + "/sites/100/forecasts").json()
                 engine = self.client.get(PREFIX + "/engine").json()["forecasting"]
         self.assertEqual((opened["status"], opened["gate"], opened["items"]), ("ok", None, []))
@@ -140,6 +158,53 @@ class LedgerApiTests(unittest.TestCase):
         evaluation = list(csv.DictReader(io.StringIO(self.client.get(PREFIX + "/reports/export", params={
             "site_id": "100", "type": "evaluation"}).text)))
         self.assertEqual([(r["status"], r["actual"], r["error"]) for r in evaluation], [("verified", "35.0", "-3.0")])
+
+    def test_shadow_forecasts_are_scored_but_never_listed(self):
+        # Deux versions successives du modèle, chacune à son origine ; la référence n'émet qu'à la seconde.
+        self.observe(ORIGIN - HOUR, ORIGIN - HOUR + MIN, 30)
+        self.observe(ORIGIN, ORIGIN + MIN, 32)
+        reference = self.emit(1)
+        shadows = []
+        for day, point, origin in (("1", 34.0, ORIGIN - HOUR), ("2", 34.0, ORIGIN)):
+            model = Shadow("lightgbm-2024110" + day, point)
+            register_model(self.writer, model.version, "lightgbm", {"role": "shadow"})
+            register_model(self.writer, model.version, "lightgbm", {"role": "shadow"})
+            shadows.append(issue(self.writer, source=SOURCE, site="100", metric="patients_waiting",
+                                 cutoff_at=origin + 2 * MIN, generated_at=origin + 3 * MIN, horizon=1,
+                                 model=model.version, run_id=uuid4(), predictor=model))
+        with self.assertRaisesRegex(ValueError, "autre fiche"):
+            register_model(self.writer, "lightgbm-20241101", "lightgbm", {"role": "champion"})
+        target = ORIGIN + HOUR
+        self.observe(target, target + 2 * MIN, 35)
+        for forecast in (reference, *shadows):
+            reconcile(self.writer, forecast, target + 3 * MIN)
+
+        path = PREFIX + "/sites/100/forecasts"
+        self.assertEqual([i["id"] for i in self.client.get(path).json()["items"]], [str(reference)])
+        named = self.client.get(path, params={"model": "lightgbm-20241101"}).json()["items"]
+        self.assertEqual([(i["id"], i["role"], i["q10"], i["q90"], i["covered"]) for i in named],
+                         [(str(shadows[0]), "shadow", 32.0, 36.0, True)])
+        family = self.client.get(path, params={"model": "lightgbm"}).json()["items"]
+        self.assertEqual({i["id"] for i in family}, {str(s) for s in shadows})
+        by_family = self.client.get(PREFIX + "/validation/metrics", params={"model": "lightgbm"}).json()["items"]
+        self.assertEqual([(m["model_version"], m["versions"], m["n"]) for m in by_family], [("lightgbm", 2, 2)])
+        metrics = {m["model_version"]: m for m in self.client.get(PREFIX + "/validation/metrics").json()["items"]}
+        self.assertEqual(set(metrics), {"persistence-v1", "lightgbm"})
+        pooled = metrics["lightgbm"]
+        self.assertEqual((pooled["role"], pooled["versions"], pooled["n"], pooled["mae"], pooled["interval_coverage"]),
+                         ("shadow", 2, 2, 1.5, 1.0))
+        self.assertEqual((metrics["persistence-v1"]["role"], metrics["persistence-v1"]["versions"]), ("reference", 1))
+        proof = self.client.get(PREFIX + f"/forecasts/{shadows[0]}/proof").json()
+        self.assertEqual(proof["forecast"]["role"], "shadow")
+        answer = tool_get_proof(self.reader, {"zone": UTC}, ProofArgs(forecast_id=shadows[0]))
+        self.assertEqual((answer["status"], answer["facts"], answer["statements"]), ("no_data", [], []))
+        self.assertEqual((proof["model"]["family"], proof["model"]["configuration"]), ("lightgbm", {"role": "shadow"}))
+        self.assertTrue(proof["checks"]["interval_recomputed"])
+        rows = list(csv.DictReader(io.StringIO(self.client.get(PREFIX + "/reports/export", params={
+            "site_id": "100", "type": "evaluation"}).text)))
+        self.assertEqual(sorted(r["role"] for r in rows), ["reference", "shadow", "shadow"])
+        models = {m["id"]: m["state"] for m in self.client.get(PREFIX + "/engine").json()["models"]}
+        self.assertEqual(models["lightgbm"], "ready")
 
     def test_worker_cycle_is_idempotent_and_never_targets_the_past(self):
         for lag in range(169):

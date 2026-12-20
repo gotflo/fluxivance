@@ -118,6 +118,7 @@ export interface ForecastItem {
   abstention_reason: string | null;
   sha256: string;
   evaluation_status: EvaluationStatus;
+  role?: "reference" | "shadow";
   actual: number | null;
   error: number | null;
   abs_error: number | null;
@@ -125,6 +126,17 @@ export interface ForecastItem {
   matched_at: string | null;
   evaluation_revision: number | null;
 }
+
+const ABSTENTIONS: Record<string, string> = {
+  stale_input: "relevé trop ancien",
+  missing_or_invalid_origin: "dernier relevé sans valeur",
+  missing_seasonal_reference: "pas de valeur à l'heure de référence",
+  incomplete_valid_week: "semaine de relevés incomplète",
+  model_not_trained: "modèle non entraîné pour cette série",
+};
+
+/** Motif d'abstention lisible ; un code inconnu est montré tel quel plutôt que masqué. */
+export const abstentionText = (code: string | null) => (code ? (ABSTENTIONS[code] ?? code) : undefined);
 export interface ForecastList {
   status: "ok" | "awaiting_g1" | string;
   gate: string | null;
@@ -138,6 +150,8 @@ export interface MetricRow {
   metric: Metric;
   horizon_h: number;
   model_version: string;
+  role: "reference" | "shadow";
+  versions: number;
   eligible: number;
   verified: number;
   pending: number;
@@ -238,7 +252,7 @@ export type ModelState = "ready" | "awaiting_g1" | "weights_absent" | "weights_p
 export interface EngineModel {
   id: string;
   name: string;
-  family: "baseline" | "deep";
+  family: "baseline" | "classical" | "deep";
   method: string;
   role: string;
   state: ModelState;

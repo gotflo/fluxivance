@@ -26,7 +26,7 @@ Le projet ne fait ni triage, ni diagnostic, ni recommandation de lieu de soins. 
 
 1. **Collecter.** Toutes les 15 minutes, un collecteur lit le flux public de [Temps aux Urgences](https://patient.quebec/donnees). Il conserve la réponse brute compressée, son empreinte SHA-256 et chaque révision.
 2. **Qualifier.** Une source n'est utilisée qu'après une décision documentée sur ses droits, son format et sa couverture. Le registre est dans [`config/sources.yaml`](config/sources.yaml) et le rapport dans [`reports/data_audit/qualification.md`](reports/data_audit/qualification.md). Une réponse HTTP 200 ne vaut ni licence ni validation.
-3. **Prévoir.** Les modèles reçoivent uniquement ce qui était connu à l'instant de coupure. Trois baselines servent de références. Chronos-2 et TimesFM 2.5 sont les modèles de fondation évalués contre elles, sur les mêmes sites, cibles et origines.
+3. **Prévoir.** Les modèles reçoivent uniquement ce qui était connu à l'instant de coupure. Trois baselines servent de références. LightGBM, Chronos-2 et TimesFM 2.5 sont évalués contre elles, sur les mêmes sites, cibles et origines. LightGBM tourne en ombre : il est mesuré sur des échéances réelles, sans que ses prévisions soient affichées.
 4. **Sceller et vérifier.** Chaque prévision est inscrite dans un registre en ajout seulement, avec ses entrées, ses instants et ses empreintes. À l'échéance, elle est rapprochée du relevé publié. L'erreur se recalcule à partir de la fiche de preuve.
 5. **Répondre.** Un agent local répond en langage naturel. Il n'appelle que des outils en lecture seule et cite chaque pièce consultée. Sans preuve, il s'abstient.
 
@@ -37,7 +37,7 @@ Le projet ne fait ni triage, ni diagnostic, ni recommandation de lieu de soins. 
 | **Observer** | Une piste par établissement, toujours dans l'ordre d'ouest en est. Chaque piste montre la trace observée sur 24 heures ou 7 jours, la zone scellée des prévisions et le dernier relevé : attente, présents, occupation des civières, heure et fraîcheur. Les trous sont hachurés et nommés, jamais interpolés. |
 | **Établissement** | L'historique par indicateur, en vue tableau ou graphique, avec les profils horaires et la matrice de couverture heure par jour. On y trouve la provenance de chaque relevé (lot, révision, empreinte) et un export CSV sourcé. |
 | **Comprendre** | Le calendrier America/Toronto : jours fériés, saisons, changements d'heure. On y voit aussi le contexte en cours de qualification. |
-| **Anticiper** | Les prévisions scellées par site, cible et horizon (1, 3 et 6 heures), avec la médiane, l'intervalle q10 à q90 et le statut du modèle. Avant la revue G1, l'écran explique pourquoi le registre est vide. |
+| **Anticiper** | Les prévisions scellées par site, cible et horizon (1, 3 et 6 heures), avec la médiane, l'intervalle q10 à q90 et le statut du modèle. Tant que le registre est vide, l'écran explique pourquoi. |
 | **Vérifier** | La validation prospective, le registre des preuves et les sources de données classées par cycle de qualification. Chaque fiche de preuve comprend une chronologie, des empreintes, un sceau, un recalcul local de l'erreur et l'impression. |
 | **Moteur** | L'état de la chaîne lu en direct : collecte, archive, modèles et poids installés, registre, agent et matériel audité. La page se relit toutes les 30 secondes. |
 | **Interroger** | Des questions en langage naturel, avec la progression en direct (SSE), les appels d'outils visibles et les pièces citées. Un garde-fou refuse les demandes cliniques et toute écriture. |
@@ -54,8 +54,10 @@ flowchart TB
     C --> DB[("PostgreSQL 16<br/>relevés et révisions")]
     DB --> F["Features au cutoff<br/>packages/features"]
     F --> B["Baselines<br/>ml/baselines"]
+    F --> M["LightGBM en ombre<br/>ml/classical"]
     F --> D["Chronos-2, TimesFM 2.5<br/>ml/deep"]
     B --> L[("Registre des prévisions<br/>append-only")]
+    M --> L
     D --> L
     L --> V["Rapprochement et scores<br/>services/validation"]
     DB --> API["API FastAPI<br/>apps/api"]
@@ -72,7 +74,7 @@ Les six modules de la plateforme :
 | --- | --- | --- |
 | **Fluxivance Data** | Collecte, archive brute, révisions, contrôle d'intégrité | `services/collectors`, `scripts/verify_archive.py`, `migrations` |
 | **Fluxivance Context** | Calendrier, fériés, variables externes qualifiées | `services/context` |
-| **Fluxivance Neural** | Features au cutoff, baselines, adaptateurs Chronos-2 et TimesFM, backtest rolling-origin | `packages/features`, `ml/` |
+| **Fluxivance Neural** | Features au cutoff, baselines, LightGBM, adaptateurs Chronos-2 et TimesFM, backtest rolling-origin | `packages/features`, `ml/` |
 | **Fluxivance Verify** | Registre scellé, rapprochement, scores, fiches de preuve | `services/forecasting`, `services/validation`, `apps/api/ledger.py` |
 | **Fluxivance Agent** | Graphe LangGraph : garde-fou, plan, outils en lecture seule, réponse, contrôle de fidélité | `services/agent` |
 | **Fluxivance Insight** | API de lecture et observatoire web | `apps/api`, `apps/web` |
@@ -82,11 +84,11 @@ apps/api            API FastAPI en lecture seule (relevés, registre, moteur, ag
 apps/web            Observatoire React + TypeScript + Vite, graphiques ECharts
 services/collectors Collecteur local planifié et collecteur en ligne (GitHub Actions)
 services/context    Calendrier America/Toronto et contexte
-services/forecasting Émission des prévisions, porte G1, démonstration synthétique
+services/forecasting Émission des prévisions, porte G1, modèles en ombre, démonstration synthétique
 services/validation Rapprochement prévision et relevé, évaluations append-only
 services/agent      Agent à outils : LangGraph, SSE, Qwen local, repli déterministe
 packages/features   Construction des entrées connues au cutoff
-ml/                 Baselines, adaptateurs deep learning, backtest et scores
+ml/                 Baselines, LightGBM, adaptateurs deep learning, backtest, rejeu et scores
 migrations/         Schéma PostgreSQL (Alembic)
 infra/              Docker Compose, Caddy, déploiement gratuit, collecte en ligne
 scripts/            Audit des sources, vérification et restauration de l'archive, outils locaux
@@ -102,7 +104,7 @@ reports/            Preuves : audit des sources, recette, captures
 - **Registres en ajout seulement.** Les prévisions, les révisions d'observation et les évaluations sont append-only, ce que des déclencheurs PostgreSQL font respecter.
 - **Null n'est pas zéro.** Une valeur absente s'affiche par un tiret et n'est jamais remplacée par 0. Une occupation supérieure à 100 % est conservée telle quelle.
 - **Aucun chiffre inventé.** Les données de démonstration sont isolées dans une base `fluxivance_synthetic`. Elles sont marquées « synthétique » partout et exclues de tout tableau de performance réelle.
-- **Pas de test verrouillé réutilisé.** Aucun réentraînement ni calibrage sur la période de test. Le champion est choisi sur des critères mesurés ; un modèle deep learning inférieur reste en mode fantôme.
+- **Pas de test verrouillé réutilisé.** Aucun réentraînement ni calibrage sur la période de test. Le champion est choisi sur des critères mesurés ; un modèle qui n'est pas champion reste en ombre : mesuré, jamais affiché.
 
 ## Pile technique
 
@@ -112,6 +114,7 @@ reports/            Preuves : audit des sources, recette, captures
 | Base | PostgreSQL, migrations Alembic | 16 |
 | API | FastAPI, Pydantic, psycopg | 0.165.1, 2.14.4, 3.3.9 |
 | Agent | LangGraph, Qwen3-4B-Instruct-2507 servi localement | LangGraph 1.2.25 |
+| Apprentissage classique | LightGBM, régression quantile | 4.7.0 |
 | Deep learning | Chronos-2 (amazon/chronos-2), TimesFM 2.5 (google/timesfm-2.5-200m-pytorch), PyTorch | révisions et empreintes dans [`ml/deep/checkpoints.json`](ml/deep/checkpoints.json) |
 | Interface | React, TypeScript, Vite, ECharts, lucide-react | 19.3.1, 7.0.2, 8.4.1, 6.1.0, 1.87.0 |
 | Typographie | Poppins (texte), Geist Mono (mesures et empreintes), servies localement | Fontsource 5.3.1 |
@@ -123,14 +126,14 @@ Les dépendances Python sont verrouillées dans les `requirements.txt` de chaque
 
 Le projet avance par jalons de revue. Une prévision réelle ne sort qu'après G1.
 
-| Jalon | Contenu | État au 7 décembre 2026 |
+| Jalon | Contenu | État au 20 décembre 2026 |
 | --- | --- | --- |
-| **G1 Données** | Sept jours de collecte continue par site, interruptions examinées | En cours. La collecte a de nouveau été interrompue le 7 décembre, de 10 h 54 à 23 h 16 UTC : la fenêtre de 168 heures recommence quand la collecte est continue, avec le déclenchement externe de l'ADR 0007 |
+| **G1 Données** | Sept jours de collecte continue par site, interruptions examinées | Accepté le 20 décembre ([ADR 0008](docs/decisions/0008-ouverture-g1.md)). Sur sept jours et par site : aucun passage manqué, un lot pour 165 heures sur 168, les nombres de patients pour 122. Les trous viennent du fournisseur et ne sont jamais comblés |
 | **G2 Socle** | Trois sites, historique, contexte qualifié | Trois sites et historique local disponibles ; météo à qualifier |
-| **G3 Registre prospectif** | Features au cutoff, baselines, registre append-only, rapprochement | Code testé sur la base synthétique. Tables créées dans la base réelle le 7 décembre, vides ; ouverture après G1 |
+| **G3 Registre prospectif** | Features au cutoff, baselines, registre append-only, rapprochement | Porte ouverte par la décision G1. Service de prévision prêt et répété sur une copie de la base réelle ; premières émissions à sa mise en service sur la VM |
 | **G4 MVP expérimental** | Validation, fiches de preuve, exports, sauvegarde et reprise | Écrans et fiche de preuve recettés sur la démonstration synthétique |
 | **G5 Démonstration** | Agent Qwen3-4B, LangGraph, SSE, sécurité | Agent en repli déterministe disponible ; poids Qwen à installer |
-| **G6 Rapport neuronal** | Chronos-2 et TimesFM contre les baselines, champion ou repli | Comparatif rétrospectif du 12 décembre sur les archives historiques : TimesFM 2.5 bat le meilleur modèle simple dans 34 cas sur 45, Chronos-2 dans 31 ([rapport](reports/backtest/retrospectif_20261212/README.md)). LightGBM, sur les mêmes couples : 37 sur 45, sans aucun cas moins bien ([rapport](reports/backtest/apprentissage_classique_20261212/README.md)). Validation prospective à faire ; champion officiel inchangé |
+| **G6 Rapport neuronal** | Chronos-2, TimesFM et apprentissage classique contre les baselines, champion ou repli | Comparatif rétrospectif du 12 décembre sur les archives historiques : TimesFM 2.5 bat le meilleur modèle simple dans 34 cas sur 45, Chronos-2 dans 31 ([rapport](reports/backtest/retrospectif_20261212/README.md)). LightGBM, sur les mêmes couples : 37 sur 45, sans aucun cas moins bien ([rapport](reports/backtest/apprentissage_classique_20261212/README.md)). Rejoué sur la semaine du 13 au 20 décembre, il ne dépasse le dernier relevé connu qu'à 6 heures ([rapport](reports/backtest/rejeu_20261220/README.md)) : il passe en ombre ([ADR 0009](docs/decisions/0009-modeles-en-ombre.md)), champion officiel inchangé |
 | **G7 Livraison technique** | LoRA si le corpus le permet, ablations, robustesse, déploiement | À réaliser |
 | **G3 + 30, 60 et 90 jours** | Bilans prospectifs par site, cible et horizon | Démarrent avec les premières émissions |
 

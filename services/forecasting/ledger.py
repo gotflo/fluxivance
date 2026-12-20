@@ -1,4 +1,4 @@
-"""Émission des baselines pour la recette en base synthétique."""
+"""Émission des prévisions dans le registre en ajout seulement : modèles simples et modèles en ombre."""
 
 from datetime import datetime, timedelta
 from uuid import UUID, uuid4
@@ -18,7 +18,22 @@ def require_fixture(db, production=False):
         raise ValueError("L’écriture de prévisions en phase G1 exige la base fluxivance_synthetic.")
 
 
-def issue(db, *, source, site, metric, cutoff_at, generated_at, horizon, model, run_id, production=False):
+def register_model(db, version, family, configuration, production=False):
+    """Inscrit une version de modèle une seule fois. Une fiche différente sous le même nom est refusée."""
+    with db.transaction():
+        require_fixture(db, production)
+        db.execute("""INSERT INTO model_registry (version,family,configuration) VALUES (%s,%s,%s)
+                      ON CONFLICT (version) DO NOTHING""", (version, family, Jsonb(configuration)))
+        stored = db.execute("SELECT family,configuration FROM model_registry WHERE version=%s", (version,)).fetchone()
+        if stored != (family, configuration):
+            raise ValueError("Cette version est déjà inscrite avec une autre fiche.")
+
+
+def issue(db, *, source, site, metric, cutoff_at, generated_at, horizon, model, run_id, production=False,
+          predictor=None):
+    """Émet une prévision scellée. `predictor` remplace le modèle simple et porte la version `model`."""
+    if predictor is not None and predictor.version != model:
+        raise ValueError("Le modèle chargé ne porte pas la version demandée.")
     cutoff = as_utc(cutoff_at)
     generated = as_utc(generated_at)
     run_id = UUID(str(run_id))
@@ -29,7 +44,13 @@ def issue(db, *, source, site, metric, cutoff_at, generated_at, horizon, model, 
         snapshot = build(db, source, site, metric, cutoff)
         if snapshot is None:
             raise ValueError("Aucune origine observable à ce cutoff.")
-        point, reason = predict(snapshot, generated, horizon, model)
+        lower = upper = None
+        if predictor is None:
+            point, reason = predict(snapshot, generated, horizon, model)
+        else:
+            prediction, reason = predictor.predict(snapshot, generated, horizon)
+            point, lower, upper = ((None, None, None) if reason
+                                   else (prediction.q50, prediction.q10, prediction.q90))
         baseline = predict(snapshot, generated, horizon, "persistence-v1")[0]
         origin = datetime.fromisoformat(snapshot["origin_at"])
         target = origin + timedelta(hours=horizon)
@@ -66,6 +87,8 @@ def issue(db, *, source, site, metric, cutoff_at, generated_at, horizon, model, 
                 "horizon": horizon,
                 "model": model,
                 "point": point,
+                "q10": lower,
+                "q90": upper,
                 "baseline": baseline,
                 "status": status,
                 "reason": reason,
@@ -74,8 +97,8 @@ def issue(db, *, source, site, metric, cutoff_at, generated_at, horizon, model, 
         db.execute(
             """
             INSERT INTO forecast (id,run_id,source_id,site_id,metric,origin_at,cutoff_at,generated_at,target_at,
-                horizon_h,model_version,feature_id,point,baseline,status,abstention_reason,sha256)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                horizon_h,model_version,feature_id,point,q10,q90,baseline,status,abstention_reason,sha256)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
             ON CONFLICT (run_id,source_id,site_id,metric,horizon_h) DO NOTHING
         """,
             (
@@ -92,6 +115,8 @@ def issue(db, *, source, site, metric, cutoff_at, generated_at, horizon, model, 
                 model,
                 feature_id,
                 point,
+                lower,
+                upper,
                 baseline,
                 status,
                 reason,
