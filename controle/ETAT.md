@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-20 17:59 UTC, exécution `50660003677.1`, code `106e85f`.
+Contrôle du 2026-12-20 18:52 UTC, exécution `50665779391.1`, code `106e85f`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
@@ -8,21 +8,21 @@ La base est reconstruite à partir de cette branche seulement : seules les captu
 | Statut G1 | Accepté par décision (docs/decisions/0008-ouverture-g1.md) |
 | Résultat du calcul | À revoir |
 | Points à surveiller | heures sans lot ou sans valeur sur les 168 de la fenêtre |
-| Fenêtre examinée | du 2026-12-13 17:00 UTC au 2026-12-20 17:00 UTC |
+| Fenêtre examinée | du 2026-12-13 18:00 UTC au 2026-12-20 18:00 UTC |
 | Échéances de 15 minutes manquées | 0 |
-| Exécutions en ligne importées | ok 846, skipped 14, stale 40 |
-| Captures brutes | 886 ; intégrité PASS (886 gzip relus) |
-| Dernière capture reçue | 2026-12-20 17:49 UTC |
-| Dernier lot du fournisseur | 2026-12-20 16:50 UTC |
+| Exécutions en ligne importées | ok 850, skipped 14, stale 40 |
+| Captures brutes | 890 ; intégrité PASS (890 gzip relus) |
+| Dernière capture reçue | 2026-12-20 18:49 UTC |
+| Dernier lot du fournisseur | 2026-12-20 17:50 UTC |
 | Import de la branche | complet |
 
 ## Heures couvertes par site, sur 168
 
 | Site | Établissement | Heures avec un lot | Occupation | Patients en attente | Patients présents |
 | --- | --- | --- | --- | --- | --- |
-| 51218394 | HÔPITAL DE CHICOUTIMI | 165 | 165 | 128 | 128 |
-| 51221364 | HÔPITAL DE LA BAIE | 165 | 165 | 128 | 128 |
-| 51224541 | HÔPITAL ET CENTRE DE RÉADAPTATION DE JONQUIÈRE | 165 | 165 | 128 | 128 |
+| 51218394 | HÔPITAL DE CHICOUTIMI | 165 | 165 | 129 | 129 |
+| 51221364 | HÔPITAL DE LA BAIE | 165 | 165 | 129 | 129 |
+| 51224541 | HÔPITAL ET CENTRE DE RÉADAPTATION DE JONQUIÈRE | 165 | 165 | 129 | 129 |
 
 Les trois dernières colonnes comptent les heures avec une valeur : un lot peut arriver sans nombre de patients.
 
