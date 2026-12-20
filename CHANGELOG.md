@@ -4,6 +4,16 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 20 décembre 2026
 
+### Constater la mise en service des prévisions et partager les lectures de l'API
+
+Travaux du 20 décembre, de 10 h 25 à 12 h 00 UTC.
+
+- Prévisions en service sur la VM depuis 10 h 34 UTC : 84 premières prévisions réelles scellées au lot de 09 h 50, dont 27 de LightGBM en ombre, et 12 vérifiées à 11 h 23 par le relevé suivant. Déroulé et contrôles : `reports/observatoire/recette.md`. Premier bilan prospectif le 19 janvier 2027.
+- Charge T10 mesurée pour la première fois sur la VM Micro, avec 50 lecteurs simultanés : environ 1 s au 95e centile pour le dernier relevé, 1,1 à 2,0 s pour les prévisions. La cible de 1 s n'est pas atteinte.
+- API : les lectures publiques identiques sont partagées pendant 10 secondes (`apps/api/cache.py`, `FLUXIVANCE_CACHE_SECONDS`). Un seul calcul sert tous les lecteurs simultanés. Ni l'administration, ni l'assistant, ni les exports, ni l'état de santé n'y passent, et une erreur n'est jamais gardée. Sur le poste, le dernier relevé répond au moins deux fois plus vite ; l'effet sur la VM reste à mesurer.
+- Interface : les périodes récentes sont arrondies à la minute, pour que deux lecteurs demandent la même adresse.
+- Tests : lecteurs simultanés, expiration, erreur, lecteur qui abandonne, mémoire bornée, chemins exclus. Suite complète sur la base synthétique : 157 réussis, 1 sauté.
+
 ### Ouvrir la porte des prévisions et mettre LightGBM en ombre
 
 Travaux du 20 décembre, de 8 h 00 à 10 h 24 UTC.

@@ -8,6 +8,7 @@ import {
   historyFor,
   siteFullName,
   siteLabel,
+  recentRange,
   windowOf,
   type Point,
 } from "../src/data.ts";
@@ -36,6 +37,14 @@ test("la révision la plus récente prévaut même si la pagination inverse l’
     [1, 4],
   );
   assert.equal(chartPoints(rows).length, 2);
+});
+test("deux lecteurs de la même minute demandent la même période, qui couvre l'instant présent", () => {
+  const now = Date.UTC(2026, 11, 20, 10, 41, 7);
+  const range = recentRange(2, now);
+  assert.deepEqual(recentRange(2, now + 45_000), range);
+  assert.notDeepEqual(recentRange(2, now + 60_000), range);
+  assert.ok(Date.parse(range.to) > now + 45_000);
+  assert.equal(Date.parse(range.to) - Date.parse(range.from), 2 * 86_400_000);
 });
 test("l’export utilise le territoire temporel de la requête de courbe et le permis", () => {
   const end = Date.UTC(2026, 10, 2);

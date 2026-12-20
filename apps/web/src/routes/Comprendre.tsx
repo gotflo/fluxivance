@@ -3,6 +3,7 @@ import { CircleCheck, CircleDashed, CircleSlash } from "lucide-react";
 import {
   historyFor,
   metrics,
+  recentRange,
   request,
   siteLabel,
   METRICS,
@@ -66,8 +67,7 @@ export function Comprendre({ route, territory, sites, zone }: ViewProps) {
   const histories = useResource(
     ids ? `prof|${ids}|${metric}` : null,
     async (signal) => {
-      const end = Date.now();
-      const range = { from: new Date(end - 30 * 24 * HOUR).toISOString(), to: new Date(end).toISOString() };
+      const range = recentRange(30, Date.now());
       const lists = await Promise.all(sites.map((s) => historyFor(s, metric, range, signal)));
       return Object.fromEntries(sites.map((s, i) => [s.id, lists[i]])) as Record<string, Point[]>;
     },

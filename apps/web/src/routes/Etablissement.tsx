@@ -5,11 +5,11 @@ import {
   historyFor,
   latestRevisions,
   metrics,
+  recentRange,
   request,
   siteFullName,
   siteLabel,
   METRICS,
-  windowOf,
   type Coverage,
   type Latest,
   type Metric,
@@ -76,7 +76,7 @@ export function Etablissement({ route, sites, zone }: ViewProps) {
     site ? `hist|${site.id}|${metric}|${span}` : null,
     async (signal) => {
       const end = Date.now();
-      const range = windowOf(span as Period, end + MINUTE);
+      const range = recentRange(span, end);
       return { end, range, points: await historyFor(site!, metric, range, signal) };
     },
     { refreshMs: 5 * 60_000 },

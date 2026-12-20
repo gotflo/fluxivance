@@ -343,7 +343,11 @@ export function dateLabel(
   if (!value || !Number.isFinite(Date.parse(value))) return "Non disponible";
   return new Intl.DateTimeFormat("fr-CA", { timeZone: zone, ...opts }).format(new Date(value));
 }
-export function windowOf(days: Period, end: number) {
+/** Période récente, arrondie à la minute : des lecteurs simultanés demandent la même adresse et partagent la réponse. */
+export function recentRange(days: number, now: number) {
+  return windowOf(days, Math.ceil(now / 60_000) * 60_000 + 60_000);
+}
+export function windowOf(days: number, end: number) {
   return { from: new Date(end - days * 86_400_000).toISOString(), to: new Date(end).toISOString() };
 }
 export function apiPath(path: string, params: Record<string, string> = {}): string {

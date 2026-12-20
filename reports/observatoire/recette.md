@@ -154,6 +154,32 @@ Continuité de la collecte : dernier passage du poste à 16 h 07 UTC, pause à 1
 
 Non exécuté : la charge T10 et l’exposition publique du site, qui reste une décision distincte. L’agent et les modèles ne tournent pas sur cette VM : 1 Go de mémoire n’y suffit pas.
 
+## Complément : prévisions en service sur la VM
+
+Le 20 décembre 2026, après la décision G1 ([ADR 0008](../../docs/decisions/0008-ouverture-g1.md)). Code déployé : commit `8dc3e0e`, CI au vert ([exécution](https://github.com/gotflo/fluxivance/actions/runs/50613130182)). Paquet de modèles : `lightgbm-20261220T1027Z-9108cf7186cf`, 27 modèles appris sur ce commit.
+
+| Étape | Heure (UTC) | Résultat |
+| --- | --- | --- |
+| Sauvegarde avant mise à jour (`fluxivance-backup.service`) | 10 h 27 | **PASS** : dump de 352 785 octets, relu par `pg_restore --list` |
+| Construction des images, anciens services en marche | jusqu'à 10 h 32 | **PASS** |
+| Démarrage de la nouvelle version | 10 h 33 à 10 h 34 | **PASS** : aucun passage de collecte manqué, passage suivant réussi à 10 h 36 |
+| Recette (`check_stack.sh`) | 10 h 34 | **PASS** : santé `ok`, migration `0005_collecte_en_ligne`, service de prévision `ok`, modèle en ombre `ok`, sauvegarde relue |
+| Premières prévisions, lot de 09 h 50 | 10 h 34 | 84 scellées (57 des modèles simples, 27 de LightGBM en ombre), 24 abstentions faute de valeur de référence. Heure de coupure, émission et échéance dans l'ordre pour toutes |
+| Passages suivants, toutes les 5 minutes | 10 h 38 et après | **PASS** : aucune émission en double |
+| Premières vérifications, échéance de 10 h 50 | 11 h 23 | 12 prévisions d'occupation vérifiées. 12 prévisions de patients en attente : le fournisseur a publié ce lot sans nombre de patients |
+| Filtrage de l'API | 10 h 35 | **PASS** : aucune prévision en ombre dans les listes, ni avant l'échéance quand on la demande |
+
+Mémoire du service de prévision au repos : moins de 10 Mo, sur une limite de 320 Mo. Douze vérifications ne disent rien de la qualité d'un modèle : le premier bilan est prévu le 19 janvier 2027.
+
+**Charge T10 : cible non atteinte.** 50 lectures simultanées, trois séries, mesurées depuis le poste à travers le tunnel SSH, 95e centile attendu sous 1 000 ms :
+
+| Lecture | 95e centile des trois séries (ms) | Résultat |
+| --- | --- | --- |
+| `/sites/{id}/latest` | 1 131, 852, 989 | À la limite |
+| `/sites/{id}/forecasts` | 2 027, 1 149, 1 620 | **FAIL** |
+
+Une lecture seule prend 76 ms, tunnel compris : c'est le calcul répété pour chaque lecteur qui coûte. La correction (réponses partagées pendant 10 secondes, `FLUXIVANCE_CACHE_SECONDS`) est écrite et testée. Sur le poste, le 95e centile du dernier relevé passe de 125 à 153 ms à 58 à 69 ms. Sur la VM : **NON EXÉCUTÉ**.
+
 ## Limites connues
 
 - **Bloc ECharts de 555 kB.** Il est déjà chargé à la demande et importé module par module. Un découpage plus fin réduirait encore le premier affichage des vues à graphique.

@@ -130,12 +130,12 @@ Le projet avance par jalons de revue. Une prévision réelle ne sort qu'après G
 | --- | --- | --- |
 | **G1 Données** | Sept jours de collecte continue par site, interruptions examinées | Accepté le 20 décembre ([ADR 0008](docs/decisions/0008-ouverture-g1.md)). Sur sept jours et par site : aucun passage manqué, un lot pour 165 heures sur 168, les nombres de patients pour 122. Les trous viennent du fournisseur et ne sont jamais comblés |
 | **G2 Socle** | Trois sites, historique, contexte qualifié | Trois sites et historique local disponibles ; météo à qualifier |
-| **G3 Registre prospectif** | Features au cutoff, baselines, registre append-only, rapprochement | Porte ouverte par la décision G1. Service de prévision prêt et répété sur une copie de la base réelle ; premières émissions à sa mise en service sur la VM |
-| **G4 MVP expérimental** | Validation, fiches de preuve, exports, sauvegarde et reprise | Écrans et fiche de preuve recettés sur la démonstration synthétique |
+| **G3 Registre prospectif** | Features au cutoff, baselines, registre append-only, rapprochement | En service sur la VM depuis le 20 décembre à 10 h 34 UTC : prévisions à 1, 3 et 6 heures pour les trois hôpitaux, scellées avant l'échéance puis vérifiées. LightGBM tourne en ombre |
+| **G4 MVP expérimental** | Validation, fiches de preuve, exports, sauvegarde et reprise | Écrans et fiche de preuve recettés sur la démonstration synthétique ; premières fiches réelles depuis le 20 décembre |
 | **G5 Démonstration** | Agent Qwen3-4B, LangGraph, SSE, sécurité | Agent en repli déterministe disponible ; poids Qwen à installer |
 | **G6 Rapport neuronal** | Chronos-2, TimesFM et apprentissage classique contre les baselines, champion ou repli | Comparatif rétrospectif du 12 décembre sur les archives historiques : TimesFM 2.5 bat le meilleur modèle simple dans 34 cas sur 45, Chronos-2 dans 31 ([rapport](reports/backtest/retrospectif_20261212/README.md)). LightGBM, sur les mêmes couples : 37 sur 45, sans aucun cas moins bien ([rapport](reports/backtest/apprentissage_classique_20261212/README.md)). Rejoué sur la semaine du 13 au 20 décembre, il ne dépasse le dernier relevé connu qu'à 6 heures ([rapport](reports/backtest/rejeu_20261220/README.md)) : il passe en ombre ([ADR 0009](docs/decisions/0009-modeles-en-ombre.md)), champion officiel inchangé |
 | **G7 Livraison technique** | LoRA si le corpus le permet, ablations, robustesse, déploiement | À réaliser |
-| **G3 + 30, 60 et 90 jours** | Bilans prospectifs par site, cible et horizon | Démarrent avec les premières émissions |
+| **G3 + 30, 60 et 90 jours** | Bilans prospectifs par site, cible et horizon | Échéances : 19 janvier, 18 février et 20 mars 2027 |
 
 Le détail par exigence se trouve dans le [backlog V6](docs/BACKLOG.md) et les décisions dans [`docs/decisions`](docs/decisions).
 

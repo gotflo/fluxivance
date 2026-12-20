@@ -54,6 +54,7 @@ services:
     secrets: [db_reader, operator_token]
     environment:
       FLUXIVANCE_ADMIN_TOKEN_FILE: /run/secrets/operator_token
+      FLUXIVANCE_CACHE_SECONDS: "10"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health',timeout=4).close()"]
       interval: 30s

@@ -24,6 +24,7 @@ from services.context.routes import router as context_router
 from . import ledger
 from .admin import router as admin_router
 from .engine import router as engine_router
+from .cache import ResponseCache
 from .archive import get_health, get_history, get_latest, get_sites, require_site
 from .db import SOURCE, connection, reader_lifespan, source_registry
 from .models import (UNITS, Collections, Coverage, ForecastList, Health, History, Items, Latest, MetricList, Metric,
@@ -69,6 +70,7 @@ class RateLimiter:
 
 
 limiter = RateLimiter(int(os.getenv("FLUXIVANCE_RATE_LIMIT_PER_MIN", "600")))
+cache = ResponseCache(float(os.getenv("FLUXIVANCE_CACHE_SECONDS", "0")))
 
 
 @app.middleware("http")
@@ -79,7 +81,10 @@ async def observe(request: Request, call_next):
         if not allowed:
             return JSONResponse({"detail": {"status": "rate_limited", "message": "Trop de requêtes."}},
                                 status_code=429, headers={"Retry-After": str(wait)})
-    response = await call_next(request)
+    if cache.accepts(request):
+        response = await cache.serve((request.url.path, request.url.query), lambda: call_next(request))
+    else:
+        response = await call_next(request)
     if request.url.path.startswith("/api/"):
         # Journal structuré sans paramètres de requête ni en-têtes.
         log.info(json.dumps({"method": request.method, "path": request.url.path, "status": response.status_code,

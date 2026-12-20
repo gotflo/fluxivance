@@ -4,6 +4,7 @@ import {
   historyFor,
   latestRevisions,
   metrics,
+  recentRange,
   request,
   siteFullName,
   siteLabel,
@@ -51,7 +52,7 @@ export default function TerritoirePistes({
     ids ? `hist|${ids}|${metric}|${days}|${beat}` : null,
     async (signal) => {
       const end = Date.now();
-      const range = { from: new Date(end - days * 24 * HOUR).toISOString(), to: new Date(end + MINUTE).toISOString() };
+      const range = recentRange(days, end);
       const lists = await Promise.all(sites.map((s) => historyFor(s, metric, range, signal)));
       return { end, points: Object.fromEntries(sites.map((s, i) => [s.id, lists[i]])) as Record<string, Point[]> };
     },

@@ -4,6 +4,7 @@ import {
   abstentionText,
   historyFor,
   metrics,
+  recentRange,
   request,
   siteLabel,
   METRICS,
@@ -57,8 +58,7 @@ export function Anticiper({ route, territory, sites, zone }: ViewProps) {
     site ? `hist|${site.id}|${metric}|2` : null,
     async (signal) => {
       const end = Date.now();
-      const range = { from: new Date(end - 48 * HOUR).toISOString(), to: new Date(end + MINUTE).toISOString() };
-      return { end, points: await historyFor(site!, metric, range, signal) };
+      return { end, points: await historyFor(site!, metric, recentRange(2, end), signal) };
     },
     { refreshMs: 5 * 60_000 },
   );

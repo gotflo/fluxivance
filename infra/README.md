@@ -68,6 +68,10 @@ docker compose -f infra/compose.yaml --profile prevision logs --tail 5 forecaste
 
 Arrêt : `docker compose -f infra/compose.yaml --profile prevision stop forecaster`. Les prévisions déjà inscrites restent dans le registre.
 
+## Réponses partagées
+
+Les lectures publiques de l'API sont gardées 10 secondes en mémoire (`FLUXIVANCE_CACHE_SECONDS` dans `compose.yaml`, 0 pour désactiver). Des lecteurs simultanés de la même adresse attendent un seul calcul et reçoivent la même réponse. L'administration, l'assistant, les exports et l'état de santé n'y passent jamais ; une erreur n'est pas gardée. La mémoire est limitée à 16 Mo.
+
 ## Accès et conservation
 
 Sur un serveur distant, le tunnel `ssh -L 8180:127.0.0.1:8180 utilisateur@serveur` donne accès au site depuis la machine de travail, sans ouvrir de port web sur Internet. Le jeton opérateur de cette installation est conservé dans `data/compose-secrets/operator_token`.

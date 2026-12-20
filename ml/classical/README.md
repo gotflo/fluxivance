@@ -17,7 +17,7 @@ LightGBM en régression quantile directe. Il sert au comparatif G6 et tourne **e
 Réapprentissage chaque semaine, sur le poste :
 
 1. Importer la branche `archive` dans la base locale ([guide](../../infra/COLLECTE_EN_LIGNE.md)).
-2. Apprendre, une fois le code validé dans Git : le paquet cite le commit qui l'a produit, et la commande refuse un arbre de travail modifié (`--allow-modified-code` pour un essai). Elle relit le paquet écrit et compare ses prévisions à celles du modèle en mémoire. Vérifier `conflicts` dans sa sortie : beaucoup d'heures contradictoires entre les archives et la base signaleraient un décalage d'horaire.
+2. Apprendre, une fois le code validé dans Git : le paquet cite le commit qui l'a produit, et la commande refuse un arbre de travail modifié (`--allow-modified-code` pour un essai). Elle relit le paquet écrit et compare ses prévisions à celles du modèle en mémoire. Vérifier `conflicts` dans sa sortie : il compte les heures où les origines réunies (archives et base) se contredisent. Les archives actuelles s'arrêtent avant les premiers relevés de la base : elles ne se recoupent qu'entre elles.
 3. Copier le paquet sur la VM ([guide](../../infra/DEPLOIEMENT_GRATUIT.md#copier-un-paquet-de-modèles)).
 
 ## Installer et lancer
