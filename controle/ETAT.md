@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-21 14:52 UTC, exécution `50826956476.1`, code `106e85f`.
+Contrôle du 2026-12-21 15:52 UTC, exécution `50838984435.1`, code `106e85f`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
@@ -8,12 +8,12 @@ La base est reconstruite à partir de cette branche seulement : seules les captu
 | Statut G1 | Accepté par décision (docs/decisions/0008-ouverture-g1.md) |
 | Résultat du calcul | À revoir |
 | Points à surveiller | heures sans lot ou sans valeur sur les 168 de la fenêtre |
-| Fenêtre examinée | du 2026-12-14 14:00 UTC au 2026-12-21 14:00 UTC |
+| Fenêtre examinée | du 2026-12-14 15:00 UTC au 2026-12-21 15:00 UTC |
 | Échéances de 15 minutes manquées | 0 |
-| Exécutions en ligne importées | ok 925, skipped 22, stale 41 |
-| Captures brutes | 966 ; intégrité PASS (966 gzip relus) |
-| Dernière capture reçue | 2026-12-21 14:49 UTC |
-| Dernier lot du fournisseur | 2026-12-21 13:50 UTC |
+| Exécutions en ligne importées | ok 929, skipped 22, stale 41 |
+| Captures brutes | 970 ; intégrité PASS (970 gzip relus) |
+| Dernière capture reçue | 2026-12-21 15:49 UTC |
+| Dernier lot du fournisseur | 2026-12-21 14:50 UTC |
 | Import de la branche | complet |
 
 ## Heures couvertes par site, sur 168
