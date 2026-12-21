@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-21 07:52 UTC, exécution `50754879963.1`, code `106e85f`.
+Contrôle du 2026-12-21 07:57 UTC, exécution `50755530381.1`, code `106e85f`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
