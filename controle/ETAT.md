@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-21 03:26 UTC, exécution `50717189873.1`, code `106e85f`.
+Contrôle du 2026-12-21 03:52 UTC, exécution `50724077340.1`, code `106e85f`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
@@ -10,9 +10,9 @@ La base est reconstruite à partir de cette branche seulement : seules les captu
 | Points à surveiller | heures sans lot ou sans valeur sur les 168 de la fenêtre |
 | Fenêtre examinée | du 2026-12-14 03:00 UTC au 2026-12-21 03:00 UTC |
 | Échéances de 15 minutes manquées | 0 |
-| Exécutions en ligne importées | ok 880, skipped 20, stale 40 |
-| Captures brutes | 920 ; intégrité PASS (920 gzip relus) |
-| Dernière capture reçue | 2026-12-21 03:19 UTC |
+| Exécutions en ligne importées | ok 882, skipped 21, stale 40 |
+| Captures brutes | 922 ; intégrité PASS (922 gzip relus) |
+| Dernière capture reçue | 2026-12-21 03:49 UTC |
 | Dernier lot du fournisseur | 2026-12-21 02:50 UTC |
 | Import de la branche | complet |
 
