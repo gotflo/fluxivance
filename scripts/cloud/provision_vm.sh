@@ -34,7 +34,7 @@ fi
 timedatectl set-timezone UTC
 
 # Sauvegarde quotidienne de la base et des gzip bruts, conservée 14 jours sur le volume de la VM.
-# À compléter par une copie hors de la VM (stockage objet) : une VM gratuite peut être récupérée par le fournisseur.
+# À compléter par une copie hors de la VM (scripts/cloud/fetch_backup.py, depuis le poste) : le fournisseur peut récupérer une VM gratuite.
 backups=/var/backups/fluxivance
 install -d -m 700 -o "$operator" -g "$operator" "$backups"
 cat >/etc/systemd/system/fluxivance-backup.service <<EOF

@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import time
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
@@ -61,6 +62,40 @@ def copy_blobs(db, destination):
     return records
 
 
+def client_env():
+    return {**os.environ, "PGHOST": ACCESS["host"], "PGHOSTADDR": ACCESS["hostaddr"],
+            "PGPORT": str(ACCESS["port"]), "PGUSER": ACCESS["user"], "PGPASSFILE": ACCESS["passfile"],
+            "PGCONNECT_TIMEOUT": "5", "PGCLIENTENCODING": "UTF8", "PGOPTIONS": "-c timezone=UTC"}
+
+
+@contextmanager
+def restored(dump):
+    """Restaurer le dump dans une base locale jetable, ouverte en lecture seule puis retirée."""
+    scratch = "fluxivance_restore_" + uuid4().hex
+    scratch_id = sql.Identifier(scratch)
+    with psycopg.connect(dbname="postgres", autocommit=True, **ACCESS) as admin:
+        admin.execute(sql.SQL("CREATE DATABASE {} TEMPLATE template0 ENCODING 'UTF8'").format(scratch_id))
+        try:
+            subprocess.run([BIN / "pg_restore.exe", "--exit-on-error", "--single-transaction",
+                            "--dbname", scratch, dump], check=True, env=client_env(), timeout=180)
+            with psycopg.connect(dbname=scratch, **ACCESS) as copy:
+                copy.read_only = True
+                yield copy
+        finally:
+            # CREATE a réussi sur ce nom inédit ; seule cette base temporaire est retirée.
+            admin.execute(sql.SQL("DROP DATABASE {}").format(scratch_id))
+
+
+def describe(copy):
+    """Contenu des tables, droits du collecteur, migration et captures référencées d'une base restaurée."""
+    tables = contents(copy)
+    copy.execute("SET LOCAL ROLE fluxivance_worker")
+    with copy.cursor(row_factory=dict_row) as cursor:
+        rights = privileges(cursor)["status"]
+    revision = copy.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+    return tables, rights, revision, set(copy.execute("SELECT DISTINCT sha256,uri FROM raw_snapshot").fetchall())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
@@ -70,49 +105,30 @@ def main():
     bundle = LOCAL / "restore_checks" / stamp
     bundle.mkdir(parents=True, exist_ok=False)
     dump = bundle / "fluxivance.dump"
-    env = {**os.environ, "PGHOST": ACCESS["host"], "PGHOSTADDR": ACCESS["hostaddr"],
-           "PGPORT": str(ACCESS["port"]), "PGUSER": ACCESS["user"], "PGPASSFILE": ACCESS["passfile"],
-           "PGCONNECT_TIMEOUT": "5", "PGCLIENTENCODING": "UTF8", "PGOPTIONS": "-c timezone=UTC"}
 
     with psycopg.connect(dbname="fluxivance", **ACCESS) as origin:
         origin.isolation_level = IsolationLevel.REPEATABLE_READ
         origin.read_only = True
         snapshot, version = origin.execute("SELECT pg_export_snapshot(), current_setting('server_version')").fetchone()
         subprocess.run([BIN / "pg_dump.exe", "--dbname=fluxivance", "--format=custom",
-                        "--snapshot", snapshot, "--file", dump], check=True, env=env, timeout=180)
+                        "--snapshot", snapshot, "--file", dump], check=True, env=client_env(), timeout=180)
         original_tables = contents(origin)
         blobs = copy_blobs(origin, bundle)
 
-    scratch = "fluxivance_restore_" + uuid4().hex
-    scratch_id = sql.Identifier(scratch)
     timer = time.monotonic()
-    with psycopg.connect(dbname="postgres", autocommit=True, **ACCESS) as admin:
-        admin.execute(sql.SQL("CREATE DATABASE {} TEMPLATE template0 ENCODING 'UTF8'").format(scratch_id))
-        try:
-            subprocess.run([BIN / "pg_restore.exe", "--exit-on-error", "--single-transaction",
-                            "--dbname", scratch, dump], check=True, env=env, timeout=180)
-            with psycopg.connect(dbname=scratch, **ACCESS) as copy:
-                copy.read_only = True
-                restored_tables = contents(copy)
-                copy.execute("SET LOCAL ROLE fluxivance_worker")
-                with copy.cursor(row_factory=dict_row) as cursor:
-                    rights = privileges(cursor)
-                revision = copy.execute("SELECT version_num FROM alembic_version").fetchone()[0]
-                restored_blobs = set(copy.execute("SELECT DISTINCT sha256,uri FROM raw_snapshot").fetchall())
-            if restored_tables != original_tables or rights["status"] != "PASS":
-                raise ValueError("Écart sur le contenu des tables ou les droits restaurés")
-            if restored_blobs != {(r["sha256"], r["uri"]) for r in blobs}:
-                raise ValueError("Écart entre les références restaurées et les gzip copiés")
-        finally:
-            # CREATE a réussi sur ce nom inédit ; seule cette base temporaire est retirée.
-            admin.execute(sql.SQL("DROP DATABASE {}").format(scratch_id))
+    with restored(dump) as copy:
+        restored_tables, rights, revision, restored_blobs = describe(copy)
+    if restored_tables != original_tables or rights != "PASS":
+        raise ValueError("Écart sur le contenu des tables ou les droits restaurés")
+    if restored_blobs != {(r["sha256"], r["uri"]) for r in blobs}:
+        raise ValueError("Écart entre les références restaurées et les gzip copiés")
     with dump.open("rb") as stream:
         dump_sha256 = hashlib.file_digest(stream, "sha256").hexdigest()
     result = {"status": "PASS", "started_at": start.isoformat(), "finished_at": datetime.now(UTC).isoformat(),
               "postgres_version": version, "migration": revision, "backup_path": bundle.relative_to(ROOT).as_posix(),
               "dump_bytes": dump.stat().st_size, "dump_sha256": dump_sha256,
               "restore_and_compare_seconds": round(time.monotonic() - timer, 3),
-              "tables_compared": restored_tables, "worker_privileges": rights["status"],
+              "tables_compared": restored_tables, "worker_privileges": rights,
               "copied_blobs": blobs, "temporary_database_removed": True}
     args.out.mkdir(parents=True, exist_ok=True)
     path = args.out / f"restauration_{stamp}.json"

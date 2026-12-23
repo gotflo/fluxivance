@@ -4,6 +4,18 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 20 décembre 2026
 
+### Copier les sauvegardes hors de la VM et les restaurer pour contrôle
+
+Travaux du 20 décembre, de 12 h 30 à 13 h 54 UTC.
+
+- Constat : les sauvegardes de nuit n'existaient que sur la VM, et `restore_compose.sh` ne savait pas les reprendre. Le registre des prévisions n'avait aucune autre copie.
+- `python -m scripts.cloud.fetch_backup` : rapatrie la dernière sauvegarde sur le poste, compare les empreintes, restaure la base dans une base jetable, relit chaque capture et écrit un lot de reprise complet. 7 copies gardées.
+- Première copie faite et restaurée : 1 842 captures, 216 prévisions et 60 évaluations, aux mêmes empreintes que la base en service.
+- Guide de la VM : copie et reprise sur une VM neuve. Restent à faire : la copie automatique, poste éteint, et une reprise chronométrée sur une VM neuve.
+- Recherche d'une VM Ampere à Montréal arrêtée à 12 h 53 UTC sur décision du titulaire, après 400 séries d'essais sans place : tâche Windows retirée, boucle arrêtée. La plateforme reste sur la VM Micro.
+- Guide de la VM : la tâche Windows de la collecte du poste, en pause depuis le 11 décembre, ouvrait une fenêtre toutes les 15 minutes. Commandes pour la désactiver et la réactiver.
+- Tests : 5 nouveaux contrôles de la copie ; ceux de `scripts/cloud` tournent désormais dans la CI.
+
 ### Mesurer la charge sur la VM après le partage des lectures
 
 Travaux du 20 décembre, de 12 h 02 à 12 h 23 UTC.

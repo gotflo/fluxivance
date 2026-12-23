@@ -191,6 +191,21 @@ Les 500 lectures ont répondu 200. La mesure porte sur un registre qui vient d'o
 
 **Mise à jour vers `1975597`**, CI au vert ([exécution](https://github.com/gotflo/fluxivance/actions/runs/50622301129)) : sauvegarde relue à 12 h 02, services redémarrés de 12 h 08 à 12 h 09, entre deux passages de collecte. Première recette interrompue à 12 h 09 sur l'état `stale` : le lot de 11 h 50 n'était pas encore publié par le fournisseur au passage de 12 h 06. Relancée à 12 h 22, après l'arrivée du lot : **PASS** sur tous les contrôles.
 
+## Complément : sauvegarde de la VM copiée et restaurée sur le poste
+
+Le 20 décembre 2026, avec `python -m scripts.cloud.fetch_backup`. Jusque-là, les sauvegardes de nuit n'existaient que sur la VM et n'avaient pas le format attendu par `restore_compose.sh`.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Copie de la sauvegarde de 12 h 02 UTC | **PASS** en 67 s : empreintes de la VM retrouvées pour la base et l'archive |
+| Restauration dans une base jetable | **PASS** : 14 tables, migration `0005_collecte_en_ligne`, droits du collecteur corrects |
+| Captures citées par la base | **PASS** : 1 842 fichiers relus, empreinte du contenu recalculée |
+| Registre comparé à la base en service | **PASS** : 216 prévisions et 60 évaluations, mêmes empreintes des deux côtés |
+| Lot relu par `scripts.cloud.verify_bundle` avec son reçu | **PASS** |
+| `restore_compose.sh` avec ce lot, sur une VM neuve | **NON EXÉCUTÉ** : le script a servi le 11 décembre avec un lot du même format |
+
+La copie se lance à la main, poste allumé. Elle n'est pas encore automatique.
+
 ## Limites connues
 
 - **Bloc ECharts de 555 kB.** Il est déjà chargé à la demande et importé module par module. Un découpage plus fin réduirait encore le premier affichage des vues à graphique.

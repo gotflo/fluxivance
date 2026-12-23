@@ -10,7 +10,7 @@ Ce guide met en ligne la plateforme sur une VM **Oracle Cloud Always Free**, l�
 
 Une fois la bascule vérifiée, le poste Windows peut rester éteint.
 
-**En service depuis le 11 décembre 2026** sur une VM Micro (`fluxivance-micro`, section « En attendant l’Ampere »), faute de capacité Ampere à Montréal ; la boucle de création de la VM Ampere continue sur le poste. Recette : [reports/observatoire/recette.md](../reports/observatoire/recette.md).
+**En service depuis le 11 décembre 2026** sur une VM Micro (`fluxivance-micro`, section « En attendant l’Ampere »), faute de capacité Ampere à Montréal . La boucle de création de la VM Ampere a tourné sur le poste jusqu'au 20 décembre, sans trouver de place (400 séries d'essais) ; elle est arrêtée à la demande du titulaire. La relancer : `oracle_launch_task.ps1 install`. Recette : [reports/observatoire/recette.md](../reports/observatoire/recette.md).
 
 > **Ce que seul le titulaire peut faire.** Créer le compte, saisir la carte de vérification, choisir la région d’origine, et autoriser l’accès à la VM : par la console, ou par une clé d’API de son profil si la capacité manque (section « Capacité Ampere épuisée »). Le reste se fait depuis le poste, par SSH.
 
@@ -182,7 +182,7 @@ sudo systemctl start fluxivance-backup.service && ls -l /var/backups/fluxivance
 
 `fluxivance-archive.service` importe la branche `archive` : les captures déjà importées par le poste sont reconnues par leur empreinte et ignorées. `check_stack.sh` vérifie le site, l’API derrière Caddy, la migration et la relecture d’une sauvegarde. Le premier lot de la VM, sa provenance et ses révisions sont à consigner dans `reports/observatoire/recette.md`.
 
-Le poste reste en pause : il peut être éteint. Sa tâche Windows respecte la pause.
+Le poste reste en pause : il peut être éteint. Sa tâche Windows respecte la pause, mais elle ouvre brièvement une fenêtre noire toutes les 15 minutes : la désactiver avec `Disable-ScheduledTask Fluxivance-Collecte-Saguenay`, et la réactiver avec `Enable-ScheduledTask` avant de reprendre la collecte sur le poste.
 
 ## 5. Suivre la VM
 
@@ -195,6 +195,24 @@ docker compose -f infra/compose.yaml --profile collecte run --rm --no-deps -T --
 ```
 
 La dernière commande affiche la revue G1 de la base en service, mise à jour chaque heure (historique dans `controle/historique.jsonl`, sur le même volume). Le site se consulte depuis le poste par un tunnel : `ssh -i "$HOME\.ssh\fluxivance_oracle" -L 8180:127.0.0.1:8180 ubuntu@<IP>`, puis http://127.0.0.1:8180.
+
+### Copier les sauvegardes hors de la VM
+
+Les sauvegardes de nuit restent sur la VM : si elle disparaît, elles disparaissent avec elle. Les captures ont une copie publique dans la branche `archive` ; le registre des prévisions n'en a aucune autre, et une prévision scellée ne se refait pas après coup. Depuis le poste, PostgreSQL local démarré (`scripts/local_archive.ps1 start` le démarre sans relancer la collecte en pause) :
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.cloud.fetch_backup
+```
+
+Le script rapatrie la dernière sauvegarde complète, compare les empreintes calculées sur la VM, restaure la base dans une base jetable, relit chaque capture et écrit `data/local/copies_vm/<horodatage>/`. Il garde les 7 dernières copies (`--keep`) et ne refait pas une copie déjà présente. `--now` lance d'abord une sauvegarde sur la VM.
+
+Cette copie est un lot de reprise complet. Pour remonter la plateforme sur une VM neuve, suivre les étapes 1 à 3, puis envoyer le lot et reprendre l'étape 4 à partir de `restore_compose.sh` :
+
+```powershell
+scp -i "$HOME\.ssh\fluxivance_oracle" -r data/local/copies_vm/<horodatage> ubuntu@<IP>:transfert
+```
+
+Le paquet LightGBM n'est pas dans la sauvegarde : le recopier depuis le poste (étape 6).
 
 ## 6. Mettre à jour le code
 
@@ -234,7 +252,7 @@ FLUXIVANCE_PUBLIC_HOST=<IP-avec-tirets>.sslip.io docker compose -f infra/compose
 
 ## Limites connues
 
-- **Récupération des VM inactives.** Oracle peut récupérer une instance Always Free jugée inactive sur 7 jours (CPU au 95ᵉ centile sous 20 %, réseau sous 20 %, mémoire sous 20 % pour A1). La plateforme seule est légère : le risque est réel. Parades : la branche `archive`, copie publique indépendante des captures GitHub, à partir de laquelle le workflow `controle` reconstruit une base ; les sauvegardes quotidiennes ; la procédure de reprise ci-dessus. Les sauvegardes restent sur la VM : leur copie hors de la VM (stockage objet) est à décider. L’agent et les modèles, quand ils tourneront sur la VM, occuperont durablement de la mémoire.
+- **Récupération des VM inactives.** Oracle peut récupérer une instance Always Free jugée inactive sur 7 jours (CPU au 95ᵉ centile sous 20 %, réseau sous 20 %, mémoire sous 20 % pour A1). La plateforme seule est légère : le risque est réel. Parades : la branche `archive`, copie publique indépendante des captures GitHub, à partir de laquelle le workflow `controle` reconstruit une base ; les sauvegardes quotidiennes ; la procédure de reprise ci-dessus. Les sauvegardes de nuit se copient hors de la VM à la demande, depuis le poste (étape 5) ; une copie automatique vers un stockage objet reste à décider. L’agent et les modèles, quand ils tourneront sur la VM, occuperont durablement de la mémoire.
 - **Deux collecteurs.** La VM et GitHub collectent chacun de leur côté ; la base de la VM réunit les deux par l’import horaire. Plus la collecte GitHub est régulière (déclenchement externe, [guide](COLLECTE_EN_LIGNE.md#déclenchement-fiable)), plus la copie publique est complète.
 - **Limitation de débit.** Derrière Caddy, l’API voit une seule adresse cliente : la limite de 600 lectures par minute devient globale. C’est suffisant pour un prototype.
 - **Vérifié et non vérifié.** La CI construit et démarre la plateforme sur x86 et ARM64 à chaque poussée : migrations, rôles, API derrière le site, redémarrage, sauvegarde, import de la branche et contrôle G1 sur une base vide (`scripts/cloud/check_stack.sh`). `provision_vm.sh`, `restore_compose.sh`, les minuteries systemd et le HTTPS public restent à exécuter sur la VM elle-même.

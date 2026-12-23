@@ -54,7 +54,7 @@ jobs:
             -r services/collectors/requirements.txt -r tests/requirements.txt -r ml/classical/requirements.txt
           python -m pip check
       - name: Tests (unitaires, contrats, registre synthétique)
-        run: python -m pytest tests -q -rs -p no:cacheprovider
+        run: python -m pytest tests scripts/cloud -q -rs -p no:cacheprovider
       - name: Backtest synthétique étiqueté
         run: python -m ml.evaluation.run_backtest --synthetic --models lightgbm --out "$RUNNER_TEMP/backtest"
 
