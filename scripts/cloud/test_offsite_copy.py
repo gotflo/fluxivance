@@ -31,7 +31,7 @@ class Store(BaseHTTPRequestHandler):
         elif self.headers["If-None-Match"] != "*" or self.headers["Content-MD5"] != digest:
             code = 400
         elif name in self.server.objects:
-            code = 412
+            return self.answer(*self.server.present)
         else:
             self.server.objects[name] = body
             code = 200
@@ -72,6 +72,8 @@ class OffsiteCopyTests(unittest.TestCase):
         self.state.mkdir()
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Store)
         self.server.objects, self.server.failures, self.server.puts = {}, [], 0
+        # Réponse relevée sur le vrai service le 23 décembre 2026, tant que la règle de conservation s'applique.
+        self.server.present = 403, b'{"code":"RetentionRuleViolation","message":"The operation was blocked"}'
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
@@ -121,9 +123,17 @@ class OffsiteCopyTests(unittest.TestCase):
         self.backup(STAMP, [b"un"])
         copy(self.link, self.backups, self.state, ())
         before = dict(self.server.objects)
-        (self.state / "copie-captures.txt").unlink()
-        self.assertEqual(copy(self.link, self.backups, self.state, ())["status"], "ok")
-        self.assertEqual(self.server.objects, before)
+        for present in (self.server.present, (412, b"")):
+            with self.subTest(code=present[0]):
+                self.server.present = present
+                (self.state / "copie-captures.txt").unlink()
+                self.assertEqual(copy(self.link, self.backups, self.state, ())["status"], "ok")
+                self.assertEqual(self.server.objects, before)
+
+    def test_refused_link_is_an_error(self):
+        self.server.failures = [403]
+        with self.assertRaises(urllib.error.HTTPError):
+            send(self.link, "captures/a", b"x", ())
 
     def test_temporary_failure_is_retried_and_refusal_is_not(self):
         self.server.failures = [503, 429]

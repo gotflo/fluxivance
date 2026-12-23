@@ -216,6 +216,7 @@ Le 23 décembre 2026. Espace `fluxivance-sauvegardes`, privé, région de Montr�
 | Droits du lien posé sur la VM | **PASS** : lister et lire refusés (404), remplacer refusé (403), effacer refusé (404) |
 | Reprise depuis l'espace, sans utiliser la VM | Premier essai en échec : une lecture sur 2 300 a reçu « 503 » et le script n'insistait pas. Corrigé, puis **PASS** en 195 s |
 | Registre restauré comparé à la base en service | **PASS** : 7 128 prévisions et 11 808 évaluations, mêmes empreintes des deux côtés |
+| Copie relancée sur une sauvegarde déjà envoyée | Premier essai en échec (« 403 » de la règle de conservation), corrigé |
 | `restore_compose.sh` avec ce lot, sur une VM neuve | **NON EXÉCUTÉ** |
 
 ## Limites connues

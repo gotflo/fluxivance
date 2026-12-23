@@ -30,7 +30,8 @@ def send(link, name, body, waits=WAITS):
     try:
         call(urllib.request.Request(link + name, data=body, headers=headers, method="PUT"), waits)
     except urllib.error.HTTPError as exc:
-        if exc.code != 412:
+        # Fichier déjà présent : 412, ou 403 quand la règle de conservation de l'espace répond la première.
+        if exc.code != 412 and b"RetentionRuleViolation" not in exc.read():
             raise
         return False
     return True

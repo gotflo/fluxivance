@@ -4,6 +4,13 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 23 décembre 2026
 
+### Reprendre une copie interrompue
+
+Travaux du 23 décembre, jusqu'à 07 h 13 UTC.
+
+- Premier lancement par la minuterie en échec : l'espace de stockage répond « 403 » et non « 412 » pour un fichier déjà présent, à cause de la règle de conservation. Une copie relancée ou interrompue ne pouvait donc pas finir.
+- `offsite_copy.py` reconnaît cette réponse précise ; tout autre refus reste une erreur. Le serveur de test répond maintenant comme le vrai.
+
 ### Envoyer chaque nuit les sauvegardes hors de la VM
 
 Travaux du 23 décembre, de 06 h 58 à 07 h 10 UTC.
