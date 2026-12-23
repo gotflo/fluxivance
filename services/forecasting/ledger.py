@@ -29,6 +29,26 @@ def register_model(db, version, family, configuration, production=False):
             raise ValueError("Cette version est déjà inscrite avec une autre fiche.")
 
 
+def seal(*, run_id, context, generated_at, target_at, horizon, model, point, lower, upper, baseline, status, reason):
+    """Empreinte d'une prévision : tout ce qui l'identifie, et ce qu'elle annonce."""
+    return digest(
+        {
+            "run": str(run_id),
+            "context": context,
+            "generated_at": generated_at.isoformat(),
+            "target_at": target_at.isoformat(),
+            "horizon": horizon,
+            "model": model,
+            "point": point,
+            "q10": lower,
+            "q90": upper,
+            "baseline": baseline,
+            "status": status,
+            "reason": reason,
+        }
+    )
+
+
 def issue(db, *, source, site, metric, cutoff_at, generated_at, horizon, model, run_id, production=False,
           predictor=None):
     """Émet une prévision scellée. `predictor` remplace le modèle simple et porte la version `model`."""
@@ -78,22 +98,9 @@ def issue(db, *, source, site, metric, cutoff_at, generated_at, horizon, model, 
             "SELECT id FROM feature_snapshot WHERE sha256=%s", (snapshot_hash,)
         ).fetchone()[0]
         status = "abstained" if reason else "experimental"
-        fingerprint = digest(
-            {
-                "run": str(run_id),
-                "context": snapshot_hash,
-                "generated_at": generated.isoformat(),
-                "target_at": target.isoformat(),
-                "horizon": horizon,
-                "model": model,
-                "point": point,
-                "q10": lower,
-                "q90": upper,
-                "baseline": baseline,
-                "status": status,
-                "reason": reason,
-            }
-        )
+        fingerprint = seal(run_id=run_id, context=snapshot_hash, generated_at=generated, target_at=target,
+                           horizon=horizon, model=model, point=point, lower=lower, upper=upper, baseline=baseline,
+                           status=status, reason=reason)
         db.execute(
             """
             INSERT INTO forecast (id,run_id,source_id,site_id,metric,origin_at,cutoff_at,generated_at,target_at,

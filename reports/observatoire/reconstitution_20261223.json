@@ -1,0 +1,21 @@
+{
+  "sauvegarde": "20261223T0317Z",
+  "contrôlé_le": "2026-12-23T19:03:42+00:00",
+  "statut": "PASS",
+  "relevés": 1065,
+  "captures": {
+    "relue": 2303
+  },
+  "contextes": {
+    "identique": 594
+  },
+  "prévisions": {
+    "abstention identique": 990,
+    "identique": 6138
+  },
+  "évaluations": {
+    "identique": 5718,
+    "état sans relevé, identique": 6090
+  },
+  "exemples": []
+}

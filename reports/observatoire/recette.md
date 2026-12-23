@@ -309,3 +309,33 @@ Le 23 décembre 2026, de 17 h 37 à 18 h 23 UTC, sur une seconde VM Micro gratui
 Les quatre dernières séries ont été prises seules, après l'alternance. L'hébergeur retenait de 10 à 31 % du processeur pendant l'alternance. La correction répond aussi à un défaut constaté le matin sur la VM en service : une lecture en 503 parce que la reconnexion à la base dépassait trois secondes.
 
 Parcours Playwright sur la version corrigée : **PASS**, 15 contrôles, aucune erreur de page, aucune requête externe.
+
+## Complément : version corrigée en service et prévisions refaites depuis le brut
+
+**Mise en service, 23 décembre 2026 à 18 h 38 UTC : PASS.** Version `1c33c73`, CI réussie, sauvegarde aux empreintes vérifiées juste avant. Coupure des lectures : 70 s. `check_stack.sh` : PASS. Les 7 128 prévisions émises avant la sauvegarde de la nuit gardent la même empreinte. Parcours Playwright sur le site en service : 15 contrôles réussis, deux fois de suite. Un premier essai avait échoué : le scénario tapait avant que le champ de la palette ait pris le curseur. Le scénario attend désormais ce moment, le site n'a pas changé.
+
+**Charge T10 en service.** 50 lectures des prévisions au même instant, depuis le poste par un tunnel. 95e centile, cible de 1 000 ms :
+
+| Moment | Adresse lue 12 s plus tôt | Adresse sans réponse prête |
+| --- | --- | --- |
+| 18 h 42, juste après la construction des images | 1 065, 1 125 et 1 128 ms | 1 511, 1 097 et 2 061 ms |
+| 18 h 53, un calcul tournait aussi sur le poste | 872 et 893 ms | 1 143 et 1 687 ms |
+| 19 h 00, poste au repos | 927 et 1 161 ms | 1 458 et 6 209 ms |
+| 19 h 00, API sans passer par le serveur web | 859 et 836 ms | 833 et 736 ms |
+
+- **Cible non tenue partout.** Trois séries sur sept passent sous 1 s par le site quand l'adresse vient d'être lue, aucune sur sept quand la réponse est à calculer. Aucune lecture en erreur.
+- **La série à 6,2 s n'est pas expliquée.** Ni la collecte ni les prévisions ne tournaient. La VM n'a que 952 Mo de mémoire et utilisait encore 356 Mo de mémoire d'échange après la construction des images.
+- **Un lecteur seul attend peu** : 0,04 à 0,21 s sur 14 lectures d'adresses neuves, prises une par une sur la VM.
+
+**Prévisions refaites depuis les captures brutes (F23) : PASS.** Sauvegarde du 23 décembre à 03 h 17 UTC, restaurée sur le poste, avec `python -m scripts.reconstruct_forecasts` ([résultat](reconstitution_20261223.json)).
+
+| Élément | Refait à l'identique |
+| --- | --- |
+| Captures brutes relues, empreinte vérifiée | 2 303 sur 2 303 |
+| Contextes de calcul (relevés choisis, valeurs, moyennes) | 594 sur 594 |
+| Prévisions, dont 990 abstentions et 1 674 prévisions de LightGBM | 7 128 sur 7 128 |
+| Évaluations, dont 5 718 vérifiées par un relevé | 11 808 sur 11 808 |
+
+Valeurs et empreintes sont égales au caractère près, alors que la VM tourne sous Linux et le poste sous Windows. Les tests vérifient que l'outil repère une valeur changée en base, une prévision ou une évaluation réécrite, une empreinte remplacée, un relevé oublié et une capture abîmée. Un modèle absent donne « INCOMPLET », jamais « PASS ».
+
+**Outil des bilans (F19).** Essayé sur les trois premiers jours : 7 128 prévisions, 96,5 % des échéances éligibles rapprochées, et « effectif insuffisant » pour les 27 comparaisons, comme prévu par la règle ([ADR 0011](../../docs/decisions/0011-regle-des-bilans.md)). Délai réel médian entre l'émission et l'échéance : 36 minutes pour l'horizon de 1 heure, 156 pour 3 heures, 336 pour 6 heures, car le relevé arrive déjà vieux d'environ 24 minutes.

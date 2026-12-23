@@ -11,6 +11,11 @@ TOLERANCE = timedelta(minutes=10)
 GRACE = timedelta(hours=24)
 
 
+def seal(state, reason, observation_id, actual, delta, error, covered, version=VERSION):
+    """Empreinte d'une évaluation."""
+    return digest([version, state, reason, observation_id, actual, delta, error, covered])
+
+
 def _match(db, source, site, metric, generated, target, as_of):
     nearby = observations(db, source, site, metric, target - TOLERANCE, min(as_of, target + TOLERANCE), as_of)
     nearby = [r for r in nearby if r.observed_at > generated and r.known_at > generated]
@@ -74,7 +79,7 @@ def reconcile(db, forecast_id, as_of, production=False):
         delta = (matched.observed_at - target).total_seconds() if matched else None
         error = point - actual if matched else None
         covered = lower <= actual <= upper if matched and lower is not None else None
-        signature = digest([VERSION, state, reason, observation_id, actual, delta, error, covered])
+        signature = seal(state, reason, observation_id, actual, delta, error, covered)
         if latest and latest[3] == signature:
             return latest[0]
         return db.execute(

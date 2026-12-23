@@ -130,6 +130,8 @@ def check(base, out):
         page.keyboard.press("Control+k")
         palette = page.get_by_role("dialog", name="Palette de commandes")
         expect(palette).to_be_visible()
+        # Le champ prend le curseur juste après l'ouverture : avant, les lettres se perdent.
+        expect(palette.get_by_role("combobox")).to_be_focused()
         page.keyboard.type("La Baie")
         page.keyboard.press("Enter")
         baie = next(s for s in sites if "BAIE" in s["name"].upper())

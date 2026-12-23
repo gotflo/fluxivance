@@ -4,6 +4,19 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 23 décembre 2026
 
+### Refaire les prévisions depuis le brut et fixer la règle des bilans
+
+Travaux du 23 décembre, de 18 h 31 à 19 h 05 UTC.
+
+- La version `1c33c73` est en service sur la VM depuis 18 h 38 UTC : recette et parcours dans le navigateur réussis, registre intact, 70 s de coupure.
+- Charge T10 en service : 0,9 à 1,2 s pour 50 lecteurs simultanés d'une adresse lue dans la minute, 1,1 à 2,1 s pour une adresse neuve, plus une série à 6,2 s non expliquée. Un lecteur seul attend 0,04 à 0,21 s. La cible de 1 s n'est pas tenue partout.
+- `scripts.reconstruct_forecasts` (F23) : refait chaque prévision à partir des captures brutes et compare valeurs et empreintes. Sur le registre réel : 7 128 prévisions et 11 808 évaluations identiques.
+- `ml.evaluation.prospective` (F19) : bilan à 30, 60 et 90 jours, par hôpital, mesure et horizon, avec effectifs, abstentions, erreurs, couverture et délai réel.
+- ADR 0011 : règle de jugement écrite avant le premier bilan. Bilans définitifs les 20 janvier, 19 février et 21 mars 2027, 24 heures après la dernière échéance.
+- Le calcul des empreintes et du contexte est partagé entre l'émission et la reconstitution, sans changement de résultat.
+- Le parcours de navigateur attend que le champ de recherche soit prêt avant de taper.
+- Tests : 21 nouveaux. Suite complète : 235 réussis, 1 sauté.
+
 ### Chronométrer la reprise, corriger l'erreur 503 et trancher météo et alerte
 
 Travaux du 23 décembre, de 14 h 40 à 18 h 27 UTC.

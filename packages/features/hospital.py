@@ -72,7 +72,12 @@ def build(db, source, site, metric, cutoff):
     if origin is None:
         return None
     origin = as_utc(origin)
-    history = observations(db, source, site, metric, origin - timedelta(hours=168), origin, cutoff)
+    return assemble(source, site, metric, origin, cutoff,
+                    observations(db, source, site, metric, origin - timedelta(hours=168), origin, cutoff))
+
+
+def assemble(source, site, metric, origin, cutoff, history):
+    """Contexte calculé sur des relevés déjà choisis, un par lot, du plus ancien à l'origine."""
     by_time = {row.observed_at: row for row in history}
     hourly = []
     for lag in range(169):

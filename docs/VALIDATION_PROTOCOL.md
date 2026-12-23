@@ -15,6 +15,8 @@ Le cœur du produit : prouver ce que l’on a prédit avant que l’événement 
 | 05 — Évaluation | Calculer erreur signée, absolue, carrée, couverture intervalle et risque ; comparer sur mêmes cibles que baseline ; publier effectif et couverture. |
 | 06 — Amélioration | Versionner modèle candidat ; promotion contrôlée par tests et rapport, rollback possible. |
 
+La règle de jugement des bilans à 30, 60 et 90 jours est fixée par l'[ADR 0011](decisions/0011-regle-des-bilans.md).
+
 ### Indicateurs de recette et de fiabilité
 
 MAE (patients ou points de pourcentage), RMSE, biais moyen, couverture/largeur intervalle ; risque de dépassement de 100 % uniquement si probabilités calibrées et classes observées (Brier, PR-AUC, faux positifs). Taux de prévisions rapprochées = vérifiées / éligibles arrivées à échéance. Publier aussi abstentions, données périmées et manquantes.
