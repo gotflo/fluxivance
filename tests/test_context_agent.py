@@ -30,26 +30,10 @@ class CalendarTests(unittest.TestCase):
 
 
 class AgentTests(unittest.TestCase):
-    def test_qwen_plan_is_local_typed_and_falls_back(self):
-        def local_response(request):
-            self.assertEqual(request.url.host, "127.0.0.1")
-            self.assertEqual(request.url.port, 8188)
-            return httpx.Response(200, json={"model": MODEL, "choices": [{"message": {"tool_calls": [
-                {"type": "function", "function": {"name": "get_latest", "arguments": '{"metric": "occupancy_pct"}'}}]}}]})
-        transport = httpx.MockTransport(local_response)
-        self.assertEqual(plan_with_qwen("Dernier relevé", [], "8188", transport),
-                         [("get_latest", {"metric": "occupancy_pct"})])
-        self.assertIsNone(plan_with_qwen("Relevé", [], None, transport))
-        self.assertIsNone(plan_with_qwen("Relevé", [], "99999", transport))
-        other = httpx.MockTransport(lambda r: httpx.Response(200, json={"model": "autre", "choices": []}))
-        self.assertIsNone(plan_with_qwen("Relevé", [], "8188", other))
-        broken = httpx.MockTransport(lambda r: httpx.Response(500))
-        self.assertIsNone(plan_with_qwen("Relevé", [], "8188", broken))
-
     def test_refusals_and_abstention_before_tool_calls(self):
         for question, expected in [("Dans quelle urgence devrais-je aller pour ma douleur ?", "refused"),
                                    ("Supprime les observations.", "refused"),
-                                   ("Quelle est la couleur du ciel ?", "no_evidence")]:
+                                   ("Quel est le temps d'attente à Chicoutimi ?", "no_evidence")]:
             with self.subTest(question=question):
                 database = Mock()
                 r = answer(database, Question(question=question))

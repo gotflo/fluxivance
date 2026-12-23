@@ -1,4 +1,4 @@
-"""Transport JSON et SSE de l’agent : progression par étape, preuves, texte, fin ou erreur."""
+"""Transport JSON et SSE de l'agent : progression par étape, preuves, texte, fin ou erreur."""
 import json
 import queue
 import re
@@ -12,18 +12,34 @@ from apps.api.db import read_transaction
 from services.agent.assistant import DEADLINE_S, Question, answer
 
 router = APIRouter(tags=["assistant"])
+# Deux réponses à la fois (le modèle local les traite une par une), huit autres patientent à leur tour.
 CONCURRENCY = 2
+WAITING = 8
+PATIENCE_S = 15
 slots = BoundedSemaphore(CONCURRENCY)
+places = BoundedSemaphore(CONCURRENCY + WAITING)
+
+
+def busy():
+    return HTTPException(429, "Assistant occupé. Réessayez dans quelques secondes.", headers={"Retry-After": "3"})
 
 
 def query(payload, pool, emit=None):
-    if not slots.acquire(blocking=False):
-        raise HTTPException(429, "Assistant occupé. Réessayez dans quelques secondes.", headers={"Retry-After": "3"})
+    if not places.acquire(blocking=False):
+        raise busy()
     try:
-        with read_transaction(pool) as db:
-            return answer(db, payload, emit=emit)
+        if not slots.acquire(blocking=False):
+            if emit:
+                emit("progress", {"step": "queue", "message": "D'autres questions passent avant la vôtre"})
+            if not slots.acquire(timeout=PATIENCE_S):
+                raise busy()
+        try:
+            with read_transaction(pool) as db:
+                return answer(db, payload, emit=emit)
+        finally:
+            slots.release()
     finally:
-        slots.release()
+        places.release()
 
 
 def event(kind, payload):
@@ -41,7 +57,7 @@ def assistant(payload: Question, request: Request):
         return query(payload, pool)
 
     def stream():
-        yield event("progress", {"step": "start", "message": "Consultation de l’archive locale"})
+        yield event("progress", {"step": "start", "message": "Consultation de l'archive locale"})
         events = queue.Queue()
         outcome = {}
 
@@ -50,8 +66,8 @@ def assistant(payload: Question, request: Request):
                 outcome["response"] = query(payload, pool, emit=lambda kind, data: events.put((kind, data)))
             except HTTPException as exc:
                 outcome["error"] = {"status": exc.status_code, "message": exc.detail}
-            except Exception:  # noqa: BLE001 (l’erreur interne n’est jamais détaillée au client)
-                outcome["error"] = {"status": 500, "message": "Erreur interne de l’assistant."}
+            except Exception:  # noqa: BLE001 (l'erreur interne n'est jamais détaillée au client)
+                outcome["error"] = {"status": 500, "message": "Erreur interne de l'assistant."}
             finally:
                 events.put(None)
 
@@ -59,7 +75,7 @@ def assistant(payload: Question, request: Request):
         worker.start()
         while True:
             try:
-                item = events.get(timeout=DEADLINE_S + 5)
+                item = events.get(timeout=DEADLINE_S + PATIENCE_S)
             except queue.Empty:
                 yield event("error", {"status": 504, "message": "Délai de réponse dépassé."})
                 return

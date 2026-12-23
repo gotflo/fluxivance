@@ -11,6 +11,8 @@ from fastapi.concurrency import contextmanager_in_threadpool
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
+from services.agent.qwen import configured_port, wake
+
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = "patient_quebec"
 
@@ -39,6 +41,7 @@ async def reader_lifespan(app: FastAPI):
         app.state.reader_pool = pool
         # Deux sessions restent disponibles pour les outils de l'assistant.
         app.state.reader_slots = asyncio.Semaphore(6)
+        wake(configured_port())
         yield
 
 

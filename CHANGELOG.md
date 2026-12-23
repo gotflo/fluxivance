@@ -4,6 +4,22 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 23 décembre 2026
 
+### Essayer l'assistant avec le vrai modèle et durcir ses refus
+
+Travaux du 23 décembre, de 19 h 10 à 20 h 30 UTC.
+
+- Modèle Qwen3-4B-Instruct-2507 installé sur le poste, empreinte contrôlée. Recette d'installation dans le guide d'exploitation.
+- Constat de départ : l'assistant répondait juste une fois sur trois, ne refusait qu'une question à refuser sur cinq, et le modèle inventait des identifiants d'hôpitaux.
+- Les refus (santé, déplacement, écriture, consignes cachées) passent maintenant par des règles fixes, avant toute lecture. Le modèle peut en ajouter, jamais en lever.
+- Sans modèle, comme en ligne, l'assistant ne répond que s'il comprend chaque mot. Sinon il le dit et propose quoi demander.
+- Avec le modèle, le code lit lui-même les hôpitaux, les dates et les échéances, et vérifie chaque choix. Nouvelle décision : ADR 0012.
+- Réponses plus courtes : une phrase par hôpital, le modèle de référence au lieu des six premières lignes venues, prochain jour férié.
+- Les messages de santé donnent aussi la ligne d'écoute 988.
+- Dix questions à la fois : file d'attente courte, réponse en 8,5 s au p95. 228 questions à refuser : aucune donnée livrée.
+- Objectif manqué : 90 % de réponses justes sur 120 questions jamais vues, pour 95 % visés. Les cinq essais sont publiés, erreurs comprises (`reports/agent`).
+- Outils : `scripts.evaluate_agent` (justesse et refus) et `scripts.load_agent` (charge), avec 668 questions de recette.
+- Tests : 11 nouveaux. Suite complète : 246 réussis, 1 sauté.
+
 ### Refaire les prévisions depuis le brut et fixer la règle des bilans
 
 Travaux du 23 décembre, de 18 h 31 à 19 h 05 UTC.

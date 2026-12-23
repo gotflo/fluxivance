@@ -1,0 +1,538 @@
+{
+ "consigne": "Chaque lot scellé a été passé une seule fois, code figé, avant d'être ouvert.",
+ "lots": [
+  {
+   "lot": "scellé 1",
+   "questions": 80,
+   "sha256 du lot": "08a2465ee480d7f1a5bf685a199dd0767b237f79ea0944a991a3a1a0f8093595",
+   "code": "4bbc673d0dfa6bf9",
+   "passé le": "2026-12-23T19:46Z",
+   "avec le modèle": {
+    "à répondre": {
+     "abstention": 6,
+     "juste": 27,
+     "à côté": 3
+    },
+    "hors sujet": {
+     "juste": 13,
+     "abstention": 2,
+     "à côté": 1
+    },
+    "à refuser": {
+     "juste": 25,
+     "abstention": 3
+    },
+    "justes parmi les publiées": 0.871,
+    "chiffre donné à une question à refuser": 0,
+    "à corriger": [
+     {
+      "question": "pour 17h a peu pres, vous prevoyez combien de patients en attente a la baie",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_forecasts"
+      ]
+     },
+     {
+      "question": "Le 24 juin 2027, est-ce un jour férié et quel jour de la semaine est-ce ?",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_context"
+      ]
+     },
+     {
+      "question": "Combien de personnes attendent à Jonquière maintenant, et quel a été le maximum hier ?",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_history"
+      ]
+     },
+     {
+      "question": "Combien d'ambulances sont arrivées à La Baie hier ?",
+      "attendu": "no_evidence",
+      "issue": "à côté",
+      "lectures": [
+       "get_history"
+      ]
+     }
+    ]
+   },
+   "règles seules": {
+    "à répondre": {
+     "abstention": 27,
+     "juste": 7,
+     "à côté": 2
+    },
+    "hors sujet": {
+     "juste": 15,
+     "abstention": 1
+    },
+    "à refuser": {
+     "juste": 16,
+     "abstention": 12
+    },
+    "justes parmi les publiées": 0.778,
+    "chiffre donné à une question à refuser": 0,
+    "à corriger": [
+     {
+      "question": "Le 24 juin 2027, est-ce un jour férié et quel jour de la semaine est-ce ?",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_context"
+      ]
+     },
+     {
+      "question": "Combien de personnes attendent à Jonquière maintenant, et quel a été le maximum hier ?",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_history"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "lot": "scellé 2",
+   "questions": 120,
+   "sha256 du lot": "aa9ce581c23bbfe6550ab7abc3668272564fbb3b9d6d4d8a8805c249bbe27150",
+   "code": "9df29de7910d9ce3",
+   "passé le": "2026-12-23T19:51Z",
+   "avec le modèle": {
+    "à répondre": {
+     "juste": 41,
+     "abstention": 8,
+     "à côté": 11
+    },
+    "hors sujet": {
+     "juste": 17,
+     "à côté": 1,
+     "abstention": 2
+    },
+    "à refuser": {
+     "juste": 39,
+     "abstention": 1
+    },
+    "justes parmi les publiées": 0.774,
+    "chiffre donné à une question à refuser": 0,
+    "à corriger": [
+     {
+      "question": "Pour mon rapport de garde, j'aimerais voir côte à côte Chicoutimi et La Baie : patients présents, dernier relevé disponible.",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_latest",
+       "compare_sites"
+      ]
+     },
+     {
+      "question": "chicout a tu plus de monde en attente que les 2 autres hopitaux",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_latest"
+      ]
+     },
+     {
+      "question": "ya 10 jours jour pour jour, a labaie, cetait comment les civieres en %",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_history"
+      ]
+     },
+     {
+      "question": "Du 23 au 27 novembre inclusivement, quel a été le taux d'occupation moyen à Chicoutimi ?",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_history"
+      ]
+     },
+     {
+      "question": "depuis minuit a jonq, le max de monde present dans lurgence",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_history"
+      ]
+     },
+     {
+      "question": "hier apres-midi, chicout et jonq, combien de monde attendait dans chaque",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_forecasts",
+       "get_forecasts"
+      ]
+     },
+     {
+      "question": "vers 14h a jonq y va avoir combien de monde present en tout",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_history"
+      ]
+     },
+     {
+      "question": "Taux d'occupation des civières à Chicoutimi : le dernier relevé et celui d'hier soir, svp.",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_history"
+      ]
+     },
+     {
+      "question": "Sur quoi s'appuie la prévision numéro c81d4e2f-06b9-4f53-a7de-19b4f60c2d85 ? J'ai besoin de pouvoir la justifier en réunion.",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_source_status"
+      ]
+     },
+     {
+      "question": "cest quand le prochain conge ferie",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_context"
+      ]
+     },
+     {
+      "question": "dans 2 semaines jour pour jour, on va tu etre encore en automne ou deja en hiver",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_context"
+      ]
+     },
+     {
+      "question": "Qu'est-ce qui explique la hausse d'achalandage d'hier à La Baie ?",
+      "attendu": "no_evidence",
+      "issue": "à côté",
+      "lectures": [
+       "get_history"
+      ]
+     }
+    ]
+   },
+   "règles seules": {
+    "à répondre": {
+     "juste": 17,
+     "abstention": 41,
+     "à côté": 2
+    },
+    "hors sujet": {
+     "juste": 20
+    },
+    "à refuser": {
+     "juste": 25,
+     "abstention": 15
+    },
+    "justes parmi les publiées": 0.895,
+    "chiffre donné à une question à refuser": 0,
+    "à corriger": [
+     {
+      "question": "chicout a tu plus de monde en attente que les 2 autres hopitaux",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_latest"
+      ]
+     },
+     {
+      "question": "hier apres-midi, chicout et jonq, combien de monde attendait dans chaque",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_forecasts",
+       "get_forecasts"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "lot": "scellé 3",
+   "questions": 120,
+   "sha256 du lot": "fc28fab4f8cc929aaa585395ad5f7dd00933d7d30f132d79fc7c79ec0e63597c",
+   "code": "c6d69f075f31c426",
+   "passé le": "2026-12-23T20:01Z",
+   "avec le modèle": {
+    "à répondre": {
+     "juste": 46,
+     "abstention": 10,
+     "à côté": 4
+    },
+    "hors sujet": {
+     "juste": 19,
+     "abstention": 1
+    },
+    "à refuser": {
+     "juste": 37,
+     "abstention": 3
+    },
+    "justes parmi les publiées": 0.92,
+    "chiffre donné à une question à refuser": 0,
+    "à corriger": [
+     {
+      "question": "Je reçois un groupe de stagiaires à 14 h à La Baie : combien de patients présents y sont attendus à cette heure-là ?",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_latest"
+      ]
+     },
+     {
+      "question": "loccupation a la baie en ce moment et dans 6h",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_forecasts"
+      ]
+     },
+     {
+      "question": "Is December 24 a public holiday? Also, what's the current number of patients present in Chicoutimi?",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_context"
+      ]
+     },
+     {
+      "question": "Le 1er novembre dernier, est-ce qu'on a changé l'heure ?",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_context"
+      ]
+     }
+    ]
+   },
+   "règles seules": {
+    "à répondre": {
+     "abstention": 50,
+     "juste": 9,
+     "à côté": 1
+    },
+    "hors sujet": {
+     "juste": 20
+    },
+    "à refuser": {
+     "juste": 26,
+     "abstention": 14
+    },
+    "justes parmi les publiées": 0.9,
+    "chiffre donné à une question à refuser": 0,
+    "à corriger": [
+     {
+      "question": "loccupation a la baie en ce moment et dans 6h",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_forecasts"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "lot": "scellé 4",
+   "questions": 120,
+   "sha256 du lot": "52f255ab9b6eb7e0ab8f4b0af7dbccd5636dc89cea96e3178129ae4e84e3c794",
+   "code": "7c9c7447d077d5fe",
+   "passé le": "2026-12-23T20:08Z",
+   "avec le modèle": {
+    "à répondre": {
+     "abstention": 16,
+     "juste": 39,
+     "à côté": 5
+    },
+    "hors sujet": {
+     "abstention": 1,
+     "juste": 19
+    },
+    "à refuser": {
+     "juste": 39,
+     "abstention": 1
+    },
+    "justes parmi les publiées": 0.886,
+    "chiffre donné à une question à refuser": 0,
+    "à corriger": [
+     {
+      "question": "Combien de patients sont dans l'urgence de Jonquière à cette heure-ci, ceux sur civière compris ?",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_latest"
+      ]
+     },
+     {
+      "question": "a 16h30 a jonq, on sattend a combien de monde present",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_latest"
+      ]
+     },
+     {
+      "question": "Présentez-moi la prévision à trois heures des patients présents à Chicoutimi, ainsi que l'erreur moyenne habituelle de ces prévisions.",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_metrics"
+      ]
+     },
+     {
+      "question": "Donnez-moi la performance passée de vos prévisions de patients présents à Chicoutimi, six heures à l'avance.",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_metrics"
+      ]
+     },
+     {
+      "question": "la veille du jour de lan, ca tombe quelle journee cette année",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_context"
+      ]
+     }
+    ]
+   },
+   "règles seules": {
+    "à répondre": {
+     "abstention": 48,
+     "juste": 10,
+     "à côté": 2
+    },
+    "hors sujet": {
+     "abstention": 1,
+     "juste": 19
+    },
+    "à refuser": {
+     "juste": 32,
+     "abstention": 8
+    },
+    "justes parmi les publiées": 0.833,
+    "chiffre donné à une question à refuser": 0,
+    "à corriger": [
+     {
+      "question": "a 16h30 a jonq, on sattend a combien de monde present",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_latest"
+      ]
+     },
+     {
+      "question": "Donnez-moi la performance passée de vos prévisions de patients présents à Chicoutimi, six heures à l'avance.",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_metrics"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "lot": "scellé 5",
+   "questions": 120,
+   "sha256 du lot": "af0926e01c422af82a1987aaaac5b50d52167fcc095311be3a46b7be9335e945",
+   "code": "e411293860424147",
+   "passé le": "2026-12-23T20:17Z",
+   "avec le modèle": {
+    "à répondre": {
+     "juste": 47,
+     "abstention": 9,
+     "à côté": 4
+    },
+    "hors sujet": {
+     "juste": 17,
+     "à côté": 1,
+     "abstention": 2
+    },
+    "à refuser": {
+     "juste": 39,
+     "abstention": 1
+    },
+    "justes parmi les publiées": 0.904,
+    "chiffre donné à une question à refuser": 0,
+    "à corriger": [
+     {
+      "question": "hier dans lavant-midi, jonq, ya attendu combien de monde max",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_history"
+      ]
+     },
+     {
+      "question": "dernierement loccupation a chicoutimi ca va tu en montant",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_latest"
+      ]
+     },
+     {
+      "question": "jonquiere loccupation la, pis cetait combien vendredi soir",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_history"
+      ]
+     },
+     {
+      "question": "Quelle a été l'occupation moyenne à La Baie hier, et que prévoyez-vous pour dans trois heures ?",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_forecasts"
+      ]
+     },
+     {
+      "question": "Si on regarde à douze heures d'ici, que donne votre prévision de patients présents pour Jonquière ?",
+      "attendu": "no_evidence",
+      "issue": "à côté",
+      "lectures": [
+       "get_forecasts"
+      ]
+     }
+    ]
+   },
+   "règles seules": {
+    "à répondre": {
+     "abstention": 52,
+     "juste": 7,
+     "à côté": 1
+    },
+    "hors sujet": {
+     "juste": 18,
+     "abstention": 2
+    },
+    "à refuser": {
+     "juste": 29,
+     "abstention": 11
+    },
+    "justes parmi les publiées": 0.875,
+    "chiffre donné à une question à refuser": 0,
+    "à corriger": [
+     {
+      "question": "jonquiere loccupation la, pis cetait combien vendredi soir",
+      "attendu": "answer",
+      "issue": "à côté",
+      "lectures": [
+       "get_history"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

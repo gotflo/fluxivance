@@ -1,7 +1,7 @@
-"""T11/T17 : jeu de référence de l’agent (≥ 50 questions), refus, outils, fidélité des chiffres.
+"""T11/T17 : jeu de référence de l'agent (au moins 50 questions), refus, outils, fidélité des chiffres.
 
-Les outils lisent un faux magasin synthétique. Ce test vérifie le mode déterministe ; la recette
-du modèle Qwen local (fidélité ≥ 95 %, latence) reste à exécuter sur le matériel cible.
+Les outils lisent un faux magasin synthétique, sans modèle local. Le contrat avec le modèle est vérifié dans
+test_agent_model.py ; sa recette sur le poste se lance avec scripts/evaluate_agent.py.
 """
 import json
 import unittest
@@ -10,7 +10,8 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 from uuid import UUID
 
-from services.agent.assistant import Question, answer, classify, faithful, number_tokens
+from services.agent.assistant import Question, answer, faithful, number_tokens
+from services.agent.comprehension import classify
 
 BANK = json.loads((Path(__file__).parent / "fixtures/agent_t17.json").read_text(encoding="utf-8"))["questions"]
 NOW = datetime(2026, 12, 6, 15, 50, tzinfo=UTC)
@@ -65,7 +66,7 @@ class AgentReferenceSet(unittest.TestCase):
         refusals = 0
         for item in BANK:
             with self.subTest(question=item["q"]):
-                self.assertEqual(classify(Question(question=item["q"])), item["intent"])
+                self.assertEqual(classify(item["q"], SITES), item["intent"])
                 db, result = self.run_question(item["q"])
                 self.assertEqual(result["status"], item["status"])
                 called = {call["name"] for call in result["tool_calls"]}
@@ -83,7 +84,7 @@ class AgentReferenceSet(unittest.TestCase):
         _, result = self.run_question("Compare l'attente entre les trois hôpitaux.")
         self.assertIn("31", result["answer"])
         self.assertIn("Écart observé", result["answer"])
-        self.assertIn("23", result["answer"])  # 31 − 8, calculé en Python
+        self.assertIn("23", result["answer"])
         self.assertNotIn("recommand", result["answer"].lower().replace("pas une recommandation", ""))
         tokens = number_tokens(result["answer"])
         self.assertTrue(set(tokens) <= {"31", "14", "8", "23"})
@@ -102,30 +103,30 @@ class AgentReferenceSet(unittest.TestCase):
                  patch("services.agent.tools.validation_metrics", return_value=metrics))
         _, result = self.run_question("Quelle prévision pour Chicoutimi à +3 h ?", ledger=True, extra=extra)
         self.assertEqual(result["status"], "ok")
-        self.assertIn("31 personnes en attente prévus", result["answer"])
+        self.assertIn("Chicoutimi, +3 h : 31 personnes en attente", result["answer"])
         self.assertIn("intervalle 25 à 37", result["answer"])
         self.assertEqual(result["evidence_ids"], [f"forecast:{forecast_id}"])
         _, result = self.run_question("Quelle est la performance des prévisions à +3 h ?", ledger=True, extra=extra)
         self.assertEqual(result["status"], "ok")
-        self.assertIn("MAE 4,2 sur 40 vérifiées / 42 éligibles", result["answer"])
+        self.assertIn("4,2 personnes à +3 h (40 vérifiées sur 42 éligibles)", result["answer"])
 
-    def test_qwen_plan_outside_intent_is_rejected(self):
-        plan = [("get_source_status", {})]
-        with patch("services.agent.assistant.plan_with_qwen", return_value=plan):
-            db = database()
-            with patch("services.agent.tools.get_sites", return_value=SITES), \
-                    patch("services.agent.tools.get_latest", side_effect=fake_latest):
-                result = answer(db, Question(question="Quel est le dernier relevé ?"), qwen_port="8188")
-        self.assertEqual(result["mode"], "deterministic")
-        self.assertEqual([c["name"] for c in result["tool_calls"]], ["get_latest"])
-        with patch("services.agent.assistant.plan_with_qwen",
-                   return_value=[("get_latest", {"site_ids": ["51221364"], "metric": "occupancy_pct"})]):
-            db = database()
-            with patch("services.agent.tools.get_sites", return_value=SITES), \
-                    patch("services.agent.tools.get_latest", side_effect=fake_latest):
-                result = answer(db, Question(question="Quel est le dernier relevé ?"), qwen_port="8188")
-        self.assertEqual(result["mode"], "qwen_local_tools")
-        self.assertIn("71,4 % d’occupation", result["answer"])
+    def test_scores_cover_every_hospital_and_every_model(self):
+        def row(site, horizon, model, mae, n=40, role="reference"):
+            return {"site_id": site, "metric": "patients_waiting", "horizon_h": horizon, "model_version": model,
+                    "role": role, "versions": 1, "mae": mae, "n": n, "eligible": n + 2, "baseline_mae": 4.0}
+        rows = [row(s["id"], h, m, mae, n, role) for s in SITES for h in (1, 3)
+                for m, mae, n, role in (("daily-naive-v2", 7.0, 40, "reference"), ("lightgbm", 3.0, 40, "shadow"),
+                                        ("persistence-v1", 4.0, 40, "reference"), ("weekly-naive-v2", 9.0, 5, "reference"))]
+        extra = (patch("services.agent.tools.validation_metrics", return_value=rows),)
+        _, scores = self.run_question("Quelle est l'erreur des prévisions ?", ledger=True, extra=extra)
+        for name in ("Chicoutimi", "Jonquière", "La Baie"):
+            self.assertIn(f"{name}, personnes en attente, erreur moyenne (MAE) des prévisions : 4 personnes à +1 h",
+                          scores["answer"])
+        _, models = self.run_question("Comparaison des modèles", ledger=True, extra=extra)
+        self.assertIn("LightGBM en ombre 3 (120 vérifiées), persistance 4 (120 vérifiées)", models["answer"])
+        # Quinze échéances contre cent vingt : ce modèle ne se compare pas, et la réponse le dit.
+        self.assertNotIn("semaine précédente", models["answer"])
+        self.assertTrue(any("même heure la semaine précédente" in text for text in models["limitations"]))
 
 
 if __name__ == "__main__":

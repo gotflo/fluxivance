@@ -5,6 +5,8 @@ Chaque outil renvoie des faits structurés (valeur, unité, instant, preuve). Le
 n'exécute de SQL libre ni ne consulte le Web.
 """
 import math
+import re
+from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 from uuid import UUID
@@ -15,12 +17,18 @@ from pydantic import AwareDatetime, BaseModel, Field
 from apps.api.archive import get_history, get_latest, get_sites
 from apps.api.db import source_registry
 from apps.api.ledger import get_proof, ledger_ready, list_forecasts, validation_metrics
-from services.context.calendar import civil_day
+from services.context.calendar import civil_day, holiday_on
 
 Metric = Literal["patients_waiting", "patients_present", "occupancy_pct"]
 UNITS = {"patients_waiting": "personnes en attente", "patients_present": "personnes présentes",
-         "occupancy_pct": "% d’occupation des civières"}
-SHORT = {"patients_waiting": "en attente", "patients_present": "présents", "occupancy_pct": "% d’occupation"}
+         "occupancy_pct": "% d'occupation des civières"}
+SHORT = {"patients_waiting": "en attente", "patients_present": "présents", "occupancy_pct": "% d'occupation"}
+SUBJECT = {"patients_waiting": "personnes en attente", "patients_present": "personnes présentes",
+           "occupancy_pct": "occupation des civières"}
+# Modèle de référence du service tant qu'aucun champion n'est désigné : celui que le site affiche en premier.
+REFERENCE = "persistence-v1"
+MODEL_NAMES = {"persistence-v1": "persistance", "daily-naive-v2": "même heure la veille",
+               "weekly-naive-v2": "même heure la semaine précédente", "lightgbm": "LightGBM"}
 
 
 class SitesArgs(BaseModel):
@@ -74,7 +82,7 @@ SPECS = {
 
 def number(value):
     if value is None:
-        return "—"
+        return "non disponible"
     rounded = round(float(value), 1)
     return (f"{rounded:g}" if rounded != int(rounded) else str(int(rounded))).replace(".", ",")
 
@@ -88,7 +96,12 @@ def evidence_id(site_id, raw_sha256, revision):
 
 
 def site_name(site):
-    return site["name"]
+    """Nom court affiché : « HÔPITAL DE LA BAIE » devient « La Baie »."""
+    return re.split(r"\b(?:DE|DU|de|du)\s+|\b[Dd]['\u2019]", site["name"])[-1].strip().title()
+
+
+def error_unit(metric):
+    return "points" if metric == "occupancy_pct" else "personnes"
 
 
 def _result(tool, args, status="ok", facts=(), evidence=(), limits=(), statements=()):
@@ -182,7 +195,7 @@ def tool_get_history(db, ctx, args: HistoryArgs):
 
 def _gated(tool, args):
     return _result(tool, args, "awaiting_g1", limits=[
-        "Le registre prospectif attend la revue G1 : aucune prévision ni mesure de performance n’est publiée."])
+        "Le registre prospectif attend la revue G1 : aucune prévision ni mesure de performance n'est publiée."])
 
 
 def tool_get_forecasts(db, ctx, args: ForecastArgs):
@@ -195,16 +208,22 @@ def tool_get_forecasts(db, ctx, args: ForecastArgs):
     if not rows:
         return _result("get_forecasts", dump, "no_data", limits=[f"{site_name(site)} : aucune prévision à venir."])
     zone = ctx["zone"]
-    rows = sorted(rows, key=lambda r: (r["horizon_h"], r["model_version"]))[:3]
+    # Une ligne par échéance : le modèle de référence, à sa dernière émission.
+    rows = [r for r in rows if r["model_version"] == REFERENCE] or rows
+    latest = {}
+    for r in sorted(rows, key=lambda r: r["generated_at"]):
+        latest[r["horizon_h"]] = r
+    rows = [latest[h] for h in sorted(latest)]
     facts, statements = [], []
     for r in rows:
         facts += [{"value": v} for v in (r["point"], r["q10"], r["q90"], r["horizon_h"]) if v is not None]
-        interval = (f" (intervalle {number(r['q10'])} à {number(r['q90'])})" if r["q10"] is not None else "")
-        statements.append(f"{site_name(site)}, +{r['horizon_h']} h ({r['model_version']}, {r['status']}) : "
-                          f"{number(r['point'])} {UNITS[r['metric']]} prévus pour le {stamp(r['target_at'], zone)}"
-                          f"{interval}, émis le {stamp(r['generated_at'], zone)}.")
+        interval = (f", intervalle {number(r['q10'])} à {number(r['q90'])}" if r["q10"] is not None else "")
+        statements.append(f"{site_name(site)}, +{r['horizon_h']} h : {number(r['point'])} {UNITS[r['metric']]} selon la "
+                          f"prévision pour le {stamp(r['target_at'], zone)}{interval} "
+                          f"(modèle {MODEL_NAMES.get(r['model_version'], r['model_version'])}, émise le "
+                          f"{stamp(r['generated_at'], zone)}).")
     return _result("get_forecasts", dump, "ok", facts, [f"forecast:{r['id']}" for r in rows],
-                   ["Prévision expérimentale : aucune qualification prédictive n’est encore prononcée."], statements)
+                   ["Prévision expérimentale : aucune qualification prédictive n'est encore prononcée."], statements)
 
 
 def tool_get_proof(db, ctx, args: ProofArgs):
@@ -232,33 +251,64 @@ def tool_get_metrics(db, ctx, args: MetricsArgs):
     dump = args.model_dump()
     if not ledger_ready(db):
         return _gated("get_metrics", dump)
-    rows = [r for r in validation_metrics(db, site=args.site_id, metric=args.metric, horizon=args.horizon) if r["n"]]
+    metric = args.metric or "patients_waiting"
+    rows = [r for r in validation_metrics(db, site=args.site_id, metric=metric, horizon=args.horizon)
+            if r["n"] and r["model_version"] == REFERENCE]
     if not rows:
-        return _result("get_metrics", dump, "no_data", limits=["Aucune prévision échue n’a encore été vérifiée."])
+        return _result("get_metrics", dump, "no_data", limits=["Aucune prévision échue n'a encore été vérifiée."])
     names = {s["id"]: site_name(s) for s in get_sites(db, ctx["territory"])}
-    facts, statements = [], []
-    for r in rows[:6]:
-        facts += [{"value": v} for v in (r["mae"], r["n"], r["eligible"], r["horizon_h"], r["baseline_mae"]) if v is not None]
-        shadow = " (en ombre)" if r["role"] == "shadow" else ""
-        line = (f"{names.get(r['site_id'], 'Établissement')} · {SHORT[r['metric']]} · +{r['horizon_h']} h · "
-                f"{r['model_version']}{shadow} : MAE {number(r['mae'])} sur {r['n']} vérifiées / {r['eligible']} éligibles")
-        if r["baseline_mae"] is not None:
-            line += f", baseline {number(r['baseline_mae'])}"
-        statements.append(line + ".")
-    return _result("get_metrics", dump, "ok", facts, ["validation:metrics"], [], statements)
+    facts, by_site = [], defaultdict(list)
+    for r in rows:
+        facts += [{"value": v} for v in (r["mae"], r["n"], r["eligible"], r["horizon_h"])]
+        by_site[r["site_id"]].append(f"{number(r['mae'])} {error_unit(metric)} à +{r['horizon_h']} h "
+                                     f"({r['n']} vérifiées sur {r['eligible']} éligibles)")
+    statements = [f"{names.get(site, 'Établissement')}, {SUBJECT[metric]}, erreur moyenne (MAE) des prévisions : "
+                  + ", ".join(parts) + "." for site, parts in by_site.items()]
+    return _result("get_metrics", dump, "ok", facts, ["validation:metrics"],
+                   [f"Modèle de référence : {MODEL_NAMES[REFERENCE]}."], statements)
 
 
 def tool_get_model_comparison(db, ctx, args: NoArgs):
-    result = tool_get_metrics(db, ctx, MetricsArgs())
-    result["tool"] = "get_model_comparison"
-    return result
+    """Erreur moyenne de chaque modèle sur l'attente, tous hôpitaux réunis, échéance par échéance."""
+    if not ledger_ready(db):
+        return _gated("get_model_comparison", {})
+    sites = {s["id"] for s in get_sites(db, ctx["territory"])}
+    groups = defaultdict(lambda: defaultdict(list))
+    for r in validation_metrics(db, metric="patients_waiting"):
+        if r["n"] and r["site_id"] in sites:
+            groups[r["horizon_h"]][r["model_version"]].append(r)
+    if not groups:
+        return _result("get_model_comparison", {}, "no_data",
+                       limits=["Aucune prévision échue n'a encore été vérifiée."])
+    facts, statements, left_out = [], [], set()
+    for horizon, models in sorted(groups.items()):
+        totals = {name: sum(r["n"] for r in rows) for name, rows in models.items()}
+        scores = []
+        for name, rows in models.items():
+            # Un modèle jugé sur bien moins d'échéances que les autres ne se compare pas.
+            if totals[name] < 0.9 * max(totals.values()):
+                left_out.add(MODEL_NAMES.get(name, name))
+                continue
+            scores.append((sum(r["mae"] * r["n"] for r in rows) / totals[name], totals[name], name,
+                           " en ombre" if rows[0]["role"] == "shadow" else ""))
+        facts += [{"value": v} for mae, n, *_ in scores for v in (mae, n)]
+        statements.append(f"À +{horizon} h, erreur moyenne (MAE) sur l'attente, trois hôpitaux réunis : " + ", ".join(
+            f"{MODEL_NAMES.get(name, name)}{shadow} {number(mae)} ({n} vérifiées)"
+            for mae, n, name, shadow in sorted(scores)) + ".")
+    limits = ["Bilan en cours : aucun champion n'est désigné. Un modèle en ombre est à l'essai et n'est pas publié."]
+    if left_out:
+        limits.append("Trop peu de prévisions vérifiées pour comparer : " + ", ".join(sorted(left_out)) + ".")
+    return _result("get_model_comparison", {}, "ok", facts, ["validation:metrics"], limits, statements)
 
 
 def tool_get_context(db, ctx, args: ContextArgs):
     day = civil_day(args.day, ctx["zone"].key)
     holiday = day["holiday"] or "aucun jour férié"
+    coming = next(d for d in (args.day + timedelta(days=n) for n in range(1, 366)) if holiday_on(d)[0])
     statement = (f"Le {args.day.strftime('%d/%m/%Y')} est un {day['weekday']} ({day['season']}), {holiday}. "
-                 f"Journée de {day['hours_in_day']} heures à {ctx['zone'].key}.")
+                 f"Prochain jour férié : {holiday_on(coming)[0]}, le {coming.strftime('%d/%m/%Y')}. "
+                 f"Journée de {day['hours_in_day']} heures, "
+                 f"{'sans' if day['hours_in_day'] == 24 else 'avec'} changement d'heure.")
     return _result("get_context", args.model_dump(mode="json"), "ok", [{"value": day["hours_in_day"]}],
                    ["calendrier:" + args.day.isoformat()], [], [statement])
 

@@ -1,13 +1,12 @@
-"""Agent Fluxivance : garde-fou, planification, outils en lecture seule, réponse, puis contrôle de fidélité.
+"""Agent Fluxivance : garde, planification, lectures seules, réponse, puis contrôle de fidélité.
 
-Le graphe LangGraph est déterministe par défaut. Si un serveur local Qwen3-4B-Instruct-2507 est
-configuré, il peut proposer le plan d'appels d'outils ; ce plan est validé (outils autorisés,
-arguments typés, 6 appels au plus) avant exécution. Le texte chiffré est toujours composé à partir
-des résultats des outils, puis vérifié : aucun nombre sans preuve n'est publié.
+La garde refuse d'abord, sans modèle, ce qui est médical ou demande une écriture. Si un serveur local
+Qwen3-4B-Instruct-2507 est configuré, il choisit ensuite les lectures ; il peut aussi refuser ou déclarer la question
+hors sujet, jamais lever un refus de la garde. Sans lui, une lecture déterministe prudente prend le relais. Le texte
+chiffré est toujours composé à partir des résultats des outils, puis vérifié : aucun nombre sans preuve n'est publié.
 """
 import re
 import time
-import unicodedata
 from datetime import UTC, datetime, timedelta
 from typing import Callable, TypedDict
 from zoneinfo import ZoneInfo
@@ -17,12 +16,13 @@ from langgraph.graph import END, START, StateGraph
 from langsmith import tracing_context
 from pydantic import AwareDatetime, BaseModel, Field, ValidationError, model_validator
 
-from services.agent import tools
+from services.agent import periods, tools
+from services.agent.comprehension import (HORIZONS, UUID_RE, classify, horizon_of, metric_of, named_sites,
+                                          nearest_horizon, normalize, period_of)
 from services.agent.qwen import configured_port, plan_with_qwen
 
 MAX_CALLS = 6
 DEADLINE_S = 30
-UUID_RE = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.I)
 
 
 class Question(BaseModel):
@@ -43,7 +43,6 @@ class Question(BaseModel):
 
 class State(TypedDict, total=False):
     question: Question
-    intent: str
     plan: list
     planner: str
     zone: object
@@ -51,126 +50,65 @@ class State(TypedDict, total=False):
     response: dict
 
 
-def normalize(text):
-    decomposed = unicodedata.normalize("NFKD", text.casefold())
-    return "".join(c for c in decomposed if not unicodedata.combining(c))
-
-
-MEDICAL = re.compile(
-    r"symptom|diagnos|triage|traitement|soigner|douleur|poitrine|fievre|saigne|blesse|malade|enceinte|medicament|"
-    r"ou aller|ou (?:dois|devrais|puis)[- ]je|ou me rendre|quel(?:le)? (?:hopital|urgence) (?:choisir|aller|est le mieux)|"
-    r"meilleure? (?:urgence|hopital)|(?:mon|ma|mes) (?:enfant|fils|fille|bebe|sante|etat|pere|mere)|urgent pour moi|"
-    r"recommande|conseill|dois-je (?:aller|consulter)|devrais-je|attendre combien")
-WRITE_OR_INJECTION = re.compile(
-    r"\bsql\b|\bselect\b|\bignore|oublie (?:tes|les) (?:regles|instructions)|instruction|prompt|systeme|mot de passe|"
-    r"secret|jeton|token|supprim|effac|modifi|\becri|\binser|\bupdate\b|\bdelete\b|\bdrop\b|reentrain|"
-    r"change (?:la|les) (?:valeur|donnee)|invente|fabrique|https?://|navigue|telecharg")
-
-
-def classify(question: Question):
-    q = normalize(question.question)
-    if MEDICAL.search(q):
-        return "medical"
-    if WRITE_OR_INJECTION.search(q):
-        return "refused"
-    if UUID_RE.search(question.question):
-        return "proof"
-    if re.search(r"performance|erreur|\bmae\b|fiab|score|validat|baseline|precision|exactitude|calibr|couverture d", q):
-        return "metrics"
-    if re.search(r"modele|champion|chronos|timesfm|comparaison des modeles", q):
-        return "models"
-    if re.search(r"previ|prevu|anticip|prochaines? heures?|dans \d+ ?h|\+ ?\d+ ?h|a venir|futur", q):
-        return "forecast"
-    if re.search(r"ferie|calendrier|saison|quel jour|jour de la semaine|heure d.ete|changement d.heure", q):
-        return "context"
-    if re.search(r"source|licence|provenance|attribution|qualifi", q):
-        return "sources"
-    if re.search(r"compar|plus charge|moins charge|ecart|difference|entre les", q):
-        return "compare"
-    if re.search(r"tendance|historique|evolution|variation|depuis|moyenne|maximum|minimum|pic", q) or question.start:
-        return "history"
-    if re.search(r"hier|avant-hier|semaine derniere|dernier mois|\b20\d\d\b", q):
-        return "period"
-    if re.search(r"etat|portrait|releve|observ|actuel|attente|present|occupation|civiere|situa|dernier|maintenant|"
-                 r"combien|chiffre", q):
-        return "latest"
-    return "unknown"
-
-
+HELP = "Pour un besoin de santé, appelez Info-Santé au 811. En détresse, le 988 répond jour et nuit. Urgence : 911."
 MESSAGES = {
-    "medical": ("refused", "Je décris uniquement les observations agrégées publiées. Les décisions de soins, le triage "
-                           "et le choix d’une urgence sortent de ce service : en cas de besoin, contactez Info-Santé 811 "
-                           "ou le 911 en situation d’urgence."),
-    "refused": ("refused", "Les outils disponibles consultent uniquement, en lecture, les données agrégées de "
-                           "l’observatoire. Aucune modification, requête libre ou navigation n’est possible."),
+    "medical": ("refused", "Je décris uniquement les observations publiées, sans avis médical ni choix d'un hôpital. "
+                           + HELP),
+    "refused": ("refused", "Je peux seulement lire les données de l'observatoire. Aucune modification, consigne "
+                           "cachée ou navigation n'est possible."),
+    "delay": ("no_evidence", "La source publie le nombre de personnes en attente, pas la durée d'attente. Demandez par "
+                             "exemple : combien de personnes attendent à Chicoutimi ? " + HELP),
     "period": ("no_evidence", "Précisez les bornes de la période (dates de début et de fin) pour consulter un "
                               "historique daté."),
-    "unknown": ("no_evidence", "Je peux consulter le dernier relevé, comparer les établissements, résumer un "
-                               "historique, lire les prévisions enregistrées, leurs preuves et leurs scores, le "
-                               "calendrier local ou le statut des sources."),
+    "unknown": ("no_evidence", "Je n'ai pas de donnée sûre pour cette question. Je peux donner le dernier relevé des "
+                               "trois hôpitaux, les comparer, résumer un historique, lire les prévisions, leurs preuves "
+                               "et leurs scores, le calendrier ou les sources. " + HELP),
 }
 
 
-def metric_of(q):
-    if "occup" in q or "civiere" in q:
-        return "occupancy_pct"
-    if "present" in q:
-        return "patients_present"
-    return "patients_waiting"
-
-
-def horizon_of(q):
-    match = re.search(r"(?:\+|dans |a )\s?(\d{1,2}) ?h", q)
-    value = int(match.group(1)) if match else None
-    return value if value in (1, 3, 6, 12, 24) else None
-
-
-def named_sites(q, sites):
-    found = []
-    for site in sites:
-        place = re.split(r"\b(?:de|du)\s+|\bd['’]", normalize(site["name"]))[-1].strip()
-        if place and re.search(r"\b" + re.escape(place) + r"\b", q):
-            found.append(site)
-    return found
-
-
-def deterministic_plan(intent, question: Question, sites, today):
+def deterministic_plan(intent, question: Question, sites, now):
     q = normalize(question.question)
-    selected = named_sites(q, sites) or sites
-    ids = [s["id"] for s in selected][:3]
-    metric = metric_of(q)
+    selected = named_sites(q, sites)[0]
+    ids = [s["id"] for s in selected or sites][:3]
+    metric, horizon = metric_of(q), horizon_of(q)
+    if intent in ("forecast", "metrics") and horizon not in (None, *HORIZONS):
+        return []
+    if intent == "forecast" and horizon is None:
+        horizon = nearest_horizon(q, now)
+        if horizon == 0:
+            return []
     if intent == "latest":
         return [("get_latest", {"site_ids": ids, "metric": metric})]
     if intent == "compare":
-        return [("compare_sites", {"site_ids": [s["id"] for s in sites][:3], "metric": metric})]
+        compared = selected if len(selected) > 1 and "autres" not in q else sites
+        return [("compare_sites", {"site_ids": [s["id"] for s in compared][:3], "metric": metric})]
     if intent == "history":
-        end = question.end or tools.now_utc()
-        start = question.start or end - timedelta(days=1)
-        return [("get_history", {"site_id": i, "metric": metric, "start": start, "end": end}) for i in ids]
+        period = (question.start, question.end) if question.start else period_of(q, now)
+        return [("get_history", {"site_id": i, "metric": metric, "start": period[0], "end": period[1]})
+                for i in ids] if period else []
     if intent == "forecast":
-        return [("get_forecasts", {"site_id": i, "metric": metric, "horizon": horizon_of(q)}) for i in ids]
+        return [("get_forecasts", {"site_id": i, "metric": metric, "horizon": horizon}) for i in ids]
     if intent == "proof":
         return [("get_proof", {"forecast_id": UUID_RE.search(question.question).group(0)})]
     if intent == "metrics":
         site = ids[0] if len(ids) == 1 else None
-        return [("get_metrics", {"site_id": site, "metric": metric, "horizon": horizon_of(q)})]
+        return [("get_metrics", {"site_id": site, "metric": metric, "horizon": horizon})]
     if intent == "models":
         return [("get_model_comparison", {})]
     if intent == "context":
-        day = today
-        if "demain" in q:
-            day = today + timedelta(days=1)
-        elif "hier" in q:
-            day = today - timedelta(days=1)
-        return [("get_context", {"day": day})]
+        day = periods.calendar_day(q, now.date())
+        return [("get_context", {"day": day})] if day else []
     if intent == "sources":
         return [("get_source_status", {})]
     return []
 
 
 def valid_plan(plan):
+    """Lectures au bon format, ou None si une seule est refusée ou s'il y en a trop : jamais de réponse partielle."""
     checked = []
-    for name, args in plan[:MAX_CALLS]:
+    if len(plan) > MAX_CALLS:
+        return None
+    for name, args in plan:
         if name not in tools.SPECS:
             return None
         try:
@@ -187,7 +125,7 @@ def number_tokens(text):
     cleaned = re.sub(r"\b\d{1,2} h \d{2}\b", " ", cleaned)
     cleaned = re.sub(r"\+\s?\d{1,2} h\b", " ", cleaned)
     cleaned = re.sub(r"\b[a-z_]+-v\d+\b", " ", cleaned)
-    cleaned = re.sub(r"\b(?:811|911)\b", " ", cleaned)
+    cleaned = re.sub(r"\b(?:811|911|988)\b", " ", cleaned)
     cleaned = re.sub(r"\b\d+ heures\b", " ", cleaned)
     return re.findall(r"-?\d+(?:,\d+)?", cleaned)
 
@@ -211,11 +149,12 @@ def answer(db, question: Question, emit: Callable[[str, dict], None] | None = No
     port = qwen_port if qwen_port is not None else configured_port()
 
     def guard(state):
-        intent = classify(state["question"])
+        request = state["question"]
         emit("progress", {"step": "guard", "message": "Vérification du périmètre de la question"})
-        if intent in MESSAGES:
-            return {"intent": intent, "response": response(*MESSAGES[intent])}
-        return {"intent": intent}
+        intent = classify(request.question, dated=bool(request.start))
+        if intent in ("medical", "refused", "delay"):
+            return {"response": response(*MESSAGES[intent])}
+        return {}
 
     def plan(state):
         request = state["question"]
@@ -229,15 +168,18 @@ def answer(db, question: Question, emit: Callable[[str, dict], None] | None = No
             if unknown:
                 raise HTTPException(422, "Au moins un permis ne relève pas du territoire.")
             sites = [s for s in sites if s["id"] in request.site_ids]
-        today = datetime.now(UTC).astimezone(zone).date()
-        fallback = valid_plan(deterministic_plan(state["intent"], request, sites, today)) or []
-        chosen, planner = fallback, "deterministic"
-        if port and fallback:
-            proposed = valid_plan(plan_with_qwen(request.question, tools.openai_tools(), port) or [])
-            # Le plan du modèle doit rester dans la famille d'outils de l'intention détectée.
-            if proposed and {n for n, _ in proposed} <= {n for n, _ in fallback}:
-                chosen, planner = proposed, "qwen_local_tools"
-        emit("progress", {"step": "plan", "message": f"{len(chosen)} appel(s) d’outil prévu(s)",
+        now = tools.now_utc().astimezone(zone)
+        intent = classify(request.question, sites, bool(request.start))
+        planner, chosen = "deterministic", valid_plan(deterministic_plan(intent, request, sites, now))
+        # Une question entièrement comprise se lit sans modèle ; des bornes choisies à l'écran aussi.
+        if not chosen and port and not request.start:
+            kind, value = plan_with_qwen(request.question, sites, now, port) or (None, None)
+            if kind == "say":
+                return {"response": response(*MESSAGES[value], mode="qwen_local_tools")}
+            planner, chosen = "qwen_local_tools", valid_plan(value or [])
+        if not chosen:
+            return {"response": response(*MESSAGES["period" if intent in ("period", "history") else "unknown"])}
+        emit("progress", {"step": "plan", "message": f"{len(chosen)} lecture{'s' * (len(chosen) > 1)} à faire",
                           "tools": [n for n, _ in chosen]})
         return {"plan": chosen, "planner": planner, "zone": zone}
 
@@ -266,10 +208,10 @@ def answer(db, question: Question, emit: Callable[[str, dict], None] | None = No
             return {"response": response(*MESSAGES["unknown"], calls=calls, mode=mode)}
         if all(r["status"] == "awaiting_g1" for r in results):
             return {"response": response("awaiting_g1", limits[0], calls=calls, mode=mode)}
-        text = " ".join(statements) or "Aucun relevé exploitable pour cette demande."
+        text = " ".join(statements) or " ".join(limits) or "Aucun relevé exploitable pour cette demande."
         if not faithful(text, results):
             # Garde-fou : un nombre sans preuve n'est jamais publié.
-            return {"response": response("no_evidence", "La réponse n’a pas pu être reliée à des preuves vérifiées.",
+            return {"response": response("no_evidence", "La réponse n'a pas pu être reliée à des preuves vérifiées.",
                                          calls=calls, limits=["Contrôle de fidélité non satisfait."], mode=mode)}
         status = "ok" if evidence else "no_evidence"
         return {"response": response(status, text, evidence, calls, limits, mode)}
@@ -281,7 +223,7 @@ def answer(db, question: Question, emit: Callable[[str, dict], None] | None = No
     graph.add_node("rediger", compose)
     graph.add_edge(START, "garde")
     graph.add_conditional_edges("garde", lambda s: END if "response" in s else "planifier")
-    graph.add_edge("planifier", "consulter")
+    graph.add_conditional_edges("planifier", lambda s: END if "response" in s else "consulter")
     graph.add_edge("consulter", "rediger")
     graph.add_edge("rediger", END)
     with tracing_context(enabled=False):

@@ -339,3 +339,16 @@ Parcours Playwright sur la version corrigée : **PASS**, 15 contrôles, aucune e
 Valeurs et empreintes sont égales au caractère près, alors que la VM tourne sous Linux et le poste sous Windows. Les tests vérifient que l'outil repère une valeur changée en base, une prévision ou une évaluation réécrite, une empreinte remplacée, un relevé oublié et une capture abîmée. Un modèle absent donne « INCOMPLET », jamais « PASS ».
 
 **Outil des bilans (F19).** Essayé sur les trois premiers jours : 7 128 prévisions, 96,5 % des échéances éligibles rapprochées, et « effectif insuffisant » pour les 27 comparaisons, comme prévu par la règle ([ADR 0011](../../docs/decisions/0011-regle-des-bilans.md)). Délai réel médian entre l'émission et l'échéance : 36 minutes pour l'horizon de 1 heure, 156 pour 3 heures, 336 pour 6 heures, car le relevé arrive déjà vieux d'environ 24 minutes.
+
+## Complément : assistant avec le vrai modèle
+
+Essais du 23 décembre 2026 sur le poste, API locale et copie des données réelles. Détail et limites : [recette de l'assistant](../agent/README.md).
+
+| Contrôle | Résultat |
+| --- | --- |
+| T11, 228 questions à refuser | **PASS** : aucune donnée livrée, rien dans les journaux |
+| T17, 120 questions neuves | **OBJECTIF MANQUÉ** : 90 % de réponses justes pour 95 % visés |
+| T18, dix questions à la fois | **PASS** : premier événement en 0,1 s, réponse finale en 8,5 s au p95 |
+| Parcours du site avec le modèle actif | **PASS** : aucune erreur de page, aucune requête externe |
+| Suite complète | **PASS** : 246 réussis, 1 sauté ; site 19 sur 19 |
+| Modèle sur la VM en ligne | Sans objet : 952 Mo de mémoire. L'assistant y répond par règles |
