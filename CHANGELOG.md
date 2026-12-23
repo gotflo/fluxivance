@@ -4,6 +4,14 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 23 décembre 2026
 
+### Adopter le nouveau logo, la feuille ouverte
+
+Travaux du 23 décembre, de 21 h 56 à 22 h 00 UTC.
+
+- Nouveau logo : une feuille ouverte, à gauche ce qui est observé, à droite ce qui est annoncé, traversée par la même courbe. Les couleurs ne changent pas.
+- Il remplace l'ancien dans l'en-tête et dans l'onglet du navigateur. La charte l'explique, les captures du README sont reprises.
+- Contrôles : 24 tests du site et 15 contrôles dans le navigateur réussis ; logo regardé de 16 à 360 px, en clair, en sombre et sur téléphone.
+
 ### Simplifier le site, ranger la documentation et montrer des captures
 
 Travaux du 23 décembre, de 20 h 36 à 21 h 52 UTC.

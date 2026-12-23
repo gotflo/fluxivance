@@ -24,7 +24,11 @@ Poppins pour le texte, Geist Mono pour les mesures, les heures des tableaux et l
 
 ## Logo
 
-[`fluxivance-mark.svg`](../apps/web/public/fluxivance-mark.svg), utilisé dans l'en-tête et l'onglet du navigateur.
+<img src="../apps/web/public/fluxivance-mark.svg" alt="Une feuille ouverte, moitié blanche, moitié turquoise, traversée par une courbe" width="96">
+
+« La feuille ouverte » : à gauche, en blanc, ce qui est observé ; à droite, en turquoise, ce qui est annoncé. La même courbe traverse les deux. Le logo date du 23 décembre 2026, le précédent reste dans l'historique du dépôt.
+
+Un seul fichier, [`fluxivance-mark.svg`](../apps/web/public/fluxivance-mark.svg), sert dans l'en-tête et dans l'onglet du navigateur. Garder le fond bleu nuit et ses coins arrondis.
 
 ## Ton
 

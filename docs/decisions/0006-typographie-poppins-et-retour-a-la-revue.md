@@ -1,6 +1,6 @@
 # ADR 0006 : typographie Poppins et application stricte de la revue design
 
-Décision du 7 décembre 2026. **Statut : appliquée, menu et mots revus par l'[ADR 0013](0013-un-site-pour-tout-le-monde.md).** Aucun engagement, coût ni droit n'est modifié : seule l'interface change.
+Décision du 7 décembre 2026. **Statut : appliquée, menu et mots revus par l'[ADR 0013](0013-un-site-pour-tout-le-monde.md), logo remplacé le 23 décembre ([charte](../BRAND_IDENTITY.md#logo)).** Aucun engagement, coût ni droit n'est modifié : seule l'interface change.
 
 ## Contexte
 
