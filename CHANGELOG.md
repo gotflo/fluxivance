@@ -4,6 +4,22 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 23 décembre 2026
 
+### Chronométrer la reprise, corriger l'erreur 503 et trancher météo et alerte
+
+Travaux du 23 décembre, de 14 h 40 à 18 h 27 UTC.
+
+- Constat : une lecture a répondu 503 sur le site en service. L'API rouvrait sa connexion à la base après chaque pause, et la petite VM bridée par l'hébergeur dépassait trois secondes.
+- L'API garde une connexion ouverte et sert la réponse précédente pendant une minute au plus, le temps qu'une seule tâche la recalcule. Le site demande des périodes arrondies à dix minutes, pour que des lecteurs proches partagent la même réponse.
+- Reprise complète sur une VM neuve, créée puis supprimée : 30 min 32 s pour un objectif de 4 heures, registre identique, aucun relevé perdu. Le guide envoie désormais le lot en un seul fichier : 41 s au lieu de près de 14 minutes.
+- Pannes provoquées sur cette VM (API, base, prévisions, modèle abîmé, redémarrage forcé) : tout revient seul, registre intact. Base arrêtée pendant 60 lectures : aucune erreur, contre une avant la correction.
+- Charge T10 sur cette VM : 0,7 à 0,9 s quand l'adresse a été lue dans la minute, cible tenue. Encore 0,7 à 1,3 s pour une adresse jamais lue.
+- Nouveau guide d'exploitation : contrôles de routine, pannes courantes, dates à ne pas manquer.
+- Ablations de LightGBM (F18) : sans le calendrier, l'erreur monte de 6 %. Les retards longs, les deux autres hôpitaux et la météo ne se distinguent pas du hasard d'apprentissage.
+- Météo (F08) : pas de connecteur en service. Un cas mieux, 25 égaux et un moins bien sur 27.
+- Alerte de dépassement (F21) : désactivée partout. Une combinaison sur neuf remplit la règle, et elle n'annonce aucun dépassement d'avance.
+- Règles écrites avant le calcul, résultats négatifs conservés, décision dans l'ADR 0010.
+- Tests : 40 nouveaux. Suite complète : 214 réussis, 1 sauté.
+
 ### Constater la mise en service des listes allégées
 
 Travaux du 23 décembre, de 09 h 34 à 10 h 00 UTC.

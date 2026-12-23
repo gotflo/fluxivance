@@ -1,0 +1,308 @@
+{
+ "availability": "reconstructed",
+ "metric": "occupancy_pct",
+ "limit": 100.0,
+ "archives": {
+  "boussole_archive_e63d96a438fb7eb1.csv": "e63d96a438fb7eb142209fdb4562697c796d773c15de3e116eafe0076dfdd6d1",
+  "github_archive_ef1d703a332a4277.csv": "ef1d703a332a42770a31badffffafc1b269405dd1226ee0d6e359744cf422387"
+ },
+ "frozen_at": "2026-12-23T17:43:28.606837+00:00",
+ "rule": {
+  "draws": 2000,
+  "block_hours": 24,
+  "level": 0.9,
+  "min_hours_per_class": 100,
+  "min_days_per_class": 10,
+  "max_reliability_gap": 0.06,
+  "announced_over_observed": [
+   0.75,
+   1.33
+  ]
+ },
+ "approach": "quantiles",
+ "mean_brier_second_half": {
+  "classifier": 0.07385,
+  "quantiles": 0.06685
+ },
+ "entries": [
+  {
+   "site": "51218394",
+   "horizon": 1,
+   "champion": "persistence-calibrated",
+   "threshold": 0.55,
+   "rounds": 64,
+   "train": {
+    "n": 1588,
+    "exceedances": 46
+   },
+   "validation": {
+    "n": 499,
+    "exceedances": 44,
+    "brier": {
+     "frequency": 0.08178,
+     "persistence": 0.05812,
+     "persistence-calibrated": 0.04904
+    }
+   },
+   "second_half": {
+    "n": 256,
+    "exceedances": 37,
+    "brier": {
+     "frequency": 0.13277,
+     "persistence": 0.06641,
+     "persistence-calibrated": 0.06385,
+     "classifier": 0.07894,
+     "quantiles": 0.04884
+    }
+   }
+  },
+  {
+   "site": "51218394",
+   "horizon": 3,
+   "champion": "persistence-calibrated",
+   "threshold": 0.3,
+   "rounds": 43,
+   "train": {
+    "n": 1585,
+    "exceedances": 46
+   },
+   "validation": {
+    "n": 496,
+    "exceedances": 44,
+    "brier": {
+     "frequency": 0.08228,
+     "persistence": 0.09879,
+     "persistence-calibrated": 0.07514
+    }
+   },
+   "second_half": {
+    "n": 255,
+    "exceedances": 37,
+    "brier": {
+     "frequency": 0.13332,
+     "persistence": 0.1451,
+     "persistence-calibrated": 0.11979,
+     "classifier": 0.1198,
+     "quantiles": 0.07901
+    }
+   }
+  },
+  {
+   "site": "51218394",
+   "horizon": 6,
+   "champion": "frequency",
+   "threshold": 0.15,
+   "rounds": 4,
+   "train": {
+    "n": 1583,
+    "exceedances": 46
+   },
+   "validation": {
+    "n": 495,
+    "exceedances": 44,
+    "brier": {
+     "frequency": 0.08249,
+     "persistence": 0.13737,
+     "persistence-calibrated": 0.08559
+    }
+   },
+   "second_half": {
+    "n": 255,
+    "exceedances": 37,
+    "brier": {
+     "frequency": 0.13334,
+     "persistence": 0.21176,
+     "persistence-calibrated": 0.13953,
+     "classifier": 0.1331,
+     "quantiles": 0.09777
+    }
+   }
+  },
+  {
+   "site": "51224541",
+   "horizon": 1,
+   "champion": "persistence-calibrated",
+   "threshold": 0.7,
+   "rounds": 87,
+   "train": {
+    "n": 1596,
+    "exceedances": 113
+   },
+   "validation": {
+    "n": 507,
+    "exceedances": 37,
+    "brier": {
+     "frequency": 0.06736,
+     "persistence": 0.05325,
+     "persistence-calibrated": 0.04257
+    }
+   },
+   "second_half": {
+    "n": 258,
+    "exceedances": 17,
+    "brier": {
+     "frequency": 0.06012,
+     "persistence": 0.04651,
+     "persistence-calibrated": 0.0378,
+     "classifier": 0.04235,
+     "quantiles": 0.04485
+    }
+   }
+  },
+  {
+   "site": "51224541",
+   "horizon": 3,
+   "champion": "persistence-calibrated",
+   "threshold": 0.5,
+   "rounds": 41,
+   "train": {
+    "n": 1593,
+    "exceedances": 114
+   },
+   "validation": {
+    "n": 504,
+    "exceedances": 37,
+    "brier": {
+     "frequency": 0.06771,
+     "persistence": 0.08929,
+     "persistence-calibrated": 0.05979
+    }
+   },
+   "second_half": {
+    "n": 257,
+    "exceedances": 17,
+    "brier": {
+     "frequency": 0.06045,
+     "persistence": 0.07782,
+     "persistence-calibrated": 0.05338,
+     "classifier": 0.0499,
+     "quantiles": 0.05189
+    }
+   }
+  },
+  {
+   "site": "51224541",
+   "horizon": 6,
+   "champion": "persistence-calibrated",
+   "threshold": 0.4,
+   "rounds": 22,
+   "train": {
+    "n": 1591,
+    "exceedances": 113
+   },
+   "validation": {
+    "n": 503,
+    "exceedances": 38,
+    "brier": {
+     "frequency": 0.06936,
+     "persistence": 0.11531,
+     "persistence-calibrated": 0.0682
+    }
+   },
+   "second_half": {
+    "n": 257,
+    "exceedances": 17,
+    "brier": {
+     "frequency": 0.06037,
+     "persistence": 0.11673,
+     "persistence-calibrated": 0.06411,
+     "classifier": 0.05292,
+     "quantiles": 0.05851
+    }
+   }
+  },
+  {
+   "site": "51221364",
+   "horizon": 1,
+   "champion": "persistence-calibrated",
+   "threshold": 0.75,
+   "rounds": 51,
+   "train": {
+    "n": 1594,
+    "exceedances": 116
+   },
+   "validation": {
+    "n": 507,
+    "exceedances": 45,
+    "brier": {
+     "frequency": 0.08234,
+     "persistence": 0.0789,
+     "persistence-calibrated": 0.06096
+    }
+   },
+   "second_half": {
+    "n": 258,
+    "exceedances": 23,
+    "brier": {
+     "frequency": 0.08141,
+     "persistence": 0.06977,
+     "persistence-calibrated": 0.05518,
+     "classifier": 0.04417,
+     "quantiles": 0.05867
+    }
+   }
+  },
+  {
+   "site": "51221364",
+   "horizon": 3,
+   "champion": "persistence-calibrated",
+   "threshold": 0.55,
+   "rounds": 37,
+   "train": {
+    "n": 1591,
+    "exceedances": 116
+   },
+   "validation": {
+    "n": 504,
+    "exceedances": 45,
+    "brier": {
+     "frequency": 0.08281,
+     "persistence": 0.12698,
+     "persistence-calibrated": 0.07854
+    }
+   },
+   "second_half": {
+    "n": 257,
+    "exceedances": 23,
+    "brier": {
+     "frequency": 0.08168,
+     "persistence": 0.1323,
+     "persistence-calibrated": 0.08037,
+     "classifier": 0.06788,
+     "quantiles": 0.08447
+    }
+   }
+  },
+  {
+   "site": "51221364",
+   "horizon": 6,
+   "champion": "persistence-calibrated",
+   "threshold": 0.3,
+   "rounds": 11,
+   "train": {
+    "n": 1589,
+    "exceedances": 114
+   },
+   "validation": {
+    "n": 503,
+    "exceedances": 45,
+    "brier": {
+     "frequency": 0.08308,
+     "persistence": 0.14314,
+     "persistence-calibrated": 0.08056
+    }
+   },
+   "second_half": {
+    "n": 257,
+    "exceedances": 23,
+    "brier": {
+     "frequency": 0.08176,
+     "persistence": 0.12451,
+     "persistence-calibrated": 0.07873,
+     "classifier": 0.0756,
+     "quantiles": 0.07763
+    }
+   }
+  }
+ ]
+}

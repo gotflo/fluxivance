@@ -13,7 +13,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import AwareDatetime
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -73,24 +73,63 @@ limiter = RateLimiter(int(os.getenv("FLUXIVANCE_RATE_LIMIT_PER_MIN", "600")))
 cache = ResponseCache(float(os.getenv("FLUXIVANCE_CACHE_SECONDS", "0")))
 
 
-@app.middleware("http")
-async def observe(request: Request, call_next):
-    started = time.perf_counter()
-    if request.url.path.startswith("/api/v1/"):
-        allowed, wait = limiter.allow(request.client.host if request.client else "unknown")
-        if not allowed:
-            return JSONResponse({"detail": {"status": "rate_limited", "message": "Trop de requêtes."}},
-                                status_code=429, headers={"Retry-After": str(wait)})
-    if cache.accepts(request):
-        response = await cache.serve((request.url.path, request.url.query), lambda: call_next(request),
-                                     gzipped="gzip" in request.headers.get("accept-encoding", ""))
-    else:
-        response = await call_next(request)
-    if request.url.path.startswith("/api/"):
-        # Journal structuré sans paramètres de requête ni en-têtes.
-        log.info(json.dumps({"method": request.method, "path": request.url.path, "status": response.status_code,
-                             "ms": round((time.perf_counter() - started) * 1000, 1)}))
-    return response
+async def render(inner, scope):
+    """Réponse entière de l'application, calculée à part : le départ du lecteur qui l'a demandée ne l'interrompt pas."""
+    status, headers, chunks = 500, {}, []
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message):
+        nonlocal status, headers
+        if message["type"] == "http.response.start":
+            status = message["status"]
+            headers = {k.decode("latin-1"): v.decode("latin-1") for k, v in message.get("headers", [])}
+        elif message["type"] == "http.response.body":
+            chunks.append(message.get("body", b""))
+
+    await inner(dict(scope), receive, send)
+    return StreamingResponse(iter(chunks), status, headers)
+
+
+class Observe:
+    """Limite de débit, mémoire courte et journal, autour de toutes les routes."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.inner(scope, receive, send)
+        started = time.perf_counter()
+        request = Request(scope)
+        path, status = request.url.path, 500
+
+        async def watch(message):
+            nonlocal status
+            if message["type"] == "http.response.start":
+                status = message["status"]
+            await send(message)
+
+        if path.startswith("/api/v1/"):
+            allowed, wait = limiter.allow(request.client.host if request.client else "unknown")
+            if not allowed:
+                refusal = JSONResponse({"detail": {"status": "rate_limited", "message": "Trop de requêtes."}},
+                                       status_code=429, headers={"Retry-After": str(wait)})
+                return await refusal(scope, receive, send)
+        if cache.accepts(request):
+            response = await cache.serve((path, request.url.query), lambda: render(self.inner, scope),
+                                         gzipped="gzip" in request.headers.get("accept-encoding", ""))
+            await response(scope, receive, watch)
+        else:
+            await self.inner(scope, receive, watch)
+        if path.startswith("/api/"):
+            # Journal structuré sans paramètres de requête ni en-têtes.
+            log.info(json.dumps({"method": request.method, "path": path, "status": status,
+                                 "ms": round((time.perf_counter() - started) * 1000, 1)}))
+
+
+app.add_middleware(Observe)
 
 
 @router.get("/territories", response_model=Items[Territory])

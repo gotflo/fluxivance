@@ -1,0 +1,1548 @@
+{
+ "availability": "reconstructed",
+ "metric": "occupancy_pct",
+ "limit": 100.0,
+ "archives": {
+  "boussole_archive_e63d96a438fb7eb1.csv": "e63d96a438fb7eb142209fdb4562697c796d773c15de3e116eafe0076dfdd6d1",
+  "github_archive_ef1d703a332a4277.csv": "ef1d703a332a42770a31badffffafc1b269405dd1226ee0d6e359744cf422387"
+ },
+ "generated_at": "2026-12-23T17:47:55.719520+00:00",
+ "choices_frozen_at": "2026-12-23T17:43:28.606837+00:00",
+ "choices_sha256": "79011fb330ae3b8e8f749ba7a6349979683e4978b8b48cb10e6afb00fa8012ed",
+ "rule": {
+  "draws": 2000,
+  "block_hours": 24,
+  "level": 0.9,
+  "min_hours_per_class": 100,
+  "min_days_per_class": 10,
+  "max_reliability_gap": 0.06,
+  "announced_over_observed": [
+   0.75,
+   1.33
+  ]
+ },
+ "approach": "quantiles",
+ "test_targets_utc": [
+  "2026-11-09T13:00:00+00:00",
+  "2026-12-01T10:00:00+00:00"
+ ],
+ "activated": false,
+ "candidates": 1,
+ "results": [
+  {
+   "site": "51218394",
+   "horizon": 1,
+   "n": 485,
+   "exceedances": 34,
+   "exceedance_days": 5,
+   "calm_days": 22,
+   "champion": "persistence-calibrated",
+   "threshold": 0.55,
+   "brier": {
+    "frequency": 0.06702,
+    "persistence": 0.02062,
+    "persistence-calibrated": 0.02253,
+    "lightgbm": 0.01845
+   },
+   "skill_vs_frequency": {
+    "frequency": 0.0,
+    "persistence": 0.69234,
+    "persistence-calibrated": 0.66385,
+    "lightgbm": 0.72471
+   },
+   "average_precision": {
+    "frequency": 0.06975,
+    "persistence": 0.73782,
+    "persistence-calibrated": 0.73782,
+    "lightgbm": 0.91572
+   },
+   "brier_diff": -0.00408,
+   "brier_diff_ci": [
+    -0.01423,
+    0.00395
+   ],
+   "brier_diff_ci_48h": [
+    -0.0153,
+    0.00456
+   ],
+   "brier_diff_ci_by_simple": {
+    "frequency": [
+     -0.11349,
+     -0.00139
+    ],
+    "persistence": [
+     -0.00837,
+     0.00275
+    ],
+    "persistence-calibrated": [
+     -0.01423,
+     0.00395
+    ]
+   },
+   "reliability": {
+    "gap": 0.02281,
+    "announced_over_observed": 1.2248,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 410,
+      "announced": 0.00624,
+      "observed": 0.00488
+     },
+     {
+      "from": 0.1,
+      "to": 0.2,
+      "n": 22,
+      "announced": 0.15592,
+      "observed": 0.04545
+     },
+     {
+      "from": 0.2,
+      "to": 0.3,
+      "n": 4,
+      "announced": 0.29062,
+      "observed": 0.0
+     },
+     {
+      "from": 0.3,
+      "to": 0.4,
+      "n": 12,
+      "announced": 0.33561,
+      "observed": 0.08333
+     },
+     {
+      "from": 0.4,
+      "to": 0.5,
+      "n": 3,
+      "announced": 0.44908,
+      "observed": 0.33333
+     },
+     {
+      "from": 0.5,
+      "to": 0.6,
+      "n": 3,
+      "announced": 0.53171,
+      "observed": 0.33333
+     },
+     {
+      "from": 0.6,
+      "to": 0.7,
+      "n": 5,
+      "announced": 0.65555,
+      "observed": 0.8
+     },
+     {
+      "from": 0.7,
+      "to": 0.8,
+      "n": 3,
+      "announced": 0.74403,
+      "observed": 0.33333
+     },
+     {
+      "from": 0.8,
+      "to": 0.9,
+      "n": 3,
+      "announced": 0.86147,
+      "observed": 1.0
+     },
+     {
+      "from": 0.9,
+      "to": 1.0,
+      "n": 20,
+      "announced": 0.97134,
+      "observed": 1.0
+     }
+    ]
+   },
+   "reliability_champion": {
+    "gap": 0.02101,
+    "announced_over_observed": 0.85226,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 451,
+      "announced": 0.01682,
+      "observed": 0.01109
+     },
+     {
+      "from": 0.6,
+      "to": 0.7,
+      "n": 34,
+      "announced": 0.62921,
+      "observed": 0.85294
+     }
+    ]
+   },
+   "alert": {
+    "alerts": 32,
+    "hits": 28,
+    "false_positives": 4,
+    "missed": 6,
+    "recall": 0.82353,
+    "precision": 0.875,
+    "false_positive_rate": 0.00887,
+    "onsets": 5,
+    "onsets_detected": 0
+   },
+   "alert_persistence": {
+    "alerts": 34,
+    "hits": 29,
+    "false_positives": 5,
+    "missed": 5,
+    "recall": 0.85294,
+    "precision": 0.85294,
+    "false_positive_rate": 0.01109,
+    "onsets": 5,
+    "onsets_detected": 0
+   },
+   "refusals": [
+    "Brier : pas de gain démontré sur la meilleure méthode simple",
+    "effectif insuffisant"
+   ],
+   "candidate": false
+  },
+  {
+   "site": "51218394",
+   "horizon": 3,
+   "n": 475,
+   "exceedances": 34,
+   "exceedance_days": 5,
+   "calm_days": 22,
+   "champion": "persistence-calibrated",
+   "threshold": 0.3,
+   "brier": {
+    "frequency": 0.06823,
+    "persistence": 0.04211,
+    "persistence-calibrated": 0.04646,
+    "lightgbm": 0.03307
+   },
+   "skill_vs_frequency": {
+    "frequency": 0.0,
+    "persistence": 0.3829,
+    "persistence-calibrated": 0.31915,
+    "lightgbm": 0.51535
+   },
+   "average_precision": {
+    "frequency": 0.07558,
+    "persistence": 0.51932,
+    "persistence-calibrated": 0.51932,
+    "lightgbm": 0.73729
+   },
+   "brier_diff": -0.01339,
+   "brier_diff_ci": [
+    -0.03858,
+    0.00396
+   ],
+   "brier_diff_ci_48h": [
+    -0.0417,
+    0.00408
+   ],
+   "brier_diff_ci_by_simple": {
+    "frequency": [
+     -0.08838,
+     0.00237
+    ],
+    "persistence": [
+     -0.02095,
+     0.0002
+    ],
+    "persistence-calibrated": [
+     -0.03858,
+     0.00396
+    ]
+   },
+   "reliability": {
+    "gap": 0.01663,
+    "announced_over_observed": 1.135,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 385,
+      "announced": 0.01334,
+      "observed": 0.00779
+     },
+     {
+      "from": 0.1,
+      "to": 0.2,
+      "n": 35,
+      "announced": 0.14043,
+      "observed": 0.11429
+     },
+     {
+      "from": 0.2,
+      "to": 0.3,
+      "n": 16,
+      "announced": 0.24984,
+      "observed": 0.125
+     },
+     {
+      "from": 0.3,
+      "to": 0.4,
+      "n": 6,
+      "announced": 0.34635,
+      "observed": 0.33333
+     },
+     {
+      "from": 0.4,
+      "to": 0.5,
+      "n": 10,
+      "announced": 0.4296,
+      "observed": 0.4
+     },
+     {
+      "from": 0.5,
+      "to": 0.6,
+      "n": 1,
+      "announced": 0.59045,
+      "observed": 1.0
+     },
+     {
+      "from": 0.6,
+      "to": 0.7,
+      "n": 5,
+      "announced": 0.63846,
+      "observed": 0.8
+     },
+     {
+      "from": 0.7,
+      "to": 0.8,
+      "n": 5,
+      "announced": 0.74451,
+      "observed": 0.8
+     },
+     {
+      "from": 0.8,
+      "to": 0.9,
+      "n": 7,
+      "announced": 0.8319,
+      "observed": 0.71429
+     },
+     {
+      "from": 0.9,
+      "to": 1.0,
+      "n": 5,
+      "announced": 0.96778,
+      "observed": 1.0
+     }
+    ]
+   },
+   "reliability_champion": {
+    "gap": 0.03551,
+    "announced_over_observed": 0.7135,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 441,
+      "announced": 0.03075,
+      "observed": 0.02268
+     },
+     {
+      "from": 0.3,
+      "to": 0.4,
+      "n": 34,
+      "announced": 0.31461,
+      "observed": 0.70588
+     }
+    ]
+   },
+   "alert": {
+    "alerts": 39,
+    "hits": 25,
+    "false_positives": 14,
+    "missed": 9,
+    "recall": 0.73529,
+    "precision": 0.64103,
+    "false_positive_rate": 0.03175,
+    "onsets": 10,
+    "onsets_detected": 1
+   },
+   "alert_persistence": {
+    "alerts": 34,
+    "hits": 24,
+    "false_positives": 10,
+    "missed": 10,
+    "recall": 0.70588,
+    "precision": 0.70588,
+    "false_positive_rate": 0.02268,
+    "onsets": 10,
+    "onsets_detected": 0
+   },
+   "refusals": [
+    "Brier : pas de gain démontré sur la meilleure méthode simple",
+    "effectif insuffisant"
+   ],
+   "candidate": false
+  },
+  {
+   "site": "51218394",
+   "horizon": 6,
+   "n": 463,
+   "exceedances": 35,
+   "exceedance_days": 5,
+   "calm_days": 22,
+   "champion": "frequency",
+   "threshold": 0.15,
+   "brier": {
+    "frequency": 0.07147,
+    "persistence": 0.06695,
+    "persistence-calibrated": 0.0661,
+    "lightgbm": 0.049
+   },
+   "skill_vs_frequency": {
+    "frequency": 0.0,
+    "persistence": 0.06314,
+    "persistence-calibrated": 0.07513,
+    "lightgbm": 0.31432
+   },
+   "average_precision": {
+    "frequency": 0.08476,
+    "persistence": 0.33792,
+    "persistence-calibrated": 0.33792,
+    "lightgbm": 0.53874
+   },
+   "brier_diff": -0.02246,
+   "brier_diff_ci": [
+    -0.06237,
+    0.00251
+   ],
+   "brier_diff_ci_48h": [
+    -0.06583,
+    0.00165
+   ],
+   "brier_diff_ci_by_simple": {
+    "frequency": [
+     -0.06237,
+     0.00251
+    ],
+    "persistence": [
+     -0.04176,
+     0.00036
+    ],
+    "persistence-calibrated": [
+     -0.04925,
+     0.00327
+    ]
+   },
+   "reliability": {
+    "gap": 0.01927,
+    "announced_over_observed": 1.01104,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 367,
+      "announced": 0.0228,
+      "observed": 0.02452
+     },
+     {
+      "from": 0.1,
+      "to": 0.2,
+      "n": 50,
+      "announced": 0.13744,
+      "observed": 0.08
+     },
+     {
+      "from": 0.2,
+      "to": 0.3,
+      "n": 16,
+      "announced": 0.24451,
+      "observed": 0.3125
+     },
+     {
+      "from": 0.3,
+      "to": 0.4,
+      "n": 5,
+      "announced": 0.33777,
+      "observed": 0.6
+     },
+     {
+      "from": 0.4,
+      "to": 0.5,
+      "n": 12,
+      "announced": 0.44666,
+      "observed": 0.41667
+     },
+     {
+      "from": 0.5,
+      "to": 0.6,
+      "n": 2,
+      "announced": 0.54377,
+      "observed": 1.0
+     },
+     {
+      "from": 0.6,
+      "to": 0.7,
+      "n": 6,
+      "announced": 0.64676,
+      "observed": 0.5
+     },
+     {
+      "from": 0.7,
+      "to": 0.8,
+      "n": 2,
+      "announced": 0.77084,
+      "observed": 0.5
+     },
+     {
+      "from": 0.8,
+      "to": 0.9,
+      "n": 1,
+      "announced": 0.84038,
+      "observed": 1.0
+     },
+     {
+      "from": 0.9,
+      "to": 1.0,
+      "n": 2,
+      "announced": 0.91842,
+      "observed": 1.0
+     }
+    ]
+   },
+   "reliability_champion": {
+    "gap": 0.03915,
+    "announced_over_observed": 0.57485,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 410,
+      "announced": 0.03536,
+      "observed": 0.07561
+     },
+     {
+      "from": 0.1,
+      "to": 0.2,
+      "n": 53,
+      "announced": 0.1061,
+      "observed": 0.07547
+     }
+    ]
+   },
+   "alert": {
+    "alerts": 64,
+    "hits": 25,
+    "false_positives": 39,
+    "missed": 10,
+    "recall": 0.71429,
+    "precision": 0.39062,
+    "false_positive_rate": 0.09112,
+    "onsets": 16,
+    "onsets_detected": 6
+   },
+   "alert_persistence": {
+    "alerts": 34,
+    "hits": 19,
+    "false_positives": 15,
+    "missed": 16,
+    "recall": 0.54286,
+    "precision": 0.55882,
+    "false_positive_rate": 0.03505,
+    "onsets": 16,
+    "onsets_detected": 0
+   },
+   "refusals": [
+    "Brier : pas de gain démontré sur la meilleure méthode simple",
+    "effectif insuffisant"
+   ],
+   "candidate": false
+  },
+  {
+   "site": "51224541",
+   "horizon": 1,
+   "n": 488,
+   "exceedances": 162,
+   "exceedance_days": 18,
+   "calm_days": 22,
+   "champion": "persistence-calibrated",
+   "threshold": 0.7,
+   "brier": {
+    "frequency": 0.28694,
+    "persistence": 0.09426,
+    "persistence-calibrated": 0.09747,
+    "lightgbm": 0.07426
+   },
+   "skill_vs_frequency": {
+    "frequency": 0.0,
+    "persistence": 0.6715,
+    "persistence-calibrated": 0.66033,
+    "lightgbm": 0.74119
+   },
+   "average_precision": {
+    "frequency": 0.38504,
+    "persistence": 0.78334,
+    "persistence-calibrated": 0.78334,
+    "lightgbm": 0.91878
+   },
+   "brier_diff": -0.0232,
+   "brier_diff_ci": [
+    -0.03792,
+    -0.01033
+   ],
+   "brier_diff_ci_48h": [
+    -0.03688,
+    -0.01032
+   ],
+   "brier_diff_ci_by_simple": {
+    "frequency": [
+     -0.28452,
+     -0.13503
+    ],
+    "persistence": [
+     -0.03451,
+     -0.00744
+    ],
+    "persistence-calibrated": [
+     -0.03792,
+     -0.01033
+    ]
+   },
+   "reliability": {
+    "gap": 0.02726,
+    "announced_over_observed": 1.03138,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 258,
+      "announced": 0.00733,
+      "observed": 0.02326
+     },
+     {
+      "from": 0.1,
+      "to": 0.2,
+      "n": 21,
+      "announced": 0.15889,
+      "observed": 0.14286
+     },
+     {
+      "from": 0.2,
+      "to": 0.3,
+      "n": 11,
+      "announced": 0.21034,
+      "observed": 0.18182
+     },
+     {
+      "from": 0.5,
+      "to": 0.6,
+      "n": 36,
+      "announced": 0.5009,
+      "observed": 0.33333
+     },
+     {
+      "from": 0.6,
+      "to": 0.7,
+      "n": 21,
+      "announced": 0.68088,
+      "observed": 0.66667
+     },
+     {
+      "from": 0.7,
+      "to": 0.8,
+      "n": 16,
+      "announced": 0.72911,
+      "observed": 0.625
+     },
+     {
+      "from": 0.8,
+      "to": 0.9,
+      "n": 42,
+      "announced": 0.84219,
+      "observed": 0.83333
+     },
+     {
+      "from": 0.9,
+      "to": 1.0,
+      "n": 83,
+      "announced": 0.96594,
+      "observed": 0.96386
+     }
+    ]
+   },
+   "reliability_champion": {
+    "gap": 0.09266,
+    "announced_over_observed": 0.72089,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 326,
+      "announced": 0.02589,
+      "observed": 0.07055
+     },
+     {
+      "from": 0.6,
+      "to": 0.7,
+      "n": 162,
+      "announced": 0.66879,
+      "observed": 0.85802
+     }
+    ]
+   },
+   "alert": {
+    "alerts": 141,
+    "hits": 125,
+    "false_positives": 16,
+    "missed": 37,
+    "recall": 0.7716,
+    "precision": 0.88652,
+    "false_positive_rate": 0.04908,
+    "onsets": 23,
+    "onsets_detected": 0
+   },
+   "alert_persistence": {
+    "alerts": 162,
+    "hits": 139,
+    "false_positives": 23,
+    "missed": 23,
+    "recall": 0.85802,
+    "precision": 0.85802,
+    "false_positive_rate": 0.07055,
+    "onsets": 23,
+    "onsets_detected": 0
+   },
+   "refusals": [],
+   "candidate": true
+  },
+  {
+   "site": "51224541",
+   "horizon": 3,
+   "n": 479,
+   "exceedances": 158,
+   "exceedance_days": 18,
+   "calm_days": 22,
+   "champion": "persistence-calibrated",
+   "threshold": 0.5,
+   "brier": {
+    "frequency": 0.28557,
+    "persistence": 0.20251,
+    "persistence-calibrated": 0.18766,
+    "lightgbm": 0.14294
+   },
+   "skill_vs_frequency": {
+    "frequency": 0.0,
+    "persistence": 0.29087,
+    "persistence-calibrated": 0.34287,
+    "lightgbm": 0.49946
+   },
+   "average_precision": {
+    "frequency": 0.37414,
+    "persistence": 0.58186,
+    "persistence-calibrated": 0.58186,
+    "lightgbm": 0.7439
+   },
+   "brier_diff": -0.04472,
+   "brier_diff_ci": [
+    -0.06956,
+    -0.0234
+   ],
+   "brier_diff_ci_48h": [
+    -0.06847,
+    -0.02325
+   ],
+   "brier_diff_ci_by_simple": {
+    "frequency": [
+     -0.20956,
+     -0.08303
+    ],
+    "persistence": [
+     -0.07903,
+     -0.03084
+    ],
+    "persistence-calibrated": [
+     -0.06956,
+     -0.0234
+    ]
+   },
+   "reliability": {
+    "gap": 0.06058,
+    "announced_over_observed": 0.91145,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 205,
+      "announced": 0.0228,
+      "observed": 0.06341
+     },
+     {
+      "from": 0.1,
+      "to": 0.2,
+      "n": 46,
+      "announced": 0.14316,
+      "observed": 0.21739
+     },
+     {
+      "from": 0.2,
+      "to": 0.3,
+      "n": 24,
+      "announced": 0.2457,
+      "observed": 0.33333
+     },
+     {
+      "from": 0.3,
+      "to": 0.4,
+      "n": 43,
+      "announced": 0.35701,
+      "observed": 0.39535
+     },
+     {
+      "from": 0.4,
+      "to": 0.5,
+      "n": 33,
+      "announced": 0.44935,
+      "observed": 0.45455
+     },
+     {
+      "from": 0.5,
+      "to": 0.6,
+      "n": 34,
+      "announced": 0.55526,
+      "observed": 0.70588
+     },
+     {
+      "from": 0.6,
+      "to": 0.7,
+      "n": 23,
+      "announced": 0.64189,
+      "observed": 0.56522
+     },
+     {
+      "from": 0.7,
+      "to": 0.8,
+      "n": 21,
+      "announced": 0.74958,
+      "observed": 0.66667
+     },
+     {
+      "from": 0.8,
+      "to": 0.9,
+      "n": 13,
+      "announced": 0.86786,
+      "observed": 0.92308
+     },
+     {
+      "from": 0.9,
+      "to": 1.0,
+      "n": 37,
+      "announced": 0.97319,
+      "observed": 0.86486
+     }
+    ]
+   },
+   "reliability_champion": {
+    "gap": 0.1597,
+    "announced_over_observed": 0.51585,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 320,
+      "announced": 0.04582,
+      "observed": 0.15
+     },
+     {
+      "from": 0.4,
+      "to": 0.5,
+      "n": 159,
+      "announced": 0.42038,
+      "observed": 0.69182
+     }
+    ]
+   },
+   "alert": {
+    "alerts": 128,
+    "hits": 95,
+    "false_positives": 33,
+    "missed": 63,
+    "recall": 0.60127,
+    "precision": 0.74219,
+    "false_positive_rate": 0.1028,
+    "onsets": 48,
+    "onsets_detected": 4
+   },
+   "alert_persistence": {
+    "alerts": 159,
+    "hits": 110,
+    "false_positives": 49,
+    "missed": 48,
+    "recall": 0.6962,
+    "precision": 0.69182,
+    "false_positive_rate": 0.15265,
+    "onsets": 48,
+    "onsets_detected": 0
+   },
+   "refusals": [
+    "fiabilité insuffisante"
+   ],
+   "candidate": false
+  },
+  {
+   "site": "51224541",
+   "horizon": 6,
+   "n": 467,
+   "exceedances": 151,
+   "exceedance_days": 17,
+   "calm_days": 22,
+   "champion": "persistence-calibrated",
+   "threshold": 0.4,
+   "brier": {
+    "frequency": 0.28093,
+    "persistence": 0.31263,
+    "persistence-calibrated": 0.23832,
+    "lightgbm": 0.19405
+   },
+   "skill_vs_frequency": {
+    "frequency": 0.0,
+    "persistence": -0.11284,
+    "persistence-calibrated": 0.15169,
+    "lightgbm": 0.30926
+   },
+   "average_precision": {
+    "frequency": 0.36069,
+    "persistence": 0.42548,
+    "persistence-calibrated": 0.42548,
+    "lightgbm": 0.554
+   },
+   "brier_diff": -0.04427,
+   "brier_diff_ci": [
+    -0.07935,
+    -0.0116
+   ],
+   "brier_diff_ci_48h": [
+    -0.08103,
+    -0.01712
+   ],
+   "brier_diff_ci_by_simple": {
+    "frequency": [
+     -0.14764,
+     -0.03185
+    ],
+    "persistence": [
+     -0.15405,
+     -0.06611
+    ],
+    "persistence-calibrated": [
+     -0.07935,
+     -0.0116
+    ]
+   },
+   "reliability": {
+    "gap": 0.09457,
+    "announced_over_observed": 0.85897,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 146,
+      "announced": 0.03402,
+      "observed": 0.15753
+     },
+     {
+      "from": 0.1,
+      "to": 0.2,
+      "n": 72,
+      "announced": 0.14024,
+      "observed": 0.13889
+     },
+     {
+      "from": 0.2,
+      "to": 0.3,
+      "n": 56,
+      "announced": 0.24894,
+      "observed": 0.28571
+     },
+     {
+      "from": 0.3,
+      "to": 0.4,
+      "n": 64,
+      "announced": 0.34169,
+      "observed": 0.46875
+     },
+     {
+      "from": 0.4,
+      "to": 0.5,
+      "n": 47,
+      "announced": 0.44022,
+      "observed": 0.51064
+     },
+     {
+      "from": 0.5,
+      "to": 0.6,
+      "n": 34,
+      "announced": 0.54762,
+      "observed": 0.44118
+     },
+     {
+      "from": 0.6,
+      "to": 0.7,
+      "n": 6,
+      "announced": 0.66006,
+      "observed": 0.16667
+     },
+     {
+      "from": 0.7,
+      "to": 0.8,
+      "n": 12,
+      "announced": 0.73371,
+      "observed": 0.83333
+     },
+     {
+      "from": 0.8,
+      "to": 0.9,
+      "n": 17,
+      "announced": 0.85212,
+      "observed": 0.82353
+     },
+     {
+      "from": 0.9,
+      "to": 1.0,
+      "n": 13,
+      "announced": 0.94396,
+      "observed": 0.61538
+     }
+    ]
+   },
+   "reliability_champion": {
+    "gap": 0.19251,
+    "announced_over_observed": 0.40463,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 312,
+      "announced": 0.0566,
+      "observed": 0.22756
+     },
+     {
+      "from": 0.2,
+      "to": 0.3,
+      "n": 155,
+      "announced": 0.28025,
+      "observed": 0.51613
+     }
+    ]
+   },
+   "alert": {
+    "alerts": 129,
+    "hits": 72,
+    "false_positives": 57,
+    "missed": 79,
+    "recall": 0.47682,
+    "precision": 0.55814,
+    "false_positive_rate": 0.18038,
+    "onsets": 71,
+    "onsets_detected": 8
+   },
+   "alert_persistence": {
+    "alerts": 155,
+    "hits": 80,
+    "false_positives": 75,
+    "missed": 71,
+    "recall": 0.5298,
+    "precision": 0.51613,
+    "false_positive_rate": 0.23734,
+    "onsets": 71,
+    "onsets_detected": 0
+   },
+   "refusals": [
+    "fiabilité insuffisante"
+   ],
+   "candidate": false
+  },
+  {
+   "site": "51221364",
+   "horizon": 1,
+   "n": 490,
+   "exceedances": 52,
+   "exceedance_days": 12,
+   "calm_days": 22,
+   "champion": "persistence-calibrated",
+   "threshold": 0.75,
+   "brier": {
+    "frequency": 0.09678,
+    "persistence": 0.07755,
+    "persistence-calibrated": 0.06101,
+    "lightgbm": 0.07475
+   },
+   "skill_vs_frequency": {
+    "frequency": 0.0,
+    "persistence": 0.19868,
+    "persistence-calibrated": 0.3696,
+    "lightgbm": 0.22767
+   },
+   "average_precision": {
+    "frequency": 0.11383,
+    "persistence": 0.44842,
+    "persistence-calibrated": 0.44842,
+    "lightgbm": 0.67483
+   },
+   "brier_diff": 0.01374,
+   "brier_diff_ci": [
+    0.00144,
+    0.02998
+   ],
+   "brier_diff_ci_48h": [
+    0.00377,
+    0.02911
+   ],
+   "brier_diff_ci_by_simple": {
+    "frequency": [
+     -0.04988,
+     0.01509
+    ],
+    "persistence": [
+     -0.01915,
+     0.01429
+    ],
+    "persistence-calibrated": [
+     0.00144,
+     0.02998
+    ]
+   },
+   "reliability": {
+    "gap": 0.08422,
+    "announced_over_observed": 1.74313,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 274,
+      "announced": 0.00549,
+      "observed": 0.0
+     },
+     {
+      "from": 0.1,
+      "to": 0.2,
+      "n": 93,
+      "announced": 0.13108,
+      "observed": 0.06452
+     },
+     {
+      "from": 0.2,
+      "to": 0.3,
+      "n": 3,
+      "announced": 0.22877,
+      "observed": 0.66667
+     },
+     {
+      "from": 0.4,
+      "to": 0.5,
+      "n": 3,
+      "announced": 0.47762,
+      "observed": 0.33333
+     },
+     {
+      "from": 0.5,
+      "to": 0.6,
+      "n": 63,
+      "announced": 0.5,
+      "observed": 0.14286
+     },
+     {
+      "from": 0.6,
+      "to": 0.7,
+      "n": 10,
+      "announced": 0.68162,
+      "observed": 0.5
+     },
+     {
+      "from": 0.7,
+      "to": 0.8,
+      "n": 20,
+      "announced": 0.74083,
+      "observed": 0.45
+     },
+     {
+      "from": 0.8,
+      "to": 0.9,
+      "n": 13,
+      "announced": 0.87475,
+      "observed": 0.76923
+     },
+     {
+      "from": 0.9,
+      "to": 1.0,
+      "n": 11,
+      "announced": 0.93863,
+      "observed": 0.90909
+     }
+    ]
+   },
+   "reliability_champion": {
+    "gap": 0.00935,
+    "announced_over_observed": 0.91794,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 436,
+      "announced": 0.03114,
+      "observed": 0.04128
+     },
+     {
+      "from": 0.6,
+      "to": 0.7,
+      "n": 54,
+      "announced": 0.63253,
+      "observed": 0.62963
+     }
+    ]
+   },
+   "alert": {
+    "alerts": 31,
+    "hits": 24,
+    "false_positives": 7,
+    "missed": 28,
+    "recall": 0.46154,
+    "precision": 0.77419,
+    "false_positive_rate": 0.01598,
+    "onsets": 18,
+    "onsets_detected": 0
+   },
+   "alert_persistence": {
+    "alerts": 54,
+    "hits": 34,
+    "false_positives": 20,
+    "missed": 18,
+    "recall": 0.65385,
+    "precision": 0.62963,
+    "false_positive_rate": 0.04566,
+    "onsets": 18,
+    "onsets_detected": 0
+   },
+   "refusals": [
+    "Brier : pas de gain démontré sur la meilleure méthode simple",
+    "effectif insuffisant",
+    "fiabilité insuffisante"
+   ],
+   "candidate": false
+  },
+  {
+   "site": "51221364",
+   "horizon": 3,
+   "n": 480,
+   "exceedances": 52,
+   "exceedance_days": 12,
+   "calm_days": 22,
+   "champion": "persistence-calibrated",
+   "threshold": 0.55,
+   "brier": {
+    "frequency": 0.09858,
+    "persistence": 0.14167,
+    "persistence-calibrated": 0.09102,
+    "lightgbm": 0.10021
+   },
+   "skill_vs_frequency": {
+    "frequency": 0.0,
+    "persistence": -0.43703,
+    "persistence-calibrated": 0.07676,
+    "lightgbm": -0.01653
+   },
+   "average_precision": {
+    "frequency": 0.11805,
+    "persistence": 0.18407,
+    "persistence-calibrated": 0.18407,
+    "lightgbm": 0.27829
+   },
+   "brier_diff": 0.0092,
+   "brier_diff_ci": [
+    -0.00314,
+    0.0253
+   ],
+   "brier_diff_ci_48h": [
+    -0.00094,
+    0.02464
+   ],
+   "brier_diff_ci_by_simple": {
+    "frequency": [
+     -0.0143,
+     0.02568
+    ],
+    "persistence": [
+     -0.0732,
+     -0.01502
+    ],
+    "persistence-calibrated": [
+     -0.00314,
+     0.0253
+    ]
+   },
+   "reliability": {
+    "gap": 0.0707,
+    "announced_over_observed": 1.65261,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 243,
+      "announced": 0.03739,
+      "observed": 0.03292
+     },
+     {
+      "from": 0.1,
+      "to": 0.2,
+      "n": 48,
+      "announced": 0.14696,
+      "observed": 0.14583
+     },
+     {
+      "from": 0.2,
+      "to": 0.3,
+      "n": 74,
+      "announced": 0.23935,
+      "observed": 0.12162
+     },
+     {
+      "from": 0.3,
+      "to": 0.4,
+      "n": 48,
+      "announced": 0.34843,
+      "observed": 0.1875
+     },
+     {
+      "from": 0.4,
+      "to": 0.5,
+      "n": 36,
+      "announced": 0.44157,
+      "observed": 0.25
+     },
+     {
+      "from": 0.5,
+      "to": 0.6,
+      "n": 13,
+      "announced": 0.53287,
+      "observed": 0.15385
+     },
+     {
+      "from": 0.6,
+      "to": 0.7,
+      "n": 10,
+      "announced": 0.64551,
+      "observed": 0.5
+     },
+     {
+      "from": 0.7,
+      "to": 0.8,
+      "n": 7,
+      "announced": 0.7327,
+      "observed": 0.42857
+     },
+     {
+      "from": 0.9,
+      "to": 1.0,
+      "n": 1,
+      "announced": 0.95205,
+      "observed": 0.0
+     }
+    ]
+   },
+   "reliability_champion": {
+    "gap": 0.02544,
+    "announced_over_observed": 0.7948,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 430,
+      "announced": 0.05479,
+      "observed": 0.0814
+     },
+     {
+      "from": 0.3,
+      "to": 0.4,
+      "n": 50,
+      "announced": 0.35542,
+      "observed": 0.34
+     }
+    ]
+   },
+   "alert": {
+    "alerts": 21,
+    "hits": 9,
+    "false_positives": 12,
+    "missed": 43,
+    "recall": 0.17308,
+    "precision": 0.42857,
+    "false_positive_rate": 0.02804,
+    "onsets": 35,
+    "onsets_detected": 0
+   },
+   "alert_persistence": {
+    "alerts": 50,
+    "hits": 17,
+    "false_positives": 33,
+    "missed": 35,
+    "recall": 0.32692,
+    "precision": 0.34,
+    "false_positive_rate": 0.0771,
+    "onsets": 35,
+    "onsets_detected": 0
+   },
+   "refusals": [
+    "Brier : pas de gain démontré sur la meilleure méthode simple",
+    "effectif insuffisant",
+    "fiabilité insuffisante"
+   ],
+   "candidate": false
+  },
+  {
+   "site": "51221364",
+   "horizon": 6,
+   "n": 468,
+   "exceedances": 52,
+   "exceedance_days": 12,
+   "calm_days": 22,
+   "champion": "persistence-calibrated",
+   "threshold": 0.3,
+   "brier": {
+    "frequency": 0.10119,
+    "persistence": 0.16667,
+    "persistence-calibrated": 0.09857,
+    "lightgbm": 0.11002
+   },
+   "skill_vs_frequency": {
+    "frequency": 0.0,
+    "persistence": -0.64699,
+    "persistence-calibrated": 0.02596,
+    "lightgbm": -0.08725
+   },
+   "average_precision": {
+    "frequency": 0.11671,
+    "persistence": 0.13155,
+    "persistence-calibrated": 0.13155,
+    "lightgbm": 0.17035
+   },
+   "brier_diff": 0.01146,
+   "brier_diff_ci": [
+    0.00093,
+    0.02482
+   ],
+   "brier_diff_ci_48h": [
+    0.00396,
+    0.02416
+   ],
+   "brier_diff_ci_by_simple": {
+    "frequency": [
+     -0.0041,
+     0.02429
+    ],
+    "persistence": [
+     -0.08649,
+     -0.02501
+    ],
+    "persistence-calibrated": [
+     0.00093,
+     0.02482
+    ]
+   },
+   "reliability": {
+    "gap": 0.06997,
+    "announced_over_observed": 1.54039,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 148,
+      "announced": 0.05187,
+      "observed": 0.06757
+     },
+     {
+      "from": 0.1,
+      "to": 0.2,
+      "n": 169,
+      "announced": 0.14352,
+      "observed": 0.14201
+     },
+     {
+      "from": 0.2,
+      "to": 0.3,
+      "n": 81,
+      "announced": 0.2523,
+      "observed": 0.07407
+     },
+     {
+      "from": 0.3,
+      "to": 0.4,
+      "n": 43,
+      "announced": 0.3383,
+      "observed": 0.16279
+     },
+     {
+      "from": 0.4,
+      "to": 0.5,
+      "n": 18,
+      "announced": 0.4469,
+      "observed": 0.11111
+     },
+     {
+      "from": 0.5,
+      "to": 0.6,
+      "n": 6,
+      "announced": 0.54173,
+      "observed": 0.33333
+     },
+     {
+      "from": 0.6,
+      "to": 0.7,
+      "n": 3,
+      "announced": 0.63017,
+      "observed": 0.33333
+     }
+    ]
+   },
+   "reliability_champion": {
+    "gap": 0.03164,
+    "announced_over_observed": 0.71521,
+    "bins": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "n": 422,
+      "announced": 0.06974,
+      "observed": 0.09953
+     },
+     {
+      "from": 0.1,
+      "to": 0.2,
+      "n": 46,
+      "announced": 0.16867,
+      "observed": 0.21739
+     }
+    ]
+   },
+   "alert": {
+    "alerts": 70,
+    "hits": 12,
+    "false_positives": 58,
+    "missed": 40,
+    "recall": 0.23077,
+    "precision": 0.17143,
+    "false_positive_rate": 0.13942,
+    "onsets": 42,
+    "onsets_detected": 3
+   },
+   "alert_persistence": {
+    "alerts": 46,
+    "hits": 10,
+    "false_positives": 36,
+    "missed": 42,
+    "recall": 0.19231,
+    "precision": 0.21739,
+    "false_positive_rate": 0.08654,
+    "onsets": 42,
+    "onsets_detected": 0
+   },
+   "refusals": [
+    "Brier : pas de gain démontré sur la meilleure méthode simple",
+    "effectif insuffisant",
+    "fiabilité insuffisante"
+   ],
+   "candidate": false
+  }
+ ]
+}

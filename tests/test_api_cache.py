@@ -1,6 +1,7 @@
 """Mémoire courte des lectures publiques : un seul calcul pour des lecteurs simultanés, aucune erreur gardée."""
 import asyncio
 import gzip
+import json
 import sys
 import unittest
 from unittest.mock import patch
@@ -37,7 +38,7 @@ class ResponseCacheTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual({(r.status_code, r.body, r.headers["x-essai"]) for r in (*answers, again)},
                          {(200, b"lecture 1", "oui")})
         self.assertEqual(source.calls, 1)
-        with patch("apps.api.cache.monotonic", return_value=111):
+        with patch("apps.api.cache.monotonic", return_value=171):
             self.assertEqual((await cache.serve("a", source)).body, b"lecture 2")
         self.assertEqual((await cache.serve("b", source)).body, b"lecture 3")
 
@@ -76,11 +77,48 @@ class ResponseCacheTests(unittest.IsolatedAsyncioTestCase):
             body = gzip.decompress(answer.body) if i % 2 == 0 else answer.body
             self.assertEqual(body, b"prevision " * 1_000)
 
-    async def test_memory_is_bounded(self):
+    async def test_previous_answer_is_served_while_one_task_recomputes(self):
+        cache, source = ResponseCache(10, grace=60), Source()
+        with patch("apps.api.cache.monotonic", return_value=100):
+            await cache.serve("a", source)
+        with patch("apps.api.cache.monotonic", return_value=150):
+            answers = await asyncio.gather(*(cache.serve("a", source) for _ in range(50)))
+            self.assertEqual({a.body for a in answers}, {b"lecture 1"})
+            await cache.pending["a"]
+            self.assertEqual((await cache.serve("a", source)).body, b"lecture 2")
+        self.assertEqual(source.calls, 2)
+        # Au-delà de la minute, l'ancienne réponse n'est plus montrée : le lecteur attend la nouvelle.
+        with patch("apps.api.cache.monotonic", return_value=221):
+            self.assertEqual((await cache.serve("a", source)).body, b"lecture 3")
+
+    async def test_failed_recomputation_keeps_the_previous_answer_for_a_minute_only(self):
+        cache, source = ResponseCache(10, grace=60), Source()
+
+        async def broken():
+            raise OSError("base injoignable")
+
+        with patch("apps.api.cache.monotonic", return_value=100):
+            await cache.serve("a", source)
+        source.status = 503
+        with patch("apps.api.cache.monotonic", return_value=150), self.assertLogs("fluxivance.api", "ERROR"):
+            for compute in (source, broken):
+                self.assertEqual((await cache.serve("a", compute)).status_code, 200)
+                await asyncio.wait([cache.pending["a"]])
+        with patch("apps.api.cache.monotonic", return_value=171):
+            self.assertEqual((await cache.serve("a", source)).status_code, 503)
+            with self.assertRaises(OSError), self.assertLogs("fluxivance.api", "ERROR"):
+                await cache.serve("a", broken)
+        self.assertEqual(cache.pending, {})
+
+    async def test_memory_is_bounded_and_the_oldest_answer_leaves_first(self):
         cache, source = ResponseCache(10, max_bytes=20), Source(delay=0)
-        for key in "abcd":
-            await cache.serve(key, source)
-        self.assertEqual(sorted(cache.saved), ["a", "b"])
+        for second, key in enumerate("abcd"):
+            with patch("apps.api.cache.monotonic", return_value=100 + second):
+                await cache.serve(key, source)
+        self.assertEqual(sorted(cache.saved), ["c", "d"])
+        cache = ResponseCache(10, max_bytes=5)
+        await cache.serve("a", source)
+        self.assertEqual(cache.saved, {})
 
 
 class SharedPathTests(unittest.TestCase):
@@ -100,6 +138,14 @@ class SharedPathTests(unittest.TestCase):
             self.assertEqual(second.headers["content-type"], "application/json")
             client.get("/api/v1/sources?x=1")
             self.assertEqual(len(main.cache.saved), 2)
+
+    def test_shared_reads_keep_their_errors_and_their_log_line(self):
+        with patch.object(main, "cache", ResponseCache(10)), TestClient(main.app) as client:
+            with self.assertLogs("fluxivance.api", "INFO") as journal:
+                self.assertEqual(client.get("/api/v1/sites/inconnu/chemin").status_code, 404)
+                self.assertEqual(client.get("/api/v1/sources").status_code, 200)
+            self.assertEqual([json.loads(r.getMessage())["status"] for r in journal.records], [404, 200])
+            self.assertEqual([key[0] for key in main.cache.saved], ["/api/v1/sources"])
 
 
 if __name__ == "__main__":

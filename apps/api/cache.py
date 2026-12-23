@@ -5,10 +5,14 @@ lecteurs simultanés de la même adresse attendent donc un seul calcul et reçoi
 secondes. Seules les lectures sans identité y passent : ni l'administration, ni l'assistant, ni les exports, ni l'état
 de santé. Une erreur n'est jamais gardée.
 
+Une réponse un peu ancienne reste servie pendant une minute au plus, le temps qu'une seule tâche la recalcule : sur une
+petite machine dont le processeur est bridé, personne n'attend ce calcul, et une panne passagère de la base ne se voit pas.
+
 Une liste de prévisions dépasse 400 Ko : elle est compressée une seule fois, pour tous ceux qui l'acceptent.
 """
 import asyncio
 import gzip
+import logging
 import re
 from dataclasses import dataclass
 from time import monotonic
@@ -18,6 +22,7 @@ from starlette.responses import Response
 SHARED = re.compile(r"/api/v1/(territories|sites(/.+)?|archive/coverage|health/collections|sources|engine|context|"
                     r"validation/metrics|forecasts/.+)")
 PACK_FROM = 1_000
+log = logging.getLogger("fluxivance.api")
 
 
 @dataclass(frozen=True)
@@ -49,8 +54,9 @@ class Copy:
 
 
 class ResponseCache:
-    def __init__(self, seconds, max_bytes=16_000_000):
+    def __init__(self, seconds, max_bytes=16_000_000, grace=60):
         self.seconds = seconds
+        self.grace = grace
         self.max_bytes = max_bytes
         self.saved = {}
         self.pending = {}
@@ -60,26 +66,39 @@ class ResponseCache:
 
     def keep(self, key, copy):
         now = monotonic()
-        self.saved = {k: v for k, v in self.saved.items() if v[0] > now}
-        if sum(v[1].size for v in self.saved.values()) + copy.size <= self.max_bytes:
+        self.saved = {k: v for k, v in self.saved.items() if k != key and v[0] + self.grace > now}
+        size = copy.size + sum(v[1].size for v in self.saved.values())
+        # Mémoire pleine : la réponse la plus ancienne laisse sa place.
+        for old in sorted(self.saved, key=lambda k: self.saved[k][0]):
+            if size <= self.max_bytes:
+                break
+            size -= self.saved.pop(old)[1].size
+        if size <= self.max_bytes:
             self.saved[key] = (now + self.seconds, copy)
 
-    async def serve(self, key, compute, gzipped=False):
-        saved = self.saved.get(key)
-        if saved and saved[0] > monotonic():
-            return saved[1].response(gzipped)
-        if key in self.pending:
-            # `shield` : un lecteur qui abandonne n'annule pas l'attente des autres.
-            copy = await asyncio.shield(self.pending[key])
-            return copy.response(gzipped) if copy else await compute()
-        pending = self.pending[key] = asyncio.get_running_loop().create_future()
-        copy = None
+    async def refresh(self, key, compute):
         try:
             copy = await Copy.read(await compute())
             if copy.status == 200:
                 self.keep(key, copy)
-            return copy.response(gzipped)
+            return copy
+        except Exception:
+            # Sans lecteur en attente, personne d'autre ne signalerait l'échec.
+            log.exception("Recalcul en échec : %s", key[0])
+            raise
         finally:
-            # Calcul interrompu : ceux qui attendaient reçoivent None et lisent par eux-mêmes.
             del self.pending[key]
-            pending.set_result(copy)
+
+    async def serve(self, key, compute, gzipped=False):
+        now = monotonic()
+        until, copy = self.saved.get(key, (0, None))
+        if copy and until > now:
+            return copy.response(gzipped)
+        task = self.pending.get(key)
+        if task is None:
+            task = self.pending[key] = asyncio.create_task(self.refresh(key, compute))
+            task.add_done_callback(lambda done: done.cancelled() or done.exception())
+        if copy and until + self.grace > now:
+            return copy.response(gzipped)
+        # `shield` : un lecteur qui abandonne n'interrompt pas le calcul attendu par les autres.
+        return (await asyncio.shield(task)).response(gzipped)

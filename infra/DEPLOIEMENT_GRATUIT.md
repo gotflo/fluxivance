@@ -10,7 +10,7 @@ Ce guide met en ligne la plateforme sur une VM **Oracle Cloud Always Free**, l�
 
 Une fois la bascule vérifiée, le poste Windows peut rester éteint.
 
-**En service depuis le 11 décembre 2026** sur une VM Micro (`fluxivance-micro`, section « En attendant l’Ampere »), faute de capacité Ampere à Montréal . La boucle de création de la VM Ampere a tourné sur le poste jusqu'au 20 décembre, sans trouver de place (400 séries d'essais) ; elle est arrêtée à la demande du titulaire. La relancer : `oracle_launch_task.ps1 install`. Recette : [reports/observatoire/recette.md](../reports/observatoire/recette.md).
+**En service depuis le 11 décembre 2026** sur une VM Micro (`fluxivance-micro`, section « En attendant l’Ampere »), faute de capacité Ampere à Montréal. La boucle de création de la VM Ampere a tourné sur le poste jusqu'au 20 décembre, sans trouver de place (400 séries d'essais) ; elle est arrêtée à la demande du titulaire. La relancer : `oracle_launch_task.ps1 install`. Recette : [reports/observatoire/recette.md](../reports/observatoire/recette.md).
 
 > **Ce que seul le titulaire peut faire.** Créer le compte, saisir la carte de vérification, choisir la région d’origine, et autoriser l’accès à la VM : par la console, ou par une clé d’API de son profil si la capacité manque (section « Capacité Ampere épuisée »). Le reste se fait depuis le poste, par SSH.
 
@@ -159,8 +159,10 @@ Le second script produit `data/local/restore_checks/<horodatage>/` (dump et gzip
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.cloud.verify_bundle --bundle data/local/restore_checks/<horodatage> --manifest reports/observatoire/restauration_<horodatage>.json --write-receipt data/local/recu.json
-ssh -i "$HOME\.ssh\fluxivance_oracle" ubuntu@<IP> mkdir -p transfert
-scp -i "$HOME\.ssh\fluxivance_oracle" -r data/local/restore_checks/<horodatage> ubuntu@<IP>:transfert/bundle
+tar -cf data/local/lot.tar -C data/local/restore_checks/<horodatage> .
+scp -i "$HOME\.ssh\fluxivance_oracle" data/local/lot.tar ubuntu@<IP>:lot.tar
+ssh -i "$HOME\.ssh\fluxivance_oracle" ubuntu@<IP> "mkdir -p transfert/bundle && tar -xf lot.tar -C transfert/bundle && rm lot.tar"
+Remove-Item data/local/lot.tar
 scp -i "$HOME\.ssh\fluxivance_oracle" reports/observatoire/restauration_<horodatage>.json ubuntu@<IP>:transfert/manifest.json
 scp -i "$HOME\.ssh\fluxivance_oracle" data/local/recu.json ubuntu@<IP>:transfert/receipt.json
 ```
@@ -233,13 +235,18 @@ data\local\oci-venv\Scripts\python.exe -m scripts.cloud.oracle_bucket lecture --
 Remove-Item data/local/lecture.url
 ```
 
-Dans les deux cas, la copie est un lot de reprise complet. Pour remonter la plateforme sur une VM neuve, suivre les étapes 1 à 3, puis envoyer le lot et reprendre l'étape 4 à partir de `restore_compose.sh` :
+Dans les deux cas, la copie est un lot de reprise complet. Pour remonter la plateforme sur une VM neuve, suivre les étapes 1 à 3, puis envoyer le lot et reprendre l'étape 4 à partir de `restore_compose.sh`. Le lot part en un seul fichier : 41 secondes, contre près de 14 minutes pour les mêmes 2 307 fichiers envoyés un par un.
 
 ```powershell
-scp -i "$HOME\.ssh\fluxivance_oracle" -r data/local/copies_vm/<horodatage> ubuntu@<IP>:transfert
+tar -cf data/local/lot.tar -C data/local/copies_vm/<horodatage> .
+scp -i "$HOME\.ssh\fluxivance_oracle" data/local/lot.tar ubuntu@<IP>:lot.tar
+ssh -i "$HOME\.ssh\fluxivance_oracle" ubuntu@<IP> "mkdir -p transfert && tar -xf lot.tar -C transfert && rm lot.tar"
+Remove-Item data/local/lot.tar
 ```
 
-Le paquet LightGBM n'est pas dans la sauvegarde : le recopier depuis le poste (étape 6).
+Le paquet LightGBM n'est pas dans la sauvegarde : le recopier depuis le poste (étape 6). Refaire aussi le lien de la copie de nuit pour la nouvelle VM (plus haut dans cette étape).
+
+**Durée mesurée le 23 décembre 2026 : 30 min 32 s** de la demande de VM à la recette réussie, dont près de 14 minutes d'envoi fichier par fichier, corrigé depuis ([détail](../reports/observatoire/recette.md)). Objectif : 4 heures.
 
 ## 6. Mettre à jour le code
 
@@ -282,4 +289,4 @@ FLUXIVANCE_PUBLIC_HOST=<IP-avec-tirets>.sslip.io docker compose -f infra/compose
 - **Récupération des VM inactives.** Oracle peut récupérer une instance Always Free jugée inactive sur 7 jours (CPU au 95ᵉ centile sous 20 %, réseau sous 20 %, mémoire sous 20 % pour A1). La plateforme seule est légère : le risque est réel. Parades : la branche `archive`, copie publique indépendante des captures GitHub, à partir de laquelle le workflow `controle` reconstruit une base ; les sauvegardes quotidiennes ; la procédure de reprise ci-dessus. Les sauvegardes partent chaque nuit vers un espace de stockage privé et se copient aussi sur le poste (étape 5). Cet espace appartient au même compte Oracle : seule la copie du poste survivrait à la fermeture du compte. L’agent et les modèles, quand ils tourneront sur la VM, occuperont durablement de la mémoire.
 - **Deux collecteurs.** La VM et GitHub collectent chacun de leur côté ; la base de la VM réunit les deux par l’import horaire. Plus la collecte GitHub est régulière (déclenchement externe, [guide](COLLECTE_EN_LIGNE.md#déclenchement-fiable)), plus la copie publique est complète.
 - **Limitation de débit.** Derrière Caddy, l’API voit une seule adresse cliente : la limite de 600 lectures par minute devient globale. C’est suffisant pour un prototype.
-- **Vérifié et non vérifié.** La CI construit et démarre la plateforme sur x86 et ARM64 à chaque poussée : migrations, rôles, API derrière le site, redémarrage, sauvegarde, import de la branche et contrôle G1 sur une base vide (`scripts/cloud/check_stack.sh`). `provision_vm.sh`, `restore_compose.sh`, les minuteries systemd et le HTTPS public restent à exécuter sur la VM elle-même.
+- **Vérifié et non vérifié.** La CI construit et démarre la plateforme sur x86 et ARM64 à chaque poussée : migrations, rôles, API derrière le site, redémarrage, sauvegarde, import de la branche et contrôle G1 sur une base vide (`scripts/cloud/check_stack.sh`). `provision_vm.sh`, `restore_compose.sh` et les minuteries systemd ont servi le 11 décembre puis lors de la reprise chronométrée du 23 décembre, sur deux VM Micro. Le HTTPS public reste à exécuter.

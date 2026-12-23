@@ -1,0 +1,979 @@
+{
+ "availability": "reconstructed",
+ "min_gain": 0.02,
+ "scopes": {
+  "horizons_service": {
+   "fenetres_completes": {
+    "sans_calendrier": {
+     "label": "Sans calendrier",
+     "cases": 27,
+     "mieux": 0,
+     "égal": 12,
+     "moins bien": 15,
+     "lower_mae": 0,
+     "test_ratio": 1.06025920321767,
+     "validation_ratio": 1.0714010196273545,
+     "by_horizon": {
+      "1": 1.0355792099000467,
+      "3": 1.0602181509695496,
+      "6": 1.0855694040299533
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.0246731319369187,
+       "mae_diff": 0.32949964278867167
+      },
+      "patients_present": {
+       "ratio": 1.0741436326853064,
+       "mae_diff": 0.3204413856093295
+      },
+      "patients_waiting": {
+       "ratio": 1.0829002291864789,
+       "mae_diff": 0.28907820179201926
+      }
+     }
+    },
+    "sans_retards_longs": {
+     "label": "Sans retards longs (veille, semaine)",
+     "cases": 27,
+     "mieux": 2,
+     "égal": 22,
+     "moins bien": 3,
+     "lower_mae": 10,
+     "test_ratio": 1.0033764316749278,
+     "validation_ratio": 0.9969310286445305,
+     "by_horizon": {
+      "1": 1.0005295185475258,
+      "3": 1.0028934561734153,
+      "6": 1.0067160284445238
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.0057550169777545,
+       "mae_diff": 0.05405938354026239
+      },
+      "patients_present": {
+       "ratio": 1.0041440592592747,
+       "mae_diff": 0.0267580035807728
+      },
+      "patients_waiting": {
+       "ratio": 1.000238244934525,
+       "mae_diff": -0.007516992165107039
+      }
+     }
+    },
+    "sans_memoire_longue": {
+     "label": "Sans retards longs ni statistiques de 24 et 168 heures",
+     "cases": 27,
+     "mieux": 1,
+     "égal": 23,
+     "moins bien": 3,
+     "lower_mae": 17,
+     "test_ratio": 0.9952107041663193,
+     "validation_ratio": 0.991121297746794,
+     "by_horizon": {
+      "1": 0.9994224945669417,
+      "3": 0.9923305369171641,
+      "6": 0.99389301702065
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.0039207949107993,
+       "mae_diff": 0.017083895216854137
+      },
+      "patients_present": {
+       "ratio": 0.9882549871355809,
+       "mae_diff": -0.042035231104359375
+      },
+      "patients_waiting": {
+       "ratio": 0.993520083773578,
+       "mae_diff": -0.03598290196573241
+      }
+     }
+    },
+    "multisite": {
+     "label": "Avec les deux autres hôpitaux",
+     "cases": 27,
+     "mieux": 4,
+     "égal": 22,
+     "moins bien": 1,
+     "lower_mae": 13,
+     "test_ratio": 1.0024538628603283,
+     "validation_ratio": 1.008693547151065,
+     "by_horizon": {
+      "1": 0.9965926924663429,
+      "3": 0.9985476455479595,
+      "6": 1.0122940652157664
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 0.9999653986883501,
+       "mae_diff": -0.022340290373700594
+      },
+      "patients_present": {
+       "ratio": 1.006344666565262,
+       "mae_diff": 0.04798848186894886
+      },
+      "patients_waiting": {
+       "ratio": 1.0010631138811918,
+       "mae_diff": 0.01629572856608383
+      }
+     }
+    },
+    "meteo": {
+     "label": "Avec la météo de Bagotville",
+     "cases": 27,
+     "mieux": 1,
+     "égal": 25,
+     "moins bien": 1,
+     "lower_mae": 13,
+     "test_ratio": 1.0016671374549055,
+     "validation_ratio": 0.9976032073755914,
+     "by_horizon": {
+      "1": 1.003086318423189,
+      "3": 1.000936057401289,
+      "6": 1.0009805432980523
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 0.994771540171262,
+       "mae_diff": -0.10037249641742799
+      },
+      "patients_present": {
+       "ratio": 1.0067760265986352,
+       "mae_diff": 0.03064336110017159
+      },
+      "patients_waiting": {
+       "ratio": 1.003492335557768,
+       "mae_diff": 0.006668817905954466
+      }
+     }
+    },
+    "graine_1": {
+     "label": "Complet, autre graine (1)",
+     "cases": 27,
+     "mieux": 2,
+     "égal": 23,
+     "moins bien": 2,
+     "lower_mae": 11,
+     "test_ratio": 1.005335461529589,
+     "validation_ratio": 0.9974415625685112,
+     "by_horizon": {
+      "1": 0.9999725348796508,
+      "3": 1.0045090233419118,
+      "6": 1.0115587039692924
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 0.9986288356040649,
+       "mae_diff": -0.03941475517376504
+      },
+      "patients_present": {
+       "ratio": 1.015779013705237,
+       "mae_diff": 0.0767567013129151
+      },
+      "patients_waiting": {
+       "ratio": 1.0016815333379223,
+       "mae_diff": 0.014775831979600553
+      }
+     }
+    },
+    "graine_2": {
+     "label": "Complet, autre graine (2)",
+     "cases": 27,
+     "mieux": 2,
+     "égal": 19,
+     "moins bien": 6,
+     "lower_mae": 13,
+     "test_ratio": 1.0062742906094775,
+     "validation_ratio": 0.9988654511720797,
+     "by_horizon": {
+      "1": 1.0004199233914979,
+      "3": 1.0048695818321973,
+      "6": 1.0135778211988506
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.0030417075596598,
+       "mae_diff": 0.006764747370898839
+      },
+      "patients_present": {
+       "ratio": 1.0123506093565142,
+       "mae_diff": 0.06832355097782769
+      },
+      "patients_waiting": {
+       "ratio": 1.0034579789234546,
+       "mae_diff": 0.01671237100889626
+      }
+     }
+    },
+    "graine_3": {
+     "label": "Complet, autre graine (3)",
+     "cases": 27,
+     "mieux": 1,
+     "égal": 22,
+     "moins bien": 4,
+     "lower_mae": 11,
+     "test_ratio": 1.0079272521063496,
+     "validation_ratio": 1.0004382943283854,
+     "by_horizon": {
+      "1": 1.0048907037226622,
+      "3": 1.0046288332171158,
+      "6": 1.014292224355651
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.0087257330141646,
+       "mae_diff": 0.10639908539753248
+      },
+      "patients_present": {
+       "ratio": 1.0111170869909432,
+       "mae_diff": 0.06704774315208503
+      },
+      "patients_waiting": {
+       "ratio": 1.0039521485680827,
+       "mae_diff": 0.00772949948780588
+      }
+     }
+    }
+   },
+   "toutes_origines": {
+    "sans_calendrier": {
+     "label": "Sans calendrier",
+     "cases": 27,
+     "mieux": 0,
+     "égal": 6,
+     "moins bien": 21,
+     "lower_mae": 0,
+     "test_ratio": 1.057090956309445,
+     "validation_ratio": 1.0714010196273545,
+     "by_horizon": {
+      "1": 1.0313149933358865,
+      "3": 1.0540143339858512,
+      "6": 1.0866738678500751
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.0225922941906493,
+       "mae_diff": 0.30336943060291677
+      },
+      "patients_present": {
+       "ratio": 1.0605080075552813,
+       "mae_diff": 0.293383673793945
+      },
+      "patients_waiting": {
+       "ratio": 1.0892325327376957,
+       "mae_diff": 0.32564202280407245
+      }
+     }
+    },
+    "sans_retards_longs": {
+     "label": "Sans retards longs (veille, semaine)",
+     "cases": 27,
+     "mieux": 4,
+     "égal": 21,
+     "moins bien": 2,
+     "lower_mae": 14,
+     "test_ratio": 0.9997486370528565,
+     "validation_ratio": 0.9969310286445305,
+     "by_horizon": {
+      "1": 0.9996349343831372,
+      "3": 0.9986507055618207,
+      "6": 1.0009616162495294
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.0004047133539231,
+       "mae_diff": -0.01599536574542595
+      },
+      "patients_present": {
+       "ratio": 1.0012367648413023,
+       "mae_diff": 0.014073789350409656
+      },
+      "patients_waiting": {
+       "ratio": 0.9976080494940638,
+       "mae_diff": -0.021895144597109863
+      }
+     }
+    },
+    "sans_memoire_longue": {
+     "label": "Sans retards longs ni statistiques de 24 et 168 heures",
+     "cases": 27,
+     "mieux": 4,
+     "égal": 20,
+     "moins bien": 3,
+     "lower_mae": 20,
+     "test_ratio": 0.9885632279333465,
+     "validation_ratio": 0.991121297746794,
+     "by_horizon": {
+      "1": 0.9970693416029456,
+      "3": 0.988523013514754,
+      "6": 0.9801695538682973
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 0.9978005139816896,
+       "mae_diff": -0.07097494069973662
+      },
+      "patients_present": {
+       "ratio": 0.9862460717815167,
+       "mae_diff": -0.06847659143760265
+      },
+      "patients_waiting": {
+       "ratio": 0.9817125558551184,
+       "mae_diff": -0.07637590779785455
+      }
+     }
+    },
+    "multisite": {
+     "label": "Avec les deux autres hôpitaux",
+     "cases": 27,
+     "mieux": 4,
+     "égal": 21,
+     "moins bien": 2,
+     "lower_mae": 17,
+     "test_ratio": 0.9920637526738384,
+     "validation_ratio": 1.008693547151065,
+     "by_horizon": {
+      "1": 0.9938333008159593,
+      "3": 0.9864860808123119,
+      "6": 0.9958965763765965
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 0.9978398195098601,
+       "mae_diff": -0.05038957665763978
+      },
+      "patients_present": {
+       "ratio": 0.9907903304397567,
+       "mae_diff": -0.025776310544593714
+      },
+      "patients_waiting": {
+       "ratio": 0.9875887991541616,
+       "mae_diff": -0.03572723813077546
+      }
+     }
+    },
+    "meteo": {
+     "label": "Avec la météo de Bagotville",
+     "cases": 27,
+     "mieux": 2,
+     "égal": 24,
+     "moins bien": 1,
+     "lower_mae": 11,
+     "test_ratio": 1.0016942638178667,
+     "validation_ratio": 0.9976032073755914,
+     "by_horizon": {
+      "1": 1.002586295909735,
+      "3": 1.0005191546878827,
+      "6": 1.0019784679305435
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 0.9971554898071592,
+       "mae_diff": -0.05822686568437311
+      },
+      "patients_present": {
+       "ratio": 1.0060671997715,
+       "mae_diff": 0.021826776420727636
+      },
+      "patients_waiting": {
+       "ratio": 1.0018799504873606,
+       "mae_diff": 0.006626698355402218
+      }
+     }
+    },
+    "graine_1": {
+     "label": "Complet, autre graine (1)",
+     "cases": 27,
+     "mieux": 3,
+     "égal": 20,
+     "moins bien": 4,
+     "lower_mae": 13,
+     "test_ratio": 1.0046885612479797,
+     "validation_ratio": 0.9974415625685112,
+     "by_horizon": {
+      "1": 1.0002448142173046,
+      "3": 1.005093953527309,
+      "6": 1.0087450212704474
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 0.9958482003565525,
+       "mae_diff": -0.0789677579920898
+      },
+      "patients_present": {
+       "ratio": 1.0194944625745825,
+       "mae_diff": 0.09225947907114491
+      },
+      "patients_waiting": {
+       "ratio": 0.9988869951765568,
+       "mae_diff": 0.000816982505347995
+      }
+     }
+    },
+    "graine_2": {
+     "label": "Complet, autre graine (2)",
+     "cases": 27,
+     "mieux": 4,
+     "égal": 17,
+     "moins bien": 6,
+     "lower_mae": 12,
+     "test_ratio": 1.0041827514402546,
+     "validation_ratio": 0.9988654511720797,
+     "by_horizon": {
+      "1": 0.9974257335441351,
+      "3": 1.0053756962014664,
+      "6": 1.0097859432473764
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.001059606399224,
+       "mae_diff": -0.009694030291006782
+      },
+      "patients_present": {
+       "ratio": 1.006898613752819,
+       "mae_diff": 0.04141872361235103
+      },
+      "patients_waiting": {
+       "ratio": 1.0045986530525257,
+       "mae_diff": 0.017551987780047112
+      }
+     }
+    },
+    "graine_3": {
+     "label": "Complet, autre graine (3)",
+     "cases": 27,
+     "mieux": 2,
+     "égal": 20,
+     "moins bien": 5,
+     "lower_mae": 12,
+     "test_ratio": 1.0026248561957742,
+     "validation_ratio": 1.0004382943283854,
+     "by_horizon": {
+      "1": 0.9999004805302395,
+      "3": 0.9988050498940738,
+      "6": 1.0092015169267323
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.0029474732011965,
+       "mae_diff": 0.022383490238923522
+      },
+      "patients_present": {
+       "ratio": 1.0050693743860428,
+       "mae_diff": 0.037707756704479976
+      },
+      "patients_waiting": {
+       "ratio": 0.9998645547179823,
+       "mae_diff": -0.00315647830058621
+      }
+     }
+    }
+   }
+  },
+  "tous_horizons": {
+   "fenetres_completes": {
+    "sans_calendrier": {
+     "label": "Sans calendrier",
+     "cases": 45,
+     "mieux": 0,
+     "égal": 22,
+     "moins bien": 23,
+     "lower_mae": 3,
+     "test_ratio": 1.0576667043995938,
+     "validation_ratio": 1.065073245433713,
+     "by_horizon": {
+      "1": 1.0355792099000467,
+      "3": 1.0602181509695496,
+      "6": 1.0855694040299533,
+      "12": 1.0645949729182338,
+      "24": 1.0430943682456921
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.0290754827852482,
+       "mae_diff": 0.42477145100245
+      },
+      "patients_present": {
+       "ratio": 1.061180562089074,
+       "mae_diff": 0.3073149767755238
+      },
+      "patients_waiting": {
+       "ratio": 1.0834527615084042,
+       "mae_diff": 0.3693023353726004
+      }
+     }
+    },
+    "sans_retards_longs": {
+     "label": "Sans retards longs (veille, semaine)",
+     "cases": 45,
+     "mieux": 4,
+     "égal": 37,
+     "moins bien": 4,
+     "lower_mae": 17,
+     "test_ratio": 1.0056981747649625,
+     "validation_ratio": 1.0026326840124526,
+     "by_horizon": {
+      "1": 1.0005295185475258,
+      "3": 1.0028934561734153,
+      "6": 1.0067160284445238,
+      "12": 1.0028075858716532,
+      "24": 1.0156147792066332
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.0045293938760134,
+       "mae_diff": 0.04341878810616499
+      },
+      "patients_present": {
+       "ratio": 1.0048939532123058,
+       "mae_diff": 0.020770822144349534
+      },
+      "patients_waiting": {
+       "ratio": 1.007674117187704,
+       "mae_diff": 0.05683424858698476
+      }
+     }
+    },
+    "sans_memoire_longue": {
+     "label": "Sans retards longs ni statistiques de 24 et 168 heures",
+     "cases": 45,
+     "mieux": 6,
+     "égal": 34,
+     "moins bien": 5,
+     "lower_mae": 28,
+     "test_ratio": 0.9888535033582123,
+     "validation_ratio": 0.999412962065942,
+     "by_horizon": {
+      "1": 0.9994224945669417,
+      "3": 0.9923305369171641,
+      "6": 0.99389301702065,
+      "12": 0.9663963508381954,
+      "24": 0.9925659798737471
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 0.9950838444509705,
+       "mae_diff": -0.09278866335097061
+      },
+      "patients_present": {
+       "ratio": 0.978684552791824,
+       "mae_diff": -0.09222963784987233
+      },
+      "patients_waiting": {
+       "ratio": 0.9928724509101771,
+       "mae_diff": -0.011802573738161026
+      }
+     }
+    },
+    "multisite": {
+     "label": "Avec les deux autres hôpitaux",
+     "cases": 45,
+     "mieux": 4,
+     "égal": 37,
+     "moins bien": 4,
+     "lower_mae": 19,
+     "test_ratio": 1.0065519231493445,
+     "validation_ratio": 1.0050198124972012,
+     "by_horizon": {
+      "1": 0.9965926924663429,
+      "3": 0.9985476455479595,
+      "6": 1.0122940652157664,
+      "12": 1.0007246685847004,
+      "24": 1.0248802594046758
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.0039917907979816,
+       "mae_diff": 0.07034667397391499
+      },
+      "patients_present": {
+       "ratio": 1.0073637182514001,
+       "mae_diff": 0.0627886975272054
+      },
+      "patients_waiting": {
+       "ratio": 1.0083053744394401,
+       "mae_diff": 0.06354172258381181
+      }
+     }
+    },
+    "meteo": {
+     "label": "Avec la météo de Bagotville",
+     "cases": 45,
+     "mieux": 5,
+     "égal": 37,
+     "moins bien": 3,
+     "lower_mae": 25,
+     "test_ratio": 1.0018780534869463,
+     "validation_ratio": 1.0120767954965773,
+     "by_horizon": {
+      "1": 1.003086318423189,
+      "3": 1.000936057401289,
+      "6": 1.0009805432980523,
+      "12": 0.9848818321644515,
+      "24": 1.019811519204762
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 0.998976957234264,
+       "mae_diff": -0.05059136768614477
+      },
+      "patients_present": {
+       "ratio": 0.9915860485193669,
+       "mae_diff": -0.0613609236194306
+      },
+      "patients_waiting": {
+       "ratio": 1.0152166027645428,
+       "mae_diff": 0.09387598446005656
+      }
+     }
+    },
+    "graine_1": {
+     "label": "Complet, autre graine (1)",
+     "cases": 45,
+     "mieux": 2,
+     "égal": 38,
+     "moins bien": 5,
+     "lower_mae": 17,
+     "test_ratio": 1.0070789309527122,
+     "validation_ratio": 1.0017843624951785,
+     "by_horizon": {
+      "1": 0.9999725348796508,
+      "3": 1.0045090233419118,
+      "6": 1.0115587039692924,
+      "12": 1.0068522994289446,
+      "24": 1.0125553654589452
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.002044079532576,
+       "mae_diff": 0.02554120336430425
+      },
+      "patients_present": {
+       "ratio": 1.0170395334823878,
+       "mae_diff": 0.096862331756799
+      },
+      "patients_waiting": {
+       "ratio": 1.0022264715364564,
+       "mae_diff": 0.017020076683553986
+      }
+     }
+    },
+    "graine_2": {
+     "label": "Complet, autre graine (2)",
+     "cases": 45,
+     "mieux": 2,
+     "égal": 34,
+     "moins bien": 9,
+     "lower_mae": 21,
+     "test_ratio": 1.0078454806230923,
+     "validation_ratio": 1.001437055114754,
+     "by_horizon": {
+      "1": 1.0004199233914979,
+      "3": 1.0048695818321973,
+      "6": 1.0135778211988506,
+      "12": 1.0040927603509704,
+      "24": 1.0163582029239522
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.001260945070434,
+       "mae_diff": -0.009214817332099893
+      },
+      "patients_present": {
+       "ratio": 1.0178636848067673,
+       "mae_diff": 0.12609126257730516
+      },
+      "patients_waiting": {
+       "ratio": 1.0044884827912897,
+       "mae_diff": 0.01581019993819603
+      }
+     }
+    },
+    "graine_3": {
+     "label": "Complet, autre graine (3)",
+     "cases": 45,
+     "mieux": 2,
+     "égal": 34,
+     "moins bien": 9,
+     "lower_mae": 18,
+     "test_ratio": 1.0091661682491553,
+     "validation_ratio": 1.0012462432526554,
+     "by_horizon": {
+      "1": 1.0048907037226622,
+      "3": 1.0046288332171158,
+      "6": 1.014292224355651,
+      "12": 1.001370161791157,
+      "24": 1.020777769568986
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.008111033008683,
+       "mae_diff": 0.10227895841641997
+      },
+      "patients_present": {
+       "ratio": 1.0106948445719635,
+       "mae_diff": 0.07743466693196091
+      },
+      "patients_waiting": {
+       "ratio": 1.008694446080478,
+       "mae_diff": 0.038436659266247064
+      }
+     }
+    }
+   },
+   "toutes_origines": {
+    "sans_calendrier": {
+     "label": "Sans calendrier",
+     "cases": 45,
+     "mieux": 0,
+     "égal": 13,
+     "moins bien": 32,
+     "lower_mae": 3,
+     "test_ratio": 1.0559451957267902,
+     "validation_ratio": 1.065073245433713,
+     "by_horizon": {
+      "1": 1.0313149933358865,
+      "3": 1.0540143339858512,
+      "6": 1.0866738678500751,
+      "12": 1.0795912304882882,
+      "24": 1.0294623615184852
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.0268847506442416,
+       "mae_diff": 0.3956522693521326
+      },
+      "patients_present": {
+       "ratio": 1.0553888144846857,
+       "mae_diff": 0.326667558084861
+      },
+      "patients_waiting": {
+       "ratio": 1.0864004685057977,
+       "mae_diff": 0.39898673476333896
+      }
+     }
+    },
+    "sans_retards_longs": {
+     "label": "Sans retards longs (veille, semaine)",
+     "cases": 45,
+     "mieux": 4,
+     "égal": 35,
+     "moins bien": 6,
+     "lower_mae": 19,
+     "test_ratio": 1.0041471087083127,
+     "validation_ratio": 1.0026326840124526,
+     "by_horizon": {
+      "1": 0.9996349343831372,
+      "3": 0.9986507055618207,
+      "6": 1.0009616162495294,
+      "12": 1.0065384487476425,
+      "24": 1.0150416880181774
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.002674763474706,
+       "mae_diff": 0.015987327985796954
+      },
+      "patients_present": {
+       "ratio": 1.0040827380067978,
+       "mae_diff": 0.029527338135629844
+      },
+      "patients_waiting": {
+       "ratio": 1.0056860853169032,
+       "mae_diff": 0.04091743243610815
+      }
+     }
+    },
+    "sans_memoire_longue": {
+     "label": "Sans retards longs ni statistiques de 24 et 168 heures",
+     "cases": 45,
+     "mieux": 11,
+     "égal": 30,
+     "moins bien": 4,
+     "lower_mae": 33,
+     "test_ratio": 0.9819421007291382,
+     "validation_ratio": 0.999412962065942,
+     "by_horizon": {
+      "1": 0.9970693416029456,
+      "3": 0.988523013514754,
+      "6": 0.9801695538682973,
+      "12": 0.9528273129754655,
+      "24": 0.9917491818104734
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 0.9868467206534489,
+       "mae_diff": -0.2769731022600113
+      },
+      "patients_present": {
+       "ratio": 0.9789259395088935,
+       "mae_diff": -0.129708497528938
+      },
+      "patients_waiting": {
+       "ratio": 0.9800722745337579,
+       "mae_diff": -0.07671639014164094
+      }
+     }
+    },
+    "multisite": {
+     "label": "Avec les deux autres hôpitaux",
+     "cases": 45,
+     "mieux": 4,
+     "égal": 36,
+     "moins bien": 5,
+     "lower_mae": 27,
+     "test_ratio": 0.9966204976813618,
+     "validation_ratio": 1.0050198124972012,
+     "by_horizon": {
+      "1": 0.9938333008159593,
+      "3": 0.9864860808123119,
+      "6": 0.9958965763765965,
+      "12": 0.9928641754327879,
+      "24": 1.0142394269207828
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.0021769043018287,
+       "mae_diff": 0.025824323553143517
+      },
+      "patients_present": {
+       "ratio": 0.993420820454162,
+       "mae_diff": -0.007095308553061929
+      },
+      "patients_waiting": {
+       "ratio": 0.9942870833895461,
+       "mae_diff": 0.005950818596042525
+      }
+     }
+    },
+    "meteo": {
+     "label": "Avec la météo de Bagotville",
+     "cases": 45,
+     "mieux": 7,
+     "égal": 35,
+     "moins bien": 3,
+     "lower_mae": 25,
+     "test_ratio": 0.9992189153556489,
+     "validation_ratio": 1.0120767954965773,
+     "by_horizon": {
+      "1": 1.002586295909735,
+      "3": 1.0005191546878827,
+      "6": 1.0019784679305435,
+      "12": 0.9847045192455672,
+      "24": 1.00644892888022
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 0.9975710192561756,
+       "mae_diff": -0.09698573232400118
+      },
+      "patients_present": {
+       "ratio": 0.9929995497023721,
+       "mae_diff": -0.049205720641876664
+      },
+      "patients_waiting": {
+       "ratio": 1.007138190651567,
+       "mae_diff": 0.05738784307918518
+      }
+     }
+    },
+    "graine_1": {
+     "label": "Complet, autre graine (1)",
+     "cases": 45,
+     "mieux": 3,
+     "égal": 34,
+     "moins bien": 8,
+     "lower_mae": 21,
+     "test_ratio": 1.0047945287240085,
+     "validation_ratio": 1.0017843624951785,
+     "by_horizon": {
+      "1": 1.0002448142173046,
+      "3": 1.005093953527309,
+      "6": 1.0087450212704474,
+      "12": 1.0039637461836834,
+      "24": 1.0059442313525695
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 0.9986210106426815,
+       "mae_diff": -0.03956728998841523
+      },
+      "patients_present": {
+       "ratio": 1.01652632102804,
+       "mae_diff": 0.09194526130458561
+      },
+      "patients_waiting": {
+       "ratio": 0.9993381273737961,
+       "mae_diff": 0.000760988640987259
+      }
+     }
+    },
+    "graine_2": {
+     "label": "Complet, autre graine (2)",
+     "cases": 45,
+     "mieux": 6,
+     "égal": 27,
+     "moins bien": 12,
+     "lower_mae": 18,
+     "test_ratio": 1.0054764138138972,
+     "validation_ratio": 1.001437055114754,
+     "by_horizon": {
+      "1": 0.9974257335441351,
+      "3": 1.0053756962014664,
+      "6": 1.0097859432473764,
+      "12": 1.0078520648339448,
+      "24": 1.0069881861716068
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.0024341578050568,
+       "mae_diff": 0.03304995266156947
+      },
+      "patients_present": {
+       "ratio": 1.0122666343175524,
+       "mae_diff": 0.09921392679455239
+      },
+      "patients_waiting": {
+       "ratio": 1.0017627613417166,
+       "mae_diff": -0.000329597308036685
+      }
+     }
+    },
+    "graine_3": {
+     "label": "Complet, autre graine (3)",
+     "cases": 45,
+     "mieux": 3,
+     "égal": 32,
+     "moins bien": 10,
+     "lower_mae": 16,
+     "test_ratio": 1.0062106386139225,
+     "validation_ratio": 1.0012462432526554,
+     "by_horizon": {
+      "1": 0.9999004805302395,
+      "3": 0.9988050498940738,
+      "6": 1.0092015169267323,
+      "12": 1.0090164507267358,
+      "24": 1.0142169767961833
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "ratio": 1.0074603981182038,
+       "mae_diff": 0.1137504080873129
+      },
+      "patients_present": {
+       "ratio": 1.0058093183926515,
+       "mae_diff": 0.05297828035355305
+      },
+      "patients_waiting": {
+       "ratio": 1.0053634117530006,
+       "mae_diff": 0.0334543800852266
+      }
+     }
+    }
+   }
+  }
+ },
+ "weather_connector": "non"
+}

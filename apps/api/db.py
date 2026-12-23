@@ -33,7 +33,8 @@ async def reader_lifespan(app: FastAPI):
         "options": "-c default_transaction_read_only=on -c timezone=UTC -c statement_timeout=5000",
         "row_factory": dict_row,
     }
-    with ConnectionPool(kwargs=settings, min_size=0, max_size=8, open=False, timeout=3,
+    # Une session reste ouverte : en rouvrir une après chaque pause peut dépasser le délai sur une machine bridée.
+    with ConnectionPool(kwargs=settings, min_size=1, max_size=8, open=False, timeout=3,
                         configure=configure_reader, name="fluxivance-reader") as pool:
         app.state.reader_pool = pool
         # Deux sessions restent disponibles pour les outils de l'assistant.

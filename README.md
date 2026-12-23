@@ -126,15 +126,15 @@ Les dépendances Python sont verrouillées dans les `requirements.txt` de chaque
 
 Le projet avance par jalons de revue. Une prévision réelle ne sort qu'après G1.
 
-| Jalon | Contenu | État au 20 décembre 2026 |
+| Jalon | Contenu | État au 23 décembre 2026 |
 | --- | --- | --- |
 | **G1 Données** | Sept jours de collecte continue par site, interruptions examinées | Accepté le 20 décembre ([ADR 0008](docs/decisions/0008-ouverture-g1.md)). Sur sept jours et par site : aucun passage manqué, un lot pour 165 heures sur 168, les nombres de patients pour 122. Les trous viennent du fournisseur et ne sont jamais comblés |
-| **G2 Socle** | Trois sites, historique, contexte qualifié | Trois sites et historique local disponibles ; météo à qualifier |
+| **G2 Socle** | Trois sites, historique, contexte qualifié | Trois sites et historique local disponibles ; météo étudiée puis écartée, faute de gain ([ADR 0010](docs/decisions/0010-meteo-et-alerte.md)) |
 | **G3 Registre prospectif** | Features au cutoff, baselines, registre append-only, rapprochement | En service sur la VM depuis le 20 décembre à 10 h 34 UTC : prévisions à 1, 3 et 6 heures pour les trois hôpitaux, scellées avant l'échéance puis vérifiées. LightGBM tourne en ombre |
-| **G4 MVP expérimental** | Validation, fiches de preuve, exports, sauvegarde et reprise | Écrans et fiches de preuve réelles recettés le 23 décembre ; restent la reprise chronométrée sur une VM neuve et l'acceptation |
+| **G4 MVP expérimental** | Validation, fiches de preuve, exports, sauvegarde et reprise | Écrans et fiches de preuve réelles recettés le 23 décembre ; reprise complète sur une VM neuve en 30 min 32 s ([recette](reports/observatoire/recette.md)) ; reste l'acceptation |
 | **G5 Démonstration** | Agent Qwen3-4B, LangGraph, SSE, sécurité | Agent en repli déterministe disponible ; poids Qwen à installer |
 | **G6 Rapport neuronal** | Chronos-2, TimesFM et apprentissage classique contre les baselines, champion ou repli | Comparatif rétrospectif du 12 décembre sur les archives historiques : TimesFM 2.5 bat le meilleur modèle simple dans 34 cas sur 45, Chronos-2 dans 31 ([rapport](reports/backtest/retrospectif_20261212/README.md)). LightGBM, sur les mêmes couples : 37 sur 45, sans aucun cas moins bien ([rapport](reports/backtest/apprentissage_classique_20261212/README.md)). Rejoué sur la semaine du 13 au 20 décembre, il ne dépasse le dernier relevé connu qu'à 6 heures ([rapport](reports/backtest/rejeu_20261220/README.md)) : il passe en ombre ([ADR 0009](docs/decisions/0009-modeles-en-ombre.md)), champion officiel inchangé |
-| **G7 Livraison technique** | LoRA si le corpus le permet, ablations, robustesse, déploiement | À réaliser |
+| **G7 Livraison technique** | LoRA si le corpus le permet, ablations, robustesse, déploiement | En cours. [Ablations](reports/backtest/ablations_20261223/README.md) : seul le calendrier compte nettement ; météo et [alerte de dépassement](reports/backtest/alerte_20261223/README.md) écartées pour l'instant. Pannes provoquées sans perte. Reste l'adaptation LoRA |
 | **G3 + 30, 60 et 90 jours** | Bilans prospectifs par site, cible et horizon | Échéances : 19 janvier, 18 février et 20 mars 2027 |
 
 Le détail par exigence se trouve dans le [backlog V6](docs/BACKLOG.md) et les décisions dans [`docs/decisions`](docs/decisions).
@@ -188,6 +188,7 @@ Les tests de base de données s'exécutent sur la base isolée `fluxivance_synth
 ## Documentation
 
 - [Cahier des charges V6.0](docs/CAHIER_DES_CHARGES.md), qui fait référence
+- [Guide d'exploitation](docs/EXPLOITATION.md) et [installation sur une VM gratuite](infra/DEPLOIEMENT_GRATUIT.md)
 - [Architecture](docs/ARCHITECTURE.md), [sources de données](docs/DATA_SOURCES.md), [feuille de route](docs/DEVELOPMENT_ROADMAP.md)
 - [Entraînement des modèles](docs/MODEL_TRAINING.md), [spécification de l'agent](docs/AGENT_SPECIFICATION.md), [protocole de validation](docs/VALIDATION_PROTOCOL.md), [critères de recette](docs/ACCEPTANCE_CRITERIA.md)
 - [Identité de marque](docs/BRAND_IDENTITY.md) et [revue design](docs/design/DESIGN_RESEARCH.md)

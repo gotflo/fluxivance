@@ -40,12 +40,12 @@ test("la révision la plus récente prévaut même si la pagination inverse l’
   );
   assert.equal(chartPoints(rows).length, 2);
 });
-test("deux lecteurs de la même minute demandent la même période, qui couvre l'instant présent", () => {
+test("deux lecteurs des mêmes dix minutes demandent la même période, qui couvre l'instant présent", () => {
   const now = Date.UTC(2026, 11, 20, 10, 41, 7);
   const range = recentRange(2, now);
-  assert.deepEqual(recentRange(2, now + 45_000), range);
-  assert.notDeepEqual(recentRange(2, now + 60_000), range);
-  assert.ok(Date.parse(range.to) > now + 45_000);
+  assert.deepEqual(recentRange(2, now + 500_000), range);
+  assert.notDeepEqual(recentRange(2, now + 600_000), range);
+  assert.ok(Date.parse(range.to) > now + 500_000);
   assert.equal(Date.parse(range.to) - Date.parse(range.from), 2 * 86_400_000);
 });
 test("l’export utilise le territoire temporel de la requête de courbe et le permis", () => {

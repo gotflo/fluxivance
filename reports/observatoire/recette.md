@@ -265,3 +265,47 @@ Le 23 décembre 2026, de 09 h 43 à 09 h 51 UTC, version `31717d6` en service su
 | Prévisions 48 h, 50 lecteurs pendant 25 s, une lecture toutes les 5 s | 3 329, 272, 220, 228 et 147 ms |
 
 Toutes les lectures ont répondu 200. La première série continue, à 3 329 ms, commence trois minutes après le redémarrage. L'hébergeur retient par moments plus de la moitié du processeur de cette petite machine (jusqu'à 57 % relevés pendant la série suivante), mais le même enchaînement refait ensuite n'a pas reproduit la lenteur : la cause n'est pas établie.
+
+## Complément : reprise chronométrée et pannes provoquées sur une VM neuve
+
+Le 23 décembre 2026, de 17 h 37 à 18 h 23 UTC, sur une seconde VM Micro gratuite, créée pour l'essai puis supprimée. La plateforme en service n'a pas été touchée.
+
+**Reprise complète (T12) : PASS, 30 min 32 s** pour un objectif de 4 heures. Le lot vient de l'espace de stockage privé, sans passer par la VM en service.
+
+| Étape | Terminée à |
+| --- | --- |
+| VM créée, puis accessible par SSH | 40 s, puis 1 min 42 s |
+| Dernière sauvegarde rapportée et relue sur le poste | 2 min 59 s |
+| Docker installé, secrets générés | 4 min 18 s |
+| Lot de 2 307 fichiers et modèle envoyés | 18 min 05 s |
+| Base et captures restaurées, empreintes comparées | 22 min 50 s |
+| Images construites, services démarrés | 29 min 01 s |
+| Collecte de secours importée | 30 min 03 s |
+| `check_stack.sh` : PASS | 30 min 32 s |
+
+- **Rien n'a changé dans le registre.** 7 128 prévisions et 11 808 évaluations, aux mêmes empreintes que la base en service à la même coupure.
+- **Aucun relevé perdu.** 1 110 relevés de chaque côté jusqu'au lot de 17 h 50 UTC, mêmes empreintes, grâce à la branche `archive`.
+- **Ce qui aurait été perdu** si la VM en service avait disparu à cet instant : les 1 404 prévisions scellées depuis la sauvegarde de 3 h 17 UTC. La perte reste sous 24 heures, comme prévu.
+- **Point lent corrigé dans le guide** : l'envoi fichier par fichier a pris 13 min 47 s. Le même lot en un seul fichier passe en 41 s, contenu identique après ouverture.
+
+**Pannes provoquées (T15) : PASS.** Le registre restauré a été relu après chaque épreuve : mêmes empreintes à chaque fois.
+
+| Épreuve | Résultat |
+| --- | --- |
+| API arrêtée de force | Relancée en 2,1 s, lectures de retour en 17 s |
+| PostgreSQL arrêté de force pendant 60 lectures | Relancé en 1,8 s. Version `31717d6` : 59 réponses 200 et une 503. Version corrigée : 60 réponses 200 |
+| Service de prévision arrêté de force | Relancé en 3 s, aucun doublon au registre |
+| Fichier de modèle modifié d'un octet | Refusé (`model_hash_mismatch`), modèles simples et vérification continuent ; retour à la normale une fois le fichier remis |
+| `UPDATE` et `DELETE` dans le registre, en administrateur | Refusés : « Registre en ajout seulement » |
+| Redémarrage forcé de la machine, sans arrêt propre | Tout revient seul en 119 s, minuteries comprises |
+
+**Charge T10, version corrigée.** 50 lectures des prévisions au même instant, sur cette VM, les deux versions mesurées en alternance. 95e centile, cible de 1 000 ms :
+
+| Situation | Version `31717d6` | Version corrigée |
+| --- | --- | --- |
+| Adresse déjà lue 12 s plus tôt | 779, 1 139 et 1 441 ms | 659, 686, 838, 790, 713, 919 et 682 ms : **cible tenue** |
+| Adresse jamais lue | 1 728, 1 280 et 732 ms | 1 316, 1 193, 1 030, 1 250, 1 053, 726 et 999 ms : **cible non tenue dans tous les cas** |
+
+Les quatre dernières séries ont été prises seules, après l'alternance. L'hébergeur retenait de 10 à 31 % du processeur pendant l'alternance. La correction répond aussi à un défaut constaté le matin sur la VM en service : une lecture en 503 parce que la reconnexion à la base dépassait trois secondes.
+
+Parcours Playwright sur la version corrigée : **PASS**, 15 contrôles, aucune erreur de page, aucune requête externe.

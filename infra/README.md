@@ -70,7 +70,7 @@ Arrêt : `docker compose -f infra/compose.yaml --profile prevision stop forecast
 
 ## Réponses partagées
 
-Les lectures publiques de l'API sont gardées 10 secondes en mémoire (`FLUXIVANCE_CACHE_SECONDS` dans `compose.yaml`, 0 pour désactiver). Des lecteurs simultanés de la même adresse attendent un seul calcul et reçoivent la même réponse. L'administration, l'assistant, les exports et l'état de santé n'y passent jamais ; une erreur n'est pas gardée. La mémoire est limitée à 16 Mo.
+Les lectures publiques de l'API sont gardées 10 secondes en mémoire (`FLUXIVANCE_CACHE_SECONDS` dans `compose.yaml`, 0 pour désactiver). Des lecteurs simultanés de la même adresse attendent un seul calcul et reçoivent la même réponse. Passé ce délai, la réponse précédente reste servie pendant une minute au plus, le temps qu'une seule tâche la recalcule : une panne passagère de la base ne se voit donc pas. L'administration, l'assistant, les exports et l'état de santé n'y passent jamais ; une erreur n'est pas gardée. La mémoire est limitée à 16 Mo : quand elle est pleine, la réponse la plus ancienne laisse sa place.
 
 ## Accès et conservation
 

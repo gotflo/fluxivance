@@ -1,5 +1,7 @@
 # Qualification des observations météo de Saguenay
 
+**Décision du 23 décembre 2026 : pas de connecteur en service.** Les données d'ECCC sont libres et propres, mais elles n'améliorent pas les prévisions : 1 cas mieux, 25 égaux et 1 moins bien sur 27 ([mesure](../../backtest/ablations_20261223/README.md), [ADR 0010](../../../docs/decisions/0010-meteo-et-alerte.md)). La surveillance de sept jours n'a donc pas lieu d'être. À revoir après l'hiver. L'audit ci-dessous reste celui du 3 décembre.
+
 **Audit du 3 décembre 2026.** GeoMet a livré les 24 relevés horaires de Bagotville pour le 2 décembre et un mois complet d’archives horaires pour deux stations. Les droits d’utilisation sont vérifiés. Les deux sources restent désactivées dans l’attente des sept jours de fonctionnement exigés par F08. Hydro-Québec est écartée de l’intégration au produit.
 
 | Source | Données reçues et vérifiées | Décision |
