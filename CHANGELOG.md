@@ -2,6 +2,18 @@
 
 Une entrée par commit, du plus récent au plus ancien. La date est celle du commit, en heure de l'Est (America/Toronto). Quand un commit regroupe des travaux menés sur plusieurs jours, la période est indiquée. Les décisions qui encadrent ces changements sont consignées dans [`docs/decisions`](docs/decisions).
 
+## 23 décembre 2026
+
+### Envoyer chaque nuit les sauvegardes hors de la VM
+
+Travaux du 23 décembre, de 06 h 58 à 07 h 10 UTC.
+
+- `fluxivance-copie.timer` envoie chaque nuit la dernière sauvegarde dans un espace de stockage privé et gratuit d'Oracle, poste éteint. Chaque capture part une seule fois. La VM n'a qu'un lien d'écriture : elle ne peut ni lire, ni effacer, ni remplacer.
+- `fetch_backup --link` remonte un lot de reprise depuis cet espace, sans la VM. Vérifié : 7 128 prévisions et 11 808 évaluations, aux mêmes empreintes que la base en service.
+- Le premier essai de reprise a échoué sur une réponse « 503 » passagère : les lectures sont maintenant réessayées comme les envois.
+- `check_stack.sh` échoue si la dernière copie a plus de 26 heures.
+- Tests : 5 nouveaux, contre un serveur local qui imite l'espace de stockage. Suite complète : 172 réussis, 1 sauté.
+
 ## 20 décembre 2026
 
 ### Copier les sauvegardes hors de la VM et les restaurer pour contrôle

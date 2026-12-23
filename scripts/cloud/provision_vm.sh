@@ -34,7 +34,7 @@ fi
 timedatectl set-timezone UTC
 
 # Sauvegarde quotidienne de la base et des gzip bruts, conservée 14 jours sur le volume de la VM.
-# À compléter par une copie hors de la VM (scripts/cloud/fetch_backup.py, depuis le poste) : le fournisseur peut récupérer une VM gratuite.
+# install_copy.sh, plus bas, l'envoie ensuite hors de la VM : le fournisseur peut récupérer une VM gratuite.
 backups=/var/backups/fluxivance
 install -d -m 700 -o "$operator" -g "$operator" "$backups"
 cat >/etc/systemd/system/fluxivance-backup.service <<EOF
@@ -101,5 +101,6 @@ WantedBy=timers.target
 EOF
 systemctl daemon-reload
 systemctl enable --now fluxivance-backup.timer fluxivance-archive.timer
+bash "$repo/scripts/cloud/install_copy.sh"
 
 echo "VM prête. Se reconnecter (groupe docker), puis suivre infra/DEPLOIEMENT_GRATUIT.md à l’étape « Secrets »."

@@ -128,10 +128,11 @@ sudo bash scripts/cloud/provision_vm.sh
 exit   # se reconnecter pour appartenir au groupe docker
 ```
 
-Le script installe Docker et Compose depuis Ubuntu, active les correctifs de sécurité automatiques (redémarrage éventuel à 4 h UTC), ajoute 2 Go de swap et règle l’horloge en UTC. Il installe deux minuteries systemd qui restent inactives tant que `/etc/default/fluxivance` n’existe pas (étape 4) :
+Le script installe Docker et Compose depuis Ubuntu, active les correctifs de sécurité automatiques (redémarrage éventuel à 4 h UTC), ajoute 2 Go de swap et règle l’horloge en UTC. Il installe trois minuteries systemd qui restent inactives tant que `/etc/default/fluxivance` n’existe pas (étape 4) :
 
 - `fluxivance-backup.timer` : chaque nuit à 3 h 17 UTC, `pg_dump` et archive brute dans `/var/backups/fluxivance`, conservés 14 jours ;
-- `fluxivance-archive.timer` : chaque heure à la minute 57, `scripts/cloud/archive_sync.sh`.
+- `fluxivance-archive.timer` : chaque heure à la minute 57, `scripts/cloud/archive_sync.sh` ;
+- `fluxivance-copie.timer` : chaque nuit à 3 h 47 UTC, copie hors de la VM, une fois son lien installé (étape 5).
 
 ## 3. Secrets
 
@@ -198,7 +199,25 @@ La dernière commande affiche la revue G1 de la base en service, mise à jour ch
 
 ### Copier les sauvegardes hors de la VM
 
-Les sauvegardes de nuit restent sur la VM : si elle disparaît, elles disparaissent avec elle. Les captures ont une copie publique dans la branche `archive` ; le registre des prévisions n'en a aucune autre, et une prévision scellée ne se refait pas après coup. Depuis le poste, PostgreSQL local démarré (`scripts/local_archive.ps1 start` le démarre sans relancer la collecte en pause) :
+Les sauvegardes de nuit restent sur la VM : si elle disparaît, elles disparaissent avec elle. Une prévision scellée ne se refait pas après coup. Deux copies les protègent.
+
+**Chaque nuit, poste éteint.** `fluxivance-copie.timer` envoie à 3 h 47 UTC la dernière sauvegarde dans un espace de stockage privé d'Oracle (`fluxivance-sauvegardes`, dans les 20 Go toujours gratuits du compte). Les captures ne changent jamais : chacune part une seule fois. Rien ne peut être remplacé ni supprimé pendant 30 jours, même depuis la VM, qui n'a qu'un lien d'écriture. Mise en place, depuis le poste puis sur la VM :
+
+```powershell
+data\local\oci-venv\Scripts\python.exe -m scripts.cloud.oracle_bucket ecriture --out data/local/copie.url
+scp -i "$HOME\.ssh\fluxivance_oracle" data/local/copie.url ubuntu@<IP>:copie.url
+Remove-Item data/local/copie.url
+```
+
+```sh
+sudo bash scripts/cloud/install_copy.sh   # déjà fait par provision_vm.sh sur une VM neuve
+sudo install -m 600 -o "$USER" -g "$USER" ~/copie.url /etc/fluxivance/copie.url && rm ~/copie.url
+sudo systemctl start fluxivance-copie.service && cat /var/lib/fluxivance/copie.json
+```
+
+Le lien vaut un mot de passe : il ne s'affiche jamais et ne va ni dans Git ni dans un message. Il expire au bout de deux ans. `check_stack.sh` échoue si la dernière copie a plus de 26 heures. La base grossit d'environ 0,45 Mo par jour et chaque nuit en garde une copie entière : à ce rythme, les 20 Go gratuits seraient atteints vers l'automne 2027. Supprimer d'ici là les plus anciennes depuis la console.
+
+**À la demande, sur le poste.** PostgreSQL local démarré (`scripts/local_archive.ps1 start` le démarre sans relancer la collecte en pause) :
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.cloud.fetch_backup
@@ -206,7 +225,15 @@ Les sauvegardes de nuit restent sur la VM : si elle disparaît, elles disparaiss
 
 Le script rapatrie la dernière sauvegarde complète, compare les empreintes calculées sur la VM, restaure la base dans une base jetable, relit chaque capture et écrit `data/local/copies_vm/<horodatage>/`. Il garde les 7 dernières copies (`--keep`) et ne refait pas une copie déjà présente. `--now` lance d'abord une sauvegarde sur la VM.
 
-Cette copie est un lot de reprise complet. Pour remonter la plateforme sur une VM neuve, suivre les étapes 1 à 3, puis envoyer le lot et reprendre l'étape 4 à partir de `restore_compose.sh` :
+Si la VM a disparu, partir de l'espace de stockage, avec un lien de lecture d'un jour :
+
+```powershell
+data\local\oci-venv\Scripts\python.exe -m scripts.cloud.oracle_bucket lecture --out data/local/lecture.url
+.\.venv\Scripts\python.exe -m scripts.cloud.fetch_backup --link data/local/lecture.url
+Remove-Item data/local/lecture.url
+```
+
+Dans les deux cas, la copie est un lot de reprise complet. Pour remonter la plateforme sur une VM neuve, suivre les étapes 1 à 3, puis envoyer le lot et reprendre l'étape 4 à partir de `restore_compose.sh` :
 
 ```powershell
 scp -i "$HOME\.ssh\fluxivance_oracle" -r data/local/copies_vm/<horodatage> ubuntu@<IP>:transfert
@@ -252,7 +279,7 @@ FLUXIVANCE_PUBLIC_HOST=<IP-avec-tirets>.sslip.io docker compose -f infra/compose
 
 ## Limites connues
 
-- **Récupération des VM inactives.** Oracle peut récupérer une instance Always Free jugée inactive sur 7 jours (CPU au 95ᵉ centile sous 20 %, réseau sous 20 %, mémoire sous 20 % pour A1). La plateforme seule est légère : le risque est réel. Parades : la branche `archive`, copie publique indépendante des captures GitHub, à partir de laquelle le workflow `controle` reconstruit une base ; les sauvegardes quotidiennes ; la procédure de reprise ci-dessus. Les sauvegardes de nuit se copient hors de la VM à la demande, depuis le poste (étape 5) ; une copie automatique vers un stockage objet reste à décider. L’agent et les modèles, quand ils tourneront sur la VM, occuperont durablement de la mémoire.
+- **Récupération des VM inactives.** Oracle peut récupérer une instance Always Free jugée inactive sur 7 jours (CPU au 95ᵉ centile sous 20 %, réseau sous 20 %, mémoire sous 20 % pour A1). La plateforme seule est légère : le risque est réel. Parades : la branche `archive`, copie publique indépendante des captures GitHub, à partir de laquelle le workflow `controle` reconstruit une base ; les sauvegardes quotidiennes ; la procédure de reprise ci-dessus. Les sauvegardes partent chaque nuit vers un espace de stockage privé et se copient aussi sur le poste (étape 5). Cet espace appartient au même compte Oracle : seule la copie du poste survivrait à la fermeture du compte. L’agent et les modèles, quand ils tourneront sur la VM, occuperont durablement de la mémoire.
 - **Deux collecteurs.** La VM et GitHub collectent chacun de leur côté ; la base de la VM réunit les deux par l’import horaire. Plus la collecte GitHub est régulière (déclenchement externe, [guide](COLLECTE_EN_LIGNE.md#déclenchement-fiable)), plus la copie publique est complète.
 - **Limitation de débit.** Derrière Caddy, l’API voit une seule adresse cliente : la limite de 600 lectures par minute devient globale. C’est suffisant pour un prototype.
 - **Vérifié et non vérifié.** La CI construit et démarre la plateforme sur x86 et ARM64 à chaque poussée : migrations, rôles, API derrière le site, redémarrage, sauvegarde, import de la branche et contrôle G1 sur une base vide (`scripts/cloud/check_stack.sh`). `provision_vm.sh`, `restore_compose.sh`, les minuteries systemd et le HTTPS public restent à exécuter sur la VM elle-même.

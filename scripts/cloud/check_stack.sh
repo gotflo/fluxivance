@@ -65,6 +65,20 @@ PY
   [[ $passage -eq 0 ]] || { echo "Service de prévision en échec ou sans passage récent." >&2; exit 1; }
 fi
 
+# Copie hors de la VM, si son lien est installé : la dernière doit dater de moins de 26 heures.
+if [[ -f /etc/fluxivance/copie.url ]]; then
+  python3 - /var/lib/fluxivance/copie.json <<'PY' || { echo "Copie hors de la VM absente, en échec ou trop ancienne." >&2; exit 1; }
+import json
+import sys
+from datetime import datetime, timedelta, timezone
+
+report = json.load(open(sys.argv[1], encoding="utf-8"))
+print(f"Copie hors de la VM : {report['status']}, sauvegarde {report['backup']}, {report['captures']} captures.")
+sys.exit(report["status"] != "ok"
+         or datetime.now(timezone.utc) - datetime.fromisoformat(report["at"]) > timedelta(hours=26))
+PY
+fi
+
 # Mêmes commandes que fluxivance-backup.service, vérifiées par relecture.
 "${dc[@]}" exec -T --user postgres db pg_dump -U fluxivance_admin -Fc fluxivance >"$scratch/base.dump"
 "${dc[@]}" exec -T --user postgres db pg_restore --list <"$scratch/base.dump" >"$scratch/base.list"

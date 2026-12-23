@@ -204,7 +204,19 @@ Le 20 décembre 2026, avec `python -m scripts.cloud.fetch_backup`. Jusque-là, l
 | Lot relu par `scripts.cloud.verify_bundle` avec son reçu | **PASS** |
 | `restore_compose.sh` avec ce lot, sur une VM neuve | **NON EXÉCUTÉ** : le script a servi le 11 décembre avec un lot du même format |
 
-La copie se lance à la main, poste allumé. Elle n'est pas encore automatique.
+La copie se lance à la main, poste allumé. Une copie automatique l'a complétée le 23 décembre.
+
+## Complément : copie automatique vers un espace privé et reprise depuis celui-ci
+
+Le 23 décembre 2026. Espace `fluxivance-sauvegardes`, privé, région de Montréal, dans l'offre toujours gratuite d'Oracle.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Premier envoi depuis la VM, sauvegarde de 03 h 17 UTC | **PASS** en 3 min 38 s : 2 303 captures, base de 1,5 Mo, 29 Mo en tout |
+| Droits du lien posé sur la VM | **PASS** : lister et lire refusés (404), remplacer refusé (403), effacer refusé (404) |
+| Reprise depuis l'espace, sans utiliser la VM | Premier essai en échec : une lecture sur 2 300 a reçu « 503 » et le script n'insistait pas. Corrigé, puis **PASS** en 195 s |
+| Registre restauré comparé à la base en service | **PASS** : 7 128 prévisions et 11 808 évaluations, mêmes empreintes des deux côtés |
+| `restore_compose.sh` avec ce lot, sur une VM neuve | **NON EXÉCUTÉ** |
 
 ## Limites connues
 

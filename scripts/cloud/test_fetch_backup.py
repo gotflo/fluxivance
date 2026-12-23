@@ -7,6 +7,7 @@ import tarfile
 import tempfile
 import unittest
 from contextlib import contextmanager
+from functools import partial
 from pathlib import Path
 from unittest.mock import patch
 
@@ -55,7 +56,7 @@ class FetchBackupTests(unittest.TestCase):
         found = {"raw_snapshot": {"rows": 2, "sha256": "0" * 64}}, rights, "0005", references or self.references
         with patch("scripts.check_archive_restore.restored", restored), \
                 patch("scripts.check_archive_restore.describe", return_value=found):
-            return build(self.root, STAMP)
+            return build(self.root, STAMP, partial(extract, self.tarball))
 
     def test_latest_ignores_unfinished_backup(self):
         names = ["SHA256SUMS-20261219T0317Z", f"SHA256SUMS-{STAMP}", "fluxivance-20261221T0317Z.dump", "SHA256SUMS-x"]
@@ -77,7 +78,6 @@ class FetchBackupTests(unittest.TestCase):
         _, receipt = verify_files(self.root / "bundle", self.root / "manifest.json")
         self.assertEqual(receipt, json.loads((self.root / "receipt.json").read_bytes()))
         self.assertEqual(len(manifest["copied_blobs"]), 2)
-        self.assertFalse(self.tarball.exists())
         self.assertEqual(list(self.root.parent.glob("intrus.txt")), [])
 
     def test_missing_capture_bad_reference_and_rights_are_refused(self):
