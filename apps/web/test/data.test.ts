@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { describeTrace } from "../src/charts/trace.ts";
+import { unverified } from "../src/lib/proof.ts";
 import {
   apiPath,
   chartPoints,
@@ -115,4 +117,23 @@ test("sept et trente jours demandent chaque page avec le même intervalle UTC", 
       assert.equal(url.searchParams.get("to"), range.to);
     }
   }
+});
+
+test("la légende du graphique distingue un relevé publié sans valeur de zéro", () => {
+  const caption = (values: (number | null)[]) =>
+    describeTrace("Site", "patients_waiting", values.map((v, i) => point(i, v)), "UTC", "24 h", 0);
+  assert.match(caption([4, null, null, 6]), /minimum 4.*2 relevés publiés sans valeur \(points au bas du graphique/);
+  assert.match(caption([4, null, 6]), /1 relevé publié sans valeur \(point au bas/);
+  assert.doesNotMatch(caption([0, 4]), /sans valeur/);
+});
+
+test("seule une prévision encore ouverte annonce un relevé à venir", () => {
+  for (const status of ["abstained", "invalid", "missing", "conflict"] as const) {
+    const outcome = unverified(status, true, "06 h 50");
+    assert.equal(outcome.tone, "manquante");
+    assert.doesNotMatch(outcome.stamp + outcome.step + outcome.observed, /attente|après publication/i);
+  }
+  assert.equal(unverified("awaiting_target", false, "06 h 50").stamp, "Scellée");
+  assert.equal(unverified("pending", true, "06 h 50").stamp, "En attente du relevé");
+  assert.match(unverified("pending", true, "06 h 50").observed, /après publication du relevé de 06 h 50/);
 });

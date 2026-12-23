@@ -159,6 +159,46 @@ def check(base, out):
         page.screenshot(path=out / "preuve-demo.png", full_page=True)
         runs.append("Fiche de preuve synthétique : sceau, tampon, recalcul identique au registre, contrôles verts.")
 
+        # Fiches réelles, une par état du registre : chiffres de l'API, tampon exact, aucun reste de la fiche précédente.
+        kinds = {}
+        if not gated:
+            for place in sites:
+                for model in (None, "lightgbm"):
+                    params = {"limit": 1000, **({"model": model} if model else {})}
+                    for row in page.request.get(api + f"/sites/{place['id']}/forecasts", params=params).json()["items"]:
+                        kinds.setdefault((row["evaluation_status"], row["q10"] is not None), row)
+        stamps = {"verified": "Décachetée · vérifiée", "awaiting_target": "Scellée", "pending": "En attente du relevé",
+                  "abstained": "Abstention", "invalid": "Invalide", "missing": "Manquante", "conflict": "Conflit"}
+        recomputed = page.get_by_text(re.compile(r"^Identique au registre : erreur"))
+        # Les fiches vérifiées passent d'abord : leur recalcul ne doit pas rester sur les suivantes.
+        for (state, _), row in sorted(kinds.items(), key=lambda k: k[0][0] != "verified"):
+            page.goto(base + "/#/verifier/preuves/" + row["id"], wait_until="networkidle")
+            slip = page.get_by_role("complementary", name="Talon de la preuve")
+            expect(slip.locator(".tampon")).to_have_text(stamps[state])
+            expect(recomputed).to_have_count(0)
+            expect(page.locator(".controles li[data-ok='false']")).to_have_count(0)
+            proof = page.request.get(api + f"/forecasts/{row['id']}/proof").json()["forecast"]
+            values = slip.locator("dd.num").all_inner_texts()
+            digits = [None if text in ("—", "") else float(text.replace("\u2212", "-").replace(",", "."))
+                      for text in (values[0], values[-2])]
+            for text, value in zip(digits, (proof["point"], proof["actual"] if state == "verified" else None)):
+                assert (text is None) == (value is None) and (value is None or abs(text - value) <= 0.051), (row, values)
+            if state == "verified":
+                page.get_by_role("button", name="Recalculer ici").click()
+                expect(recomputed).to_be_visible()
+            for width in (320, 390, 768, 1024, 1500):
+                page.set_viewport_size({"width": width, "height": 1024})
+                assert no_horizontal_scroll(page), (state, width)
+        for path in ("/", "/anticiper", "/verifier", "/verifier/preuves", "/verifier/sources", "/moteur", "/comprendre"):
+            page.goto(base + "/#" + path, wait_until="networkidle")
+            for width in (320, 390, 768, 1024, 1500):
+                page.set_viewport_size({"width": width, "height": 1024})
+                assert no_horizontal_scroll(page), (path, width)
+        runs.append("Sept pages principales : aucun défilement horizontal de 320 à 1500 px.")
+        if kinds:
+            runs.append(f"Fiches réelles : {len(kinds)} fiches, états {', '.join(sorted({k[0] for k in kinds}))}, "
+                        "chiffres identiques à l'API, de 320 à 1500 px sans défilement horizontal.")
+
         # Comprendre : calendrier civil parcouru jusqu’à Noël.
         weeks, year = weeks_to_christmas(datetime.now(ZONE).date())
         page.goto(base + f"/#/comprendre?s={weeks}", wait_until="networkidle")
@@ -186,6 +226,20 @@ def check(base, out):
         expect(page.get_by_label("Jeton d’administration")).to_have_attribute("type", "password")
         assert page.request.get(api + "/admin/jobs").status == 401
         runs.append("Administration : jeton masqué, journal refusé sans jeton (401).")
+
+        # Site mis à jour pendant qu'un onglet est ouvert : rechargement automatique, sinon un message et la navigation.
+        stale = desktop.new_page()
+        stale.goto(base + "/#/", wait_until="networkidle")
+        stale.route("**/assets/Comprendre-*.js", lambda route: route.fulfill(status=404), times=1)
+        stale.goto(base + "/#/comprendre")
+        expect(stale.get_by_role("heading", level=1)).to_have_text("Contexte du territoire")
+        stale.route("**/assets/Moteur-*.js", lambda route: route.fulfill(status=404))
+        stale.goto(base + "/#/moteur")
+        expect(stale.get_by_text("Cette vue n'a pas pu s'afficher.")).to_be_visible()
+        stale.get_by_role("link", name="Observer").first.click()
+        expect(stale.locator("li.piste").first).to_be_visible()
+        stale.close()
+        runs.append("Mise à jour du site : un onglet ouvert se recharge seul et ne reste jamais vide.")
 
         # Thème : bascule clair/sombre sans erreur.
         before = page.evaluate("document.documentElement.dataset.theme")

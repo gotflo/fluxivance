@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "started_at": "2026-12-23T07:33:57.282783+00:00",
+  "finished_at": "2026-12-23T07:34:21.891256+00:00",
+  "browser": "159.0.8154.113",
+  "base_url": "http://127.0.0.1:18190",
+  "checks": [
+    "Observer : trois pistes ouest-est, chiffres confrontés à l'API, chaîne, battement global, Poppins chargée.",
+    "Établissement Jonquière : 7 j, occupation, tableau, provenance et CSV de 165 relevés sourcés.",
+    "Moteur : 6 modules, 7 modèles et 9 outils de l'agent, états lus dans /engine.",
+    "Palette : Ctrl+K, recherche « La Baie », ouverture de l'établissement.",
+    "Anticiper et Vérifier : registre ouvert, prévisions et évaluations lues.",
+    "Fiche de preuve synthétique : sceau, tampon, recalcul identique au registre, contrôles verts.",
+    "Sept pages principales : aucun défilement horizontal de 320 à 1500 px.",
+    "Fiches réelles : 7 fiches, états abstained, awaiting_target, invalid, pending, verified, chiffres identiques à l'API, de 320 à 1500 px sans défilement horizontal.",
+    "Comprendre : semaine du 25 décembre 2026 (0 semaine(s) en avant), férié affiché.",
+    "Sources : 13 sources classées par cycle de qualification.",
+    "Interroger : réponse en lecture seule avec 1 pièce(s) du registre.",
+    "Administration : jeton masqué, journal refusé sans jeton (401).",
+    "Mise à jour du site : un onglet ouvert se recharge seul et ne reste jamais vide.",
+    "Thème : bascule de light à dark.",
+    "Mobile 390 px : barre d’onglets, Comprendre et fiche de preuve sans défilement horizontal."
+  ],
+  "page_errors": [],
+  "external_requests": []
+}

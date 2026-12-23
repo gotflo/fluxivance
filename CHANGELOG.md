@@ -4,6 +4,17 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 23 décembre 2026
 
+### Alléger les listes de prévisions et corriger les fiches réelles
+
+Travaux du 23 décembre, de 07 h 14 à 07 h 45 UTC.
+
+- Constat : sur le registre de trois jours, 50 lectures simultanées des prévisions prennent 4 à 9 s sur la VM. Chaque liste pèse 441 Ko et partait sans compression.
+- L'API compresse une seule fois chaque réponse partagée, Caddy compresse le reste du site, et la page Anticiper ne demande que les 48 heures qu'elle montre. Essai sur la VM : 95 % des réponses sous 0,25 s en lecture continue, contre 2,6 s. Quand 50 lecteurs arrivent au même instant sans réponse prête, il faut encore 1,2 à 2,2 s : la cible de 1 s n'est pas atteinte dans ce cas.
+- Fiches de preuve : le recalcul d'une fiche ne reste plus affiché sur la suivante. Une prévision invalide, manquante, en conflit ou une abstention le dit, au lieu d'annoncer un relevé à venir. La raison d'une abstention tient sur un écran de 320 px.
+- Un onglet ouvert pendant une mise à jour du site se recharge seul au lieu de devenir vide. Un fichier disparu répond 404 et la page d'accueil n'est plus gardée en mémoire par le navigateur.
+- La légende des graphiques compte les relevés publiés sans valeur, à ne pas lire comme zéro.
+- `check_stack.sh` échoue si le site part sans compression. Le parcours Playwright ouvre une fiche réelle par état du registre et contrôle sept pages de 320 à 1 500 px.
+
 ### Reprendre une copie interrompue
 
 Travaux du 23 décembre, jusqu'à 07 h 13 UTC.

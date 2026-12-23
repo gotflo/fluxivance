@@ -1,5 +1,5 @@
 // Recalcul côté client de la fiche de preuve, à partir des seules valeurs affichées.
-import type { Proof, ProofEvaluation } from "../data";
+import type { EvaluationStatus, Proof, ProofEvaluation } from "../data";
 
 /** Convention du registre : erreur = prévu (médiane) − observé. */
 export interface Recomputed {
@@ -51,6 +51,61 @@ export function compareWithLedger(proof: Proof): Comparison {
 export function latestVerified(evaluations: ProofEvaluation[]): ProofEvaluation | null {
   const last = evaluations[evaluations.length - 1];
   return last && last.status === "verified" ? last : null;
+}
+
+export interface Outcome {
+  stamp: string;
+  tone: "scellee" | "manquante";
+  /** Texte des étapes « Relevé publié » et « Évaluée ». */
+  step: string;
+  observed: string;
+  error: string;
+}
+
+/**
+ * Ce que la fiche annonce quand aucun relevé ne vérifie la prévision. Un dossier clos (invalide, manquant, en
+ * conflit) ou une abstention ne promet pas de relevé à venir.
+ */
+export function unverified(status: EvaluationStatus, due: boolean, hour: string): Outcome {
+  const closed = { tone: "manquante" as const, error: "Aucun calcul : la prévision n'entre pas dans les erreurs moyennes." };
+  switch (status) {
+    case "abstained":
+      return {
+        ...closed,
+        stamp: "Abstention",
+        step: "sans objet",
+        observed: "Aucune valeur n'a été émise : il n'y a rien à comparer au relevé.",
+      };
+    case "invalid":
+      return {
+        ...closed,
+        stamp: "Invalide",
+        step: "sans valeur",
+        observed: `Le relevé de ${hour} a été publié sans valeur exploitable.`,
+      };
+    case "missing":
+      return {
+        ...closed,
+        stamp: "Manquante",
+        step: "jamais publié",
+        observed: `Aucun relevé n'a été publié pour ${hour} dans le délai prévu.`,
+      };
+    case "conflict":
+      return {
+        ...closed,
+        stamp: "Conflit",
+        step: "ambigu",
+        observed: `Aucun relevé ne se rattache sans ambiguïté à l'échéance de ${hour}.`,
+      };
+    default:
+      return {
+        stamp: due ? "En attente du relevé" : "Scellée",
+        tone: "scellee",
+        step: "après publication",
+        observed: `Disponible après publication du relevé de ${hour}.`,
+        error: "Le calcul apparaît une fois le relevé de vérification rapproché.",
+      };
+  }
 }
 
 export interface TimelineCheck {

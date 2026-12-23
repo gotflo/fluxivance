@@ -46,7 +46,12 @@ export function Anticiper({ route, territory, sites, zone }: ViewProps) {
   const list = useResource(
     site ? `fc|${site.id}|${metric}` : null,
     (signal) =>
-      request<ForecastList>("/sites/" + encodeURIComponent(site!.id) + "/forecasts", { metric, limit: "600" }, { signal }),
+      request<ForecastList>(
+        "/sites/" + encodeURIComponent(site!.id) + "/forecasts",
+        // La page montre les échéances des 48 dernières heures et celles à venir.
+        { metric, from: recentRange(2, Date.now()).from, limit: "600" },
+        { signal },
+      ),
     { refreshMs: 2 * 60_000 },
   );
   const latest = useResource(

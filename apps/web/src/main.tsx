@@ -8,4 +8,13 @@ import "./design/tokens.css";
 import "./style.css";
 import App from "./App";
 
+// Après une mise à jour du site, un onglet déjà ouvert demande des fichiers qui n'existent plus : il se recharge
+// seul, une fois par minute au plus pour ne jamais tourner en boucle.
+window.addEventListener("vite:preloadError", () => {
+  const last = Number(sessionStorage.getItem("fluxivance-rechargement"));
+  if (Date.now() - last < 60_000) return;
+  sessionStorage.setItem("fluxivance-rechargement", String(Date.now()));
+  window.location.reload();
+});
+
 createRoot(document.getElementById("root")!).render(<App />);

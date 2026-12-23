@@ -455,9 +455,13 @@ export function describeTrace(
         .map(([a, b]) => `${clock(a, zone)} à ${clock(b, zone)}`)
         .join(", ")}${gaps.length > 3 ? ", …" : ""})`
     : "aucune période sans relevé";
+  const empty = rows.length - values.length;
+  const emptyText = empty
+    ? `${empty} relevé${empty > 1 ? "s" : ""} publié${empty > 1 ? "s" : ""} sans valeur (point${empty > 1 ? "s" : ""} au bas du graphique, à ne pas lire comme zéro) ; `
+    : "";
   return (
     `${label}, ${what}, ${windowLabel} : minimum ${fmt(Math.min(...values))}, maximum ${fmt(Math.max(...values))}, ` +
-    `dernier relevé ${last ? fmt(last.value as number) + " à " + clock(last.observed_at, zone) : "—"} ; ${gapText} ; ` +
+    `dernier relevé ${last ? fmt(last.value as number) + " à " + clock(last.observed_at, zone) : "—"} ; ${gapText} ; ${emptyText}` +
     (sealed ? `${sealed} prévision${sealed > 1 ? "s" : ""} scellée${sealed > 1 ? "s" : ""}.` : "aucune prévision scellée.")
   );
 }

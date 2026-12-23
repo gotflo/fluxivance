@@ -187,7 +187,7 @@ Une lecture seule prend 76 ms, tunnel compris : c'est le calcul répété pour c
 | `/sites/{id}/latest` | 617, 490, 595 | 320, 343 | **PASS** |
 | `/sites/{id}/forecasts` | 951, 944, 629 | 335, 576 | **PASS**, avec peu de marge quand la mémoire est vide |
 
-Les 500 lectures ont répondu 200. La mesure porte sur un registre qui vient d'ouvrir (environ 200 émissions et abstentions) : elle est à refaire quand il aura grossi.
+Les 500 lectures ont répondu 200. La mesure porte sur un registre qui vient d'ouvrir (environ 200 émissions et abstentions) : elle est à refaire quand il aura grossi. Refaite le 23 décembre : la cible n'est plus tenue, voir le dernier complément.
 
 **Mise à jour vers `1975597`**, CI au vert ([exécution](https://github.com/gotflo/fluxivance/actions/runs/50622301129)) : sauvegarde relue à 12 h 02, services redémarrés de 12 h 08 à 12 h 09, entre deux passages de collecte. Première recette interrompue à 12 h 09 sur l'état `stale` : le lot de 11 h 50 n'était pas encore publié par le fournisseur au passage de 12 h 06. Relancée à 12 h 22, après l'arrivée du lot : **PASS** sur tous les contrôles.
 
@@ -218,6 +218,30 @@ Le 23 décembre 2026. Espace `fluxivance-sauvegardes`, privé, région de Montr�
 | Registre restauré comparé à la base en service | **PASS** : 7 128 prévisions et 11 808 évaluations, mêmes empreintes des deux côtés |
 | Copie relancée sur une sauvegarde déjà envoyée | Premier essai en échec (« 403 » de la règle de conservation), corrigé |
 | `restore_compose.sh` avec ce lot, sur une VM neuve | **NON EXÉCUTÉ** |
+
+## Complément : charge sur le registre de trois jours et fiches de preuve réelles
+
+Le 23 décembre 2026, de 07 h 00 à 07 h 40 UTC, sur la VM Micro et ses données réelles.
+
+**Charge T10, version en service `1975597` : cible non atteinte pour les prévisions.** 50 lectures simultanées, mémoire vide, trois séries, 95e centile attendu sous 1 000 ms : `/latest` 959, 550 et 483 ms, `/forecasts` 4 297, 8 824 et 4 566 ms. Une liste de 600 prévisions pèse 441 Ko et partait sans compression : 50 lecteurs demandent 22 Mo à une petite machine.
+
+Correction écrite, essayée sur la VM dans des conteneurs temporaires placés à côté du site : une réponse partagée est compressée une seule fois, et la page Anticiper ne demande que les 48 heures qu'elle montre.
+
+| Mesure | Version en service | Avec la correction |
+| --- | --- | --- |
+| Poids d'une liste de 600 prévisions | 441 Ko | 57 Ko |
+| Poids du script principal du site | 267 Ko | 89 Ko |
+| 50 lectures au même instant, mémoire vide, 95e centile | 4 740 et 5 111 ms (600 prévisions) | 1 206, 1 316 et 2 175 ms (48 heures) : **cible de 1 s non atteinte** |
+| 50 lectures au même instant, réponse déjà prête | Non mesuré ce jour | 558 ms |
+| 50 lecteurs pendant 25 s, une lecture toutes les 5 s, 95e centile | 2 591 ms (223 lectures) | 252 ms (242 lectures) |
+
+**Fiches de preuve réelles.** Parcours Playwright sur le nouveau site, branché en lecture seule sur l'API de la VM : **PASS** ([résultat](playwright_20261223.json)). Sept fiches couvrent les états scellée, en attente, vérifiée, invalide et abstention ; aucun cas « manquante » ou « conflit » n'existe encore dans le registre. Les chiffres sont ceux de l'API et rien ne déborde de 320 à 1 500 px. Défauts trouvés, corrigés et couverts par un test :
+
+- le résultat de « Recalculer ici » restait affiché en passant à une autre fiche, avec l'erreur de la précédente ;
+- une prévision invalide ou une abstention annonçait « En attente du relevé » ;
+- la raison d'une abstention débordait à 320 px ;
+- un onglet ouvert pendant une mise à jour du site devenait vide : il se recharge seul, et une vue en échec laisse la navigation en place ;
+- les relevés publiés sans valeur, dessinés au bas du graphique, n'étaient pas expliqués dans la légende.
 
 ## Limites connues
 

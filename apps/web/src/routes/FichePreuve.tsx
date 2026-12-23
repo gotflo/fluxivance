@@ -3,7 +3,7 @@ import { Calculator, CircleCheck, CircleDashed, CircleX, Copy, Download, Printer
 import { abstentionText, ApiError, metrics, request, siteFullName, type DemoProof, type Proof } from "../data";
 import { clock, duration, isoUtc, num, shortHash, signed, stamp } from "../lib/format";
 import { href } from "../lib/router";
-import { compareWithLedger, latestVerified, type Comparison } from "../lib/proof";
+import { compareWithLedger, latestVerified, unverified, type Comparison } from "../lib/proof";
 import { ChronologiePreuve } from "../components/ChronologiePreuve";
 import {
   BandeauSynthetique,
@@ -113,14 +113,11 @@ export function FichePreuve({ id, sites, zone }: ViewProps & { id: string }) {
     a.click();
     URL.revokeObjectURL(url);
   };
+  const outcome = unverified(f.evaluation_status, due, clock(f.target_at, zone));
   const tampon = verified ? (
     <Tampon kind="verifiee">Décachetée · vérifiée</Tampon>
-  ) : !due ? (
-    <Tampon kind="scellee">Scellée</Tampon>
-  ) : f.evaluation_status === "missing" ? (
-    <Tampon kind="manquante">Manquante</Tampon>
   ) : (
-    <Tampon kind="scellee">En attente du relevé</Tampon>
+    <Tampon kind={outcome.tone}>{outcome.stamp}</Tampon>
   );
   const featureEntries = Object.entries(proof.features.values ?? {});
 
@@ -138,7 +135,7 @@ export function FichePreuve({ id, sites, zone }: ViewProps & { id: string }) {
             <p>
               <StatusTag kind={f.status === "qualified" ? "qualified" : f.status === "abstained" ? "abstained" : "experimental"} />{" "}
               {synthetic ? <StatusTag kind="synthetic" /> : null}{" "}
-              <StatusTag kind={evaluationTag(f.evaluation_status)} />
+              {f.status === "abstained" ? null : <StatusTag kind={evaluationTag(f.evaluation_status)} />}
             </p>
           </header>
 
@@ -146,7 +143,7 @@ export function FichePreuve({ id, sites, zone }: ViewProps & { id: string }) {
             <h2>
               <span className="num">1</span> Chronologie
             </h2>
-            <ChronologiePreuve proof={proof} zone={zone} />
+            <ChronologiePreuve proof={proof} zone={zone} outcome={outcome} />
           </section>
 
           <section className="fiche-section">
@@ -255,7 +252,7 @@ export function FichePreuve({ id, sites, zone }: ViewProps & { id: string }) {
                 <span className="hash">{shortHash(verified.raw_sha256)}</span>
               </p>
             ) : (
-              <p className="muted">Disponible après publication du relevé de {clock(f.target_at, zone)}.</p>
+              <p className="muted">{outcome.observed}</p>
             )}
           </section>
 
@@ -275,7 +272,7 @@ ${
 ${f.baseline !== null ? `baseline       : ${num(f.baseline)} − ${num(verified.actual)} = ${signed(f.baseline - verified.actual)}` : "baseline       : absente"}`}
               </pre>
             ) : (
-              <p className="muted">Le calcul apparaît une fois le relevé de vérification rapproché.</p>
+              <p className="muted">{outcome.error}</p>
             )}
             <DixPastilles q10={f.q10} q90={f.q90} actual={verified?.actual} />
           </section>

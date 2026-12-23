@@ -620,6 +620,11 @@ section.bloc {
   vertical-align: middle;
   white-space: nowrap;
 }
+/* La raison d'une abstention est une phrase : elle passe à la ligne sur un petit écran. */
+p > .tag {
+  max-width: 100%;
+  white-space: normal;
+}
 .tag--fresh {
   color: var(--text);
   background: var(--surface-sunken);

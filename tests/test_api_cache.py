@@ -1,5 +1,6 @@
 """Mémoire courte des lectures publiques : un seul calcul pour des lecteurs simultanés, aucune erreur gardée."""
 import asyncio
+import gzip
 import sys
 import unittest
 from unittest.mock import patch
@@ -59,6 +60,21 @@ class ResponseCacheTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(isinstance(d, asyncio.CancelledError) for d in done[:2]))
         self.assertEqual([d.status_code for d in done[2:]], [200, 200])
         self.assertEqual(cache.pending, {})
+
+    async def test_large_answer_is_compressed_once_and_only_for_those_who_accept_it(self):
+        async def compute():
+            return StreamingResponse(iter([b"prevision " * 1_000]), 200, {"content-length": "10000"})
+
+        cache = ResponseCache(10)
+        with patch("apps.api.cache.gzip.compress", wraps=gzip.compress) as compress:
+            answers = await asyncio.gather(*(cache.serve("a", compute, gzipped=i % 2 == 0) for i in range(10)))
+        self.assertEqual(compress.call_count, 1)
+        for i, answer in enumerate(answers):
+            self.assertEqual(answer.headers.get("content-encoding"), "gzip" if i % 2 == 0 else None)
+            self.assertEqual(answer.headers["content-length"], str(len(answer.body)))
+            self.assertEqual(answer.headers["vary"], "Accept-Encoding")
+            body = gzip.decompress(answer.body) if i % 2 == 0 else answer.body
+            self.assertEqual(body, b"prevision " * 1_000)
 
     async def test_memory_is_bounded(self):
         cache, source = ResponseCache(10, max_bytes=20), Source(delay=0)

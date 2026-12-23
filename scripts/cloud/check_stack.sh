@@ -30,7 +30,10 @@ curl -fsS -o "$scratch/index.html" "$site/"
 grep -q '<div id="root"></div>' "$scratch/index.html" || { echo "Page d'accueil inattendue." >&2; exit 1; }
 curl -fsS -o "$scratch/route.html" "$site/verifier"
 cmp -s "$scratch/index.html" "$scratch/route.html" || { echo "Route du site non servie par l'application." >&2; exit 1; }
-echo "Site servi."
+script=$(grep -o '/assets/[^"]*\.js' "$scratch/index.html" | head -1)
+curl -fsS -o /dev/null -D "$scratch/script.headers" -H 'Accept-Encoding: gzip' "$site$script"
+grep -qi '^content-encoding: gzip' "$scratch/script.headers" || { echo "Site servi sans compression." >&2; exit 1; }
+echo "Site servi, compressé."
 
 version=$("${dc[@]}" exec -T --user postgres db psql -X -qtA -U fluxivance_admin -d fluxivance \
   -c 'SELECT version_num FROM alembic_version')

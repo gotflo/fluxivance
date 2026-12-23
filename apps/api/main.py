@@ -82,7 +82,8 @@ async def observe(request: Request, call_next):
             return JSONResponse({"detail": {"status": "rate_limited", "message": "Trop de requêtes."}},
                                 status_code=429, headers={"Retry-After": str(wait)})
     if cache.accepts(request):
-        response = await cache.serve((request.url.path, request.url.query), lambda: call_next(request))
+        response = await cache.serve((request.url.path, request.url.query), lambda: call_next(request),
+                                     gzipped="gzip" in request.headers.get("accept-encoding", ""))
     else:
         response = await call_next(request)
     if request.url.path.startswith("/api/"):

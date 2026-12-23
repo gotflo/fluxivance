@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Compass,
   Cpu,
@@ -29,6 +29,26 @@ const Verifier = lazy(() => import("./routes/Verifier").then((m) => ({ default: 
 const Moteur = lazy(() => import("./routes/Moteur").then((m) => ({ default: m.Moteur })));
 const Interroger = lazy(() => import("./routes/Interroger").then((m) => ({ default: m.Interroger })));
 const Administration = lazy(() => import("./routes/Administration").then((m) => ({ default: m.Administration })));
+
+/** Une vue en échec ne vide pas la page : la navigation reste, avec un moyen de repartir. */
+class ViewGuard extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="page">
+        <Empty title="Cette vue n'a pas pu s'afficher.">
+          <button type="button" className="bouton" onClick={() => window.location.reload()}>
+            Recharger la page
+          </button>
+        </Empty>
+      </div>
+    );
+  }
+}
 
 interface NavItem {
   verb: Verb;
@@ -243,31 +263,33 @@ function Shell({ onZone }: { onZone: (zone: string) => void }) {
             <Skeleton height={320} label="Lecture du territoire…" />
           </div>
         ) : (
-          <Suspense
-            fallback={
-              <div className="page">
-                <Skeleton height={320} label="Chargement de la vue…" />
-              </div>
-            }
-          >
-            {route.verb === "observer" && route.parts[0] ? (
-              <Etablissement {...props} />
-            ) : route.verb === "observer" ? (
-              <Territoire {...props} />
-            ) : route.verb === "comprendre" ? (
-              <Comprendre {...props} />
-            ) : route.verb === "anticiper" ? (
-              <Anticiper {...props} />
-            ) : route.verb === "verifier" ? (
-              <Verifier {...props} />
-            ) : route.verb === "moteur" ? (
-              <Moteur {...props} />
-            ) : route.verb === "interroger" ? (
-              <Interroger {...props} />
-            ) : (
-              <Administration {...props} />
-            )}
-          </Suspense>
+          <ViewGuard key={route.verb}>
+            <Suspense
+              fallback={
+                <div className="page">
+                  <Skeleton height={320} label="Chargement de la vue…" />
+                </div>
+              }
+            >
+              {route.verb === "observer" && route.parts[0] ? (
+                <Etablissement {...props} />
+              ) : route.verb === "observer" ? (
+                <Territoire {...props} />
+              ) : route.verb === "comprendre" ? (
+                <Comprendre {...props} />
+              ) : route.verb === "anticiper" ? (
+                <Anticiper {...props} />
+              ) : route.verb === "verifier" ? (
+                <Verifier {...props} />
+              ) : route.verb === "moteur" ? (
+                <Moteur {...props} />
+              ) : route.verb === "interroger" ? (
+                <Interroger {...props} />
+              ) : (
+                <Administration {...props} />
+              )}
+            </Suspense>
+          </ViewGuard>
         )}
       </main>
 

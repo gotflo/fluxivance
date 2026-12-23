@@ -21,7 +21,10 @@ type Section = "validation" | "preuves" | "sources";
 export function Verifier(props: ViewProps) {
   const { route } = props;
   const section: Section = route.parts[0] === "preuves" ? "preuves" : route.parts[0] === "sources" ? "sources" : "validation";
-  if (section === "preuves" && route.parts[1]) return <FichePreuve {...props} id={route.parts[1]} />;
+  if (section === "preuves" && route.parts[1]) {
+    // Une fiche par preuve : le recalcul affiché ne passe pas d'une fiche à l'autre.
+    return <FichePreuve key={route.parts[1]} {...props} id={route.parts[1]} />;
+  }
   return (
     <div className="page verifier">
       <PageHead verb="Vérifier" title={section === "validation" ? "Validation prospective" : section === "preuves" ? "Registre des preuves" : "Sources de données"}>

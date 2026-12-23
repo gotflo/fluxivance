@@ -1,7 +1,7 @@
 import { CircleCheck, CircleX, CircleDashed } from "lucide-react";
 import type { Proof } from "../data";
 import { clock, dayLabel, duration, isoUtc } from "../lib/format";
-import { latestVerified, timelineChecks } from "../lib/proof";
+import { latestVerified, timelineChecks, type Outcome } from "../lib/proof";
 
 interface Moment {
   key: string;
@@ -12,7 +12,7 @@ interface Moment {
 }
 
 /** Chronologie : known_at ≤ cutoff_at ≤ generated_at < target_at, puis publication et évaluation. */
-export function ChronologiePreuve({ proof, zone }: { proof: Proof; zone: string }) {
+export function ChronologiePreuve({ proof, zone, outcome }: { proof: Proof; zone: string; outcome: Outcome }) {
   const f = proof.forecast;
   const verified = latestVerified(proof.evaluations);
   const moments: Moment[] = [
@@ -43,7 +43,7 @@ export function ChronologiePreuve({ proof, zone }: { proof: Proof; zone: string 
                 {dayLabel(m.at, zone)} {clock(m.at, zone)}
               </time>
             ) : (
-              <span className="muted">{m.later ? "après publication" : "—"}</span>
+              <span className="muted">{m.later ? outcome.step : "—"}</span>
             )}
           </li>
         ))}
@@ -62,7 +62,7 @@ export function ChronologiePreuve({ proof, zone }: { proof: Proof; zone: string 
               <CircleX aria-hidden size={16} />
             )}{" "}
             {c.label}
-            {c.ok === null ? " : non applicable tant que le relevé n’est pas rapproché" : ""}
+            {c.ok === null ? " : non applicable" + (outcome.tone === "scellee" ? " tant que le relevé n’est pas rapproché" : "") : ""}
           </li>
         ))}
       </ul>
