@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-23 07:52 UTC, exécution `51280264075.1`, code `b38e742`.
+Contrôle du 2026-12-23 07:55 UTC, exécution `51280810789.1`, code `b38e742`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
