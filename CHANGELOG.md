@@ -4,6 +4,13 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 23 décembre 2026
 
+### Constater la mise en service des listes allégées
+
+Travaux du 23 décembre, de 09 h 34 à 10 h 00 UTC.
+
+- La version `31717d6` est en service sur la VM depuis 09 h 43 UTC, après une sauvegarde aux empreintes vérifiées. `check_stack.sh` : PASS. Parcours Playwright sur le site en service : 15 contrôles réussis, sept fiches réelles.
+- Charge T10 refaite sur le service réel : `/latest` tient la cible. Pour les prévisions, 50 lectures au même instant sans réponse prête prennent de 1,0 à 2,7 s : la cible de 1 s n'est pas tenue. En lecture continue, quatre séries sur cinq restent sous 0,3 s ; la première est montée à 3,3 s, cause non établie.
+
 ### Alléger les listes de prévisions et corriger les fiches réelles
 
 Travaux du 23 décembre, de 07 h 14 à 07 h 45 UTC.

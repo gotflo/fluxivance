@@ -30,7 +30,7 @@ Sources : [Oracle, ressources Always Free](https://docs.oracle.com/en-us/iaas/Co
 
 - Oracle peut récupérer une VM gratuite jugée inactive sur 7 jours ; la collecte est légère, le risque est réel. Atténuation : sauvegarde quotidienne, copie hors VM chaque nuit (`scripts/cloud/offsite_copy.py`) et à la demande sur le poste (`scripts/cloud/fetch_backup.py`), procédure de reprise documentée. Le passage en paiement à l’usage serait une dépense : décision de l’utilisateur.
 - La réduction des quotas A1 en 2026 montre que l’offre peut encore changer. Le modèle Compose reste portable vers un VPS payant (§ budget du cahier).
-- La recette T10 (50 lecteurs, p95 < 1 s) est mesurée sur la VM Micro : cible atteinte le 20 décembre après le partage des lectures, manquée le 23 pour les prévisions sur un registre plus gros. Avec la compression, une lecture continue tient la cible ; 50 lecteurs au même instant, sans réponse prête, la dépassent encore ([recette](../../reports/observatoire/recette.md)). La reprise après redémarrage reste à mesurer.
+- La recette T10 (50 lecteurs, p95 < 1 s) est mesurée sur la VM Micro : cible atteinte le 20 décembre après le partage des lectures, manquée le 23 pour les prévisions sur un registre plus gros. Avec la compression, en service depuis le 23 décembre, une lecture continue tient la cible dans quatre séries sur cinq ; 50 lecteurs au même instant, sans réponse prête, la dépassent encore ([recette](../../reports/observatoire/recette.md)). La reprise après redémarrage reste à mesurer.
 
 ## Décision du titulaire (7 décembre 2026)
 

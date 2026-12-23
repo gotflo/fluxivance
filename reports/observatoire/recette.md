@@ -250,3 +250,18 @@ Correction écrite, essayée sur la VM dans des conteneurs temporaires placés �
 - **Bande « plage habituelle » autour de la trace.** Reportée tant que l’archive ne couvre pas assez de semaines pour être représentative.
 - **Mentions 911 et Info-Santé 811 en pied de page.** Leur libellé reste à valider avant toute exposition publique.
 - **Captures.** Elles contiennent des relevés publics agrégés du MSSS (CC BY 4.0), avec attribution. Elles ne contiennent aucune donnée personnelle.
+
+## Complément : mise en service des listes allégées
+
+Le 23 décembre 2026, de 09 h 43 à 09 h 51 UTC, version `31717d6` en service sur la VM Micro, données réelles, 50 lecteurs passant par un tunnel depuis le poste.
+
+`check_stack.sh` : **PASS**. Parcours Playwright sur le site en service : **PASS**, 15 contrôles, sept fiches réelles dans cinq états, aucune erreur de page. Le script principal part compressé (89 Ko), un fichier disparu répond 404.
+
+| Mesure, 95e centile | Résultats en service |
+| --- | --- |
+| `/latest`, 50 lectures au même instant, mémoire vide | 642, 566 et 772 ms : cible de 1 s tenue |
+| Prévisions 48 h, 50 lectures au même instant, mémoire vide | 1 307, 1 057, 1 002, 2 688, 1 133 et 998 ms : **cible non atteinte** |
+| Prévisions 48 h, 50 lectures au même instant, réponse prête | 529 et 425 ms |
+| Prévisions 48 h, 50 lecteurs pendant 25 s, une lecture toutes les 5 s | 3 329, 272, 220, 228 et 147 ms |
+
+Toutes les lectures ont répondu 200. La première série continue, à 3 329 ms, commence trois minutes après le redémarrage. L'hébergeur retient par moments plus de la moitié du processeur de cette petite machine (jusqu'à 57 % relevés pendant la série suivante), mais le même enchaînement refait ensuite n'a pas reproduit la lenteur : la cause n'est pas établie.
