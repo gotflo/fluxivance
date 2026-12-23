@@ -202,7 +202,9 @@ def export(site_id: str, db: Db, type: Literal["observations", "forecasts", "eva
 
 @router.get("/health", response_model=Health)
 def health(db: Db):
-    return get_health(db)
+    state = get_health(db)
+    cache.follow(state["latest_observed_at"])
+    return state
 
 
 @router.get("/health/collections", response_model=Collections)

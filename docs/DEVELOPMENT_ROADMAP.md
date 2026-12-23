@@ -1,47 +1,50 @@
-# Guide de mise en œuvre — Fluxivance V6.0
+# Jalons
 
-Démarrer la collecte dès S1 qualifiée ; ouvrir un ticket par exigence F01–F24. Pour chaque ticket : dépendances, tests T01–T18 concernés, preuves attendues et statut. Ne pas confondre les 16 semaines de développement et la durée de validation.
+Où en est le projet au 23 décembre 2026 et ce qui vient ensuite. Le contenu exigé pour chaque jalon est dans le [cahier des charges](CAHIER_DES_CHARGES.md#contrôle-des-jalons-et-livraison), le détail par exigence dans le [suivi](BACKLOG.md).
 
-## Chronologie de développement
+## Vue d'ensemble
 
-Estimation de charge pour une personne expérimentée ; collecte et validation en parallèle.
-
-| Sprint | Travaux à exécuter dans l’ordre | Livrable / dépendance |
+| Jalon | Contenu | État |
 | --- | --- | --- |
-| S1 • J1–7 | Lire CONTRIBUTING.md ; repo, Docker, DB ; audit des sources, licences et archives ; lancer collecte J1 après contrôle du JSON. | G1 : 7 jours de couverture ; si API indisponible, corriger avant toute prévision. |
-| S2 • J8–14 | Normalisation, calendrier, interface, météo/routes si qualifiées ; import historique contrôlé. | G2 : trois sites et historique ; météo activée seulement si recette. |
-| S3 • J15–21 | Features, persistance/naïfs ; forecast append-only, job de validation, états et fixtures. | G3 : début du registre prospectif. |
-| S4 • J22–35 | Dashboard validation, preuve, exports, tests UTC, relecture, sauvegarde et reprise. | G4 : MVP fonctionnel expérimental. |
-| S5 • J36–49 | Agent Qwen, outils, LangGraph, SSE ; sécurité, monitoring et rapports. | G5 : démonstration ; bilan G3+30 si échéance atteinte. |
-| S6 • J50–70 | Chronos-2 zero-shot, TimesFM, ML ; corpus, splits, calibration ; LoRA si éligible. | G6 : rapport DL/ML vs baseline ; champion ou repli. |
-| S7 • J71–112 | LoRA/TFT si éligibles, ablations, recette agent, robustesse, déploiement et documentation. | G7 : livraison technique 16 semaines ; qualification séparée. |
-| G3 + 30/60/90 j | Bilans prospectifs distincts ; comparer baseline et challenger à partir de son émission. | Qualification par site/cible/horizon ; poursuivre archive. |
-| Après ~12 mois | Analyser quatre saisons réellement couvertes, si effectifs suffisants. | Bilan annuel ; aucune promesse de gain saisonnier préalable. |
+| G1 | Sept jours de collecte continue | Accepté le 20 décembre |
+| G2 | Trois hôpitaux, historique, contexte | Fait, sauf l'import des archives dans la base |
+| G3 | Registre des prévisions | En service depuis le 20 décembre |
+| G4 | Produit utilisable : écrans, preuves, sauvegarde | Recetté, acceptation à prononcer |
+| G5 | Assistant | Essayé, un objectif manqué, décision à prendre |
+| G6 | Comparatif des modèles | Fait sur archives, à confirmer sur le réel |
+| G7 | Livraison technique | En cours |
+| Bilans | 30, 60 et 90 jours de prévisions réelles | 20 janvier, 19 février et 21 mars 2027 |
 
-Charge estimée : 320–480 h (20–30 h/semaine sur 16 semaines), hors attente de données. DL et agent intégrés et testés ; seule la promotion du modèle dépend des résultats. Collecte et validation prospectives en continu.
+## Détail
 
-## Contrôle des jalons et livraison
+**G1, données.** Aucun passage manqué en sept jours, un lot pour 165 heures sur 168, les nombres de patients pour 122. Les trous viennent du fournisseur et ne sont jamais comblés ([ADR 0008](decisions/0008-ouverture-g1.md)).
 
-Gates de produit : ne jamais confondre une intégration technique avec une performance validée.
+**G2, socle.** Les trois hôpitaux et leurs relevés sont en base depuis le 3 décembre. La météo a été étudiée puis écartée, faute de gain ([ADR 0010](decisions/0010-meteo-et-alerte.md)).
 
-### G1 — Données
+**G3, registre.** Prévisions à 1, 3 et 6 heures pour les trois hôpitaux depuis le 20 décembre à 10 h 33 UTC, scellées avant l'échéance puis vérifiées. Les 7 128 premières ont été refaites à l'identique depuis les fichiers bruts.
 
-Rapport réseau + droits + schéma + couverture, registre d’activation et collecte 7 jours. Un échec de source facultative n’empêche pas le socle ; une absence totale de données hospitalières bloque les prévisions réelles.
+**G4, produit utilisable.** Fiches de preuve réelles vérifiées à l'écran le 23 décembre. Reprise complète sur une VM neuve en 30 min 32 s ([recette](../reports/observatoire/recette.md)).
 
-### G2–G4 — Socle et Verify
+**G5, assistant.** Aucune donnée livrée aux 228 questions à refuser, dix questions servies à la fois, 90 % de réponses justes sur des questions neuves pour un objectif de 95 % ([recette](../reports/agent/README.md)). En ligne, il répond par règles, sans le modèle.
 
-Trois sites, UTC, données datées, baselines, registre append-only, preuve, rapprochement, historique et exports. Tests T01–T08 et T10/T12 applicables. Le MVP reste expérimental.
+**G6, modèles.** Sur archives, LightGBM fait mieux que le meilleur modèle simple dans 37 cas sur 45, TimesFM 2.5 dans 34, Chronos-2 dans 31. Rejoué sur la semaine du 13 au 20 décembre, LightGBM ne gagne qu'à 6 heures. Les premiers jours réels sont meilleurs, mais trop courts pour conclure : il reste en ombre ([ADR 0009](decisions/0009-modeles-en-ombre.md)).
 
-### G5 — Agent
+**G7, livraison.** Ablations, pannes provoquées et guide d'exploitation faits. Reste l'adaptation LoRA de Chronos-2.
 
-Outils lecture seule, réponses sourcées, SSE, refus clinique, tests adversariaux, concurrence et repli. Rapport de fidélité et latence sur le matériel cible.
+## Ce qui reste, dans l'ordre
 
-### G6 — Neural
+1. Prononcer l'acceptation de G4.
+2. Trancher G5 : accepter 90 % ou continuer à travailler l'assistant.
+3. Réapprendre LightGBM chaque semaine et recopier le paquet sur la VM.
+4. Essayer l'adaptation LoRA de Chronos-2 et publier le résultat, bon ou mauvais.
+5. Tenir la cible de charge : 1 seconde pour 50 lecteurs simultanés, encore manquée sur la petite VM.
+6. Publier les trois bilans à leurs dates.
+7. Refaire l'étude de la météo après l'hiver.
 
-Chronos-2 zero-shot et TimesFM comparés aux baselines/ML. LoRA si corpus admissible ; jeux temporels verrouillés et métriques par site/horizon. Si aucun gain, garder le champion classique et le DL en mode shadow.
+## Dates à ne pas manquer
 
-### G7 — Livraison technique
-
-Build reproductible, migrations, tests CI, sauvegarde/restauration, sécurité, guide opérateur, démo réelle si données disponibles. Qualification prospective distincte à 30/60/90 jours ; couverture annuelle pour les saisons.
-
-Définition de terminé : un jalon est accepté uniquement avec les artefacts, tests et limites consignés. Indiquer PASS / FAIL / BLOCKED / NON EXÉCUTÉ. Aucun seuil de performance n’est considéré atteint sans résultat mesuré. Le cahier des charges peut évoluer par ADR, sans effacer l’historique.
+| Date | Quoi |
+| --- | --- |
+| 20 janvier 2027 | Bilan à 30 jours |
+| 19 février 2027 | Bilan à 60 jours |
+| 21 mars 2027 | Bilan à 90 jours |

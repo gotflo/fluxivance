@@ -12,11 +12,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { Engine, EngineModel } from "../data";
+import { Battement } from "../components/Battement";
 import { Boucle } from "../components/Boucle";
 import { PageHead, Skeleton } from "../components/ui";
 import { LiveDot } from "../components/visuals";
 import { useLive } from "../live";
-import { clock, num, shortDate } from "../lib/format";
+import { ABSENT, clock, num, shortDate } from "../lib/format";
 import { href } from "../lib/router";
 import type { ViewProps } from "./common";
 
@@ -25,7 +26,7 @@ const MODEL_STATE: Record<EngineModel["state"], { text: string; tone: string }> 
   awaiting_g1: { text: "Prêt, en attente de G1", tone: "attente" },
   weights_absent: { text: "Poids non installés", tone: "attente" },
   weights_present: { text: "Poids installés", tone: "actif" },
-  awaiting_corpus: { text: "Corpus insuffisant", tone: "attente" },
+  awaiting_corpus: { text: "Pas encore essayé", tone: "attente" },
 };
 
 const FAMILY_TEXT: Record<EngineModel["family"], string> = {
@@ -37,6 +38,7 @@ const FAMILY_TEXT: Record<EngineModel["family"], string> = {
 const TOOL_TEXT: Record<string, string> = {
   get_latest: "Dernier relevé",
   compare_sites: "Relevés côte à côte",
+  get_usual: "Comparaison avec les jours d'avant",
   get_history: "Historique",
   get_forecasts: "Prévisions scellées",
   get_proof: "Fiche de preuve",
@@ -69,7 +71,7 @@ function modules(engine: Engine, zone: string): Module[] {
       role: "Collecte et archive brute",
       icon: Database,
       lines: [
-        `Passage toutes les ${c.cadence_min} min, dernier à ${c.last_run_at ? clock(c.last_run_at, zone) : "—"}`,
+        `Passage toutes les ${c.cadence_min} min, dernier à ${c.last_run_at ? clock(c.last_run_at, zone) : ABSENT}`,
         `${num(c.runs_24h, 0)} passages en 24 h, dont ${num(c.failed_24h, 0)} en échec`,
         `${num(a.raw_snapshots, 0)} instantanés conservés tels que reçus, avec empreinte SHA-256`,
       ],
@@ -83,7 +85,7 @@ function modules(engine: Engine, zone: string): Module[] {
       icon: CalendarDays,
       lines: [
         "Jours ouvrables, week-ends, fériés et changements d'heure, règles versionnées",
-        "Météo et entraves routières : en qualification, jamais utilisées avant validation",
+        "Météo étudiée puis écartée, faute de gain. Entraves routières non utilisées",
       ],
       state: "actif",
       stateText: "Calendrier actif",
@@ -96,7 +98,7 @@ function modules(engine: Engine, zone: string): Module[] {
       lines: [
         `${engine.models.filter((m) => m.family === "baseline").length} références statistiques, toujours évaluées en parallèle`,
         "LightGBM en ombre : mesuré aux mêmes échéances, non affiché",
-        `${deep.length} modèles de deep learning épinglés (révision, licence, empreinte), ${installed} installé${installed > 1 ? "s" : ""}`,
+        `${deep.filter((m) => m.revision).length} modèles de deep learning épinglés (révision, licence, empreinte), ${installed} installé${installed > 1 ? "s" : ""}`,
         `Horizons ${f.horizons_h.join(", ")} h, contextes ${f.contexts_h.join(", ")} h, quantiles 10 à 90`,
       ],
       state: open && f.enabled ? "actif" : "attente",
@@ -122,12 +124,12 @@ function modules(engine: Engine, zone: string): Module[] {
       role: "Questions en langage naturel",
       icon: MessageSquareText,
       lines: [
-        `${engine.agent.model}, orchestré par un graphe d'outils`,
-        `${engine.agent.tools.length} outils en lecture seule, ${engine.agent.write_tools} outil d'écriture`,
+        engine.agent.planner === "local_model" ? `Compréhension par ${engine.agent.model}, en local` : "Compréhension par règles, sans modèle de langage",
+        `${engine.agent.tools.length} outils en lecture seule, ${engine.agent.write_tools || "aucun"} outil d'écriture`,
         `Au plus ${engine.agent.max_tool_calls} appels et ${engine.agent.deadline_s} s par question, ${engine.agent.concurrency} questions à la fois`,
       ],
       state: "actif",
-      stateText: engine.agent.planner === "local_model" ? "Modèle local" : "Repli déterministe",
+      stateText: engine.agent.planner === "local_model" ? "Modèle local" : "Par règles",
       link: "/interroger",
     },
     {
@@ -136,7 +138,7 @@ function modules(engine: Engine, zone: string): Module[] {
       icon: LayoutGrid,
       lines: [
         "Lecture seule de l'API, sans compte ni traceur",
-        "Mise à jour d'elle-même à chaque nouveau relevé intégré",
+        "Mise à jour automatique à chaque nouveau relevé",
       ],
       state: "actif",
       stateText: "En ligne",
@@ -149,16 +151,16 @@ export function Moteur({ zone }: ViewProps) {
   const { engine, error } = useLive();
   return (
     <div className="page moteur">
-      <PageHead verb="Plateforme" title="Moteur de prévision">
+      <PageHead title="Fonctionnement technique">
         <p>
-          Six modules travaillent en continu, sans intervention : la collecte observe, l'archive retient, les modèles
-          anticipent, le registre scelle puis vérifie, l'agent répond. Chaque valeur de cette page est lue en direct
-          dans la base et se met à jour toutes les 30 secondes.
+          Cette page s'adresse aux curieux de technique : état de la collecte, des modèles et du registre, lu en direct
+          dans la base.
         </p>
       </PageHead>
+      <Battement zone={zone} />
 
       {!engine ? (
-        <Skeleton height={360} label={error ? "État du moteur indisponible." : "Lecture de l'état du moteur…"} />
+        <Skeleton height={360} label={error ? "État du moteur indisponible." : "Lecture de l'état du moteur..."} />
       ) : (
         <>
           <section className="modules" aria-label="Modules de la plateforme">
@@ -217,7 +219,7 @@ export function Moteur({ zone }: ViewProps) {
                 </li>
               </ol>
               <p className="chrono-formule">
-                <code>known_at ≤ cutoff_at ≤ generated_at &lt; target_at</code>
+                <code>known_at &lt;= cutoff_at &lt;= generated_at &lt; target_at</code>
               </p>
               <p className="muted">
                 Aucune donnée future n'entre dans une prévision, aucune prévision n'est réécrite. Toutes les heures sont
@@ -287,7 +289,7 @@ export function Moteur({ zone }: ViewProps) {
               <dl className="chiffres">
                 <div>
                   <dt>Appels d'outils</dt>
-                  <dd className="num">≤ {engine.agent.max_tool_calls}</dd>
+                  <dd className="num">{engine.agent.max_tool_calls} au plus</dd>
                 </div>
                 <div>
                   <dt>Délai maximal</dt>
@@ -322,7 +324,7 @@ export function Moteur({ zone }: ViewProps) {
                 </div>
                 <div>
                   <dt>Archive depuis</dt>
-                  <dd>{engine.archive.first_observed_at ? shortDate(engine.archive.first_observed_at, zone) : "—"}</dd>
+                  <dd>{engine.archive.first_observed_at ? shortDate(engine.archive.first_observed_at, zone) : ABSENT}</dd>
                 </div>
                 <div>
                   <dt>Établissements</dt>
@@ -349,6 +351,9 @@ export function Moteur({ zone }: ViewProps) {
           </div>
         </>
       )}
+      <p className="muted">
+        Réservé à l'exploitant : <a href={href("/administration")}>Administration</a>
+      </p>
     </div>
   );
 }

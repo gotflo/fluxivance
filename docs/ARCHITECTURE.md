@@ -1,130 +1,127 @@
-# Guide de mise en œuvre — Fluxivance V6.0
+# Architecture
 
-Construire les interfaces entre services avec schémas Pydantic, migrations et tests de contrat ; ADR pour les changements. Aucun stockage non versionné des prévisions.
+Comment Fluxivance est construit aujourd'hui. Les besoins de départ sont dans le [cahier des charges](CAHIER_DES_CHARGES.md#architecture-et-technologies).
 
-## Architecture et technologies
+1. [Vue d'ensemble](#1-vue-densemble)
+2. [Le trajet d'un relevé](#2-le-trajet-dun-relevé)
+3. [Services](#3-services)
+4. [Base de données](#4-base-de-données)
+5. [API](#5-api)
+6. [Sécurité](#6-sécurité)
+7. [Pannes prévues](#7-pannes-prévues)
+8. [Écarts avec le cahier](#8-écarts-avec-le-cahier)
 
-Architecture modulaire ; collecte et API séparées de l’inférence GPU et de l’agent.
+## 1. Vue d'ensemble
 
-> Flux de données  Sources qualifiées → collecteurs → PostgreSQL / brut → features as-of → baselines / ML / DL → registre immuable → validation prospective → API → observatoire et agent IA à outils.
-
-| Module | Technologies et rôle |
-| --- | --- |
-| Fluxivance Data | Python 3.12, httpx, Pydantic, pandas, APScheduler ; polling, contrôle, archivage. |
-| Fluxivance Context | zoneinfo, calendrier, GeoMet et autres connecteurs qualifiés ; géojointure et variables as-of. |
-| Fluxivance Neural | PyTorch, chronos-forecasting, TimesFM, PEFT/LoRA, scikit-learn, LightGBM/XGBoost ; MLflow. |
-| Fluxivance Verify | Python, SQLAlchemy, PostgreSQL ; rapprochement, scores, exports, jobs idempotents. |
-| Fluxivance Insight | FastAPI / OpenAPI, React + TypeScript + Vite, ECharts, cartes de sites via coordonnées publiques (schéma local ou carte sans fond externe). |
-| Fluxivance Agent | Qwen3-4B-Instruct-2507 quantifié, llama.cpp ou Ollama, LangGraph, Pydantic ; outils lecture seule et SSE. |
-| Infrastructure | Docker Compose, PostgreSQL 16, Alembic, Caddy, GitHub Actions, pytest, Playwright, logs structurés. |
-
-### Structure du dépôt
-
-```text
-CONTRIBUTING.md  README.md  docs/  config/  scripts/  apps/api/  apps/web/  services/{collectors,context,forecasting,validation,agent}/  packages/features/  ml/{baselines,deep,evaluation}/  infra/  migrations/  tests/  reports/
+```mermaid
+flowchart LR
+    S["Relevés publics du MSSS<br/>par patient.quebec"] --> C["Collecteur"]
+    S --> G["Collecte de secours<br/>GitHub Actions"]
+    G --> AR[("Branche archive")]
+    AR --> DB
+    C --> R[("Fichiers bruts<br/>gzip et SHA-256")]
+    C --> DB[("PostgreSQL 16")]
+    DB --> P["Service de prévision"]
+    P --> DB
+    DB --> API["API en lecture seule"]
+    API --> W["Site"]
+    API --> A["Assistant"]
+    A --> W
 ```
 
-Planificateur séparé ; worker d’inférence indépendant et GPU local si utile. Pas de Kafka/Kubernetes obligatoire. Territoires YAML ; modèles, schémas, licences et artefacts versionnés.
+Trois principes expliquent presque tous les choix :
 
-## Modèle de données
+- **La collecte, la prévision et la lecture sont séparées.** Une panne de l'une n'arrête pas les autres.
+- **La base refuse les erreurs.** Les règles de temps et l'interdiction de modifier le registre sont des contraintes PostgreSQL, pas seulement du code Python.
+- **Tout se refait.** Le brut est gardé, chaque prévision cite ses entrées et ses empreintes. Le 23 décembre 2026, 7 128 prévisions ont été refaites à l'identique depuis les fichiers bruts.
 
-PostgreSQL ; clés explicites, révisions et données brutes conservées.
+## 2. Le trajet d'un relevé
 
-| Table / clé primaire | Champs et contraintes essentiels |
-| --- | --- |
-| territory (id) | name, timezone, calendar_version, active. |
-| site (id) | territory_id FK, provider_site_id unique par source, name, lat, lon, active. |
-| source (id) | url, licence, attribution, enabled, schema_version, freshness_limit_min, qualification_status, checked_at, rights_scope. |
-| raw_snapshot (id) | source_id FK, fetched_at, http_status, sha256, uri, schema_version ; unique source + hash + date de récupération. |
-| ed_observation (id) | site_id, observed_at, known_at, ingested_at, raw_id, revision, patients_present, patients_waiting, stretchers_functional, occupied, occupancy_pct, over24h, over48h, stay_*_h, quality_flags ; unique site + observed_at + revision. |
-| weather_observation (id) | station_id, observed_at, known_at, raw_id, temp_c, humidity_pct, wind_kmh, visibility_km, pressure_kpa, quality_flags ; uniquement connecteur qualifié. |
-| feature_snapshot (id) | site_id, origin_at, cutoff_at, feature_version, JSONB values, source_revision_ids, sha256. |
-| model_registry (version) | artifact_uri, base_model, revision, git_commit, train_range, config, metrics, status, created_at, licence. |
-| forecast (id UUID) | site_id, origin_at, generated_at, target_at, horizon_h, lead_min, metric, point, q10, q90, risk, baseline, model_version, feature_id, run_id, status, sha256 ; unique run + site + horizon + metric. |
-| evaluation (id) | forecast_id FK, observation_id FK nullable, evaluator_version, status, matched_at, actual, error, abs_error, sq_error, covered, brier ; révisions append-only. |
-| job_run (id) | job_name, started_at, finished_at, status, rows, error_code, source_id. |
+1. Le collecteur lit le flux toutes les 15 minutes, vérifie sa forme, son attribution et les trois hôpitaux.
+2. Il écrit la réponse reçue, compressée, sous son empreinte SHA-256, puis les mesures dans `ed_observation`. Une valeur corrigée par le ministère devient une révision, l'ancienne reste.
+3. Toutes les 5 minutes, le service de prévision regarde s'il existe un relevé plus récent. Si oui, il fige les entrées connues à cet instant (`feature_snapshot`) et inscrit une prévision par hôpital, mesure, horizon et modèle.
+4. À l'échéance, il cherche le relevé publié à 10 minutes près et inscrit une évaluation. Sans relevé après 24 heures, l'échéance est marquée manquante.
+5. L'API lit la base avec un compte qui ne peut pas écrire. Le site et l'assistant passent tous deux par elle.
 
-Index : site + observed_at DESC ; forecast target_at/status via jointure ; evaluation forecast_id ; job_run source_id + started_at. Le rôle applicatif de prévision ne reçoit pas UPDATE/DELETE sur forecast ; stockage brut protégé ; migration et backup testés.
+Une seule règle de temps gouverne le tout : `known_at <= cutoff_at <= generated_at < target_at`.
 
-## Contrats API
+## 3. Services
 
-REST /api/v1, JSON, ISO 8601 UTC, pagination, unités explicites ; OpenAPI généré par FastAPI.
-
-| Route | Entrées / sortie |
-| --- | --- |
-| GET /territories | Liste des territoires et timezone. |
-| GET /sites?territory=saguenay | Permis, nom, coordonnées, statut. |
-| GET /sites/{id}/latest | Relevé, observed_at, known_at, age_min, stale, source, units. |
-| GET /sites/{id}/history | from, to, metric, cursor ; points et qualité. Limite 10 000 points. |
-| GET /sites/{id}/forecasts | metric, horizon, from, to, mode ; point, q10/q90, target_at, statut, model_version. |
-| GET /forecasts/{id}/proof | Prévision figée, métadonnées d’entrée, observation et évaluation, baseline, attribution. |
-| GET /validation/metrics | site, metric, horizon, from/to, season, model ; MAE/RMSE/biais, n, coverage, baseline, missing. |
-| GET /context | territory, from/to ; calendrier et météo qualifiée, disponibilité, sources. |
-| GET /reports/export | type=observations\|forecasts\|evaluation ; CSV paginé/borné. |
-| GET /health ; GET /sources | Statut technique, dernier succès, erreur, fraîcheur ; pas de secrets. |
-| POST /assistant/query | Question, territory_id, site_ids, période ; réponse structurée, preuves, dates, limitations ; SSE (Accept: text/event-stream). Voir annexe C. |
-
-### Exemple de réponse /forecasts/{id}/proof (fictif)
-
-```text
-{
-  "forecast_id": "f-demo-01", "site_id": "51218394",
-  "metric": "patients_waiting", "origin_at": "2026-12-03T14:50:00Z",
-  "generated_at": "2026-12-03T15:02:00Z", "target_at": "2026-12-03T17:50:00Z",
-  "horizon_h": 3, "lead_min": 168, "point": 20, "q10": 14, "q90": 27,
-  "actual": 22, "absolute_error": 2, "status": "verified",
-  "model_version": "demo", "baseline": 18, "source": "MSSS via patient.quebec"
-}
-```
-
-Codes : 200 pour données présentes ou statut explicite, 400/422 validation, 404 identifiant inconnu, 429 débit, 503 service indisponible. Null ≠ zéro. Endpoints lecture publique limités ; gestion admin authentifiée. Exemple non réel.
-
-## Interfaces et parcours
-
-Un observatoire professionnel, responsive et centré sur la preuve plutôt que le classement des urgences.
-
-| Écran | Contenu / interaction |
-| --- | --- |
-| Accueil territoire | Trois cartes ; présents, attente, occupation, heure de relevé, état source. Changement de territoire sans changement de code. |
-| Fiche établissement | Courbes historiques, filtres 24 h/7 j/30 j selon couverture, profils horaires, saisons, unités, export. |
-| Prévisions | Courbe observée + future, intervalles, 1/3/6 h ; statut expérimental/qualifié/abstention, fraîcheur et référence. |
-| Contexte | Calendrier, météo et routes qualifiées ; provenance et variables utilisées. |
-| Validation | Prédit vs observé, erreur, baseline, couverture, filtre site/cible/horizon/saison/version, lien vers preuve. |
-| Assistant | Agent conversationnel : état, tendance, comparaison, prévision, preuve, performance ; appels d’outils et citations. |
-| Administration | État des tâches, révisions, sources, dérive, logs, modèle en service ; accès protégé. |
-
-### Parcours de démonstration
-
-Choisir Saguenay → consulter Jonquière → sélectionner patients en attente et horizon 3 h → ouvrir une prévision échue → afficher observation, erreur, baseline et intervalle → exporter le rapport. Rejouer un épisode historique réellement archivé avec les informations connues à l’époque, sans produire une fausse prévision prospective.
-
-### Agent analytique autonome
-
-Fluxivance Agent : Qwen3-4B-Instruct-2507, LangGraph et outils get_latest, get_history, get_forecasts, get_proof, get_metrics, get_context. Calculs SQL/Python, validation, sources et dates ; SSE. Lecture seule, refus clinique et repli déterministe. Voir annexe C.
-
-## Déploiement, sécurité et budget
-
-Aucune démarche administrative obligatoire. Les ressources sous licence compatible sont admises ; tout achat exige accord préalable.
-
-### Infrastructure et exploitation
-
-Docker Compose : db, api, scheduler, web et workers IA. VPS CPU 2–4 vCPU, 4–8 Go RAM, 60–100 Go SSD pour le socle ; GPU local pour entraînement/inférence si nécessaire. TLS, firewall, secrets hors Git, sauvegarde chiffrée quotidienne. Mesurer RAM/VRAM, débit et coûts avant exposition publique.
-
-| Poste | Estimation CAD | Hypothèse |
+| Service | Rôle | Code |
 | --- | --- | --- |
-| Données publiques | 0 $ | Socle MSSS/miroir, calendrier, ECCC ; ressources sous licence validées. |
-| Logiciels / ML local | 0 $ | PyTorch et modèles Apache 2.0 ; GPU local si disponible. GPU cloud facultatif, hors total. |
-| VPS | 15–35 $/mois | Provision de conception, pas un devis ni tarif vérifié. |
-| Sauvegarde externe | 3–10 $/mois | Volume initial ; coûts à surveiller. |
-| Nom de domaine | 15–30 $/an | Facultatif ; usage local sans domaine. |
-| Total hébergé | 231–570 $/an | 12 × (15+3 à 35+10) + domaine ; avant taxes. |
-| Développement | 320–480 h | Travail personnel non valorisé dans le budget d’hébergement. |
+| `db` | PostgreSQL 16, joignable seulement depuis le réseau privé des conteneurs | `migrations` |
+| `init` | Applique les migrations et crée les comptes, puis s'arrête | `infra/entrypoint.py` |
+| `scheduler` | Collecte toutes les 15 minutes | `services/collectors` |
+| `forecaster` | Prévisions, vérification et modèle en ombre, 320 Mo de mémoire au plus | `services/forecasting`, `services/validation`, `ml` |
+| `api` | Lecture, exports, fiches de preuve, assistant | `apps/api`, `services/agent`, `services/context` |
+| `web` | Caddy : sert le site compilé et relaie l'API sur la même adresse | `apps/web`, `infra/Caddyfile` |
 
-Développement local : 0 $ de services additionnels si matériel disponible, hors électricité. Budget VPS = socle CPU uniquement ; hébergement IA/GPU ou licence payante sur devis et accord. Mesurer stockage après 7 jours ; dédupliquer et compresser les snapshots.
+`scheduler` et `forecaster` sont des profils Compose : on peut lancer le site sans eux. Le détail est dans [`infra/README.md`](../infra/README.md).
 
-### Exigences non fonctionnelles
+Sur un poste Windows, les mêmes programmes tournent sans conteneur grâce à [`scripts/observatoire.ps1`](../scripts/observatoire.ps1) et [`scripts/local_archive.ps1`](../scripts/local_archive.ps1).
 
-NF01 — disponibilité interne visée 99 % mensuelle, hors panne externe identifiée ; NF02 — lecture p95 < 1 s à 50 utilisateurs concurrents ; NF03 — sauvegarde RPO ≤ 24 h et RTO ≤ 4 h ; NF04 — interface clavier et mobile, contraste lisible ; NF05 — aucune clé privée côté navigateur, droits minimaux et journalisation des opérations. Objectifs de recette à mesurer, non SLA.
+## 4. Base de données
 
-### Protection et maintenance
+| Table | Contenu |
+| --- | --- |
+| `territory`, `site`, `source` | Territoire, hôpitaux et source, avec son attribution |
+| `source_contract` | Version des droits et du format sous laquelle chaque fichier a été reçu |
+| `raw_snapshot` | Chaque réponse reçue : heure, code HTTP, empreinte, emplacement |
+| `ed_observation` | Les mesures par hôpital et par heure, avec leurs révisions |
+| `job_run`, `online_run` | Journal des collectes, sur la machine et en ligne |
+| `model_registry` | Les modèles, leur configuration et leur version |
+| `feature_snapshot` | Les entrées figées d'une prévision |
+| `forecast` | Les prévisions et les abstentions |
+| `observation_target` | Quel relevé sert de référence à quelle heure visée |
+| `evaluation` | Le résultat de chaque vérification, avec ses révisions |
 
-Données agrégées seulement ; aucune identification patient ni saisie de renseignements médicaux. Lecture publique à débit limité ; admin protégé. Dépendances verrouillées, scans de vulnérabilité, tests CI, journaux structurés, alertes techniques locales ; rotation de logs. Vérifier périodiquement les licences et la disponibilité source ; désactiver proprement une source retirée.
+Les cinq tables du registre (`model_registry`, `feature_snapshot`, `forecast`, `observation_target`, `evaluation`) sont en ajout seulement : un déclencheur refuse toute modification, suppression ou remise à zéro. Un autre recalcule l'erreur avant d'accepter une évaluation. Voir [`0004_prevision.py`](../migrations/versions/0004_prevision.py).
+
+Les heures sont en UTC dans la base et en heure de l'Est à l'écran. Une valeur absente reste nulle. Une occupation au-delà de 100 % est gardée.
+
+## 5. API
+
+Lecture seule, sous `/api/v1`. La documentation interactive est sur `/api/docs`.
+
+| Adresse | Ce qu'elle donne |
+| --- | --- |
+| `territories`, `sites` | Le territoire et ses hôpitaux |
+| `sites/{id}/latest`, `sites/{id}/history` | Le dernier relevé et l'historique |
+| `sites/{id}/forecasts`, `forecasts/{id}/proof` | Les prévisions et la fiche de preuve |
+| `validation/metrics` | Les scores par modèle, mesure et horizon |
+| `archive/coverage`, `sources`, `context` | La couverture, les sources et le calendrier |
+| `health`, `health/collections`, `engine` | L'état de la chaîne |
+| `reports/export` | L'export CSV |
+| `assistant/query` | Une question à l'assistant (POST, réponse en continu) |
+| `admin/...` | Les journaux, protégés par un jeton |
+
+Guide complet : [`apps/api/README.md`](../apps/api/README.md).
+
+## 6. Sécurité
+
+- L'API utilise un compte PostgreSQL qui ne peut que lire. L'écriture est réservée au collecteur et au service de prévision.
+- Les secrets sont des fichiers hors du dépôt, distribués conteneur par conteneur.
+- Le site ne charge rien d'un tiers : polices, scripts et styles viennent de la même adresse, ce que vérifie le parcours navigateur.
+- Les conteneurs de l'application ont un disque en lecture seule et aucun privilège système. Le réseau de la base n'a pas d'accès à Internet.
+- L'assistant n'écrit rien, ne compose aucune requête SQL et ne navigue pas sur le web.
+
+## 7. Pannes prévues
+
+| Panne | Ce qui se passe |
+| --- | --- |
+| La source ne répond pas | Un nouvel essai, puis le passage suivant. L'écran affiche « Chiffres anciens » après deux heures |
+| La source refuse l'accès (401, 403, 410, 451) | La collecte se suspend jusqu'à ce que quelqu'un regarde |
+| Le format change | Le fichier va en quarantaine, aucune mesure n'est inscrite |
+| Des valeurs manquent | Elles restent absentes, le modèle s'abstient au besoin |
+| Le modèle en ombre est absent ou altéré | Il est ignoré, les modèles simples et la vérification continuent |
+| La base est injoignable | L'API répond 503 et le site garde les dernières valeurs, datées |
+| La VM est perdue | Reprise sur une VM neuve en 30 min 32 s, chronométrée le 23 décembre 2026 |
+
+## 8. Écarts avec le cahier
+
+| Cahier | Ce qui est en place | Pourquoi |
+| --- | --- | --- |
+| Suivi des modèles par MLflow | Un manifeste par paquet et la table `model_registry` : empreintes, versions, données et commit | MLflow n'est pas installé. À confirmer par une décision ou à ajouter avec l'adaptation LoRA |
+| Table `weather_observation` | Absente | La météo a été étudiée puis écartée ([ADR 0010](decisions/0010-meteo-et-alerte.md)) |
+| Accueil en trois cartes | Trois pistes alignées | Trois cartes côte à côte se lisent comme un classement ([ADR 0004](decisions/0004-interface-pli-cachete.md)) |
+| Hébergement sur un VPS payant | VM Oracle gratuite | [ADR 0003](decisions/0003-hebergement-prototype.md) et [ADR 0007](decisions/0007-exploitation-sans-poste.md) |

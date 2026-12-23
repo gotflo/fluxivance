@@ -17,7 +17,7 @@ d'abstention de TimesFM 2.5, qui permet de retrouver les couples du comparatif n
 
 Les archives historiques n'ont pas d'heure de première disponibilité vérifiable : leurs résultats sont
 étiquetés `availability=reconstructed` et restent séparés de la validation prospective. L'option
-`--allow-real-data` matérialise la décision humaine requise avant tout calcul sur données réelles.
+`--allow-real-data` rend explicite la décision requise avant tout calcul sur données réelles.
 """
 import argparse
 import csv

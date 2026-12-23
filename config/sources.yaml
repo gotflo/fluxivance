@@ -70,7 +70,7 @@
       "documentation": "https://www.donneesquebec.ca/recherche/dataset/fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
       "licence_hint": "CC BY 4.0 (données MSSS)",
       "priority": "P0",
-      "prior_evidence": "Le kit initial référençait le catalogue. Les quatre téléchargements du 3 décembre sont détaillés dans quality_evidence.",
+      "prior_evidence": "Le registre de départ ne citait que le catalogue. Les quatre téléchargements du 3 décembre sont détaillés dans quality_evidence.",
       "enabled": false,
       "qualification_status": "qualified",
       "expected_keys": [
@@ -89,7 +89,7 @@
       "rights_evidence": [
         "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence"
       ],
-      "attribution": "Ministère de la Santé, de la Prévention et des Aînés du Québec, Fichier horaire des données de la situation à l’urgence, Données Québec. Taux calculé par Fluxivance.",
+      "attribution": "Ministère de la Santé, de la Prévention et des Aînés du Québec, Fichier horaire des données de la situation à l'urgence, Données Québec. Taux calculé par Fluxivance.",
       "audit_evidence": "reports/data_audit/revue_s1_20261203/revue.md",
       "quality_evidence": "reports/data_audit/revue_s1_20261203/msss/qualite_cumulee.json",
       "sample_sha256": "1d1838579ab2e0dc94513a80963bac63ca1c083ec09218ce3c1add3ffb5103bc",
@@ -120,7 +120,7 @@
       "documentation": "https://www.donneesquebec.ca/recherche/dataset/fichier-horaire-des-donnees-de-la-situation-a-l-urgence",
       "licence_hint": "CC BY 4.0 (données MSSS)",
       "priority": "P0",
-      "prior_evidence": "Le kit initial référençait le catalogue. Les quatre téléchargements du 3 décembre sont détaillés dans quality_evidence.",
+      "prior_evidence": "Le registre de départ ne citait que le catalogue. Les quatre téléchargements du 3 décembre sont détaillés dans quality_evidence.",
       "enabled": false,
       "qualification_status": "qualified",
       "expected_keys": [
@@ -147,7 +147,7 @@
       "rights_evidence": [
         "https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=fichier-horaire-des-donnees-de-la-situation-a-l-urgence"
       ],
-      "attribution": "Ministère de la Santé, de la Prévention et des Aînés du Québec, Fichier horaire des données de la situation à l’urgence, Données Québec.",
+      "attribution": "Ministère de la Santé, de la Prévention et des Aînés du Québec, Fichier horaire des données de la situation à l'urgence, Données Québec.",
       "audit_evidence": "reports/data_audit/revue_s1_20261203/revue.md",
       "quality_evidence": "reports/data_audit/revue_s1_20261203/msss/qualite_cumulee.json",
       "sample_sha256": "8a6c86542710cb233c666f78ad423455874a51528a15ad4cb5e247e0aa94add3",
@@ -213,7 +213,7 @@
         "training": "Analyse et adaptation des données couvertes permises, y compris à des fins commerciales.",
         "deployment": "Utilisation dans un service, y compris commercial, sous les conditions de la licence.",
         "redistribution": "Partage du jeu ou de ses adaptations permis, y compris à des fins commerciales.",
-        "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées. Citer le MSSS pour les données republiées et conserver Boussole Santé comme diffuseur de l’extrait."
+        "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées. Citer le MSSS pour les données republiées et conserver Boussole Santé comme diffuseur de l'extrait."
       }
     },
     {
@@ -250,7 +250,7 @@
         "training": "Analyse et adaptation des données couvertes permises, y compris à des fins commerciales.",
         "deployment": "Utilisation dans un service, y compris commercial, sous les conditions de la licence.",
         "redistribution": "Partage du jeu ou de ses adaptations permis, y compris à des fins commerciales.",
-        "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées. Citer le MSSS pour les données republiées et conserver Boussole Santé comme diffuseur de l’extrait."
+        "conditions": "Créditer le producteur et la source, joindre un lien vers la licence, signaler les modifications et conserver les mentions applicables. Éviter toute suggestion de soutien officiel et toute restriction supplémentaire sur les données licenciées. Citer le MSSS pour les données republiées et conserver Boussole Santé comme diffuseur de l'extrait."
       }
     },
     {
@@ -345,7 +345,7 @@
       "url": "https://api.weather.gc.ca/collections/swob-realtime/items?f=json&clim_id-value=7060390&sortby=-date_tm-value&limit=1",
       "format": "json",
       "documentation": "https://api.weather.gc.ca/collections/swob-realtime?f=json",
-      "licence_hint": "Licence d’utilisation finale des services de données d’ECCC, version affichée 2.1.1 (août 2026)",
+      "licence_hint": "Licence d'utilisation finale des services de données d'ECCC, version affichée 2.1.1 (août 2026)",
       "priority": "P1",
       "prior_evidence": "documented",
       "enabled": false,
@@ -378,7 +378,7 @@
       "url": "https://api.weather.gc.ca/collections/climate-hourly/items?f=json&CLIMATE_IDENTIFIER=7060390&sortby=-UTC_DATE&limit=1",
       "format": "json",
       "documentation": "https://api.weather.gc.ca/collections/climate-hourly?f=json",
-      "licence_hint": "Licence d’utilisation finale des services de données d’ECCC, version affichée 2.1.1 (août 2026)",
+      "licence_hint": "Licence d'utilisation finale des services de données d'ECCC, version affichée 2.1.1 (août 2026)",
       "priority": "P1",
       "prior_evidence": "documented",
       "enabled": false,
@@ -421,7 +421,7 @@
         "total_count"
       ],
       "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
-      "attribution": "Hydro-Québec, données issues de stations d’Environnement Canada. Indiquer la licence et les modifications.",
+      "attribution": "Hydro-Québec, données issues de stations d'Environnement Canada. Indiquer la licence et les modifications.",
       "decision_reason": "Usage commercial exclu par la licence. Archive locale arrêtée en juillet 2026 et variables reconstruites. Écartée du produit.",
       "evidence": {
         "report": "reports/data_audit/meteo/qualification.md",

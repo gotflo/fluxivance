@@ -7,6 +7,7 @@ de santé. Une erreur n'est jamais gardée.
 
 Une réponse un peu ancienne reste servie pendant une minute au plus, le temps qu'une seule tâche la recalcule : sur une
 petite machine dont le processeur est bridé, personne n'attend ce calcul, et une panne passagère de la base ne se voit pas.
+Dès qu'un nouveau relevé est connu, les réponses calculées avant lui ne servent plus.
 
 Une liste de prévisions dépasse 400 Ko : elle est compressée une seule fois, pour tous ceux qui l'acceptent.
 """
@@ -60,9 +61,14 @@ class ResponseCache:
         self.max_bytes = max_bytes
         self.saved = {}
         self.pending = {}
+        self.reading = None
 
     def accepts(self, request):
         return self.seconds > 0 and request.method == "GET" and SHARED.fullmatch(request.url.path) is not None
+
+    def follow(self, reading):
+        """Heure du dernier relevé, lue par l'état de santé : elle fait partie de la clé des réponses."""
+        self.reading = reading
 
     def keep(self, key, copy):
         now = monotonic()
@@ -84,13 +90,13 @@ class ResponseCache:
             return copy
         except Exception:
             # Sans lecteur en attente, personne d'autre ne signalerait l'échec.
-            log.exception("Recalcul en échec : %s", key[0])
+            log.exception("Recalcul en échec : %s", key[0][0])
             raise
         finally:
             del self.pending[key]
 
     async def serve(self, key, compute, gzipped=False):
-        now = monotonic()
+        key, now = (key, self.reading), monotonic()
         until, copy = self.saved.get(key, (0, None))
         if copy and until > now:
             return copy.response(gzipped)

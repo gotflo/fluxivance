@@ -1,4 +1,4 @@
-"""F11–F14, F19 : lecture HTTP du registre prospectif sur un schéma synthétique à la dernière migration."""
+"""F11 à F14, F19 : lecture HTTP du registre prospectif sur un schéma synthétique à la dernière migration."""
 import csv
 import io
 import json

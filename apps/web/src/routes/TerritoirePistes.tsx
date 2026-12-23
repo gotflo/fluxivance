@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronRight } from "lucide-react";
 import {
   historyFor,
   latestRevisions,
@@ -16,12 +15,13 @@ import {
 } from "../data";
 import { EChart } from "../charts/EChart";
 import { describeTrace, traceOption, valueText } from "../charts/trace";
-import { axisMax, HOUR, MINUTE, SEALED_MS } from "../charts/time";
+import { axisMax, gapAreas, HOUR, MINUTE, SEALED_MS } from "../charts/time";
 import { useChartTokens, useReducedMotion } from "../design/theme";
-import { clock, num, pct, signed, stamp } from "../lib/format";
+import { amount, changeText, habit, habitText, margin, nextForecast } from "../lib/clair";
+import { clock, num, pct, stamp } from "../lib/format";
 import { change3h, freshness, type LatestResult } from "../lib/latest";
 import { href, replaceQuery } from "../lib/router";
-import { Jauge, ReadError, Segmented, SiteMark, Skeleton, StatusTag } from "../components/ui";
+import { ReadError, Segmented, SiteMark, Skeleton, StatusTag } from "../components/ui";
 import { useResource } from "../useResource";
 import type { ViewProps } from "./common";
 
@@ -32,12 +32,13 @@ export default function TerritoirePistes({
   zone,
   latest,
   coverageStart,
-  beat,
+  typical,
   now,
 }: Pick<ViewProps, "route" | "sites" | "zone"> & {
   latest: LatestResult[] | null;
   coverageStart: Record<string, number | null>;
-  beat: number;
+  /** Écart moyen de la prévision, pour cette mesure, cet horizon et cet hôpital. */
+  typical: (metric: Metric, horizon: number, site: string) => number | null;
   now: number;
 }) {
   const t = useChartTokens();
@@ -49,7 +50,7 @@ export default function TerritoirePistes({
   const ids = sites.map((s) => s.id).join(",");
 
   const histories = useResource(
-    ids ? `hist|${ids}|${metric}|${days}|${beat}` : null,
+    ids ? `hist|${ids}|${metric}|${days}` : null,
     async (signal) => {
       const end = Date.now();
       const range = recentRange(days, end);
@@ -58,8 +59,14 @@ export default function TerritoirePistes({
     },
     { refreshMs: 5 * 60_000 },
   );
+  // Un mois d'archive, pour dire si le dernier chiffre ressemble à ceux de la même heure.
+  const month = useResource(ids ? `mois|${ids}|${metric}` : null, async (signal) => {
+    const range = recentRange(30, Date.now());
+    const lists = await Promise.all(sites.map((s) => historyFor(s, metric, range, signal)));
+    return Object.fromEntries(sites.map((s, i) => [s.id, lists[i]])) as Record<string, Point[]>;
+  });
   const forecasts = useResource(
-    ids ? `fc|${ids}|${metric}|${beat}` : null,
+    ids ? `fc|${ids}|${metric}` : null,
     async (signal) => {
       const lists = await Promise.all(
         sites.map((s) =>
@@ -109,53 +116,55 @@ export default function TerritoirePistes({
     [histories.data, metric],
   );
 
+  // La légende n'explique que ce qui est dessiné.
+  const drawn = Object.values(histories.data?.points ?? {}).map(latestRevisions);
+  const hasEmpty = drawn.some((ps) => ps.some((p) => p.value === null));
+  const hasGap = drawn.some((ps) => gapAreas(ps.map((p) => Date.parse(p.observed_at))).length > 0);
+
   return (
     <section className="bloc pistes-bloc" aria-labelledby="pistes-titre">
-      <div className="section-tete">
-        <div>
-          <p className="eyebrow">Observé, puis scellé</p>
-          <h2 id="pistes-titre" className="section-titre">
-            Les {days === 1 ? "dernières 24 heures" : "7 derniers jours"}
-          </h2>
-        </div>
-        <p className="section-note">
-          À gauche du pli, les relevés publiés. À droite, la zone où les prévisions sont scellées avant l'échéance.
-        </p>
-      </div>
-      <div className="controls" role="group" aria-label="Réglages des pistes">
+      <h2 id="pistes-titre" className="visually-hidden">
+        Hôpital par hôpital
+      </h2>
+      <div className="controls" role="group" aria-label="Réglages">
         <Segmented
-          label="Indicateur"
+          label="Montrer"
           value={metric}
           options={METRICS.map((m) => ({ value: m, label: metrics[m].menu }))}
           onChange={(m) => replaceQuery(route, { m: m === "patients_waiting" ? null : m })}
         />
-        <Segmented
-          label="Fenêtre"
-          value={days}
-          options={[
-            { value: 1, label: "24 h" },
-            { value: 7, label: "7 j" },
-          ]}
-          onChange={(d) => replaceQuery(route, { f: d === 1 ? null : d })}
-        />
-        <Segmented
-          label="Échelle"
-          value={own ? "propre" : "commune"}
-          options={[
-            { value: "commune", label: "Commune" },
-            { value: "propre", label: "Propre à chaque site" },
-          ]}
-          onChange={(e) => replaceQuery(route, { e: e === "commune" ? null : e })}
-        />
-        <Segmented
-          label="Vue"
-          value={table ? "tableau" : "graphique"}
-          options={[
-            { value: "graphique", label: "Graphique" },
-            { value: "tableau", label: "Tableau" },
-          ]}
-          onChange={(v) => replaceQuery(route, { v: v === "graphique" ? null : v })}
-        />
+        <details className="options" open={days === 7 || own || table || undefined}>
+          <summary>Plus d'options</summary>
+          <div className="controls">
+            <Segmented
+              label="Période"
+              value={days}
+              options={[
+                { value: 1, label: "24 heures" },
+                { value: 7, label: "7 jours" },
+              ]}
+              onChange={(d) => replaceQuery(route, { f: d === 1 ? null : d })}
+            />
+            <Segmented
+              label="Hauteur des courbes"
+              value={own ? "propre" : "commune"}
+              options={[
+                { value: "commune", label: "La même partout" },
+                { value: "propre", label: "Selon l'hôpital" },
+              ]}
+              onChange={(e) => replaceQuery(route, { e: e === "commune" ? null : e })}
+            />
+            <Segmented
+              label="Affichage"
+              value={table ? "tableau" : "graphique"}
+              options={[
+                { value: "graphique", label: "Courbes" },
+                { value: "tableau", label: "Tableau" },
+              ]}
+              onChange={(v) => replaceQuery(route, { v: v === "graphique" ? null : v })}
+            />
+          </div>
+        </details>
       </div>
       <p className="visually-hidden" aria-live="polite">
         {announce}
@@ -189,6 +198,8 @@ export default function TerritoirePistes({
               end={right}
               yMax={own ? axisMax(points.map((p) => p.value), metric === "occupancy_pct") : sharedMax}
               forecasts={shown}
+              month={month.data?.[site.id] ?? null}
+              typical={(horizon) => typical(metric, horizon, site.id)}
               archiveStart={coverageStart[site.id] ?? null}
               gated={list?.status === "awaiting_g1"}
               table={table}
@@ -200,14 +211,15 @@ export default function TerritoirePistes({
           );
         })}
       </ol>
-      <p className="legende" aria-label="Légende des pistes">
-        <span className="leg leg-obs">Observé (relevés MSSS)</span>
-        <span className="leg leg-fc">Médiane prédite</span>
-        <span className="leg leg-band">Intervalle 80 % (q10 à q90)</span>
-        <span className="leg leg-gap">Aucun relevé</span>
-        <span className="leg leg-stale">Périmé (plus de 120 min)</span>
-        <span className="leg leg-fold">Dernier relevé (pli)</span>
-      </p>
+      {table ? null : (
+        <p className="legende" aria-label="Légende des courbes">
+          <span className="leg leg-obs">Chiffre publié</span>
+          <span className="leg leg-fold">Dernier chiffre publié</span>
+          <span className="leg leg-fc">Prévision</span>
+          {hasEmpty ? <span className="leg leg-vide">Le ministère a laissé la case vide</span> : null}
+          {hasGap ? <span className="leg leg-gap">Aucun relevé reçu</span> : null}
+        </p>
+      )}
     </section>
   );
 }
@@ -225,6 +237,8 @@ function Piste({
   end,
   yMax,
   forecasts,
+  month,
+  typical,
   archiveStart,
   gated,
   table,
@@ -245,6 +259,8 @@ function Piste({
   end: number;
   yMax: number;
   forecasts: ForecastList["items"];
+  month: Point[] | null;
+  typical: (horizon: number) => number | null;
   archiveStart: number | null;
   gated: boolean;
   table: boolean;
@@ -283,6 +299,9 @@ function Piste({
   const delta = change3h(points);
   const values = latest?.values ?? {};
   const rows = latestRevisions(points).slice(-24).reverse();
+  const usual = habit(month ?? [], latest?.observed_at, latest?.values[metric], zone);
+  const next = nextForecast(forecasts, now);
+  const gap = next ? typical(next.horizon_h) : null;
 
   return (
     <li className={"piste" + (state.kind === "stale" ? " piste--perimee" : "")}>
@@ -293,25 +312,55 @@ function Piste({
           </a>
         </h2>
         <p className="piste-nom">{siteFullName(site)}</p>
-        <StatusTag kind={state.kind} detail={state.detail} />
+        {state.kind === "fresh" || state.kind === "pending" ? null : <StatusTag kind={state.kind} detail={state.detail} />}
+      </div>
+      <div className="piste-valeurs">
         {latest ? (
-          <p className="piste-heure">
-            Relevé de <time dateTime={latest.observed_at}>{clock(latest.observed_at, zone)}</time>
-          </p>
-        ) : null}
+          <>
+            <p className={"valeur" + (fresh ? " valeur--nouvelle" : "")}>
+              {metric === "occupancy_pct" ? (
+                <span className="num">{pct(values[metric], 0)}</span>
+              ) : (
+                <span className="num">{num(values[metric], 0)}</span>
+              )}
+              <span className="unite">
+                {" "}
+                {typeof values[metric] !== "number" ? "aucun chiffre publié" : metrics[metric].phrase}
+              </span>
+            </p>
+            <ul className="faits">
+              {usual ? (
+                <li>{habitText(usual, metric)}</li>
+              ) : null}
+              {delta !== null ? <li>{changeText(delta, metric)}</li> : null}
+              {next ? (
+                <li>
+                  <a href={href("/anticiper", { site: site.id })}>
+                    Prévu vers {clock(next.target_at, zone)} : {amount(next.point, metric)} si rien ne change
+                  </a>
+                  {gap === null ? null : <span className="muted"> ({margin(gap, metric)})</span>}
+                </li>
+              ) : null}
+            </ul>
+            <a className="lien" href={href("/observer/" + site.id)}>
+              Voir cet hôpital
+            </a>
+          </>
+        ) : (
+          <p className="muted">{result?.error ? "Lecture impossible." : result?.missing ? "Aucun chiffre publié." : "..."}</p>
+        )}
       </div>
       <figure className="piste-trace">
         {loading && !points.length ? (
-          <Skeleton height={112} />
+          <Skeleton height={150} />
         ) : table ? (
           <div className="table-scroll">
             <table className="table-mini">
               <caption className="visually-hidden">{caption}</caption>
               <thead>
                 <tr>
-                  <th scope="col">Relevé</th>
+                  <th scope="col">Heure</th>
                   <th scope="col">{metrics[metric].menu}</th>
-                  <th scope="col">Révision</th>
                 </tr>
               </thead>
               <tbody>
@@ -320,70 +369,18 @@ function Piste({
                     <td>
                       <time dateTime={p.observed_at}>{stamp(p.observed_at, zone)}</time>
                     </td>
-                    <td className="num">{p.value === null ? "Aucune valeur publiée" : valueText(metric, p.value)}</td>
-                    <td className="num">r{p.revision}</td>
+                    <td className="num">{p.value === null ? "Publié sans chiffre" : valueText(metric, p.value)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <EChart option={option} height={112} group="pistes" />
+          <EChart option={option} height={150} group="pistes" />
         )}
-        <figcaption className="visually-hidden">{caption}</figcaption>
-        {gated && !table ? (
-          <a className="piste-scellee" href={href("/anticiper", { site: site.id })}>
-            Zone scellée vide : aucune prévision réelle avant la revue G1
-          </a>
-        ) : forecasts.length ? (
-          <a className="piste-scellee" href={href("/anticiper", { site: site.id })}>
-            {forecasts.length} prévision{forecasts.length > 1 ? "s" : ""} scellée{forecasts.length > 1 ? "s" : ""} ·
-            Anticiper
-          </a>
-        ) : null}
+        <figcaption className="visually-hidden">{loading && !points.length ? "Lecture des chiffres..." : caption}</figcaption>
+        {gated && !table ? <p className="muted">Aucune prévision pour le moment.</p> : null}
       </figure>
-      <div className="piste-valeurs">
-        {latest ? (
-          <>
-            <p className="eyebrow">{metrics[metric].label}</p>
-            <p className={"valeur" + (fresh ? " valeur--nouvelle" : "")}>
-              {metric === "occupancy_pct" ? (
-                <span className="num">{pct(values[metric])}</span>
-              ) : (
-                <>
-                  <span className="num">{num(values[metric], 0)}</span>
-                  {values[metric] !== null && values[metric] !== undefined ? (
-                    <span className="unite"> patients</span>
-                  ) : (
-                    <span className="unite"> Aucune valeur publiée</span>
-                  )}
-                </>
-              )}
-            </p>
-            {delta !== null ? (
-              <p className="variation num">
-                {metric === "occupancy_pct" ? signed(delta, 0) + " pts" : signed(delta, 0)} en 3 h
-              </p>
-            ) : null}
-            <dl className="valeurs-secondaires">
-              {METRICS.filter((m) => m !== metric).map((m) => (
-                <div key={m}>
-                  <dt>{metrics[m].menu}</dt>
-                  <dd className="num">{m === "occupancy_pct" ? pct(values[m]) : num(values[m], 0)}</dd>
-                </div>
-              ))}
-            </dl>
-            {metric === "occupancy_pct" || values.occupancy_pct !== undefined ? (
-              <Jauge value={values.occupancy_pct} compact />
-            ) : null}
-            <a className="lien" href={href("/observer/" + site.id)}>
-              Ouvrir l’établissement <ChevronRight aria-hidden size={14} />
-            </a>
-          </>
-        ) : (
-          <p className="muted">{result?.error ? "Lecture impossible." : result?.missing ? "Aucun relevé publié." : "…"}</p>
-        )}
-      </div>
     </li>
   );
 }

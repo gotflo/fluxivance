@@ -76,7 +76,7 @@ function Stop-WorkerWhenIdle {
         do {
             $read = $session.StandardOutput.ReadLineAsync()
             if (-not $read.Wait(45000) -or $null -eq $read.Result) {
-                throw "La fin de la collecte en cours n’a pas pu être confirmée."
+                throw "La fin de la collecte en cours n'a pas pu être confirmée."
             }
         } until ($read.Result -eq 'fluxivance_locked')
         $worker = Get-Worker

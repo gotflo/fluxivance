@@ -1,4 +1,4 @@
-# Exécuter à la racine d’une copie du projet pour conserver les captures originales.
+# Exécuter à la racine d'une copie du projet pour conserver les captures originales.
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 New-Item -ItemType Directory -Force data/audit/routes | Out-Null
@@ -22,8 +22,8 @@ python -X utf8 reports/data_audit/routes/capture.py ccby.html 'https://creativec
 pdftotext -layout -enc UTF-8 data/audit/routes/saaq_dictionary.pdf data/audit/routes/saaq_dictionary.txt
 pdftotext -layout -enc UTF-8 data/audit/routes/saguenay_road_dictionary.pdf data/audit/routes/saguenay_road_dictionary.txt
 
-# La commande annual.py a d’abord échoué sur l’en-tête original.
-# Le contrôle ponctuel suivant a permis d’isoler les tabulations avant REG_ADM.
+# La commande annual.py a d'abord échoué sur l'en-tête original.
+# Le contrôle ponctuel suivant a permis d'isoler les tabulations avant REG_ADM.
 python -X utf8 -c "import urllib.request as u;url='https://dq-prd-bucket1.s3.ca-central-1.amazonaws.com/saaq/Rapport_Accident_2022.csv';r=u.urlopen(u.Request(url,headers={'Range':'bytes=0-400'}), timeout=15); print(r.status,repr(r.readline(401)))"
 python -X utf8 reports/data_audit/routes/annual.py
 python -X utf8 reports/data_audit/routes/geo_quality.py

@@ -4,6 +4,23 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 23 décembre 2026
 
+### Simplifier le site, ranger la documentation et montrer des captures
+
+Travaux du 23 décembre, de 20 h 36 à 21 h 52 UTC.
+
+- La version `daaedbb` est en service sur la VM depuis 20 h 36 UTC : recette réussie, registre identique, onze questions d'essai.
+- Site : quatre pages aux noms courants (Accueil, Prévisions, Fiabilité, Habitudes), la réponse d'abord, le détail technique replié ou sur une page à part (ADR 0013).
+- Chaque hôpital dit maintenant s'il y a plus ou moins de monde que d'habitude à cette heure, et chaque prévision affiche son écart moyen.
+- La page Fiabilité répond en une phrase, puis en un petit tableau. Le tableau complet des modèles s'ouvre à la demande.
+- Une preuve se lit d'abord en deux phrases. Les contrôles et les empreintes restent plus bas, inchangés.
+- L'assistant répond à « plus de monde que d'habitude ? » et comprend « ce soir vers 9 h ».
+- Correction : l'accueil pouvait montrer un relevé plus ancien que l'heure annoncée en haut de page, une à deux minutes par heure. L'API ne ressert plus une réponse calculée avant le dernier relevé.
+- Correction : l'accueil écrivait toujours « Cette nuit », quelle que soit l'heure.
+- Correction : la fiche de preuve demandait de comparer l'empreinte du fichier téléchargé, ce qui ne pouvait pas marcher. Elle dit maintenant ce que l'empreinte résume et quel programme refait le calcul.
+- README refait, avec des captures réelles et un script pour les reprendre. Index de la documentation, et documents d'architecture, de modèles et de sources réécrits.
+- Fichiers retirés : journaux et reçus d'essais du début du projet, critères d'acceptation repris par le suivi des exigences. Ils restent dans l'historique de Git.
+- Tests : 3 nouveaux pour Python, 5 pour le site. Suite complète : 249 réussis, 1 sauté ; site : 24 réussis ; parcours dans le navigateur : 15 contrôles réussis, de 320 à 1500 px.
+
 ### Essayer l'assistant avec le vrai modèle et durcir ses refus
 
 Travaux du 23 décembre, de 19 h 10 à 20 h 30 UTC.
@@ -94,7 +111,7 @@ Travaux du 20 décembre, de 12 h 30 à 13 h 54 UTC.
 - `python -m scripts.cloud.fetch_backup` : rapatrie la dernière sauvegarde sur le poste, compare les empreintes, restaure la base dans une base jetable, relit chaque capture et écrit un lot de reprise complet. 7 copies gardées.
 - Première copie faite et restaurée : 1 842 captures, 216 prévisions et 60 évaluations, aux mêmes empreintes que la base en service.
 - Guide de la VM : copie et reprise sur une VM neuve. Restent à faire : la copie automatique, poste éteint, et une reprise chronométrée sur une VM neuve.
-- Recherche d'une VM Ampere à Montréal arrêtée à 12 h 53 UTC sur décision du titulaire, après 400 séries d'essais sans place : tâche Windows retirée, boucle arrêtée. La plateforme reste sur la VM Micro.
+- Recherche d'une VM Ampere à Montréal arrêtée à 12 h 53 UTC après 400 séries d'essais sans place : tâche Windows retirée, boucle arrêtée. La plateforme reste sur la VM Micro.
 - Guide de la VM : la tâche Windows de la collecte du poste, en pause depuis le 11 décembre, ouvrait une fenêtre toutes les 15 minutes. Commandes pour la désactiver et la réactiver.
 - Tests : 5 nouveaux contrôles de la copie ; ceux de `scripts/cloud` tournent désormais dans la CI.
 
@@ -120,7 +137,7 @@ Travaux du 20 décembre, de 10 h 25 à 12 h 00 UTC.
 
 Travaux du 20 décembre, de 8 h 00 à 10 h 24 UTC.
 
-- G1 accepté par décision du titulaire ([ADR 0008](docs/decisions/0008-ouverture-g1.md)) : sur sept jours et par site, aucun passage manqué, un lot pour 165 heures sur 168, les nombres de patients pour 122. Les trous viennent du fournisseur ; aucun n'est comblé. `forecasting.enabled` passe à vrai dans le registre.
+- G1 accepté ([ADR 0008](docs/decisions/0008-ouverture-g1.md)) : sur sept jours et par site, aucun passage manqué, un lot pour 165 heures sur 168, les nombres de patients pour 122. Les trous viennent du fournisseur ; aucun n'est comblé. `forecasting.enabled` passe à vrai dans le registre.
 - Contrôle horaire de G1 : il montre désormais les heures avec une valeur pour chaque mesure, et plus seulement les heures avec un lot. La décision s'affiche à côté du résultat du calcul, sans le remplacer.
 - LightGBM en ombre ([ADR 0009](docs/decisions/0009-modeles-en-ombre.md)) : ses prévisions sont scellées et vérifiées dans le même registre que les modèles simples, ses scores sont publiés, ses prévisions ne sont pas affichées. Il passe en dernier : une panne de sa part ne bloque ni les modèles simples ni la vérification. Un paquet remplacé entre deux relevés n'émet pas deux fois à la même origine.
 - Paquets de modèles immuables (`ml.classical.train`, `ml.classical.bundle`) : empreinte de chaque fichier, versions des bibliothèques, commit du code. Fichier altéré, autre version de LightGBM, données synthétiques ou modèle appris après l'heure de coupure : refusés. L'apprentissage sur données réelles exige un code validé dans Git.
@@ -166,8 +183,8 @@ Travaux du 12 décembre, de 21 h 50 à 22 h 45 UTC.
 
 Travaux du 11 décembre, de 17 h 50 à 19 h 00 UTC.
 
-- Jeton à granularité fine `fluxivance-declencheur` créé par le titulaire : dépôt `gotflo/fluxivance` seul, Actions en lecture et écriture, échéance au 10 décembre 2027. Sa valeur n'apparaît nulle part dans le dépôt.
-- Deux tâches cron-job.org créées par le titulaire : `collecte` aux minutes 4, 19, 34 et 49 de chaque heure, `controle` à la minute 52, en POST sur l'API de GitHub.
+- Jeton à granularité fine `fluxivance-declencheur` créé : dépôt `gotflo/fluxivance` seul, Actions en lecture et écriture, échéance au 10 décembre 2027. Sa valeur n'apparaît nulle part dans le dépôt.
+- Deux tâches cron-job.org créées : `collecte` aux minutes 4, 19, 34 et 49 de chaque heure, `controle` à la minute 52, en POST sur l'API de GitHub.
 - Premiers lancements, tous réussis : `collecte` à 18 h 04, 18 h 19, 18 h 34 et 18 h 49 UTC, `controle` à 18 h 52 UTC avec l'intégrité de l'archive PASS. Du 9 au 11 décembre, le planificateur de GitHub n'avait lancé qu'un ou deux passages de `collecte` par jour.
 - ADR 0007 acceptée et en service, avec une section « Mise en œuvre ». Guide de la collecte en ligne : date de mise en service, échéance du jeton, fuseau des tâches sans effet sur les minutes. README et ticket F02 à jour : collecteur sur la VM, poste en pause, déclenchement externe en place.
 
@@ -199,9 +216,9 @@ Travaux du 11 décembre, de 9 h 20 à 10 h 45 UTC.
 - Constat : dans la région d'origine (Montréal, un seul domaine de disponibilité), la création de la VM Ampere échoue avec « Out of capacity for shape VM.Standard.A1.Flex », en 2 OCPU et 12 Go comme en 1 OCPU et 6 Go. Changer de région n'est pas possible pour une VM gratuite : la région d'origine est définitive et le compte ne peut pas en ajouter.
 - Réseau `fluxivance-vcn` créé par l'assistant d'Oracle (sous-réseau public, passerelle Internet) : créé depuis le formulaire de l'instance, il ne permettait pas d'attribuer l'adresse IPv4 publique.
 - Nouveau `scripts/cloud/oracle_launch_retry.py` : un essai de création toutes les 10 minutes environ, en alternant 2 OCPU et 12 Go puis 1 OCPU et 6 Go, uniquement dans l'offre gratuite ; jamais de doublon (vérification préalable d'une instance active du même nom) ; rythme triplé sur limitation de débit (429), reprise après une coupure réseau ou une panne passagère, arrêt sur toute autre erreur ; journal et adresse IP sous `data/local/`, non suivi. Le kit Oracle reste hors des dépendances du produit, dans un environnement séparé.
-- Constat pendant la mise au point : deux créations à une minute d'écart reçoivent un 429, d'où un seul essai par série et aucune relance interne du kit.
+- Constat pendant la mise au point : deux créations à une minute d'écart reçoivent un 429, d'où un seul essai par série et aucune relance interne du SDK.
 - Tests : tailles limitées à l'offre gratuite, alternance des tailles, tri des erreurs, choix de l'image complète plutôt que Minimal.
-- Guide de la VM : création préalable du réseau, relance automatique (clé d'API du titulaire, essai à blanc, lancement, suivi, arrêt).
+- Guide de la VM : création préalable du réseau, relance automatique (clé d'API, essai à blanc, lancement, suivi, arrêt).
 
 ## 7 décembre 2026
 
@@ -211,7 +228,7 @@ Travaux du 11 décembre, de 9 h 20 à 10 h 45 UTC.
 
 ### Préparer la plateforme pour la VM gratuite Oracle et la démarrer dans la CI
 
-Travaux du 8 décembre, de 1 h 19 à 1 h 31 UTC, après le choix du serveur Oracle par le titulaire.
+Travaux du 8 décembre, de 1 h 19 à 1 h 31 UTC, après le choix du serveur Oracle.
 
 - CI : le job `compose` démarre désormais la plateforme, sur x86 et sur ARM64 (l'architecture des VM Oracle A1) : base vide, migrations, rôles, API derrière le site, redémarrage sur la base existante, sauvegarde relue, import de la branche `archive` et contrôle G1 sur une archive synthétique vide. Le collecteur n'est jamais démarré : aucun appel aux sources.
 - Nouveau `scripts/cloud/check_stack.sh` : recette de la plateforme en service, commune à la CI et à la VM.
@@ -220,7 +237,7 @@ Travaux du 8 décembre, de 1 h 19 à 1 h 31 UTC, après le choix du serveur Orac
 - `scripts/online_control.py` : options `--code-version` et `--scope` ; le résumé de la VM se présente comme celui de la base en service.
 - `provision_vm.sh` : minuterie horaire `fluxivance-archive.timer` ; les deux minuteries restent inactives tant que le projet Compose en service n'est pas inscrit dans `/etc/default/fluxivance`.
 - Tests : modes de la VM et validation de leurs paramètres, migrations présentes dans le contexte de construction, révision visée par l'entrée Compose égale à la dernière migration.
-- Guide de la VM réécrit (partie du titulaire, clé SSH, bascule, suivi, mise à jour) ; ADR 0003 acceptée pour les points 1 à 3 avec le choix du titulaire ; ADR 0007, README, backlog et guides annotés.
+- Guide de la VM réécrit (création du compte, clé SSH, bascule, suivi, mise à jour) ; ADR 0003 acceptée pour les points 1 à 3 avec le choix du serveur ; ADR 0007, README, backlog et guides annotés.
 
 ### Contrôler G1 en ligne et préparer un déclenchement fiable de la collecte
 
@@ -230,7 +247,7 @@ Travaux du 7 décembre, de 23 h 13 à 23 h 45 UTC.
 - Nouveau workflow `controle` : chaque heure, base PostgreSQL 16 jetable reconstruite à partir de la branche `archive`, import, revue G1 par `verify_archive`, puis publication de `controle/ETAT.md`, `controle/etat.json` et `controle/historique.jsonl` dans la branche.
 - Nouveau module `scripts/online_control.py` et ses tests (`tests/test_online_control.py`).
 - Guide de la collecte en ligne : déclenchement par l'API de GitHub depuis cron-job.org, avec un jeton limité aux Actions de ce dépôt, et lecture du contrôle en ligne.
-- ADR 0007 au statut proposé : la branche `archive` devient l'archive de référence ; le jeton, le compte du service externe et l'hébergement du reste de la plateforme restent au titulaire.
+- ADR 0007 au statut proposé : la branche `archive` devient l'archive de référence ; le jeton, le compte du service externe et l'hébergement du reste de la plateforme restent à décider.
 - README, backlog et recette mis à jour.
 
 ### Passer les actions GitHub en version 7
@@ -241,14 +258,14 @@ Travaux du 7 décembre, de 23 h 13 à 23 h 45 UTC.
 
 ### Activer la collecte en ligne et passer la base réelle à la migration 0005
 
-Travaux du 7 décembre, de 10 h 15 à 10 h 40 UTC, après l'acceptation de l'ADR 0005 par le titulaire.
+Travaux du 7 décembre, de 10 h 15 à 10 h 40 UTC, après l'acceptation de l'ADR 0005.
 
 - Collecte en ligne activée : variable de dépôt `COLLECTE_EN_LIGNE` à `actif`, premier passage réussi (HTTP 200, trois sites validés) et création de la branche `archive`.
 - Base réelle sauvegardée, puis migrée de `0003_contrat_requis` à `0005_collecte_en_ligne` ; la capture en ligne y est importée sans doublon. Les tables de prévision restent vides.
 - API : le registre de prévision n'est plus tenu pour ouvert du seul fait que ses tables existent. Il faut que la porte `forecasting` soit ouverte ou qu'une émission soit déjà inscrite. Message d'attente de G1 mis à jour. Nouveau test dans `tests/test_ledger_api.py`.
 - Conteneurs : `infra/entrypoint.py` vise `0005_collecte_en_ligne`, pour accepter une base restaurée depuis le poste.
 - Installation locale : `local_archive.ps1 setup` applique `0005_collecte_en_ligne` ; `provision_reader.py` accorde la lecture de `online_run`.
-- ADR 0005 acceptée, avec la décision du titulaire et sa mise en œuvre ; ADR 0001 annotée. Guide de la collecte en ligne, README, backlog et recette mis à jour, journal `reports/observatoire/collecte_en_ligne_20261207.txt` et rapport de contrôle de l'archive.
+- ADR 0005 acceptée, avec la décision et sa mise en œuvre ; ADR 0001 annotée. Guide de la collecte en ligne, README, backlog et recette mis à jour, journal `reports/observatoire/collecte_en_ligne_20261207.txt` et rapport de contrôle de l'archive.
 
 ### Rendre le schéma d'architecture lisible et consigner la première CI
 
@@ -280,7 +297,7 @@ Travaux du 7 décembre.
 - Migration 0005 : journal `online_run` en ajout seulement.
 - `scripts/import_online_archive.py` : réimport de la branche `archive` dans la base locale, avec recalcul des révisions.
 - Vérificateur d'archive : les exécutions en ligne importées comptent dans la couverture de G1.
-- Guide [`infra/COLLECTE_EN_LIGNE.md`](infra/COLLECTE_EN_LIGNE.md) et ADR 0005, au statut proposé : trois décisions restent au titulaire.
+- Guide [`infra/COLLECTE_EN_LIGNE.md`](infra/COLLECTE_EN_LIGNE.md) et ADR 0005, au statut proposé : trois décisions restent à prendre.
 - Tests : `tests/test_online_collect.py`, `tests/test_online_import.py`.
 
 ### Conteneuriser l'application et préparer un hébergement gratuit
@@ -292,7 +309,7 @@ Travaux du 4 au 6 décembre.
 - Variante d'exposition publique facultative (`compose.public.yaml`, `Caddyfile.public`).
 - Guide de déploiement gratuit et paquet de migration (`scripts/cloud`) : sauvegarde vérifiée, restauration et reçu horodaté.
 - CI GitHub Actions : tests Python sur un PostgreSQL 16 éphémère, tests et compilation du site, construction des images.
-- ADR 0003, au statut proposé : la création du compte d'hébergement reste au titulaire.
+- ADR 0003, au statut proposé : le compte d'hébergement reste à créer.
 - Test `tests/test_container_context.py` : l'image embarque chaque module importé par l'API et les workers.
 
 ### Construire l'observatoire web selon la revue « pli cacheté »
@@ -369,7 +386,7 @@ Travaux du 4 au 7 décembre.
 - Lanceur local Windows (`scripts/local_archive.ps1`) et vérificateur d'archive (`scripts/verify_archive.py`).
 - Tests du collecteur et du profil hospitalier.
 
-### Importer le kit de référence Fluxivance V6.0
+### Importer la base de travail Fluxivance V6.0
 
 - Cahier des charges V6.0, qui fait référence, et documents d'appui : architecture, sources de données, feuille de route, entraînement des modèles, spécification de l'agent, protocole de validation, critères de recette, identité de marque.
 - Règles de contribution (`CONTRIBUTING.md`) et registre initial des sources (`config/sources.yaml`).

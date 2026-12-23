@@ -19,7 +19,7 @@ Avec --micro, le script crée à la place une VM x86 VM.Standard.E2.1.Micro (1 O
 verrou, journal et état distincts, pour qu'elle serve en attendant sans arrêter la
 boucle Ampere.
 
-Le kit Oracle (paquet oci) n'est pas une dépendance du produit : il s'installe dans
+Le SDK Oracle (paquet oci) n'est pas une dépendance du produit : il s'installe dans
 un environnement séparé (voir infra/DEPLOIEMENT_GRATUIT.md).
 """
 from __future__ import annotations
@@ -156,7 +156,7 @@ def parse_args(argv=None):
 
 
 def resolve(oci, config, args):
-    # Un essai égale un appel : pas de relance interne du kit ni de disjoncteur, la boucle gère le rythme.
+    # Un essai égale un appel : pas de relance interne du SDK ni de disjoncteur, la boucle gère le rythme.
     once = {"retry_strategy": oci.retry.NoneRetryStrategy(),
             "circuit_breaker_strategy": oci.circuit_breaker.NoCircuitBreakerStrategy()}
     tenancy = config["tenancy"]

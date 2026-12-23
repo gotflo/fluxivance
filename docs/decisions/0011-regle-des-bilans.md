@@ -17,7 +17,7 @@ Règle écrite le 23 décembre 2026, trois jours après la première émission e
 5. **Verdict.** L'écart d'erreur absolue est rééchantillonné 2 000 fois par blocs de 24 échéances, avec un intervalle à 90 %. « Mieux » si tout l'intervalle est favorable, « moins bien » s'il est tout entier défavorable, « égal » sinon. Moins de 240 échéances communes : « effectif insuffisant ».
 6. **Gain démontré.** Il faut les trois à la fois : verdict « mieux », au moins 240 échéances communes et une couverture de 70 à 90 %. L'objectif de 95 % de prévisions rapprochées est jugé à part, sur l'ensemble du registre comme le demande V6, et publié aussi par mesure.
 7. **Publication entière.** Effectifs, abstentions et leurs motifs, échéances sans relevé, erreurs, biais, couverture et délai réel sont publiés pour toutes les combinaisons, favorables ou non.
-8. **Pas de promotion automatique.** Le bilan constate. Afficher LightGBM à la place d'un modèle simple demande une décision séparée du titulaire.
+8. **Pas de promotion automatique.** Le bilan constate. Afficher LightGBM à la place d'un modèle simple demande une décision séparée.
 
 ## Ce qui était déjà connu
 

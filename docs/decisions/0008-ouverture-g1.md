@@ -1,6 +1,6 @@
 # ADR 0008 : G1 accepté sur l'archive réelle, porte des prévisions ouverte
 
-Décision du 20 décembre 2026, prise par le titulaire et confirmée au vu des chiffres ci-dessous. **Modifie le critère de G1** : une fenêtre de 168 heures pleines n'est plus exigée.
+Décision du 20 décembre 2026, prise au vu des chiffres ci-dessous. **Modifie le critère de G1** : une fenêtre de 168 heures pleines n'est plus exigée.
 
 ## Constats au 20 décembre 2026
 
@@ -34,4 +34,4 @@ Ces trous viennent du fournisseur. Attendre ne les supprimerait pas : une semain
 - Les modèles simples de la première version exigeaient 168 heures sans trou : ils s'abstiendraient presque toujours. L'[ADR 0009](0009-modeles-en-ombre.md) les remplace.
 - Pour refermer la porte : remettre `forecasting.enabled` à faux. Les prévisions déjà inscrites restent consultables.
 
-[ADR 0001 développement pendant G1](0001-developpement-pendant-g1.md), [ADR 0007 exploitation sans poste](0007-exploitation-sans-poste.md), [critères d'acceptation](../ACCEPTANCE_CRITERIA.md)
+[ADR 0001 développement pendant G1](0001-developpement-pendant-g1.md), [ADR 0007 exploitation sans poste](0007-exploitation-sans-poste.md), [critères de recette](../CAHIER_DES_CHARGES.md#tests-et-critères-de-recette)

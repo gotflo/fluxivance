@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Calculator, CircleCheck, CircleDashed, CircleX, Copy, Download, Printer, Link as LinkIcon } from "lucide-react";
 import { abstentionText, ApiError, metrics, request, siteFullName, type DemoProof, type Proof } from "../data";
-import { clock, duration, isoUtc, num, shortHash, signed, stamp } from "../lib/format";
+import { amount, gapSentence, modelName } from "../lib/clair";
+import { ABSENT, clock, dayLabel, duration, isoUtc, num, shortHash, signed, stamp } from "../lib/format";
 import { href } from "../lib/router";
 import { compareWithLedger, latestVerified, unverified, type Comparison } from "../lib/proof";
 import { ChronologiePreuve } from "../components/ChronologiePreuve";
@@ -20,13 +21,13 @@ import { useNow, useResource } from "../useResource";
 import type { ViewProps } from "./common";
 
 const CHECK_LABELS: Record<string, string> = {
-  cutoff_before_generation: "Origine ≤ cutoff ≤ émission",
-  generated_before_target: "Émission avant l’échéance",
+  cutoff_before_generation: "Origine, cutoff puis émission",
+  generated_before_target: "Émission avant l'échéance",
   inputs_known_at_cutoff: "Entrées connues au cutoff",
-  feature_hash_matches: "Empreinte de l’instantané d’entrées recalculée",
-  observation_published_after_generation: "Relevé de vérification publié après l’émission",
+  feature_hash_matches: "Empreinte de l'instantané d'entrées recalculée",
+  observation_published_after_generation: "Relevé de vérification publié après l'émission",
   error_recomputed: "Erreur recalculée à partir des valeurs",
-  interval_recomputed: "Appartenance à l’intervalle recalculée",
+  interval_recomputed: "Appartenance à l'intervalle recalculée",
 };
 
 interface Loaded {
@@ -53,9 +54,9 @@ export function FichePreuve({ id, sites, zone }: ViewProps & { id: string }) {
   const [copied, setCopied] = useState<string | null>(null);
 
   const crumbs = (
-    <nav className="fil" aria-label="Fil d’Ariane">
-      <a href={href("/verifier")}>Vérifier</a> › <a href={href("/verifier/preuves")}>Registre des preuves</a> ›{" "}
-      <span>Preuve {demo ? "de démonstration" : shortHash(id, 4, 4)}</span>
+    <nav className="fil" aria-label="Fil d'Ariane">
+      <a href={href("/verifier")}>Fiabilité</a> / <a href={href("/verifier/preuves")}>Prévisions passées</a> /{" "}
+      <span>{demo ? "Exemple fictif" : "Une prévision"}</span>
     </nav>
   );
 
@@ -63,7 +64,7 @@ export function FichePreuve({ id, sites, zone }: ViewProps & { id: string }) {
     return (
       <div className="page">
         {crumbs}
-        <Skeleton height={320} label="Lecture de la preuve…" />
+        <Skeleton height={320} label="Lecture de la preuve..." />
       </div>
     );
   }
@@ -73,10 +74,10 @@ export function FichePreuve({ id, sites, zone }: ViewProps & { id: string }) {
       <div className="page">
         {crumbs}
         {unknown || (data.error === undefined) ? (
-          <Empty title="Aucune prévision émise ne correspond à cet identifiant.">
+          <Empty title="Cette prévision n'existe pas.">
             <p>
-              Le registre est append-only : une prévision émise n’est jamais supprimée. Vérifiez l’adresse, ou ouvrez la{" "}
-              <a href={href("/verifier/preuves/demo")}>démonstration synthétique</a>.
+              Une prévision enregistrée n'est jamais supprimée : vérifiez l'adresse, ou ouvrez{" "}
+              <a href={href("/verifier/preuves/demo")}>un exemple fictif</a>.
             </p>
           </Empty>
         ) : (
@@ -115,29 +116,58 @@ export function FichePreuve({ id, sites, zone }: ViewProps & { id: string }) {
   };
   const outcome = unverified(f.evaluation_status, due, clock(f.target_at, zone));
   const tampon = verified ? (
-    <Tampon kind="verifiee">Décachetée · vérifiée</Tampon>
+    <Tampon kind="verifiee">Comparée</Tampon>
   ) : (
     <Tampon kind={outcome.tone}>{outcome.stamp}</Tampon>
   );
+  const lead = (Date.parse(f.target_at) - Date.parse(f.generated_at)) / 60_000;
   const featureEntries = Object.entries(proof.features.values ?? {});
 
   return (
     <div className={"page fiche" + (synthetic ? " fiche--synthetique" : "")}>
-      {synthetic ? <BandeauSynthetique detail="Générée par le pipeline de production dans une base synthétique isolée." /> : null}
+      {synthetic ? <BandeauSynthetique detail="Calculé avec les mêmes programmes que les vraies prévisions." /> : null}
       {crumbs}
       <div className="fiche-grille">
         <article className="fiche-corps">
           <header className="fiche-tete">
-            <p className="eyebrow">Fiche de preuve</p>
             <h1>
-              {siteName} · {metricLabel} · horizon +{f.horizon_h} h
+              {siteName} : prévision pour {clock(f.target_at, zone)}
             </h1>
-            <p>
-              <StatusTag kind={f.status === "qualified" ? "qualified" : f.status === "abstained" ? "abstained" : "experimental"} />{" "}
-              {synthetic ? <StatusTag kind="synthetic" /> : null}{" "}
-              {f.status === "abstained" ? null : <StatusTag kind={evaluationTag(f.evaluation_status)} />}
-            </p>
+            {synthetic ? (
+              <p>
+                <StatusTag kind="synthetic" />
+              </p>
+            ) : null}
           </header>
+
+          <section className="fiche-section fiche-resume">
+            <p>
+              Le {dayLabel(f.generated_at, zone)} à {clock(f.generated_at, zone)}, Fluxivance a enregistré cette prévision
+              pour {clock(f.target_at, zone)}, soit {duration(lead)} plus tard.{" "}
+              {f.point === null ? (
+                <>Il n'a pas donné de chiffre : {abstentionText(f.abstention_reason) ?? "raison non précisée"}.</>
+              ) : (
+                <>
+                  {metricLabel} : <strong>{amount(f.point, f.metric)}</strong>.
+                </>
+              )}
+            </p>
+            {verified && f.point !== null && verified.actual !== null ? (
+              <p>
+                Le chiffre publié ensuite : <strong>{amount(verified.actual, f.metric)}</strong>.{" "}
+                {gapSentence(f.point - verified.actual, f.metric)}
+              </p>
+            ) : (
+              <p>{outcome.observed}</p>
+            )}
+            <p className="muted">
+              Méthode : {modelName(proof.model.version).toLocaleLowerCase("fr-CA")}. La prévision n'a pas pu être changée
+              après coup : la preuve complète est plus bas.
+            </p>
+          </section>
+
+          <details className="options options--bloc fiche-details" open={synthetic || undefined}>
+            <summary>Preuve complète, pour vérifier soi-même</summary>
 
           <section className="fiche-section">
             <h2>
@@ -148,7 +178,7 @@ export function FichePreuve({ id, sites, zone }: ViewProps & { id: string }) {
 
           <section className="fiche-section">
             <h2>
-              <span className="num">2</span> Ce qui a été scellé
+              <span className="num">2</span> Ce qui a été prévu
             </h2>
             {f.status === "abstained" ? (
               <p>
@@ -157,37 +187,37 @@ export function FichePreuve({ id, sites, zone }: ViewProps & { id: string }) {
             ) : (
               <dl className="scelle-valeurs">
                 <div>
-                  <dt>q10</dt>
+                  <dt>Bas (q10)</dt>
                   <dd className="num">{num(f.q10)}</dd>
                 </div>
                 <div>
-                  <dt>Médiane</dt>
+                  <dt>Prévu</dt>
                   <dd className="num grand">{num(f.point)}</dd>
                 </div>
                 <div>
-                  <dt>q90</dt>
+                  <dt>Haut (q90)</dt>
                   <dd className="num">{num(f.q90)}</dd>
                 </div>
                 <div>
-                  <dt>Baseline naïve</dt>
+                  <dt>Dernier chiffre prolongé</dt>
                   <dd className="num">{num(f.baseline)}</dd>
                 </div>
               </dl>
             )}
             {f.q10 === null && f.status !== "abstained" ? (
-              <p className="muted">Ce modèle n’émet pas d’intervalle (q10 et q90 absents) : aucun contrôle de couverture.</p>
+              <p className="muted">Ce modèle donne un seul chiffre, sans fourchette.</p>
             ) : null}
             <p className="muted">
               Modèle <strong>{proof.model.version}</strong> (famille {proof.model.family}
-              {f.role === "shadow" ? ", en ombre : mesuré sans être affiché" : ""}) · exécution{" "}
-              <span className="hash">{shortHash(f.run_id, 8, 4)}</span> · instantané d’entrées{" "}
-              <span className="hash">{shortHash(proof.features.sha256)}</span> · délai d’anticipation {duration(f.lead_min)}
+              {f.role === "shadow" ? ", en ombre : mesuré sans être affiché" : ""}), exécution{" "}
+              <span className="hash">{shortHash(f.run_id, 8, 4)}</span>, instantané d'entrées{" "}
+              <span className="hash">{shortHash(proof.features.sha256)}</span>, délai d'anticipation {duration(f.lead_min)}
             </p>
           </section>
 
           <section className="fiche-section">
             <h2>
-              <span className="num">3</span> Entrées connues au cutoff
+              <span className="num">3</span> Chiffres connus au moment du calcul
             </h2>
             <div className="table-scroll">
               <table>
@@ -196,7 +226,7 @@ export function FichePreuve({ id, sites, zone }: ViewProps & { id: string }) {
                     <th scope="col">Relevé observé</th>
                     <th scope="col">Connu à</th>
                     <th scope="col">Révision</th>
-                    <th scope="col">Relevé brut (SHA-256)</th>
+                    <th scope="col">Fichier d'origine (SHA-256)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -222,14 +252,14 @@ export function FichePreuve({ id, sites, zone }: ViewProps & { id: string }) {
               Version des variables : {proof.features.version}.
             </p>
             <details>
-              <summary>Variables calculées au cutoff</summary>
+              <summary>Variables calculées</summary>
               <dl className="dl dl--compact">
                 {featureEntries.map(([key, value]) => (
                   <div key={key}>
                     <dt>{key}</dt>
                     <dd className="num">
                       {Array.isArray(value)
-                        ? `${value.length} valeurs (de la plus récente à la plus ancienne : ${value.slice(0, 6).join(", ")}, …)`
+                        ? `${value.length} valeurs (de la plus récente à la plus ancienne : ${value.slice(0, 6).join(", ")}, ...)`
                         : typeof value === "object" && value !== null
                           ? JSON.stringify(value)
                           : String(value)}
@@ -246,9 +276,9 @@ export function FichePreuve({ id, sites, zone }: ViewProps & { id: string }) {
             </h2>
             {verified ? (
               <p>
-                <span className="num">{num(verified.actual)}</span> {metrics[f.metric]?.unit} · relevé observé{" "}
-                {clock(verified.observed_at, zone)} · connu {clock(verified.known_at, zone)} · révision{" "}
-                {verified.observation_revision} · écart à l’échéance {duration((verified.delta_seconds ?? 0) / 60)} · brut{" "}
+                <span className="num">{num(verified.actual)}</span> {metrics[f.metric]?.unit}, relevé observé{" "}
+                {clock(verified.observed_at, zone)}, connu {clock(verified.known_at, zone)}, révision{" "}
+                {verified.observation_revision}, écart à l'échéance {duration((verified.delta_seconds ?? 0) / 60)}, brut{" "}
                 <span className="hash">{shortHash(verified.raw_sha256)}</span>
               </p>
             ) : (
@@ -258,18 +288,18 @@ export function FichePreuve({ id, sites, zone }: ViewProps & { id: string }) {
 
           <section className={"fiche-section" + (verified ? "" : " fiche-section--attente")}>
             <h2>
-              <span className="num">5</span> Calcul de l’erreur (reproductible)
+              <span className="num">5</span> Calcul de l'erreur (reproductible)
             </h2>
             {verified && f.point !== null && verified.actual !== null ? (
               <pre className="calcul">
-                {`erreur signée  = prévu − observé = ${num(f.point)} − ${num(verified.actual)} = ${signed(f.point - verified.actual)}
+                {`erreur signée  = prévu - observé = ${num(f.point)} - ${num(verified.actual)} = ${signed(f.point - verified.actual)}
 erreur absolue = |${signed(f.point - verified.actual)}| = ${num(Math.abs(f.point - verified.actual))}
 ${
   f.q10 !== null && f.q90 !== null
-    ? `intervalle 80 % : ${num(f.q10)} ≤ ${num(verified.actual)} ≤ ${num(f.q90)}, soit ${f.q10 <= verified.actual && verified.actual <= f.q90 ? "oui" : "non"}`
+    ? `intervalle 80 % : ${num(f.q10)} <= ${num(verified.actual)} <= ${num(f.q90)}, soit ${f.q10 <= verified.actual && verified.actual <= f.q90 ? "oui" : "non"}`
     : "intervalle 80 % : non émis par ce modèle"
 }
-${f.baseline !== null ? `baseline       : ${num(f.baseline)} − ${num(verified.actual)} = ${signed(f.baseline - verified.actual)}` : "baseline       : absente"}`}
+${f.baseline !== null ? `baseline       : ${num(f.baseline)} - ${num(verified.actual)} = ${signed(f.baseline - verified.actual)}` : "baseline       : absente"}`}
               </pre>
             ) : (
               <p className="muted">{outcome.error}</p>
@@ -283,7 +313,7 @@ ${f.baseline !== null ? `baseline       : ${num(f.baseline)} − ${num(verified.
             </h2>
             <dl className="dl">
               <Hash label="Prévision (SHA-256)" value={f.sha256} onCopy={copy} />
-              <Hash label="Instantané d’entrées (SHA-256)" value={proof.features.sha256} onCopy={copy} />
+              <Hash label="Instantané d'entrées (SHA-256)" value={proof.features.sha256} onCopy={copy} />
               {verified?.raw_sha256 ? <Hash label="Relevé de vérification brut (SHA-256)" value={verified.raw_sha256} onCopy={copy} /> : null}
             </dl>
             <ul className="controles">
@@ -298,36 +328,38 @@ ${f.baseline !== null ? `baseline       : ${num(f.baseline)} − ${num(verified.
             <details>
               <summary>Comment vérifier une empreinte ?</summary>
               <p>
-                Téléchargez la preuve JSON, puis comparez les empreintes publiées avec celles du registre. Sous Windows :{" "}
-                <code>Get-FileHash fichier -Algorithm SHA256</code> ; sous Linux ou macOS : <code>sha256sum fichier</code>.
-                Le sceau dessiné à côté est un repère visuel, pas une preuve cryptographique.
+                L'empreinte résume tous les champs de la prévision : le chiffre, les heures, le modèle et les données lues.
+                Changer un seul champ change l'empreinte. Le programme <code>scripts/reconstruct_forecasts.py</code>, publié
+                avec le code, refait chaque prévision depuis les fichiers d'origine et compare les empreintes. Le sceau
+                dessiné à côté est un repère visuel, pas une preuve cryptographique.
               </p>
             </details>
           </section>
 
           <section className="fiche-section">
             <h2>
-              <span className="num">7</span> Règle de rapprochement et révisions
+              <span className="num">7</span> Comment la comparaison est faite
             </h2>
             <p>
-              En attente, puis vérifiée au premier relevé publié dans la tolérance de l’échéance ; manquante, invalide ou en
-              conflit sinon. Les évaluations sont append-only : une révision s’ajoute, elle n’efface rien.
+              La prévision est comparée au relevé le plus proche de l'heure visée, à 10 minutes près. Si ce relevé est corrigé
+              plus tard, une nouvelle comparaison s'ajoute, sans effacer l'ancienne.
             </p>
             {proof.evaluations.length ? (
               <ol className="revisions">
                 {proof.evaluations.map((e) => (
                   <li key={e.revision}>
-                    r{e.revision} · {e.matched_at ? stamp(e.matched_at, zone) : "—"} ·{" "}
-                    <StatusTag kind={evaluationTag(e.status)} /> · évaluateur {e.evaluator_version}
-                    {e.reason ? ` · ${e.reason}` : ""}
+                    r{e.revision}, {e.matched_at ? stamp(e.matched_at, zone) : ABSENT},{" "}
+                    <StatusTag kind={evaluationTag(e.status)} />, évaluateur {e.evaluator_version}
+                    {e.reason ? `, ${e.reason}` : ""}
                   </li>
                 ))}
               </ol>
             ) : (
-              <p className="muted">Aucune évaluation inscrite pour l’instant.</p>
+              <p className="muted">Aucune comparaison pour l'instant.</p>
             )}
-            <p className="muted">Attribution : {proof.attribution ?? "—"}</p>
+            <p className="muted">Attribution : {proof.attribution ?? ABSENT}</p>
           </section>
+          </details>
         </article>
 
         <aside className="talon fiche-talon" aria-label="Talon de la preuve">
@@ -335,45 +367,46 @@ ${f.baseline !== null ? `baseline       : ${num(f.baseline)} − ${num(verified.
           {tampon}
           <dl className="talon-chiffres">
             <div>
-              <dt>Prédit (médiane)</dt>
+              <dt>Prévu</dt>
               <dd className="num">{num(f.point)}</dd>
             </div>
             {f.q10 !== null && f.q90 !== null ? (
               <div>
-                <dt>Intervalle 80 %</dt>
+                <dt>Fourchette</dt>
                 <dd className="num">
-                  {num(f.q10)} – {num(f.q90)}
+                  {num(f.q10)} à {num(f.q90)}
                 </dd>
               </div>
             ) : null}
             <div>
-              <dt>Observé</dt>
-              <dd className="num">{verified ? num(verified.actual) : "—"}</dd>
+              <dt>Réel</dt>
+              <dd className="num">{verified ? num(verified.actual) : ABSENT}</dd>
             </div>
             <div>
-              <dt>Écart (prévu − observé)</dt>
-              <dd className="num">{verified ? signed(verified.error) : "—"}</dd>
+              <dt>Écart</dt>
+              <dd className="num">{verified ? signed(verified.error) : ABSENT}</dd>
             </div>
             {!due ? (
               <div>
-                <dt>Échéance</dt>
+                <dt>À vérifier</dt>
                 <dd>dans {duration((Date.parse(f.target_at) - now) / 60_000)}</dd>
               </div>
             ) : null}
           </dl>
-          <div className="talon-actions">
+          <details className="talon-actions" open={synthetic || undefined}>
+            <summary>Vérifier ou partager</summary>
             <button type="button" className="bouton bouton--plein" onClick={recompute} disabled={!verified}>
-              <Calculator aria-hidden size={16} /> Recalculer ici
+              <Calculator aria-hidden size={16} /> Refaire le calcul
             </button>
             {comparison ? (
               <p className={comparison.identical ? "recalcul recalcul--ok" : "recalcul recalcul--ecart"} role="status">
                 {comparison.identical
-                  ? `Identique au registre : erreur ${signed(comparison.result!.error)}, absolue ${num(comparison.result!.absError)}.`
-                  : "Écart avec le registre : " + comparison.differences.join(", ") + "."}
+                  ? `Même résultat : écart de ${signed(comparison.result!.error)}.`
+                  : "Résultat différent : " + comparison.differences.join(", ") + "."}
               </p>
             ) : null}
             <button type="button" className="bouton" onClick={download}>
-              <Download aria-hidden size={16} /> Télécharger la preuve JSON
+              <Download aria-hidden size={16} /> Télécharger la preuve
             </button>
             <button type="button" className="bouton" onClick={() => window.print()}>
               <Printer aria-hidden size={16} /> Imprimer ou PDF
@@ -385,7 +418,7 @@ ${f.baseline !== null ? `baseline       : ${num(f.baseline)} − ${num(verified.
               {copied ?? ""}
             </p>
             {copied ? <p className="muted">{copied}</p> : null}
-          </div>
+          </details>
         </aside>
       </div>
     </div>

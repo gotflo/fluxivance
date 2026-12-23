@@ -24,7 +24,7 @@ def main():
     args = parser.parse_args()
     manifest, receipt = verify_files(args.bundle, args.manifest)
     if receipt != json.loads(args.receipt.read_bytes()):
-        raise ValueError("Le reçu d’origine ne correspond pas au lot.")
+        raise ValueError("Le reçu d'origine ne correspond pas au lot.")
     stage = "fluxivance_stage_" + uuid4().hex
     identifier = sql.Identifier(stage)
     with psycopg.connect(dbname="postgres", autocommit=True, connect_timeout=5) as admin:

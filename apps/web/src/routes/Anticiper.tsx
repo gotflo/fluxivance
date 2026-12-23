@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ChevronRight, LockKeyhole } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 import {
   abstentionText,
   historyFor,
@@ -13,11 +13,13 @@ import {
   type ForecastList,
   type Latest,
   type Metric,
+  type MetricList,
 } from "../data";
 import { EChart } from "../charts/EChart";
 import { describeTrace, traceOption } from "../charts/trace";
 import { axisMax, HOUR, isStale, MINUTE, SEALED_MS } from "../charts/time";
 import { useChartTokens, useReducedMotion } from "../design/theme";
+import { amount, errorText, modelName, REFERENCE, typicalError, type TypicalError } from "../lib/clair";
 import { clock, duration, num, shortDate, stamp } from "../lib/format";
 import { href, replaceQuery } from "../lib/router";
 import {
@@ -29,7 +31,6 @@ import {
   SiteMark,
   Skeleton,
   StatusTag,
-  evaluationTag,
 } from "../components/ui";
 import { useNow, useResource } from "../useResource";
 import type { ViewProps } from "./common";
@@ -69,6 +70,10 @@ export function Anticiper({ route, territory, sites, zone }: ViewProps) {
   );
   const coverage = useResource("cov|" + territory.id, (signal) =>
     request<{ items: Coverage[] }>("/archive/coverage", { territory: territory.id }, { signal }),
+  );
+
+  const measures = useResource(`metrics||${metric}`, (signal) =>
+    request<MetricList>("/validation/metrics", { metric }, { signal }),
   );
 
   const items = list.data?.items ?? [];
@@ -125,16 +130,16 @@ export function Anticiper({ route, territory, sites, zone }: ViewProps) {
 
   return (
     <div className="page anticiper">
-      <PageHead verb="Anticiper" title="Prévisions scellées">
+      <PageHead title="Et dans les prochaines heures ?">
         <p>
-          Chaque prévision est scellée avant son échéance, puis décachetée lorsque le relevé publié permet de la vérifier.
-          Les horizons sont discrets : une lame par échéance, aucune surface ne les relie.
+          Voici ce qui est prévu pour chaque hôpital. Chaque prévision est enregistrée à l'avance et ne peut plus être
+          changée : on verra ensuite si elle était juste.
         </p>
       </PageHead>
 
       <div className="controls">
         <Segmented
-          label="Site"
+          label="Hôpital"
           value={site?.id ?? ""}
           options={sites.map((s, i) => ({
             value: s.id,
@@ -147,18 +152,21 @@ export function Anticiper({ route, territory, sites, zone }: ViewProps) {
           onChange={(id) => replaceQuery(route, { site: id })}
         />
         <Segmented
-          label="Indicateur"
+          label="Montrer"
           value={metric}
           options={METRICS.map((m) => ({ value: m, label: metrics[m].menu }))}
           onChange={(m) => replaceQuery(route, { m: m === "patients_waiting" ? null : m })}
         />
         {models.length > 1 ? (
-          <Segmented
-            label="Modèle"
-            value={model ?? ""}
-            options={models.map((m) => ({ value: m, label: m }))}
-            onChange={(m) => replaceQuery(route, { modele: m })}
-          />
+          <details className="options" open={route.query.get("modele") ? true : undefined}>
+            <summary>Changer de méthode</summary>
+            <Segmented
+              label="Méthode de calcul"
+              value={model ?? ""}
+              options={models.map((m) => ({ value: m, label: modelName(m) }))}
+              onChange={(m) => replaceQuery(route, { modele: m === REFERENCE ? null : m })}
+            />
+          </details>
         ) : null}
       </div>
       <ReadError message={list.error ?? history.error} at={list.failedAt ?? history.failedAt} zone={zone} />
@@ -167,9 +175,14 @@ export function Anticiper({ route, territory, sites, zone }: ViewProps) {
         <figure className="trace bloc">
           {history.loading && !points.length ? <Skeleton height={340} /> : <EChart option={option} height={340} />}
           <figcaption>
-            {describeTrace(label, metric, visible, zone, `${span} dernières heures`, shownSealed.length)}{" "}
+            Trait plein : chiffres publiés. Tirets : prévision.{" "}
+            <span className="visually-hidden">
+              {history.loading && !points.length
+                ? "Lecture des chiffres..."
+                : describeTrace(label, metric, visible, zone, `${span} dernières heures`, list.data ? shownSealed.length : null)}
+            </span>{" "}
             {stale && fold !== null
-              ? `Aucune nouvelle émission : la source est périmée depuis ${duration(minutes)}.`
+              ? `Aucune nouvelle prévision : le ministère n'a rien publié depuis ${duration(minutes)}.`
               : ""}
           </figcaption>
           {!gated ? (
@@ -179,40 +192,44 @@ export function Anticiper({ route, territory, sites, zone }: ViewProps) {
                 checked={unsealed}
                 onChange={(e) => replaceQuery(route, { d: e.target.checked ? "1" : null })}
               />{" "}
-              Afficher les prévisions décachetées des 48 dernières heures
+              Montrer aussi les prévisions passées (48 heures)
             </label>
           ) : null}
         </figure>
 
         <aside className="talon bloc" aria-label="Prévision en cours">
           {list.loading ? (
-            <Skeleton height={200} label="Lecture du registre…" />
+            <Skeleton height={200} label="Lecture des prévisions..." />
           ) : gated ? (
             <div className="scelle-vide">
               <LockKeyhole aria-hidden size={22} />
-              <p className="empty-title">Registre ouvert. Aucune prévision réelle n’a encore été émise.</p>
+              <p className="empty-title">Aucune prévision pour le moment.</p>
               <p>
-                Les émissions commencent après la revue G1 : journaux du collecteur, lacunes et couverture par site. Aucune
-                prévision n’est inventée en attendant.
+                Il faut d'abord assez de chiffres publiés. Aucune prévision n'est inventée en attendant.
               </p>
               <a className="bouton bouton--plein" href={href("/verifier/preuves/demo")}>
-                Voir la démonstration synthétique
+                Voir un exemple fictif
               </a>
             </div>
           ) : shownSealed.length ? (
-            <SealedCard forecasts={shownSealed} zone={zone} now={now} metric={metric} />
+            <SealedCard
+              forecasts={shownSealed}
+              zone={zone}
+              now={now}
+              metric={metric}
+              typical={(hours) => typicalError(measures.data?.items ?? [], model ?? REFERENCE, hours, site?.id)}
+            />
           ) : (
-            <Empty title="Aucune prévision scellée en cours pour ce site et cet indicateur." />
+            <Empty title="Aucune prévision en cours pour cet hôpital." />
           )}
         </aside>
       </div>
 
       {gated ? (
         <section className="bloc">
-          <h2 className="h3">Avancement de l’archive avant la revue G1</h2>
+          <h2 className="h3">Chiffres déjà gardés</h2>
           <p className="muted">
-            Critère de la recette S1 : une collecte continue et une couverture documentée par site. Les heures ci-dessous
-            comptent les heures UTC avec au moins un lot publié.
+            Nombre d'heures avec un chiffre publié, sur les sept derniers jours.
           </p>
           <ul className="avancement">
             {sites.map((s, i) => {
@@ -228,21 +245,17 @@ export function Anticiper({ route, territory, sites, zone }: ViewProps) {
                   </span>
                   <span className="num">
                     {c?.hours_7d ?? 0} / 168 h
-                    {c?.first_observed_at ? ` · depuis le ${shortDate(c.first_observed_at, zone)}` : ""}
+                    {c?.first_observed_at ? `, depuis le ${shortDate(c.first_observed_at, zone)}` : ""}
                   </span>
                 </li>
               );
             })}
           </ul>
         </section>
-      ) : featured ? (
+      ) : featured && featured.q10 !== null ? (
         <section className="bloc">
-          <h2 className="h3">En fréquences (+{featured.horizon_h} h)</h2>
+          <h2 className="h3">Dans {featured.horizon_h} heures</h2>
           <DixPastilles q10={featured.q10} q90={featured.q90} />
-          <p className="muted">
-            La couverture réellement mesurée de l’intervalle est publiée dans{" "}
-            <a href={href("/verifier", { site: site?.id, m: metric })}>Vérifier › Validation</a>, avec son effectif n.
-          </p>
         </section>
       ) : null}
     </div>
@@ -254,80 +267,57 @@ function SealedCard({
   zone,
   now,
   metric,
+  typical,
 }: {
   forecasts: ForecastItem[];
   zone: string;
   now: number;
   metric: Metric;
+  typical: (hours: number) => TypicalError | null;
 }) {
   const first = forecasts[0];
   const sorted = [...forecasts].sort((a, b) => a.horizon_h - b.horizon_h);
-  const unit = metric === "occupancy_pct" ? " %" : "";
-  // Les références donnent un point sans intervalle : ses deux colonnes resteraient vides.
-  const interval = forecasts.some((f) => f.q10 !== null || f.q90 !== null);
   return (
     <div className="scelle">
-      <p className="eyebrow">Prévision en cours</p>
-      <p>
-        <StatusTag kind="sealed" detail={`à ${clock(first.generated_at, zone)}`} />{" "}
-        <StatusTag kind={first.status === "qualified" ? "qualified" : "experimental"} />
-      </p>
+      <h2 className="h3">Ce qui est prévu</h2>
       <p className="muted">
-        Cutoff : relevés connus à {clock(first.cutoff_at, zone)} · modèle {first.model_version}
+        {first.model_version === REFERENCE
+          ? "On suppose que rien ne change : le dernier chiffre connu est donc répété à chaque heure. Plus l'heure est loin, plus on se trompe."
+          : `Méthode : ${modelName(first.model_version).toLocaleLowerCase("fr-CA")}.`}{" "}
+        Prévision enregistrée le {stamp(first.generated_at, zone)}.
       </p>
-      <div className="table-scroll">
-        <table className="table-scelle">
-          <thead>
-            <tr>
-              <th scope="col">Horizon</th>
-              <th scope="col">Échéance</th>
-              {interval ? <th scope="col">q10</th> : null}
-              <th scope="col">{interval ? "Médiane" : "Prévu"}</th>
-              {interval ? <th scope="col">q90</th> : null}
-              <th scope="col">Base</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map((f) => (
-              <tr key={f.id}>
-                <th scope="row">
-                  <a href={href("/verifier/preuves/" + f.id)}>+{f.horizon_h} h</a>
-                </th>
-                <td className="num">{clock(f.target_at, zone)}</td>
-                {f.status === "abstained" ? (
-                  <td colSpan={interval ? 4 : 2}>
-                    <StatusTag kind="abstained" detail={abstentionText(f.abstention_reason)} />
-                  </td>
-                ) : (
-                  <>
-                    {interval ? <td className="num">{num(f.q10, 0)}</td> : null}
-                    <td className="num">
-                      <strong>{num(f.point, 0) + (f.point !== null ? unit : "")}</strong>
-                    </td>
-                    {interval ? <td className="num">{num(f.q90, 0)}</td> : null}
-                    <td className="num">{num(f.baseline, 0)}</td>
-                  </>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="muted">
-        Base = baseline naïve inscrite au même registre. Échéance dans{" "}
-        {duration((Date.parse(sorted[0].target_at) - now) / MINUTE)} pour +{sorted[0].horizon_h} h.
-      </p>
-      <p className="muted">
-        {sorted.map((f) => (
-          <span key={f.id}>
-            <StatusTag kind={evaluationTag(f.evaluation_status)} label={`+${f.horizon_h} h`} />{" "}
-          </span>
-        ))}
-      </p>
-      <a className="lien" href={href("/verifier/preuves/" + first.id)}>
-        Ouvrir la fiche de preuve <ChevronRight aria-hidden size={14} />
-      </a>
-      <p className="muted">Émise le {stamp(first.generated_at, zone)}.</p>
+      <ol className="prevues">
+        {sorted.map((f) => {
+          const usual = typical(f.horizon_h);
+          return (
+            <li key={f.id}>
+              <p className="muted">
+                Vers {clock(f.target_at, zone)}, dans {duration((Date.parse(f.target_at) - now) / MINUTE)}
+              </p>
+              {f.status === "abstained" ? (
+                <p>
+                  <StatusTag kind="abstained" detail={abstentionText(f.abstention_reason)} />
+                </p>
+              ) : (
+                <>
+                  <p className="prevue-chiffre">{amount(f.point, metric)}</p>
+                  {f.q10 !== null && f.q90 !== null ? (
+                    <p className="muted">
+                      Entre {num(f.q10, 0)} et {num(f.q90, 0)}, 8 fois sur 10
+                    </p>
+                  ) : null}
+                </>
+              )}
+              {usual ? (
+                <p className="muted">
+                  Écart moyen jusqu'ici : {errorText(usual.error, metric)} ({num(usual.n, 0)} prévisions)
+                </p>
+              ) : null}
+              <a href={href("/verifier/preuves/" + f.id)}>Voir la preuve</a>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

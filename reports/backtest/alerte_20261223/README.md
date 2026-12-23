@@ -210,7 +210,7 @@ Les mêmes tableaux pour la méthode simple de référence sont dans [resultats.
 1. Refaire la mesure sur des prévisions scellées avant leur échéance. Le modèle en ombre inscrit déjà q10, q50 et q90 de l'occupation au registre : la probabilité peut en être tirée sans rien émettre de plus.
 2. Garder la même règle, avec au moins 100 heures de chaque classe sur 10 journées pour chaque combinaison. Si la limite passe à 100,5 ou si l'approche change, refaire les choix et les seuils avant de regarder ces nouvelles prévisions.
 3. Montrer aussi que l'alerte annonce des dépassements avant qu'ils commencent. Cette condition manque à la règle actuelle ; elle est à fixer avant la prochaine lecture.
-4. Une décision du titulaire. D'ici là, rien ne s'affiche.
+4. Une décision d'activation. D'ici là, rien ne s'affiche.
 
 ## 10. Reproduire
 

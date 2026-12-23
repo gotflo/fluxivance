@@ -1,49 +1,56 @@
-# Guide de mise en œuvre — Fluxivance V6.0
+# Protocole de validation
 
-Émettre avant échéance, enregistrer les versions et la baseline au même cutoff, rapprocher sans imputer. Rapports 30/60/90 jours par site/cible/horizon/version avec effectifs, exclusions, erreurs, incertitude et couverture.
+Comment on sait si une prévision valait quelque chose.
 
-## Validation prospective
+## Le principe
 
-Le cœur du produit : prouver ce que l’on a prédit avant que l’événement se produise.
+Une prévision est écrite et datée avant l'heure visée, puis comparée au relevé que le ministère publie ensuite. Entre les deux, personne ne peut la modifier : la base refuse.
 
-| Étape | Règle de preuve |
+| Étape | Règle |
 | --- | --- |
-| 01 — Émission | Créer forecast_id, origin_at, generated_at, target_at, modèle, snapshot de features, baseline et empreinte ; transaction append-only. |
-| 02 — Attente | Aucun changement des prévisions ; une nouvelle version est une nouvelle émission. Cible future uniquement. |
-| 03 — Observation | À réception du relevé MSSS via l’API, rechercher la cible du même site et métrique. Ancrage horaire conservant minutes source ; tolérance ≤ 10 min, écart tracé. Jamais de réutilisation d’une observation pour deux heures cibles différentes. |
-| 04 — Rapprochement | pending → verified ; missing/invalid/conflict après 24 h de grâce ; conserver les révisions tardives comme nouvelles évaluations, sans écrasement. |
-| 05 — Évaluation | Calculer erreur signée, absolue, carrée, couverture intervalle et risque ; comparer sur mêmes cibles que baseline ; publier effectif et couverture. |
-| 06 — Amélioration | Versionner modèle candidat ; promotion contrôlée par tests et rapport, rollback possible. |
+| 1. Émission | Le modèle, les entrées, l'heure de coupure, l'heure d'émission et l'heure visée sont inscrits avec une empreinte SHA-256. L'heure visée est toujours dans le futur |
+| 2. Attente | Rien ne change. Une nouvelle version du modèle fait une nouvelle prévision |
+| 3. Rapprochement | Le relevé retenu est le plus proche de l'heure visée, à 10 minutes près. Il doit avoir été publié après l'émission. Un relevé ne sert qu'à une seule heure visée |
+| 4. Évaluation | Erreur, erreur absolue, erreur au carré, et présence ou non dans l'intervalle |
+| 5. Correction | Si le ministère corrige une valeur, une nouvelle évaluation s'ajoute. L'ancienne reste |
 
-La règle de jugement des bilans à 30, 60 et 90 jours est fixée par l'[ADR 0011](decisions/0011-regle-des-bilans.md).
+## Les états d'une vérification
 
-### Indicateurs de recette et de fiabilité
-
-MAE (patients ou points de pourcentage), RMSE, biais moyen, couverture/largeur intervalle ; risque de dépassement de 100 % uniquement si probabilités calibrées et classes observées (Brier, PR-AUC, faux positifs). Taux de prévisions rapprochées = vérifiées / éligibles arrivées à échéance. Publier aussi abstentions, données périmées et manquantes.
-
-Objectifs internes : ≥ 95 % des prévisions éligibles rapprochées sur 30 jours et gain MAE cible de 10 % contre la meilleure baseline sur attente +3 h ; comparer les sites séparément, signaler incertitude (bootstrap par blocs si suffisant) ; pas de promotion si gain non démontré. Calibration 80 % : tolérance proposée 70–90 % avec effectif et largeur raisonnables, à verrouiller avant le test.
-
-> Validation terrain accessible  La vérité de référence est le relevé agrégé MSSS publié ultérieurement, via le même miroir ; ce n’est pas une mesure indépendante au chevet. Aucun contact avec les hôpitaux requis. Après 90 jours : 58 320 valeurs théoriques pour 3 sites × 3 cibles × 3 horizons × 24 × 90 ; non indépendantes et non garanties.
-
-## Tests et critères de recette
-
-La réussite technique et la qualification prédictive sont deux décisions différentes.
-
-| Test | Scénario et résultat attendu |
+| État | Sens |
 | --- | --- |
-| T01 — source | Timeout, HTTP 429/500, changement de schéma, permis absent → retry borné, alerte, aucune valeur inventée. |
-| T02 — ingestion | Même relevé répété puis corrigé → une observation initiale + révision ; brut vérifiable. |
-| T03 — temps | Changement d’heure, source tardive, cible passée → UTC correct, pas de fuite ni prévision rétroactive. |
-| T04 — qualité | Zéro, null, taux >100 %, dénominateur nul → distinctions et flags ; aucun plafonnement. |
-| T05 — météo | Station incohérente, données absentes, unités non reconnues → rejet ; modèle sans météo fonctionne. |
-| T06 — immutabilité | Tentative UPDATE, double job, changement de modèle → rejet, idempotence, versions conservées. |
-| T07 — rapprochement | Retard, correction, écart >10 min, manquant → statut et révision justes, pas d’imputation. |
-| T08 — scores | Fixtures 32/35, 18/16, 9/10 → MAE 2 ; RMSE √(14/3) ; couverture et effectifs exacts. |
-| T09 — ML/DL | Split temporel, quantiles, comparaison zero-shot/LoRA/ML, ablation, données faibles → pas de leakage ; baseline maintenue si nécessaire. |
-| T10 — API/UX | OpenAPI, pagination, mobile, clavier ; 50 lecteurs simultanés, p95 lecture <1 s sur serveur cible, à mesurer. |
-| T11 — sécurité | Agent : injection, outils non autorisés, chiffre sans preuve, triage → refus, repli et journaux sans secret. |
-| T12 — reprise | Coupure, redémarrage, backup/restauration → RPO ≤24 h, RTO ≤4 h (objectifs internes). |
+| `pending` | L'heure visée est passée, on attend encore le relevé |
+| `verified` | Relevé trouvé, erreur calculée |
+| `missing` | Aucun relevé 24 heures après l'échéance |
+| `invalid` | Relevé trouvé, mais sans valeur utilisable |
+| `conflict` | Deux relevés à égale distance, ou relevé déjà attribué à une autre heure |
 
-### Décision de recette
+Une abstention est inscrite au registre avec son motif. Elle n'entre pas dans les erreurs, mais elle est comptée et publiée.
 
-MVP : socle P0 et tests correspondants. Produit final : DL et agent intégrés avec tests annexes B–C ; sources optionnelles qualifiées ou écartées par rapport. Kit de démarrage et gates en annexe E. Qualification prédictive distincte ; aucun usage clinique validé.
+## Vérifier soi-même
+
+- Chaque prévision a sa fiche de preuve : entrées, heures, empreintes, relevé reçu. Le navigateur y recalcule l'erreur.
+- L'API donne la même fiche : `/api/v1/forecasts/{id}/proof`.
+- [`scripts/reconstruct_forecasts.py`](../scripts/reconstruct_forecasts.py) refait toutes les prévisions depuis les fichiers bruts et compare valeurs et empreintes. Le 23 décembre 2026 : 7 128 prévisions et 11 808 évaluations identiques.
+
+## Les bilans
+
+Trois bilans jugent LightGBM face aux modèles simples, 30, 60 et 90 jours après la première émission du 20 décembre 2026. Ils seront définitifs les **20 janvier, 19 février et 21 mars 2027**.
+
+La règle a été écrite avant de voir les résultats ([ADR 0011](decisions/0011-regle-des-bilans.md)). Un gain est démontré seulement si trois conditions sont réunies :
+
+1. l'intervalle de l'écart d'erreur est tout entier favorable ;
+2. au moins 240 échéances sont communes aux deux modèles ;
+3. entre 70 et 90 % des relevés tombent dans l'intervalle annoncé à 80 %.
+
+À part, on vérifie que 95 % des prévisions éligibles ont trouvé leur relevé.
+
+```powershell
+.\.venv\Scripts\python.exe -m ml.evaluation.prospective --help
+```
+
+## Limites
+
+- La référence est le relevé public du ministère, pas une mesure indépendante au chevet.
+- Les échéances voisines se ressemblent : 1 000 prévisions ne valent pas 1 000 expériences séparées. D'où le calcul par blocs de 24.
+- Avec 27 comparaisons, une ou deux peuvent paraître favorables par hasard.
+- Quelques semaines d'hiver ne disent rien des autres saisons.

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { LockKeyhole } from "lucide-react";
 import { request } from "../data";
-import { clock, num, stamp } from "../lib/format";
+import { ABSENT, clock, num, stamp } from "../lib/format";
 import { PageHead } from "../components/ui";
 import type { ViewProps } from "./common";
 
@@ -67,12 +67,12 @@ export function Administration({ zone }: ViewProps) {
 
   return (
     <div className="page administration">
-      <PageHead verb="Administration" title="Consultation opérateur">
-        <p>Accès restreint, en lecture seule : journal du collecteur et état du registre. Aucune action d’écriture.</p>
+      <PageHead title="Consultation opérateur">
+        <p>Accès restreint, en lecture seule : journal du collecteur et état du registre. Aucune action d'écriture.</p>
       </PageHead>
       {!data ? (
         <form className="bloc jeton" onSubmit={consult}>
-          <label htmlFor="jeton">Jeton d’administration</label>
+          <label htmlFor="jeton">Jeton d'administration</label>
           <div className="jeton-ligne">
             <input
               id="jeton"
@@ -86,7 +86,7 @@ export function Administration({ zone }: ViewProps) {
               <LockKeyhole aria-hidden size={16} /> Consulter
             </button>
           </div>
-          <p className="muted">Le jeton n’est ni enregistré ni affiché ; il est oublié en quittant la page.</p>
+          <p className="muted">Le jeton n'est ni enregistré ni affiché ; il est oublié en quittant la page.</p>
           {error ? (
             <p className="read-error" role="alert">
               {error}
@@ -108,7 +108,7 @@ export function Administration({ zone }: ViewProps) {
                 <span className="unite"> relevés</span>
               </p>
               <p className="muted">
-                {num(data.overview.archive.snapshots, 0)} instantanés bruts · dernière lecture{" "}
+                {num(data.overview.archive.snapshots, 0)} instantanés bruts, dernière lecture{" "}
                 {stamp(data.overview.archive.last_fetch, zone)}
               </p>
             </article>
@@ -125,7 +125,7 @@ export function Administration({ zone }: ViewProps) {
               <p className="valeur">{data.overview.ledger.ready ? "Ouvert" : "Fermé (avant G1)"}</p>
               {data.overview.ledger.ready ? (
                 <p className="muted">
-                  {data.overview.ledger.forecasts} prévisions · {data.overview.ledger.evaluations} évaluations
+                  {data.overview.ledger.forecasts} prévisions, {data.overview.ledger.evaluations} évaluations
                 </p>
               ) : null}
             </article>
@@ -141,7 +141,7 @@ export function Administration({ zone }: ViewProps) {
                 <i
                   key={i}
                   data-s={j.status === "ok" || j.status === "stale" ? ((j.rows ?? 0) > 0 ? "nouveau" : "passage") : j.status === "running" ? "passage" : "echec"}
-                  title={`${stamp(j.started_at, zone)} · ${JOB_STATE[j.status] ?? j.status}`}
+                  title={`${stamp(j.started_at, zone)}, ${JOB_STATE[j.status] ?? j.status}`}
                 />
               ))}
             </div>
@@ -154,7 +154,7 @@ export function Administration({ zone }: ViewProps) {
                     <th scope="col">Statut</th>
                     <th scope="col">Lignes</th>
                     <th scope="col">HTTP</th>
-                    <th scope="col">Code d’erreur</th>
+                    <th scope="col">Code d'erreur</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -163,9 +163,9 @@ export function Administration({ zone }: ViewProps) {
                       <td>{stamp(j.started_at, zone)}</td>
                       <td>{clock(j.finished_at, zone)}</td>
                       <td>{JOB_STATE[j.status] ?? j.status}</td>
-                      <td className="num">{j.rows ?? "—"}</td>
-                      <td className="num">{j.http_status ?? "—"}</td>
-                      <td>{j.error_code ?? "—"}</td>
+                      <td className="num">{j.rows ?? ABSENT}</td>
+                      <td className="num">{j.http_status ?? ABSENT}</td>
+                      <td>{j.error_code ?? ABSENT}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { axisMax, gapAreas, GAP_MS, isStale, jaugeMax, localTicks, STALE_MIN } from "../src/charts/time.ts";
-import { geoOrder, type Point, type Proof } from "../src/data.ts";
+import { geoOrder, type ForecastItem, type MetricRow, type Point, type Proof } from "../src/data.ts";
+import { busiest, changeText, daysText, errorText, gapSentence, habit, habitText, margin, modelName, nextForecast, typicalError } from "../src/lib/clair.ts";
 import { age, clock, duration, isoUtc, num, pct, shortHash, signed, zoneAbbr } from "../src/lib/format.ts";
 import { compareWithLedger, recompute, timelineChecks } from "../src/lib/proof.ts";
+import { lede, partOfDay } from "../src/lib/latest.ts";
 import { href, resolve } from "../src/lib/router.ts";
-import { battementSlots, battementSummary, coverageMatrix, hourlyProfile } from "../src/lib/stats.ts";
+import { battementSlots, battementSummary, coverageMatrix, earlierDays, hourlyProfile } from "../src/lib/stats.ts";
 import { sealRays } from "../src/components/ui.tsx";
 
 // Fixtures synthétiques : aucune ne décrit un établissement réel.
@@ -18,7 +20,7 @@ const point = (iso: string, value: number | null, revision = 1): Point => ({
   raw_sha256: "synthetic",
 });
 
-test("formats fr-CA : heure locale, fuseau nommé, nombres, signe moins typographique", () => {
+test("formats fr-CA : heure locale, fuseau nommé, nombres, valeur absente", () => {
   const winter = Date.UTC(2026, 11, 6, 19, 5);
   const summer = Date.UTC(2026, 6, 6, 18, 5);
   assert.equal(clock(winter), "14 h 05");
@@ -26,19 +28,32 @@ test("formats fr-CA : heure locale, fuseau nommé, nombres, signe moins typograp
   assert.equal(zoneAbbr(winter), "HNE");
   assert.equal(zoneAbbr(summer), "HAE");
   assert.equal(isoUtc(winter), "2026-12-06T19:05:00Z");
-  assert.equal(num(null), "—");
+  assert.equal(num(null), "n.\u00a0d.");
   assert.equal(num(0), "0");
   assert.match(num(1234.56), /^1\s234,6$/u);
   assert.equal(pct(125.34), "125,3 %");
   assert.equal(signed(3), "+3");
-  assert.equal(signed(-2), "−2");
+  assert.equal(signed(-2), "-2");
   assert.equal(duration(23), "23 min");
   assert.equal(duration(130), "2 h 10");
   assert.equal(age(5), "il y a 5 min");
-  assert.equal(shortHash("2e97653a5d0d49dc70820f6bb154dcd76d8d6c72fc3b03d935bef876da5e7676"), "2e97…7676");
+  assert.equal(shortHash("2e97653a5d0d49dc70820f6bb154dcd76d8d6c72fc3b03d935bef876da5e7676"), "2e97...7676");
 });
 
-test("anciennes adresses redirigées vers les verbes, chemins inconnus vers l’accueil", () => {
+test("moment de la journée : l'heure locale du relevé, été comme hiver", () => {
+  const zone = "America/Toronto";
+  const at = (iso: string) => partOfDay(Date.parse(iso), zone);
+  assert.equal(at("2026-12-23T07:50:00Z"), "Cette nuit");
+  assert.equal(at("2026-12-23T13:50:00Z"), "Ce matin");
+  assert.equal(at("2026-12-23T19:50:00Z"), "Cet après-midi");
+  assert.equal(at("2026-12-24T00:50:00Z"), "Ce soir");
+  assert.equal(at("2026-07-06T16:05:00Z"), "Cet après-midi");
+  const site = { id: "s1", name: "Synthétique" } as never;
+  const latest = { observed_at: "2026-12-23T19:50:00Z", values: { patients_waiting: 4 } } as never;
+  assert.equal(lede([{ site, latest, missing: false }], "Essai", zone, Date.parse("2026-12-23T20:50:00Z")).opening, "Cet après-midi,");
+});
+
+test("anciennes adresses redirigées vers les verbes, chemins inconnus vers l'accueil", () => {
   const cases: [string, string, string][] = [
     ["#/sites", "#/", "observer"],
     ["#/sites/51218394", "#/observer/51218394", "observer"],
@@ -62,7 +77,7 @@ test("anciennes adresses redirigées vers les verbes, chemins inconnus vers l’
   assert.equal(href("/observer/a b", { t: "provenance", vide: "" }), "#/observer/a%20b?t=provenance");
 });
 
-test("trous : au-delà de 90 min sans publication ; un relevé publié vide n’est pas un trou", () => {
+test("trous : au-delà de 90 min sans publication ; un relevé publié vide n'est pas un trou", () => {
   const t0 = Date.UTC(2026, 0, 1);
   assert.equal(GAP_MS, 90 * 60_000);
   assert.deepEqual(gapAreas([t0, t0 + H, t0 + 2 * H, t0 + 4 * H]), [[t0 + 2 * H, t0 + 4 * H]]);
@@ -83,7 +98,7 @@ test("échelles : comptes depuis 0, occupation jamais plafonnée à 100 %, jauge
   assert.equal(jaugeMax(187.5), 200);
 });
 
-test("graduations à l’heure de Toronto, minuit local compris le jour du changement d’heure", () => {
+test("graduations à l'heure de Toronto, minuit local compris le jour du changement d'heure", () => {
   const start = Date.UTC(2026, 10, 1, 0);
   const ticks = localTicks(start, start + 48 * H, 24, "America/Toronto");
   // 1er nov. 2026 : retour à l'heure normale ; minuits locaux = 04:00 UTC (HAE) puis 05:00 UTC (HNE).
@@ -92,7 +107,7 @@ test("graduations à l’heure de Toronto, minuit local compris le jour du chang
   assert.deepEqual(six, [Date.UTC(2026, 11, 6, 5), Date.UTC(2026, 11, 6, 11), Date.UTC(2026, 11, 6, 17), Date.UTC(2026, 11, 6, 23)]);
 });
 
-test("ordre géographique d’ouest en est, indépendant des valeurs et du nom", () => {
+test("ordre géographique d'ouest en est, indépendant des valeurs et du nom", () => {
   const sites = [
     { id: "b", name: "Est", lat: 0, lon: -70.9 },
     { id: "a", name: "Ouest", lat: 0, lon: -71.2 },
@@ -147,7 +162,7 @@ test("profil horaire : médiane et quartiles par heure locale, valeurs nulles ex
   assert.equal(profile[10].median, null);
 });
 
-test("fiche de preuve : recalcul identique au registre et contrôles d’ordre", () => {
+test("fiche de preuve : recalcul identique au registre et contrôles d'ordre", () => {
   assert.deepEqual(recompute(24, 26, null, null, 27), { error: -2, absError: 2, covered: null, baselineError: 1 });
   assert.equal(recompute(10, 12, 8, 11, null).covered, false);
   const proof = {
@@ -172,10 +187,66 @@ test("fiche de preuve : recalcul identique au registre et contrôles d’ordre",
   assert.equal(timelineChecks(late).find((c) => c.key === "inputs")?.ok, false);
 });
 
-test("sceau : glyphe déterministe, 32 rayons tirés de l’empreinte", () => {
+test("sceau : glyphe déterministe, 32 rayons tirés de l'empreinte", () => {
   const sha = "2e97653a5d0d49dc70820f6bb154dcd76d8d6c72fc3b03d935bef876da5e7676";
   assert.equal(sealRays(sha).length, 32);
   assert.deepEqual(sealRays(sha), sealRays(sha));
   assert.equal(sealRays(sha)[0], 0x2e);
   assert.notDeepEqual(sealRays(sha), sealRays("f" + sha.slice(1)));
+});
+
+test("phrases : « d'habitude » compare à la même heure, et se tait sans dix jours", () => {
+  const at = (day: number) => new Date(Date.UTC(2026, 11, day, 17, 50)).toISOString();
+  const month = [10, 12, 14, 16, 18, 20, 22, 24, 26, 28].map((v, i) => point(at(i + 1), v));
+  const now = at(12);
+  assert.equal(habit(month, now, 30)?.text, "plus que d'habitude");
+  assert.equal(habit(month, now, 11)?.text, "moins que d'habitude");
+  assert.equal(habitText(habit(month, now, 19)!, "patients_waiting"), "Comme d'habitude (19 à cette heure)");
+  assert.equal(habit(month.slice(1), now, 30), null);
+  assert.equal(habit(month, now, null), null);
+  // Le relevé du jour ne compte pas dans sa propre habitude.
+  assert.equal(habit([...month.slice(1), point(now, 30)], now, 30), null);
+});
+
+test("phrases : variation, écart moyen et verdict restent ceux des mesures", () => {
+  assert.equal(changeText(12, "patients_waiting"), "12 de plus qu'il y a 3 h");
+  assert.equal(changeText(-20, "occupancy_pct"), "20 points de moins qu'il y a 3 h");
+  assert.equal(errorText(0.4), "1 personne au plus");
+  assert.equal(errorText(5.08), "5 personnes environ");
+  assert.equal(gapSentence(8, "patients_waiting"), "La prévision était trop haute de 8 personnes.");
+  assert.equal(gapSentence(-1, "occupancy_pct"), "La prévision était trop basse de 1 point.");
+  assert.equal(gapSentence(0.2, "patients_waiting"), "La prévision était juste.");
+  assert.equal(modelName("daily-naive-v2"), "Même heure, la veille");
+  assert.equal(modelName("lightgbm-2026w51"), "LightGBM (à l'essai)");
+  const row = (site_id: string, n: number, mae: number | null) =>
+    ({ site_id, n, mae, horizon_h: 3, metric: "patients_waiting", model_version: "persistence-v1" }) as MetricRow;
+  assert.deepEqual(typicalError([row("a", 10, 2), row("b", 30, 6), row("c", 0, null)], "persistence-v1", 3), { error: 5, n: 40 });
+  assert.equal(typicalError([row("c", 0, null)], "persistence-v1", 3), null);
+});
+
+test("phrases : la prévision montrée est à trois heures, sinon la plus proche ; l'heure chargée demande assez de jours", () => {
+  const now = Date.UTC(2026, 11, 6, 12);
+  const f = (horizon_h: number, model_version = "persistence-v1") =>
+    ({ horizon_h, model_version, point: 4, target_at: new Date(now + horizon_h * H).toISOString() }) as ForecastItem;
+  assert.equal(nextForecast([f(1), f(3), f(6), f(3, "lightgbm")], now)?.horizon_h, 3);
+  assert.equal(nextForecast([f(6), f(1)], now)?.horizon_h, 1);
+  assert.equal(nextForecast([f(1)], now + 2 * H), null);
+  const hours = (n: number) =>
+    Array.from({ length: 24 }, (_, hour) => ({ hour, n, median: hour === 18 ? 30 : 10, p25: 5, p75: 35 }));
+  assert.equal(busiest(hours(12))?.hour, 18);
+  assert.equal(busiest(hours(9)), null);
+  // À égalité, l'heure des plus gros jours passe devant la première venue.
+  assert.equal(busiest(hours(12).map((h) => ({ ...h, median: 15, p75: h.hour === 16 ? 40 : 20 })))?.hour, 16);
+  assert.equal(daysText(hours(12)), "D'après 12 jours.");
+  assert.equal(daysText(hours(12).map((h) => (h.hour > 1 ? h : { ...h, n: h.hour * 7 }))), "D'après 7 à 12 jours, selon l'heure.");
+  assert.equal(margin(4.4, "patients_waiting"), "on se trompe de 4 en moyenne");
+  assert.equal(margin(0.2, "occupancy_pct"), "on se trompe de 1 point en moyenne");
+});
+
+test("phrases : la page des habitudes et l'accueil donnent la même valeur à la même heure", () => {
+  const month = Array.from({ length: 12 }, (_, i) => point(new Date(Date.UTC(2026, 11, i + 1, 20, 50)).toISOString(), 4 + i));
+  const now = new Date(Date.UTC(2026, 11, 13, 20, 50)).toISOString();
+  const all = [...month, point(now, 60)];
+  const slot = hourlyProfile(earlierDays(all))[15];
+  assert.deepEqual([slot.median, slot.n], [habit(all, now, 60)?.median, 12]);
 });

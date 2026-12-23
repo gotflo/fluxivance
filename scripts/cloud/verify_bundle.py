@@ -32,7 +32,7 @@ def regular(root, relative):
 def verify_files(bundle, manifest_path, installed_data=None):
     manifest = json.loads(manifest_path.read_bytes())
     if manifest.get("status") != "PASS" or manifest.get("worker_privileges") != "PASS":
-        raise ValueError("Le rapport d’origine ne documente pas une restauration validée.")
+        raise ValueError("Le rapport d'origine ne documente pas une restauration validée.")
     dump = regular(bundle, Path("fluxivance.dump"))
     digest = sha_file(dump)
     if digest != manifest["dump_sha256"] or dump.stat().st_size != manifest["dump_bytes"]:
@@ -62,7 +62,7 @@ def verify_files(bundle, manifest_path, installed_data=None):
     found = {(Path("data") / path.relative_to(data)).as_posix() for path in (data / ARCHIVE).rglob("*")
              if path.is_file() or path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction())}
     if found != set(compressed):
-        raise ValueError("Le répertoire d’archives contient des entrées absentes du manifeste.")
+        raise ValueError("Le répertoire d'archives contient des entrées absentes du manifeste.")
     receipt = {"format": 1, "manifest_sha256": sha_file(manifest_path), "dump_sha256": digest,
                "compressed_sha256_by_uri": compressed}
     return manifest, receipt
@@ -112,9 +112,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
-    parser.add_argument("--receipt", type=Path, help="Comparer au reçu d’origine conservé séparément.")
+    parser.add_argument("--receipt", type=Path, help="Comparer au reçu d'origine conservé séparément.")
     parser.add_argument("--write-receipt", type=Path, help="Créer un nouveau reçu sans remplacer de fichier.")
-    parser.add_argument("--installed-data", type=Path, help="Contrôler aussi l’archive installée sous cette racine data.")
+    parser.add_argument("--installed-data", type=Path, help="Contrôler aussi l'archive installée sous cette racine data.")
     parser.add_argument("--database", help="Comparer la base en lecture seule, via la connexion libpq locale.")
     parser.add_argument("--compose", action="store_true", help="Lire le secret db_admin du service Compose init.")
     args = parser.parse_args()

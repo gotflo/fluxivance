@@ -28,7 +28,7 @@ export function stages(engine: Engine, zone: string): Stage[] {
       verb: "Observer",
       title: "Collecte",
       detail: c.last_run_at
-        ? `Toutes les ${c.cadence_min} min · dernier passage à ${clock(c.last_run_at, zone)}`
+        ? `Toutes les ${c.cadence_min} min, dernier passage à ${clock(c.last_run_at, zone)}`
         : "Aucun passage enregistré",
       state: c.status === "ok" ? "actif" : c.status === "no_data" ? "attente" : "alerte",
       stateText: c.status === "ok" ? "En marche" : c.status === "late" ? "En retard" : c.status === "failing" ? "Échec" : "Arrêtée",
@@ -39,7 +39,7 @@ export function stages(engine: Engine, zone: string): Stage[] {
       key: "archive",
       verb: "Comprendre",
       title: "Archive qualifiée",
-      detail: `${num(a.raw_snapshots, 0)} instantanés bruts · ${num(a.observations, 0)} relevés, empreintes SHA-256`,
+      detail: `${num(a.raw_snapshots, 0)} instantanés bruts, ${num(a.observations, 0)} relevés, empreintes SHA-256`,
       state: a.observations ? "actif" : "attente",
       stateText: a.observations ? "Intègre" : "Vide",
       icon: Database,
@@ -60,7 +60,7 @@ export function stages(engine: Engine, zone: string): Stage[] {
       verb: "Vérifier",
       title: "Registre scellé",
       detail: open
-        ? `${num(f.forecasts, 0)} prévisions scellées · ${num(f.evaluations, 0)} évaluations`
+        ? `${num(f.forecasts, 0)} prévisions scellées, ${num(f.evaluations, 0)} évaluations`
         : `Fenêtre G1 : ${a.min_hours_7d} h avec un lot sur ${a.g1_target_hours}`,
       state: open ? "actif" : "attente",
       stateText: open ? "Ouvert" : "Fermé jusqu'à G1",
@@ -71,9 +71,9 @@ export function stages(engine: Engine, zone: string): Stage[] {
       key: "agent",
       verb: "Interroger",
       title: "Agent",
-      detail: `${engine.agent.model} · ${engine.agent.tools.length} outils, lecture seule`,
+      detail: `${engine.agent.planner === "local_model" ? engine.agent.model + ", " : ""}${engine.agent.tools.length} outils en lecture seule`,
       state: "actif",
-      stateText: engine.agent.planner === "local_model" ? "Modèle local" : "Repli déterministe",
+      stateText: engine.agent.planner === "local_model" ? "Modèle local" : "Par règles",
       icon: MessageSquareText,
       link: "/interroger",
     },
@@ -108,7 +108,7 @@ export function Boucle({ engine, zone, title = "La chaîne, en ce moment" }: { e
         </ol>
       ) : (
         <div className="skeleton" style={{ height: 260 }} role="status">
-          <span>Lecture de l'état du moteur…</span>
+          <span>Lecture de l'état du moteur...</span>
         </div>
       )}
     </section>

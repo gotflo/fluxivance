@@ -92,6 +92,21 @@ class AgentReferenceSet(unittest.TestCase):
         self.assertFalse(faithful("La valeur est 42.", fake))
         self.assertTrue(faithful("Valeurs 1 et 2 le 06/12 à 10 h 50, horizon +3 h.", fake))
 
+    def test_usual_compares_the_same_hour_and_stays_silent_without_enough_days(self):
+        question = "Y a-t-il plus de monde que d'habitude à Chicoutimi ?"
+
+        def month(days):
+            items = [{"observed_at": NOW - timedelta(days=d, hours=h), "value": 20 + d if h == 0 else 90, "revision": 1,
+                      "raw_sha256": "c" * 64} for d in range(1, days + 1) for h in (0, 1)]
+            return (patch("services.agent.tools.get_history", return_value={"items": items, "next_cursor": None}),)
+        _, result = self.run_question(question, extra=month(10))
+        self.assertEqual([c["name"] for c in result["tool_calls"]], ["get_usual"])
+        self.assertIn("31 personnes en attente au relevé du 06/12 à 10 h 50, plus que d'habitude", result["answer"])
+        self.assertIn("la valeur du milieu est de 25,5, sur 10 jours", result["answer"])
+        _, result = self.run_question(question, extra=month(9))
+        self.assertNotIn("habitude", result["answer"])
+        self.assertIn("pas assez de jours archivés", result["limitations"][0])
+
     def test_open_registry_forecast_and_metrics_are_sourced(self):
         forecast_id = UUID("1f0e2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b")
         rows = [{"id": forecast_id, "metric": "patients_waiting", "horizon_h": 3, "model_version": "persistence-v1",

@@ -62,7 +62,8 @@ MESSAGES = {
                               "historique daté."),
     "unknown": ("no_evidence", "Je n'ai pas de donnée sûre pour cette question. Je peux donner le dernier relevé des "
                                "trois hôpitaux, les comparer, résumer un historique, lire les prévisions, leurs preuves "
-                               "et leurs scores, le calendrier ou les sources. " + HELP),
+                               "et leurs scores, le calendrier ou les sources. Les heures les plus chargées sont à la "
+                               "page Habitudes. " + HELP),
 }
 
 
@@ -79,6 +80,8 @@ def deterministic_plan(intent, question: Question, sites, now):
             return []
     if intent == "latest":
         return [("get_latest", {"site_ids": ids, "metric": metric})]
+    if intent == "usual":
+        return [("get_usual", {"site_ids": ids, "metric": metric})]
     if intent == "compare":
         compared = selected if len(selected) > 1 and "autres" not in q else sites
         return [("compare_sites", {"site_ids": [s["id"] for s in compared][:3], "metric": metric})]

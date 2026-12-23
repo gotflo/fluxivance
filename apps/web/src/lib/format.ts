@@ -1,7 +1,8 @@
 // Formats fr-CA : « 14 h 05 », « 6 déc. 2026 », « 1 234,5 », « 125,3 % », fuseau nommé (HNE ou HAE).
 export const DEFAULT_ZONE = "America/Toronto";
 export const NBSP = " ";
-export const MINUS = "−";
+/** Valeur absente : « n. d. » (non disponible), jamais 0. */
+export const ABSENT = "n." + NBSP + "d.";
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -24,7 +25,7 @@ export function ms(value: string | number | null | undefined): number | null {
 
 function guard(value: string | number | null | undefined, render: (t: number) => string) {
   const t = ms(value);
-  return t === null ? "—" : render(t);
+  return t === null ? ABSENT : render(t);
 }
 
 /** « 14 h 05 » à l'heure locale du territoire. */
@@ -72,8 +73,8 @@ export function zoneAbbr(value: string | number | null | undefined, zone = DEFAU
 }
 
 export const ZONE_NAMES: Record<string, string> = {
-  HNE: "Heure normale de l’Est (UTC−5)",
-  HAE: "Heure avancée de l’Est (UTC−4)",
+  HNE: "Heure normale de l'Est (UTC-5)",
+  HAE: "Heure avancée de l'Est (UTC-4)",
 };
 
 /** « 19:05 UTC » : complément de l'heure locale dans les infobulles. */
@@ -86,7 +87,7 @@ export function isoUtc(value: string | number | null | undefined): string {
   return guard(value, (t) => new Date(t).toISOString().replace(".000Z", "Z"));
 }
 
-/** Heure locale (0–23) : les décalages du fuseau sont des heures entières. */
+/** Heure locale (0 à 23) : les décalages du fuseau sont des heures entières. */
 export function localHour(t: number, zone = DEFAULT_ZONE): number {
   // fr-CA écrit « 14 h » : on lit la seule partie « hour ».
   const part = dtf(zone, { hour: "2-digit", hourCycle: "h23" })
@@ -102,7 +103,7 @@ export function localDateKey(t: number, zone = DEFAULT_ZONE): string {
 
 /** Durée lisible : « 23 min », « 2 h 10 », « 3 j 4 h ». */
 export function duration(minutes: number | null | undefined): string {
-  if (minutes === null || minutes === undefined || !Number.isFinite(minutes)) return "—";
+  if (minutes === null || minutes === undefined || !Number.isFinite(minutes)) return ABSENT;
   const m = Math.max(0, Math.round(minutes));
   if (m < 60) return m + NBSP + "min";
   if (m < 48 * 60) {
@@ -118,38 +119,38 @@ export function duration(minutes: number | null | undefined): string {
 /** « il y a 23 min » */
 export function age(minutes: number | null | undefined): string {
   const text = duration(minutes);
-  return text === "—" ? "âge inconnu" : "il y a " + text;
+  return text === ABSENT ? "âge inconnu" : "il y a " + text;
 }
 
 const numbers = new Map<number, Intl.NumberFormat>();
 
-/** Nombre fr-CA ; null et non-fini donnent « — » (jamais 0). */
+/** Nombre fr-CA ; null et non-fini donnent « n. d. » (jamais 0). */
 export function num(value: number | null | undefined, digits = 1): string {
-  if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+  if (typeof value !== "number" || !Number.isFinite(value)) return ABSENT;
   let formatter = numbers.get(digits);
   if (!formatter) {
     formatter = new Intl.NumberFormat("fr-CA", { maximumFractionDigits: digits });
     numbers.set(digits, formatter);
   }
-  return formatter.format(value).replace(/^-/, MINUS);
+  return formatter.format(value);
 }
 
 /** « 125,3 % » avec espace insécable. */
 export function pct(value: number | null | undefined, digits = 1): string {
   const text = num(value, digits);
-  return text === "—" ? text : text + NBSP + "%";
+  return text === ABSENT ? text : text + NBSP + "%";
 }
 
-/** « +3 » ou « −2 » : écart signé. */
+/** « +3 » ou « -2 » : écart signé. */
 export function signed(value: number | null | undefined, digits = 1): string {
-  if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+  if (typeof value !== "number" || !Number.isFinite(value)) return ABSENT;
   return (value > 0 ? "+" : "") + num(value, digits);
 }
 
-/** « 2e97…7676 » */
+/** « 2e97...7676 » */
 export function shortHash(sha: string | null | undefined, head = 4, tail = 4): string {
-  if (!sha) return "—";
-  return sha.length <= head + tail + 1 ? sha : sha.slice(0, head) + "…" + sha.slice(-tail);
+  if (!sha) return ABSENT;
+  return sha.length <= head + tail + 1 ? sha : sha.slice(0, head) + "..." + sha.slice(-tail);
 }
 
 export function minutesBetween(a: number | null, b: number | null): number | null {

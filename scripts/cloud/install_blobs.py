@@ -15,7 +15,7 @@ def install(bundle, report, receipt_path, data):
         raise ValueError("Le montage du nouveau volume est manquant.")
     for entry in data.iterdir():
         if entry.is_symlink() or entry.name not in ("archive", "local") or not entry.is_dir() or any(entry.iterdir()):
-            raise ValueError("Le volume contient déjà des fichiers ou des répertoires d’une autre collecte.")
+            raise ValueError("Le volume contient déjà des fichiers ou des répertoires d'une autre collecte.")
     (data / ARCHIVE).mkdir(parents=True, exist_ok=False)
     for uri in origin["compressed_sha256_by_uri"]:
         destination = data / Path(uri).relative_to("data")
@@ -24,7 +24,7 @@ def install(bundle, report, receipt_path, data):
             shutil.copyfileobj(source, target)
     _, actual = verify_files(bundle, report, data)
     if origin != actual:
-        raise ValueError("Les octets installés diffèrent du lot d’origine.")
+        raise ValueError("Les octets installés diffèrent du lot d'origine.")
     print(f"{len(origin['compressed_sha256_by_uri'])} gzip copiés et vérifiés.")
 
 

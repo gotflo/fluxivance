@@ -1,6 +1,6 @@
 # Reproduction de la revue S1
 
-Les commandes ci-dessous s’exécutent depuis la racine de Fluxivance dans PowerShell 7. Les répertoires de téléchargement et les preuves de vérification sont horodatés. Les identifiants indiqués dans les commandes hors ligne désignent les captures réellement utilisées pour la décision du 3 décembre.
+Les commandes ci-dessous s'exécutent depuis la racine de Fluxivance dans PowerShell 7. Les répertoires de téléchargement et les preuves de vérification sont horodatés. Les identifiants indiqués dans les commandes hors ligne désignent les captures réellement utilisées pour la décision du 3 décembre.
 
 ## Tests et environnement
 
@@ -22,7 +22,7 @@ py -3.10 -X utf8 -c "from pathlib import Path; from scripts import audit_environ
 
 ## Diagnostics et relecture hors ligne
 
-L’audit filtre les douze ressources désactivées pour conserver la cadence autorisée du miroir actif. Chaque commande réseau produit un nouveau manifeste.
+L'audit filtre les douze ressources désactivées pour conserver la cadence autorisée du miroir actif. Chaque commande réseau produit un nouveau manifeste.
 
 ```powershell
 $reg=Get-Content -Raw config/sources.yaml | ConvertFrom-Json
@@ -35,7 +35,7 @@ $filters=@(foreach ($s in $reg.sources) { if (-not $s.enabled) { '--source'; $s.
 ./.venv/Scripts/python.exe -X utf8 -m reports.data_audit.revue_s1_20261203.couverture
 ```
 
-La relecture SAAQ a utilisé `annual.read_year` sur les douze ressources CSV du catalogue, avec le répertoire de reçus dirigé vers `revue_s1_20261203/saaq`. La relecture météo a utilisé le programme existant sur une copie des octets du premier audit. Les annexes d’origine conservent les commandes d’acquisition et les unités propres à chaque source. [Analyse annuelle SAAQ](../routes/annual.py) · [Commandes routières](../routes/commandes.ps1) · [Commandes météo](../meteo/commandes.ps1)
+La relecture SAAQ a utilisé `annual.read_year` sur les douze ressources CSV du catalogue, avec le répertoire de reçus dirigé vers `revue_s1_20261203/saaq`. La relecture météo a utilisé le programme existant sur une copie des octets du premier audit. Les annexes d'origine conservent les commandes d'acquisition et les unités propres à chaque source. [Analyse annuelle SAAQ](../routes/annual.py), [Commandes routières](../routes/commandes.ps1), [Commandes météo](../meteo/commandes.ps1)
 
 ## Exploitation et recette
 
@@ -50,4 +50,4 @@ La commande `setup` a appliqué la migration locale et les permissions du réper
 $LASTEXITCODE
 ```
 
-Le contrôle strict a renvoyé 3. La relecture des bruts et la restauration ont réussi. Les preuves de recette indiquent le début, la fin, la version de migration, les empreintes et la couverture au pointage. [Recette G1](verification_archive_20261203T203319026251Z.json) · [Restauration locale](restauration_20261203T203019018937Z.json)
+Le contrôle strict a renvoyé 3. La relecture des bruts et la restauration ont réussi. Les preuves de recette indiquent le début, la fin, la version de migration, les empreintes et la couverture au pointage. [Recette G1](verification_archive_20261203T203319026251Z.json), [Restauration locale](restauration_20261203T203019018937Z.json)

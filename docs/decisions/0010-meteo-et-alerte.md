@@ -18,7 +18,7 @@ Dans les deux cas, la règle de décision était écrite dans le code avant le c
 ## Quand revoir ces choix
 
 - **Météo** : après l'hiver. Les données étudiées ne descendent pas sous -12,7 °C ; ni grand froid, ni tempête, ni verglas n'ont été mesurés.
-- **Alerte** : au bilan du 19 janvier 2027 ou au suivant, sur les prévisions scellées avant leur échéance, dont la probabilité se tire de q10, q50 et q90 déjà inscrits au registre. Avant de les lire, ajouter à la règle une condition sur les dépassements annoncés d'avance, et trancher le cas du taux à 100 % juste.
+- **Alerte** : au bilan du 20 janvier 2027 ou au suivant, sur les prévisions scellées avant leur échéance, dont la probabilité se tire de q10, q50 et q90 déjà inscrits au registre. Avant de les lire, ajouter à la règle une condition sur les dépassements annoncés d'avance, et trancher le cas du taux à 100 % juste.
 
 ## Limites
 

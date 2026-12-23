@@ -3,6 +3,7 @@ import { request, type Collections, type Health } from "../data";
 import { age, clock, duration, zoneAbbr } from "../lib/format";
 import { battementSlots, battementSummary, type Slot } from "../lib/stats";
 import { isStale, MINUTE } from "../charts/time";
+import { useLive } from "../live";
 import { useNow, useResource } from "../useResource";
 
 const STATES: Record<Slot["state"], string> = {
@@ -12,8 +13,31 @@ const STATES: Record<Slot["state"], string> = {
   absent: "aucun passage du collecteur",
 };
 
+/** Sous l'en-tête : l'heure des chiffres affichés, en une phrase. */
+export function Fraicheur({ zone }: { zone: string }) {
+  const now = useNow(30_000);
+  const { beat } = useLive();
+  const observed = beat || null;
+  const minutes = observed ? (now - Date.parse(observed)) / MINUTE : null;
+  const stale = isStale(minutes);
+  return (
+    <div className={"fraicheur" + (stale ? " is-stale" : "")}>
+      <p>
+        {observed ? (
+          <>
+            Chiffres de <time dateTime={observed}>{clock(observed, zone)}</time>, {age(minutes)}.{" "}
+            {stale ? "Le ministère n'a rien publié depuis." : "Les prochains arrivent dans l'heure."}
+          </>
+        ) : (
+          beat === null ? "Lecture des derniers chiffres..." : "Heure des derniers chiffres inconnue."
+        )}
+      </p>
+    </div>
+  );
+}
+
 /**
- * Bande globale sous l'en-tête : 96 créneaux de 15 min (24 h). Chaque créneau est une forme ;
+ * Journal de la collecte : 96 créneaux de 15 min (24 h). Chaque créneau est une forme ;
  * aucune pulsation, aucun point « en direct ».
  */
 export function Battement({ zone }: { zone: string }) {
@@ -77,10 +101,9 @@ export function Battement({ zone }: { zone: string }) {
           {active ? (
             <>
               <time dateTime={new Date(active.start).toISOString()}>
-                {clock(active.start, zone)}–{clock(active.start + 15 * MINUTE, zone)}
-              </time>{" "}
-              · {STATES[active.state]}
-              {active.runs ? ` · ${active.runs} passage${active.runs > 1 ? "s" : ""}` : ""}
+                {clock(active.start, zone)} à {clock(active.start + 15 * MINUTE, zone)}
+              </time>, {STATES[active.state]}
+              {active.runs ? `, ${active.runs} passage${active.runs > 1 ? "s" : ""}` : ""}
             </>
           ) : (
             <>
@@ -88,21 +111,19 @@ export function Battement({ zone }: { zone: string }) {
                 Relevé MSSS{" "}
                 {observed ? (
                   <>
-                    <time dateTime={observed}>{clock(observed, zone)}</time> · {age(observedAge)}
+                    <time dateTime={observed}>{clock(observed, zone)}</time>, {age(observedAge)}
                     {stale ? ` (seuil : ${duration(120)})` : ""}
                   </>
                 ) : (
                   "non disponible"
                 )}
               </span>
-              <span className="battement-sep" aria-hidden>
-                ·
-              </span>
+              <span className="battement-sep" aria-hidden />
               <span className="battement-collecte">
                 Collecte{" "}
                 {collected ? (
                   <>
-                    <time dateTime={collected}>{clock(collected, zone)}</time> {zoneAbbr(collected, zone)} · prochaine
+                    <time dateTime={collected}>{clock(collected, zone)}</time> {zoneAbbr(collected, zone)}, prochaine
                     vers {clock(Date.parse(collected) + 15 * MINUTE, zone)}
                   </>
                 ) : (

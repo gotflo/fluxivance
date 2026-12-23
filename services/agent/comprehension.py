@@ -63,8 +63,9 @@ TOPICS = (
     ("models", r"modele|champion|chronos|timesfm|comparaison des modeles"),
     ("context", r"ferie|calendrier|saison|quel jour|jour de la semaine|heure d.ete|changement d.heure"),
     ("forecast", rf"previ|prevu|prevoi|prevoy|anticip|prochaines? heures?|\bdans {periods.COUNT} ?h|\+ ?\d+ ?h|a venir|futur|"
-                 r"\bva (?:tu )?(?:y )?avoir|\by aura|\bsera\b|\bseront\b|attendront?\b|\bd'ici\b|\bs'attend|\bexpect"),
+                 r"\bva (?:tu )?(?:y )?avoir|\bv(?:a|ont) (?:tu )?attendre|\by aura|\bsera\b|\bseront\b|attendront?\b|\bd'ici\b|\bs'attend|\bexpect"),
     ("sources", r"source|licence|provenance|attribution|qualifi"),
+    ("usual", r"\bd'(?:habitude|ordinaire)|\bhabituel|que la normale"),
     ("compare", r"compar|plus charge|moins charge|ecart|difference|entre les|\blequel|laquelle|\bclasse|"
                 r"\bqui a le (?:plus|moins)|que les (?:\w+ )?autres|cote a cote"),
     ("history", r"tendance|historique|evolu|variation|depuis|moyenne|maximum|minimum|\bpic\b|dernieres heures|"
@@ -76,7 +77,7 @@ TOPICS = (
 # Mots compris. Les autres font s'abstenir.
 VOCABULARY = frozenset("""
 a actuel actuelle actuelles actuels affiche afficher ai ailleurs aimerais annee anticipe apres arrive as attend
-attendaient attendait attendent attendu attendue attente attribution au aujourd aujourdhui aussi autre autres aux
+attendaient attendait attendent attendre attendu attendue attente attribution au aujourd aujourdhui aussi autre autres aux
 avance avec avez avoir bas baseline beaucoup ben bien bonjour bonne bonnes c ca calendrier calibration calme ce cela
 ces cest cet cette chacun chacune champion changement chaque charge chargee chiffre chiffres chronos civiere civieres
 classe classez combien comment comparaison comparaisons compare comparent comparer compares connaitre consulter cote
@@ -84,11 +85,11 @@ couverture d dans date de demain depasse depuis dernier derniere dernieres derni
 dis disponible disponibles dites donne donnee donnees donnez du ecart ecarts eleve elevee elle elles en encore entre
 environ erreur erreurs es est et etablissement etablissements etaient etait etat ete etre evolue evolution exactitude
 faible faire fait faites ferie feries fiabilite fiable fiables fiche fiches font fort forte futur gens grand grande
-graphique gros grosse h haut heure heures hier historique hopital hopitaux horizon hui ici il ils indicateur indique
+graphique gros grosse h habitude habituel habituelle habituellement haut heure heures hier historique hopital hopitaux horizon hui ici il ils indicateur indique
 indiquez j je jour journee journees jours jusqu juste l la laquelle le lequel les lesquels leur leurs licence licences
 lit lits m ma mae maintenant matin max maximum me medecin meilleur meilleurs mesure mesures mieux min minimum minute
-mis modele modeles moi moins moment mon monde montre montrez moyen moyenne moyennes n ne niveau nombre nombreux nous
-nuit observation observations observe observee obtenir occupation occupations occupe occupee on ont ou par pas passe
+mis modele modeles moi moins moment mon monde montre montrez moyen moyenne moyennes n ne niveau nombre nombreux normale nous
+nuit observation observations observe observee obtenir occupation occupations occupe occupee on ont ordinaire ou par pas passe
 patient patients pendant performance performances personne personnes petit petite peu peut pic pis plait plein pleine
 plus portrait pour pourrais pourriez pouvez precision presence present presente presentement presentes presents preuve
 preuves prevision previsions prevu prevue prevues prevus prochain prochaine prochainement prochaines prochains
@@ -96,7 +97,7 @@ provenance publie publiee publies qu qualifie qualifiee qualifiees quand que que
 quoi region releve relevee releves resultat resultats resume resumer resumez s sa saguenay saison salle savoir score
 scores se selon semaine sera serait ses seuil si site sites situation soir sommes son sont source sources stp sur svp
 t tableau taux te tendance tendances territoire timesfm total tous tout toute toutes tranquille trois trompent tu un
-une urgence urgences utilise utilisee utilisees utilisez validation variation variations venir veux vide vides
+une urgence urgences utilise utilisee utilisees utilisez va validation variation variations venir vers veux vide vides
 viennent vient voir vont vos votre voudrais vous y ya
 """.split())
 METRIC_WORDS = {"occupancy_pct": r"occup|civiere|stretcher", "patients_present": r"\bpresent(?!ement)|\bpresence",
@@ -225,6 +226,8 @@ def classify(text, sites=(), dated=False):
     if topic == "context" and explicit_metrics(q):
         return "unknown"
     if topic != "context" and (TOO_FAR.search(q) or WHEN.search(q)):
+        return "unknown"
+    if topic == "usual" and (dated or periods.mentions_time(q)):
         return "unknown"
     if topic in (None, "latest", "compare") and (dated or periods.mentions_time(AHEAD.sub(" ", q))):
         # Sans indicateur ni tendance, une date seule ne dit pas quoi lire.

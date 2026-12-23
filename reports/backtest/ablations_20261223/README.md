@@ -253,6 +253,6 @@ Synthèse et décision, une fois les trois mesures calculées :
 .venv\Scripts\python.exe -m ml.evaluation.ablations summary --out reports\backtest\ablations_20261223
 ```
 
-Résultats complets : [patients_waiting.json](patients_waiting.json), [patients_present.json](patients_present.json), [occupancy_pct.json](occupancy_pct.json), [synthese.json](synthese.json). L'option `--allow-real-data` matérialise la décision du titulaire, donnée le 12 décembre 2026, de lancer les comparatifs G6 sur les archives réelles.
+Résultats complets : [patients_waiting.json](patients_waiting.json), [patients_present.json](patients_present.json), [occupancy_pct.json](occupancy_pct.json), [synthese.json](synthese.json). L'option `--allow-real-data` rend explicite la décision, prise le 12 décembre 2026, de lancer les comparatifs G6 sur les archives réelles.
 
 Données météo : Environnement et Changement climatique Canada, [licence](https://eccc-msc.github.io/open-data/licence/readme_fr/).

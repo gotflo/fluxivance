@@ -225,4 +225,4 @@ $env:OMP_NUM_THREADS = "1"
 .venv\Scripts\python.exe -m ml.evaluation.run_backtest --archives boussole=CHEMIN\boussole.csv github=CHEMIN\github.csv --metric patients_waiting --horizons 1,3,6,12,24 --models lightgbm --allow-real-data --out reports\backtest\apprentissage_classique_20261212\toutes_origines\patients_waiting
 ```
 
-L'option `--allow-real-data` matérialise la décision du titulaire, donnée le 12 décembre 2026, de lancer les comparatifs G6 sur les archives réelles.
+L'option `--allow-real-data` rend explicite la décision, prise le 12 décembre 2026, de lancer les comparatifs G6 sur les archives réelles.

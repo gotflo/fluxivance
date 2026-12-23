@@ -1,4 +1,4 @@
-"""Préparer, depuis le compte administrateur local, les accès en lecture de l’observatoire."""
+"""Préparer, depuis le compte administrateur local, les accès en lecture de l'observatoire."""
 import os
 import secrets
 from pathlib import Path
@@ -52,7 +52,7 @@ def grant_reader(db, password):
 def main():
     host, port, name = "127.0.0.1", 55432, "fluxivance"
     if not (LOCAL / "pgpass-admin").is_file():
-        raise SystemExit("Initialiser d’abord le stockage privé avec local_archive.ps1 setup.")
+        raise SystemExit("Initialiser d'abord le stockage privé avec local_archive.ps1 setup.")
     filename = LOCAL / "pgpass-reader"
     prefix = f"{host}:{port}:{name}:{ROLE}:"
     private_file(filename, prefix + secrets.token_hex(32))
@@ -65,7 +65,7 @@ def main():
     with psycopg.connect(host=host, port=port, dbname=name, user=ROLE, passfile=str(filename),
                          connect_timeout=5) as db:
         if db.execute("SHOW transaction_read_only").fetchone()[0] != "on":
-            raise SystemExit("La session de l’observatoire accepte des écritures.")
+            raise SystemExit("La session de l'observatoire accepte des écritures.")
         db.execute("SELECT id FROM ed_observation LIMIT 1")
     private_file(LOCAL / "observatoire-admin.token", secrets.token_urlsafe(32))
     print("Accès local vérifié. Le lecteur peut consulter les observations et les journaux.")

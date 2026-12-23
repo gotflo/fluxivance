@@ -1,6 +1,6 @@
 import { CircleCheck, CircleX, CircleDashed } from "lucide-react";
 import type { Proof } from "../data";
-import { clock, dayLabel, duration, isoUtc } from "../lib/format";
+import { ABSENT, clock, dayLabel, duration, isoUtc } from "../lib/format";
 import { latestVerified, timelineChecks, type Outcome } from "../lib/proof";
 
 interface Moment {
@@ -11,17 +11,17 @@ interface Moment {
   later?: boolean;
 }
 
-/** Chronologie : known_at ≤ cutoff_at ≤ generated_at < target_at, puis publication et évaluation. */
+/** Chronologie : known_at <= cutoff_at <= generated_at < target_at, puis publication et évaluation. */
 export function ChronologiePreuve({ proof, zone, outcome }: { proof: Proof; zone: string; outcome: Outcome }) {
   const f = proof.forecast;
   const verified = latestVerified(proof.evaluations);
   const moments: Moment[] = [
-    { key: "known", label: "Dernière entrée connue", at: proof.features.latest_known_at },
-    { key: "cutoff", label: "Cutoff", at: f.cutoff_at },
-    { key: "generated", label: "Émise (scellée)", at: f.generated_at },
-    { key: "target", label: "Échéance", at: f.target_at, fold: true },
-    { key: "published", label: "Relevé publié", at: verified?.known_at ?? null, later: true },
-    { key: "matched", label: "Évaluée", at: verified?.matched_at ?? null, later: true },
+    { key: "known", label: "Dernier chiffre connu", at: proof.features.latest_known_at },
+    { key: "cutoff", label: "Données figées", at: f.cutoff_at },
+    { key: "generated", label: "Prévision enregistrée", at: f.generated_at },
+    { key: "target", label: "Heure visée", at: f.target_at, fold: true },
+    { key: "published", label: "Chiffre réel publié", at: verified?.known_at ?? null, later: true },
+    { key: "matched", label: "Comparée", at: verified?.matched_at ?? null, later: true },
   ];
   const checks = timelineChecks(proof);
   const broken = checks.some((c) => c.ok === false);
@@ -30,7 +30,7 @@ export function ChronologiePreuve({ proof, zone, outcome }: { proof: Proof; zone
     <div className="chrono">
       {broken && (
         <p className="alerte-cuivre" role="alert">
-          Incohérence d’horodatage : à signaler. Un contrôle d’ordre a échoué dans le navigateur.
+          Incohérence d'horodatage : à signaler. Un contrôle d'ordre a échoué dans le navigateur.
         </p>
       )}
       <ol className="chrono-axe">
@@ -43,14 +43,14 @@ export function ChronologiePreuve({ proof, zone, outcome }: { proof: Proof; zone
                 {dayLabel(m.at, zone)} {clock(m.at, zone)}
               </time>
             ) : (
-              <span className="muted">{m.later ? outcome.step : "—"}</span>
+              <span className="muted">{m.later ? outcome.step : ABSENT}</span>
             )}
           </li>
         ))}
       </ol>
       <ul className="controles">
         <li>
-          <CircleCheck aria-hidden size={16} /> Émise {duration(lead)} avant l’échéance
+          <CircleCheck aria-hidden size={16} /> Prévision faite {duration(lead)} avant l'heure visée
         </li>
         {checks.map((c) => (
           <li key={c.key} data-ok={c.ok === null ? "na" : String(c.ok)}>
@@ -62,7 +62,7 @@ export function ChronologiePreuve({ proof, zone, outcome }: { proof: Proof; zone
               <CircleX aria-hidden size={16} />
             )}{" "}
             {c.label}
-            {c.ok === null ? " : non applicable" + (outcome.tone === "scellee" ? " tant que le relevé n’est pas rapproché" : "") : ""}
+            {c.ok === null ? " : non applicable" + (outcome.tone === "scellee" ? " avant la publication du chiffre réel" : "") : ""}
           </li>
         ))}
       </ul>

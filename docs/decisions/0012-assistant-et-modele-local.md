@@ -4,7 +4,7 @@ Décision du 23 décembre 2026, après l'essai du vrai modèle Qwen3-4B-Instruct
 
 ## Contexte
 
-- Le téléchargement du modèle (2,5 Go, licence Apache 2.0) a été autorisé par le titulaire le 23 décembre.
+- Le modèle (2,5 Go, licence Apache 2.0) a été installé sur le poste le 23 décembre.
 - L'ancien assistant devinait l'intention par mots-clés, et le modèle ne choisissait qu'à l'intérieur de cette intention. Sur 40 questions jamais vues, il répondait juste une fois sur trois. Le modèle inventait des identifiants d'hôpitaux et provoquait des erreurs.
 - Surtout, il ne refusait qu'une question à refuser sur cinq. Il a donné un nombre de personnes en attente à quelqu'un qui décrivait un accident vasculaire cérébral.
 - Quand le modèle se trompe de tri, il en est sûr à 99,9 %. Sa confiance ne peut donc pas servir d'alerte.

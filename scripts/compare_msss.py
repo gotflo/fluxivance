@@ -60,7 +60,7 @@ def main():
     registry = json.loads(Path("config/sources.yaml").read_bytes())
     proof = json.loads(args.verification.read_bytes())
     if proof["integrity"]["status"] != "PASS":
-        raise ValueError("La preuve du miroir contient une erreur d’intégrité")
+        raise ValueError("La preuve du miroir contient une erreur d'intégrité")
     snap = proof["latest_readable_snapshot"]
     sha = snap["sha256"]
     body = read_body({"sha256": sha, "uri": f"data/archive/patient_quebec/{sha[:2]}/{sha}.json.gz"})

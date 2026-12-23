@@ -15,7 +15,7 @@ def require_fixture(db, production=False):
     if name == "fluxivance_synthetic":
         return
     if not production:
-        raise ValueError("L’écriture de prévisions en phase G1 exige la base fluxivance_synthetic.")
+        raise ValueError("L'écriture de prévisions en phase G1 exige la base fluxivance_synthetic.")
 
 
 def register_model(db, version, family, configuration, production=False):
@@ -58,7 +58,7 @@ def issue(db, *, source, site, metric, cutoff_at, generated_at, horizon, model, 
     generated = as_utc(generated_at)
     run_id = UUID(str(run_id))
     if cutoff > generated:
-        raise ValueError("Le cutoff est postérieur à l’émission.")
+        raise ValueError("Le cutoff est postérieur à l'émission.")
     with db.transaction():
         require_fixture(db, production)
         snapshot = build(db, source, site, metric, cutoff)
@@ -137,5 +137,5 @@ def issue(db, *, source, site, metric, cutoff_at, generated_at, horizon, model, 
             (run_id, source, site, metric, horizon),
         ).fetchone()
         if result[1] != fingerprint:
-            raise ValueError("Cette clé d’émission correspond déjà à une prévision différente.")
+            raise ValueError("Cette clé d'émission correspond déjà à une prévision différente.")
         return result[0]

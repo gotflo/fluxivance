@@ -1,4 +1,4 @@
-// Profil horaire descriptif : médiane et plage P25–P75 par heure locale. Ce n'est pas une prévision.
+// Profil horaire descriptif : médiane et plage P25 à P75 par heure locale. Ce n'est pas une prévision.
 import type { EChartsOption } from "echarts";
 import type { Metric } from "../data";
 import { FONT_MONO, FONT_SANS, type ChartTokens } from "../design/chartTokens";
@@ -32,8 +32,8 @@ export function profileOption(
         const index = (list[0] as { dataIndex: number }).dataIndex;
         const p = profile[index];
         return p.n
-          ? `<strong>${label}</strong><br/>${hours[index]} · médiane ${fmt(p.median)}<br/>P25–P75 : ${fmt(p.p25)} à ${fmt(p.p75)} · n = ${p.n}`
-          : `<strong>${label}</strong><br/>${hours[index]} · aucun relevé`;
+          ? `<strong>${label}</strong><br/>${hours[index]}, médiane ${fmt(p.median)}<br/>P25 à P75 : ${fmt(p.p25)} à ${fmt(p.p75)}, n = ${p.n}`
+          : `<strong>${label}</strong><br/>${hours[index]}, aucun relevé`;
       },
     },
     xAxis: {
@@ -71,7 +71,7 @@ export function profileOption(
       },
       {
         id: "plage",
-        name: "P25–P75",
+        name: "P25 à P75",
         type: "line",
         stack: "plage",
         data: profile.map((p) => (p.p25 === null || p.p75 === null ? null : p.p75 - p.p25)),

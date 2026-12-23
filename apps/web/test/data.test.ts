@@ -28,11 +28,11 @@ test("une lacune de plus de 90 min interrompt le tracé, zéro et null restent d
     [0, null, null, 126],
   );
   assert.equal(series[2][0], Date.UTC(2020, 0, 1, 3));
-  assert.equal(display(null), "—");
+  assert.equal(display(null), "n.\u00a0d.");
   assert.equal(display(0), "0");
   assert.equal(display(126), "126");
 });
-test("la révision la plus récente prévaut même si la pagination inverse l’ordre", () => {
+test("la révision la plus récente prévaut même si la pagination inverse l'ordre", () => {
   const rows = [point(2, 4), point(1, 1, 2), point(1, 0, 1)];
   assert.deepEqual(
     latestRevisions(rows).map((p) => p.value),
@@ -48,7 +48,7 @@ test("deux lecteurs des mêmes dix minutes demandent la même période, qui couv
   assert.ok(Date.parse(range.to) > now + 500_000);
   assert.equal(Date.parse(range.to) - Date.parse(range.from), 2 * 86_400_000);
 });
-test("l’export utilise le territoire temporel de la requête de courbe et le permis", () => {
+test("l'export utilise le territoire temporel de la requête de courbe et le permis", () => {
   const end = Date.UTC(2026, 10, 2);
   const range = windowOf(7, end);
   assert.equal(Date.parse(range.to) - Date.parse(range.from), 7 * 86400000);
@@ -122,18 +122,18 @@ test("sept et trente jours demandent chaque page avec le même intervalle UTC", 
 test("la légende du graphique distingue un relevé publié sans valeur de zéro", () => {
   const caption = (values: (number | null)[]) =>
     describeTrace("Site", "patients_waiting", values.map((v, i) => point(i, v)), "UTC", "24 h", 0);
-  assert.match(caption([4, null, null, 6]), /minimum 4.*2 relevés publiés sans valeur \(points au bas du graphique/);
-  assert.match(caption([4, null, 6]), /1 relevé publié sans valeur \(point au bas/);
-  assert.doesNotMatch(caption([0, 4]), /sans valeur/);
+  assert.match(caption([4, null, null, 6]), /minimum 4.*2 relevés publiés sans chiffre \(ronds vides au bas de la courbe/);
+  assert.match(caption([4, null, 6]), /1 relevé publié sans chiffre \(rond vide au bas/);
+  assert.doesNotMatch(caption([0, 4]), /sans chiffre \(/);
 });
 
 test("seule une prévision encore ouverte annonce un relevé à venir", () => {
   for (const status of ["abstained", "invalid", "missing", "conflict"] as const) {
     const outcome = unverified(status, true, "06 h 50");
     assert.equal(outcome.tone, "manquante");
-    assert.doesNotMatch(outcome.stamp + outcome.step + outcome.observed, /attente|après publication/i);
+    assert.doesNotMatch(outcome.stamp + outcome.step + outcome.observed, /attendu|dès que/i);
   }
-  assert.equal(unverified("awaiting_target", false, "06 h 50").stamp, "Scellée");
-  assert.equal(unverified("pending", true, "06 h 50").stamp, "En attente du relevé");
-  assert.match(unverified("pending", true, "06 h 50").observed, /après publication du relevé de 06 h 50/);
+  assert.equal(unverified("awaiting_target", false, "06 h 50").stamp, "Enregistrée");
+  assert.equal(unverified("pending", true, "06 h 50").stamp, "Chiffre réel attendu");
+  assert.match(unverified("pending", true, "06 h 50").observed, /dès que le chiffre de 06 h 50 sera publié/);
 });

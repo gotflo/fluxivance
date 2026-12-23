@@ -1,20 +1,18 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  Compass,
-  Cpu,
-  Eye,
-  ListChecks,
+  CalendarClock,
+  House,
+  Scale,
   MessageSquareText,
   Moon,
-  Search,
   Sun,
-  Telescope,
+  TrendingUp,
   type LucideIcon,
 } from "lucide-react";
-import { geoOrder, request, type Engine, type Items, type Site, type Territory } from "./data";
+import { geoOrder, request, type Items, type Site, type Territory } from "./data";
 import { Empty, Skeleton } from "./components/ui";
 import { Palette } from "./components/Palette";
-import { Battement } from "./components/Battement";
+import { Fraicheur } from "./components/Battement";
 import { useTheme } from "./design/theme";
 import { LiveProvider, Toasts, useToasts } from "./live";
 import { clock, DEFAULT_ZONE } from "./lib/format";
@@ -40,7 +38,7 @@ class ViewGuard extends Component<{ children: ReactNode }, { failed: boolean }> 
     if (!this.state.failed) return this.props.children;
     return (
       <div className="page">
-        <Empty title="Cette vue n'a pas pu s'afficher.">
+        <Empty title="Cette page n'a pas pu s'afficher.">
           <button type="button" className="bouton" onClick={() => window.location.reload()}>
             Recharger la page
           </button>
@@ -57,26 +55,26 @@ interface NavItem {
   icon: LucideIcon;
 }
 
-/** La devise est la navigation : quatre verbes, dans l'ordre de la chaîne. */
+/** Quatre pages, nommées par ce qu'on y trouve. Les adresses gardent les verbes de la devise. */
 const VERBS: NavItem[] = [
-  { verb: "observer", label: "Observer", path: "/", icon: Eye },
-  { verb: "comprendre", label: "Comprendre", path: "/comprendre", icon: Compass },
-  { verb: "anticiper", label: "Anticiper", path: "/anticiper", icon: Telescope },
-  { verb: "verifier", label: "Vérifier", path: "/verifier", icon: ListChecks },
+  { verb: "observer", label: "Accueil", path: "/", icon: House },
+  { verb: "anticiper", label: "Prévisions", path: "/anticiper", icon: TrendingUp },
+  { verb: "verifier", label: "Fiabilité", path: "/verifier", icon: Scale },
+  { verb: "comprendre", label: "Habitudes", path: "/comprendre", icon: CalendarClock },
 ];
 
 const MOBILE: NavItem[] = [
   ...VERBS,
-  { verb: "interroger", label: "Interroger", path: "/interroger", icon: MessageSquareText },
+  { verb: "interroger", label: "Question", path: "/interroger", icon: MessageSquareText },
 ];
 
 const TITLES: Record<Verb, string> = {
-  observer: "Observer",
-  comprendre: "Comprendre",
-  anticiper: "Anticiper",
-  verifier: "Vérifier",
-  moteur: "Moteur",
-  interroger: "Interroger",
+  observer: "Accueil",
+  comprendre: "Habitudes",
+  anticiper: "Prévisions",
+  verifier: "Fiabilité",
+  moteur: "Fonctionnement technique",
+  interroger: "Poser une question",
   administration: "Administration",
 };
 
@@ -94,9 +92,8 @@ export default function App() {
   const { toasts, push, dismiss } = useToasts();
   const [zoneForToast, setZoneForToast] = useState(DEFAULT_ZONE);
   const arrival = useCallback(
-    (engine: Engine) => {
-      const at = engine.archive.last_observed_at;
-      push("Nouveau relevé intégré", at ? `Relevé MSSS de ${clock(at, zoneForToast)}, vues mises à jour.` : undefined);
+    (observedAt: string) => {
+      push("Nouveaux chiffres publiés", `Relevé de ${clock(observedAt, zoneForToast)}. La page est à jour.`);
     },
     [push, zoneForToast],
   );
@@ -126,7 +123,7 @@ function Shell({ onZone }: { onZone: (zone: string) => void }) {
   const main = useRef<HTMLElement>(null);
   const lastPath = useRef(route.path);
   useEffect(() => {
-    document.title = `${TITLES[route.verb]} · Fluxivance`;
+    document.title = `Fluxivance : ${TITLES[route.verb]}`;
     if (lastPath.current !== route.path) {
       lastPath.current = route.path;
       main.current?.focus({ preventScroll: true });
@@ -134,7 +131,7 @@ function Shell({ onZone }: { onZone: (zone: string) => void }) {
     }
   }, [route.path, route.verb]);
 
-  // Raccourcis (inactifs dans un champ) : Ctrl+K ou « / » pour Interroger ; « g » puis o, c, a, v, m ou i.
+  // Raccourcis (inactifs dans un champ) : Ctrl+K ou « / » pour la recherche ; « g » puis o, c, a, v, m ou i.
   useEffect(() => {
     let pending = 0;
     const onKey = (event: KeyboardEvent) => {
@@ -222,18 +219,11 @@ function Shell({ onZone }: { onZone: (zone: string) => void }) {
                   ))}
                 </select>
               </label>
-            ) : (
-              <span className="territoire-nom">{territory?.name ?? "Territoire"}</span>
-            )}
-            <a className="entete-lien" href={href("/moteur")} aria-current={current("moteur")}>
-              <Cpu aria-hidden size={16} strokeWidth={1.8} />
-              <span>Moteur</span>
+            ) : null}
+            <a className="interroger-bouton" href={href("/interroger")} aria-current={current("interroger")}>
+              <MessageSquareText aria-hidden size={16} />
+              <span>Poser une question</span>
             </a>
-            <button type="button" className="interroger-bouton" onClick={() => setPalette(true)}>
-              <Search aria-hidden size={16} />
-              <span>Interroger</span>
-              <kbd>Ctrl K</kbd>
-            </button>
             <button
               type="button"
               className="theme-bouton"
@@ -246,28 +236,27 @@ function Shell({ onZone }: { onZone: (zone: string) => void }) {
           </div>
         </div>
       </header>
-      <Battement zone={zone} />
+      <Fraicheur zone={zone} />
 
       <main id="contenu" ref={main} tabIndex={-1}>
         {territories.error && !territories.data ? (
           <div className="page">
-            <Empty title="Archive momentanément indisponible.">
+            <Empty title="Le site ne répond pas pour le moment.">
               <p>
-                La lecture des territoires a échoué ({territories.error}). Une nouvelle tentative a lieu au prochain
-                chargement de la page.
+                Réessayez dans une minute en rechargeant la page ({territories.error}).
               </p>
             </Empty>
           </div>
         ) : !props ? (
           <div className="page">
-            <Skeleton height={320} label="Lecture du territoire…" />
+            <Skeleton height={320} label="Chargement..." />
           </div>
         ) : (
           <ViewGuard key={route.verb}>
             <Suspense
               fallback={
                 <div className="page">
-                  <Skeleton height={320} label="Chargement de la vue…" />
+                  <Skeleton height={320} label="Chargement..." />
                 </div>
               }
             >
@@ -311,11 +300,16 @@ function Shell({ onZone }: { onZone: (zone: string) => void }) {
               Fluxivance ne sert pas à choisir un lieu de soins. Urgence : <strong>911</strong>. Info-Santé :{" "}
               <strong>811</strong>.
             </p>
+            <p>
+              Un projet de gotflo.{" "}
+              <a href="https://github.com/gotflo/fluxivance" target="_blank" rel="noreferrer">
+                Voir le code
+              </a>
+            </p>
           </div>
           <p className="pied-liens">
-            <a href={href("/verifier/sources")}>Sources</a>
-            <a href={href("/moteur")}>Moteur</a>
-            <a href={href("/administration")}>Administration</a>
+            <a href={href("/verifier/sources")}>D'où viennent les chiffres</a>
+            <a href={href("/moteur")}>Fonctionnement technique</a>
           </p>
         </div>
       </footer>

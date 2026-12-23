@@ -1,4 +1,4 @@
-# Exposition publique du prototype (profil facultatif, décision du titulaire requise).
+# Exposition publique du prototype (profil facultatif, à activer sur décision explicite).
 # Certificat TLS automatique (Let's Encrypt) pour FLUXIVANCE_PUBLIC_HOST, par exemple 203.0.113.7.sslip.io.
 # Le conteneur reste non privilégié : il écoute 8080/8443, Docker publie 80/443.
 {

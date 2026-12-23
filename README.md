@@ -1,147 +1,119 @@
 # Fluxivance
 
-**Predictive Healthcare Intelligence.** L'intelligence qui anticipe les flux hospitaliers.
+**Un observatoire indépendant des urgences du Saguenay : il archive les relevés publics, prévoit les prochaines heures et montre ses erreurs.**
 
-Observer, Comprendre, Anticiper, Vérifier.
+Fluxivance suit trois urgences : Jonquière, Chicoutimi et La Baie. Il garde chaque relevé publié par le ministère de la Santé et des Services sociaux (MSSS), sans classer les hôpitaux. Ses prévisions à 1, 3 et 6 heures sont scellées avant l'échéance, puis comparées au relevé réel.
 
-Fluxivance est un observatoire indépendant des urgences hospitalières. Il archive les relevés publics agrégés du ministère de la Santé et des Services sociaux (MSSS) pour trois urgences du Saguenay : Jonquière, Chicoutimi et La Baie. Il les présente sans classement et prépare des prévisions horaires. Chaque prévision est scellée avant son échéance, puis confrontée au relevé publié.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/captures/observer-sombre.png">
+  <img src="docs/captures/observer.png" alt="Accueil : les trois urgences, le nombre de personnes en attente, la courbe des 24 dernières heures et les prévisions">
+</picture>
 
-Le projet ne fait ni triage, ni diagnostic, ni recommandation de lieu de soins. Il n'utilise aucune donnée individuelle. Urgence : 911. Info-Santé : 811.
+> Fluxivance ne fait ni triage, ni diagnostic, ni recommandation de lieu de soins. Il n'utilise aucune donnée individuelle. Urgence : 911. Info-Santé : 811.
 
 ## Sommaire
 
-- [Ce que fait la plateforme](#ce-que-fait-la-plateforme)
-- [Fonctionnalités](#fonctionnalités)
-- [Architecture](#architecture)
-- [Règles qui ne se négocient pas](#règles-qui-ne-se-négocient-pas)
-- [Pile technique](#pile-technique)
-- [État du projet et jalons](#état-du-projet-et-jalons)
-- [Démarrer en local](#démarrer-en-local)
-- [Collecte](#collecte)
-- [Tests et recette](#tests-et-recette)
-- [Documentation](#documentation)
-- [Données, licence et attribution](#données-licence-et-attribution)
+1. [Ce que fait le projet](#1-ce-que-fait-le-projet)
+2. [Le site en images](#2-le-site-en-images)
+3. [Architecture](#3-architecture)
+4. [Principes](#4-principes)
+5. [Démarrer en local](#5-démarrer-en-local)
+6. [Tests](#6-tests)
+7. [Où en est le projet](#7-où-en-est-le-projet)
+8. [Limites connues](#8-limites-connues)
+9. [Ce qui reste à faire](#9-ce-qui-reste-à-faire)
+10. [Documentation](#10-documentation)
+11. [Données et licence](#11-données-et-licence)
 
-## Ce que fait la plateforme
+## 1. Ce que fait le projet
 
-1. **Collecter.** Toutes les 15 minutes, un collecteur lit le flux public de [Temps aux Urgences](https://patient.quebec/donnees). Il conserve la réponse brute compressée, son empreinte SHA-256 et chaque révision.
-2. **Qualifier.** Une source n'est utilisée qu'après une décision documentée sur ses droits, son format et sa couverture. Le registre est dans [`config/sources.yaml`](config/sources.yaml) et le rapport dans [`reports/data_audit/qualification.md`](reports/data_audit/qualification.md). Une réponse HTTP 200 ne vaut ni licence ni validation.
-3. **Prévoir.** Les modèles reçoivent uniquement ce qui était connu à l'instant de coupure. Trois baselines servent de références. LightGBM, Chronos-2 et TimesFM 2.5 sont évalués contre elles, sur les mêmes sites, cibles et origines. LightGBM tourne en ombre : il est mesuré sur des échéances réelles, sans que ses prévisions soient affichées.
-4. **Sceller et vérifier.** Chaque prévision est inscrite dans un registre en ajout seulement, avec ses entrées, ses instants et ses empreintes. À l'échéance, elle est rapprochée du relevé publié. L'erreur se recalcule à partir de la fiche de preuve.
-5. **Répondre.** Un agent local répond en langage naturel. Il n'appelle que des outils en lecture seule et cite chaque pièce consultée. Sans preuve, il s'abstient.
+1. **Collecter.** Toutes les 15 minutes, un collecteur lit le flux public de [Temps aux Urgences](https://patient.quebec/donnees). Il garde la réponse telle que reçue, son empreinte SHA-256 et chaque correction du fournisseur.
+2. **Vérifier la source.** Une source ne sert qu'après une décision écrite sur ses droits, son format et sa couverture ([rapport](reports/data_audit/qualification.md)).
+3. **Prévoir.** Un modèle ne reçoit que ce qui était connu au moment du calcul. Trois modèles simples servent de références, et tout autre modèle doit faire mieux qu'eux sur les mêmes cas.
+4. **Sceller, puis comparer.** Une prévision enregistrée ne peut plus être modifiée. À l'échéance, elle est comparée au relevé publié, et chacun peut refaire le calcul de l'erreur.
+5. **Répondre.** Un assistant répond en français à partir de l'archive, cite ses pièces et s'abstient quand il n'a pas de preuve.
 
-## Fonctionnalités
+## 2. Le site en images
+
+Captures du 23 décembre 2026, avec les données réelles du jour.
+
+| Un hôpital | Une prévision passée et sa preuve |
+| --- | --- |
+| ![Page d'un hôpital : personnes en attente, personnes présentes, civières occupées et courbe des 24 heures](docs/captures/etablissement.png) | ![Une prévision passée : ce qui était prévu, le chiffre publié ensuite et l'écart](docs/captures/preuve.png) |
+| **Une question et sa réponse** | **La fiabilité des prévisions** |
+| ![Page des questions : la question, la réponse et les chiffres utilisés](docs/captures/interroger.png) | ![Page Fiabilité : l'écart moyen de chaque hôpital à 1, 3 et 6 heures](docs/captures/verifier.png) |
 
 | Vue | Ce qu'on y trouve |
 | --- | --- |
-| **Observer** | Une piste par établissement, toujours dans l'ordre d'ouest en est. Chaque piste montre la trace observée sur 24 heures ou 7 jours, la zone scellée des prévisions et le dernier relevé : attente, présents, occupation des civières, heure et fraîcheur. Les trous sont hachurés et nommés, jamais interpolés. |
-| **Établissement** | L'historique par indicateur, en vue tableau ou graphique, avec les profils horaires et la matrice de couverture heure par jour. On y trouve la provenance de chaque relevé (lot, révision, empreinte) et un export CSV sourcé. |
-| **Comprendre** | Le calendrier America/Toronto : jours fériés, saisons, changements d'heure. On y voit aussi le contexte en cours de qualification. |
-| **Anticiper** | Les prévisions scellées par site, cible et horizon (1, 3 et 6 heures), avec la médiane, l'intervalle q10 à q90 et le statut du modèle. Tant que le registre est vide, l'écran explique pourquoi. |
-| **Vérifier** | La validation prospective, le registre des preuves et les sources de données classées par cycle de qualification. Chaque fiche de preuve comprend une chronologie, des empreintes, un sceau, un recalcul local de l'erreur et l'impression. |
-| **Moteur** | L'état de la chaîne lu en direct : collecte, archive, modèles et poids installés, registre, agent et matériel audité. La page se relit toutes les 30 secondes. |
-| **Interroger** | Des questions en langage naturel, avec la progression en direct (SSE), les appels d'outils visibles et les pièces citées. Un garde-fou refuse les demandes cliniques et toute écriture. |
-| **Administration** | La consultation des journaux de collecte, protégée par un jeton. |
+| **Accueil** | Combien de personnes attendent dans chaque hôpital, d'ouest en est, si c'est plus que d'habitude, et ce qui est prévu. Les trous de la courbe sont hachurés, jamais comblés |
+| **Un hôpital** | Les trois chiffres du moment, leur évolution, les heures chargées, l'origine de chaque relevé et un export CSV |
+| **Prévisions** | Le nombre prévu dans 1, 3 et 6 heures, avec l'écart moyen mesuré jusqu'ici |
+| **Fiabilité** | De combien le site se trompe, les prévisions passées avec leur preuve, et les sources |
+| **Habitudes** | Les heures où il y a le plus de monde, puis le calendrier et les jours fériés |
+| **Poser une question** | Des réponses en français, avec les chiffres utilisés |
+| **Fonctionnement technique** | L'état de la collecte, de l'archive, des modèles et du registre |
+| **Administration** | Les journaux de collecte, protégés par un jeton |
 
-L'interface est en français canadien, en thème clair et sombre, et utilisable au clavier (`Ctrl+K` ou `/` ouvre la palette). Elle est adaptée au mobile, avec une barre d'onglets basse, et respecte `prefers-reduced-motion`. Aucune couleur ne juge une valeur : pas de vert, pas de rouge, pas de palmarès.
+Chaque page commence par la réponse, en mots courants. Les détails techniques sont repliés ou regroupés sur une page à part ([décision 0013](docs/decisions/0013-un-site-pour-tout-le-monde.md)). Le site est en français, en thème clair ou sombre, utilisable au clavier (`Ctrl+K` ouvre la recherche) et sur téléphone. Aucune couleur ne juge une valeur.
 
-## Architecture
+<img src="docs/captures/mobile.png" alt="L'accueil sur téléphone" width="280">
+
+## 3. Architecture
 
 ```mermaid
 flowchart TB
-    S["Flux public MSSS<br/>patient.quebec"] --> C["Collecteur<br/>services/collectors"]
-    C --> R[("Archive brute<br/>gzip + SHA-256")]
+    S["Flux public<br/>patient.quebec"] --> C["Collecteur<br/>services/collectors"]
+    C --> R[("Fichiers bruts<br/>gzip et SHA-256")]
     C --> DB[("PostgreSQL 16<br/>relevés et révisions")]
-    DB --> F["Features au cutoff<br/>packages/features"]
-    F --> B["Baselines<br/>ml/baselines"]
-    F --> M["LightGBM en ombre<br/>ml/classical"]
-    F --> D["Chronos-2, TimesFM 2.5<br/>ml/deep"]
-    B --> L[("Registre des prévisions<br/>append-only")]
+    DB --> F["Données connues au moment du calcul<br/>packages/features"]
+    F --> B["Modèles simples<br/>ml/baselines"]
+    F --> M["LightGBM, à l'essai<br/>ml/classical"]
+    B --> L[("Registre des prévisions<br/>ajout seulement")]
     M --> L
-    D --> L
-    L --> V["Rapprochement et scores<br/>services/validation"]
-    DB --> API["API FastAPI<br/>apps/api"]
+    L --> V["Comparaison au relevé<br/>services/validation"]
+    DB --> API["API de lecture<br/>apps/api"]
     L --> API
     V --> API
-    API --> W["Observatoire<br/>React, apps/web"]
-    API --> A["Agent<br/>LangGraph, Qwen3-4B"]
+    API --> W["Site<br/>apps/web"]
+    API --> A["Assistant<br/>services/agent"]
     A --> W
 ```
 
-Les six modules de la plateforme :
+| Dossier | Contenu |
+| --- | --- |
+| `apps/api` | API FastAPI en lecture seule |
+| `apps/web` | Site React, TypeScript et Vite, graphiques ECharts |
+| `services` | Collecteurs, calendrier, émission des prévisions, comparaison, assistant |
+| `packages/features` | Construction des entrées connues au moment du calcul |
+| `ml` | Modèles simples, LightGBM, Chronos-2, TimesFM 2.5 et mesures |
+| `migrations` | Schéma PostgreSQL (Alembic) |
+| `infra` | Docker Compose, Caddy, installation sur une machine gratuite |
+| `scripts` | Audit des sources, contrôle de l'archive, outils d'exploitation |
+| `tests` | Tests Python et parcours dans le navigateur |
+| `docs`, `reports` | Documentation, décisions, preuves et résultats mesurés |
 
-| Module | Rôle | Dossiers |
+| Couche | Outils | Versions |
 | --- | --- | --- |
-| **Fluxivance Data** | Collecte, archive brute, révisions, contrôle d'intégrité | `services/collectors`, `scripts/verify_archive.py`, `migrations` |
-| **Fluxivance Context** | Calendrier, fériés, variables externes qualifiées | `services/context` |
-| **Fluxivance Neural** | Features au cutoff, baselines, LightGBM, adaptateurs Chronos-2 et TimesFM, backtest rolling-origin | `packages/features`, `ml/` |
-| **Fluxivance Verify** | Registre scellé, rapprochement, scores, fiches de preuve | `services/forecasting`, `services/validation`, `apps/api/ledger.py` |
-| **Fluxivance Agent** | Graphe LangGraph : garde-fou, plan, outils en lecture seule, réponse, contrôle de fidélité | `services/agent` |
-| **Fluxivance Insight** | API de lecture et observatoire web | `apps/api`, `apps/web` |
+| Serveur | Python, FastAPI, Pydantic, psycopg | 3.12, 0.165.1, 2.14.4, 3.3.9 |
+| Base | PostgreSQL | 16 |
+| Modèles | LightGBM, Chronos-2, TimesFM 2.5 | 4.7.0, puis [révisions épinglées](ml/deep/checkpoints.json) |
+| Assistant | LangGraph, Qwen3-4B-Instruct-2507 en local (facultatif) | 1.2.25 |
+| Site | React, TypeScript, Vite, ECharts | 19.3.1, 7.0.2, 8.4.1, 6.1.0 |
+| Exploitation | Docker Compose, Caddy, GitHub Actions | [`infra`](infra/README.md) |
 
-```text
-apps/api            API FastAPI en lecture seule (relevés, registre, moteur, agent, administration)
-apps/web            Observatoire React + TypeScript + Vite, graphiques ECharts
-services/collectors Collecteur local planifié et collecteur en ligne (GitHub Actions)
-services/context    Calendrier America/Toronto et contexte
-services/forecasting Émission des prévisions, porte G1, modèles en ombre, démonstration synthétique
-services/validation Rapprochement prévision et relevé, évaluations append-only
-services/agent      Agent à outils : LangGraph, SSE, Qwen local, repli déterministe
-packages/features   Construction des entrées connues au cutoff
-ml/                 Baselines, LightGBM, adaptateurs deep learning, backtest, rejeu et scores
-migrations/         Schéma PostgreSQL (Alembic)
-infra/              Docker Compose, Caddy, déploiement gratuit, collecte en ligne
-scripts/            Audit des sources, vérification et restauration de l'archive, outils locaux
-tests/              Tests du produit (pytest), parcours navigateur (Playwright)
-docs/               Cahier des charges V6.0, architecture, décisions (ADR), design
-reports/            Preuves : audit des sources, recette, captures
-```
+Le détail est dans le [document d'architecture](docs/ARCHITECTURE.md).
 
-## Règles qui ne se négocient pas
+## 4. Principes
 
-- **Temps.** Tous les instants sont stockés en UTC et le calendrier suit America/Toronto. Pour toute prévision : `known_at <= cutoff_at <= generated_at < target_at`.
-- **Aucune fuite.** Aucune donnée future n'entre dans une prévision : pas de météo réalisée, pas de remplissage de la cible.
-- **Registres en ajout seulement.** Les prévisions, les révisions d'observation et les évaluations sont append-only, ce que des déclencheurs PostgreSQL font respecter.
-- **Null n'est pas zéro.** Une valeur absente s'affiche par un tiret et n'est jamais remplacée par 0. Une occupation supérieure à 100 % est conservée telle quelle.
-- **Aucun chiffre inventé.** Les données de démonstration sont isolées dans une base `fluxivance_synthetic`. Elles sont marquées « synthétique » partout et exclues de tout tableau de performance réelle.
-- **Pas de test verrouillé réutilisé.** Aucun réentraînement ni calibrage sur la période de test. Le champion est choisi sur des critères mesurés ; un modèle qui n'est pas champion reste en ombre : mesuré, jamais affiché.
+- **Pas de fuite du futur.** Pour toute prévision : `known_at <= cutoff_at <= generated_at < target_at`. Les instants sont stockés en temps universel (UTC).
+- **Rien ne se réécrit.** Prévisions, corrections et comparaisons s'ajoutent sans jamais remplacer. La base elle-même refuse la modification.
+- **Absent n'est pas zéro.** Une valeur manquante s'affiche « n. d. ». Une occupation de plus de 100 % est gardée telle quelle.
+- **Aucun chiffre inventé.** Les données de démonstration vivent dans une base à part, sont marquées « synthétique » et n'entrent dans aucun résultat.
+- **Les mauvais résultats sont publiés.** Un modèle qui ne bat pas la référence reste « en ombre » : mesuré aux mêmes heures, mais pas affiché.
 
-## Pile technique
+## 5. Démarrer en local
 
-| Couche | Choix | Versions verrouillées |
-| --- | --- | --- |
-| Langage serveur | Python | 3.12 |
-| Base | PostgreSQL, migrations Alembic | 16 |
-| API | FastAPI, Pydantic, psycopg | 0.165.1, 2.14.4, 3.3.9 |
-| Agent | LangGraph, Qwen3-4B-Instruct-2507 servi localement | LangGraph 1.2.25 |
-| Apprentissage classique | LightGBM, régression quantile | 4.7.0 |
-| Deep learning | Chronos-2 (amazon/chronos-2), TimesFM 2.5 (google/timesfm-2.5-200m-pytorch), PyTorch | révisions et empreintes dans [`ml/deep/checkpoints.json`](ml/deep/checkpoints.json) |
-| Interface | React, TypeScript, Vite, ECharts, lucide-react | 19.3.1, 7.0.2, 8.4.1, 6.1.0, 1.87.0 |
-| Typographie | Poppins (texte), Geist Mono (mesures et empreintes), servies localement | Fontsource 5.3.1 |
-| Exploitation | Docker Compose, Caddy, GitHub Actions | voir [`infra/`](infra/README.md) |
-
-Les dépendances Python sont verrouillées dans les `requirements.txt` de chaque service ; celles du web dans `apps/web/package-lock.json`. Le site ne charge aucune ressource externe : polices, scripts et styles sont servis par l'API sur la même origine.
-
-## État du projet et jalons
-
-Le projet avance par jalons de revue. Une prévision réelle ne sort qu'après G1.
-
-| Jalon | Contenu | État au 23 décembre 2026 |
-| --- | --- | --- |
-| **G1 Données** | Sept jours de collecte continue par site, interruptions examinées | Accepté le 20 décembre ([ADR 0008](docs/decisions/0008-ouverture-g1.md)). Sur sept jours et par site : aucun passage manqué, un lot pour 165 heures sur 168, les nombres de patients pour 122. Les trous viennent du fournisseur et ne sont jamais comblés |
-| **G2 Socle** | Trois sites, historique, contexte qualifié | Trois sites et historique local disponibles ; météo étudiée puis écartée, faute de gain ([ADR 0010](docs/decisions/0010-meteo-et-alerte.md)) |
-| **G3 Registre prospectif** | Features au cutoff, baselines, registre append-only, rapprochement | En service sur la VM depuis le 20 décembre à 10 h 34 UTC : prévisions à 1, 3 et 6 heures pour les trois hôpitaux, scellées avant l'échéance puis vérifiées. LightGBM tourne en ombre. Les 7 128 premières ont été refaites à l'identique depuis les fichiers bruts |
-| **G4 MVP expérimental** | Validation, fiches de preuve, exports, sauvegarde et reprise | Écrans et fiches de preuve réelles recettés le 23 décembre ; reprise complète sur une VM neuve en 30 min 32 s ([recette](reports/observatoire/recette.md)) ; reste l'acceptation |
-| **G5 Démonstration** | Agent Qwen3-4B, LangGraph, SSE, sécurité | Essayé avec le vrai modèle sur un poste le 23 décembre ([recette](reports/agent/README.md)) : aucune donnée livrée aux 228 questions à refuser, dix questions servies à la fois, 90 % de réponses justes sur des questions neuves (objectif de 95 % manqué). En ligne, l'assistant répond par règles, sans le modèle |
-| **G6 Rapport neuronal** | Chronos-2, TimesFM et apprentissage classique contre les baselines, champion ou repli | Comparatif rétrospectif du 12 décembre sur les archives historiques : TimesFM 2.5 bat le meilleur modèle simple dans 34 cas sur 45, Chronos-2 dans 31 ([rapport](reports/backtest/retrospectif_20261212/README.md)). LightGBM, sur les mêmes couples : 37 sur 45, sans aucun cas moins bien ([rapport](reports/backtest/apprentissage_classique_20261212/README.md)). Rejoué sur la semaine du 13 au 20 décembre, il ne dépasse le dernier relevé connu qu'à 6 heures ([rapport](reports/backtest/rejeu_20261220/README.md)) : il passe en ombre ([ADR 0009](docs/decisions/0009-modeles-en-ombre.md)), champion officiel inchangé |
-| **G7 Livraison technique** | LoRA si le corpus le permet, ablations, robustesse, déploiement | En cours. [Ablations](reports/backtest/ablations_20261223/README.md) : seul le calendrier compte nettement ; météo et [alerte de dépassement](reports/backtest/alerte_20261223/README.md) écartées pour l'instant. Pannes provoquées sans perte. Reste l'adaptation LoRA |
-| **G3 + 30, 60 et 90 jours** | Bilans prospectifs par site, cible et horizon | Outil prêt et règle fixée d'avance ([ADR 0011](docs/decisions/0011-regle-des-bilans.md)). Bilans définitifs les 20 janvier, 19 février et 21 mars 2027 |
-
-Le détail par exigence se trouve dans le [backlog V6](docs/BACKLOG.md) et les décisions dans [`docs/decisions`](docs/decisions).
-
-## Démarrer en local
-
-Prérequis : Python 3.12, PostgreSQL 16 et Node 22.12 ou plus récent pour compiler le site. Node n'est pas requis à l'exécution.
+Il faut Python 3.12 et Node 22.12 ou plus récent. Les commandes sont pour PowerShell. La base locale utilise les programmes de PostgreSQL 16, à placer dans `data/tooling/pgsql` (l'archive Windows de PostgreSQL, sans installation, suffit).
 
 ```powershell
 py -3.12 -m venv .venv
@@ -149,53 +121,87 @@ py -3.12 -m venv .venv
 cd apps/web; npm ci; npm run build; cd ../..
 ```
 
-Les paramètres PostgreSQL sont lus dans les variables `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` et `PGPASSFILE`. Aucun mot de passe n'est écrit dans le dépôt : voir [`.env.example`](.env.example). Pour créer le schéma :
+La connexion à la base se règle par les variables décrites dans [`.env.example`](.env.example). Ensuite :
+
+| Commande | Ce qu'elle fait |
+| --- | --- |
+| `.\scripts\local_archive.ps1 setup` | Prépare la base locale : comptes, mots de passe et tables. À faire en premier |
+| `.\.venv\Scripts\python.exe -m alembic upgrade head` | Met les tables à la dernière version |
+| `.\scripts\observatoire.ps1 start` | Lance le site et l'API sur `http://127.0.0.1:8765` |
+| `.\scripts\observatoire.ps1 status` | Dit si le site répond |
+| `.\scripts\local_archive.ps1 status` | Donne l'état de la collecte sur le poste |
+
+La documentation de l'API est servie sur `/api/docs`. Pour une installation avec Docker, suivre [`infra/README.md`](infra/README.md).
+
+## 6. Tests
+
+Les tests demandent deux listes de plus :
 
 ```powershell
-.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m pip install -r ml/classical/requirements.txt -r tests/browser/requirements.txt
 ```
 
-Pour lancer l'observatoire, l'API servant le site compilé sur `http://127.0.0.1:8765` :
+| Commande | Ce qu'elle fait |
+| --- | --- |
+| `.\.venv\Scripts\python.exe -m pytest tests scripts/cloud -q -rs` | Tests Python. Ceux de la base ne tournent que si `PGDATABASE` vaut `fluxivance_synthetic`, une base de données fabriquées. Sinon ils sont sautés, et la commande le dit |
+| `cd apps/web; npm test` | Tests du site |
+| `.\.venv\Scripts\python.exe tests/browser/observatoire.py --url http://127.0.0.1:8765 --out reports/observatoire` | Parcours complet dans un vrai navigateur, chiffres comparés à l'API |
+| `.\.venv\Scripts\python.exe tests/browser/captures.py --url http://127.0.0.1:8765 --out docs/captures` | Reprend les captures de cette page |
 
-```powershell
-.\scripts\observatoire.ps1 start
-.\scripts\observatoire.ps1 status
-```
+L'intégration continue ([`ci.yml`](.github/workflows/ci.yml)) rejoue les tests Python et ceux du site à chaque poussée sur `main` et à chaque demande de fusion. Elle construit et démarre aussi les images Docker. Les résultats détaillés sont dans la [recette](reports/observatoire/recette.md).
 
-La documentation interactive de l'API est servie sur `/api/docs`. Pour un déploiement conteneurisé, voir [`infra/README.md`](infra/README.md).
+## 7. Où en est le projet
 
-## Collecte
+État au 23 décembre 2026. La plateforme tourne depuis le 11 décembre sur une petite machine virtuelle (VM) gratuite, et les prévisions réelles depuis le 20 décembre. Le site n'est pas encore ouvert au public.
 
-**Sur le poste.** Le planificateur interroge la source toutes les 15 minutes. Il espace ses appels d'au moins 5 minutes, respecte `Retry-After` et se suspend après une réponse 401, 403, 410 ou 451 jusqu'à une revue humaine.
+| Jalon | État |
+| --- | --- |
+| G1, sept jours de collecte | Accepté le 20 décembre |
+| G2, historique et contexte | Fait, sauf l'import des archives historiques dans la base |
+| G3, registre des prévisions | En service depuis le 20 décembre |
+| G4, écrans, preuves, reprise après panne | Vérifié point par point, reste à accepter. Reprise complète en 30 min 32 s |
+| G5, assistant | Essayé : 90 % de réponses justes pour un objectif de 95 % |
+| G6, comparaison des modèles | Faite sur archives, à confirmer sur les prévisions réelles |
+| G7, livraison technique | En cours |
 
-```powershell
-.\scripts\local_archive.ps1 status
-.\.venv\Scripts\python.exe -B -X utf8 -m scripts.verify_archive --out reports/data_audit --require-review-ready
-```
+Ce que disent les mesures jusqu'ici :
 
-**En ligne.** Depuis le 7 décembre 2026, le workflow [`collecte`](.github/workflows/collecte.yml) collecte aussi sur GitHub Actions, toutes les 15 minutes, en plus du collecteur principal (le poste, puis la VM depuis le 11 décembre). Il écrit l'archive dans la branche orpheline [`archive`](https://github.com/gotflo/fluxivance/tree/archive) du dépôt, et un script la réimporte dans la base locale. La variable de dépôt `COLLECTE_EN_LIGNE` sert d'interrupteur : toute autre valeur que `actif` arrête la collecte en ligne. Le workflow [`controle`](.github/workflows/controle.yml) reconstruit chaque heure une base jetable à partir de cette branche et publie l'état de G1 dans [`controle/ETAT.md`](https://github.com/gotflo/fluxivance/blob/archive/controle/ETAT.md), sans aucun poste. Le planificateur de GitHub ne tient pas la cadence de 15 minutes ([ADR 0007](docs/decisions/0007-exploitation-sans-poste.md)). Le titulaire a donc choisi une VM gratuite Oracle Cloud pour toute la plateforme : collecteur permanent, base, API et site, import horaire de la branche `archive` et revue G1 de la base. Le [guide de la VM](infra/DEPLOIEMENT_GRATUIT.md) décrit sa création, la bascule de l'archive du poste et le suivi ; la CI démarre la plateforme sur x86 et ARM64 à chaque poussée. La plateforme est en service chez Oracle depuis le 11 décembre 2026, sur une VM Micro, faute de capacité Ampere ; la collecte du poste est en pause. Depuis le même jour, un service externe lance en plus les deux workflows par l'API, pour que la copie publique reste régulière. Le [guide](infra/COLLECTE_EN_LIGNE.md) décrit le format, le déclenchement, le contrôle, l'import et l'arrêt ; l'[ADR 0005](docs/decisions/0005-collecte-en-ligne.md) consigne la décision de publier l'archive.
+- Sur les archives historiques, LightGBM fait mieux que le meilleur modèle simple dans 37 cas sur 45 (3 hôpitaux, 3 mesures, 5 échéances de 1 à 24 heures), TimesFM 2.5 dans 34 et Chronos-2 dans 31 ([modèles neuronaux](reports/backtest/retrospectif_20261212/README.md), [LightGBM](reports/backtest/apprentissage_classique_20261212/README.md)).
+- Rejoué sur la semaine du 13 au 20 décembre, LightGBM ne bat le dernier relevé connu qu'à 6 heures ([rapport](reports/backtest/rejeu_20261220/README.md)). Les premiers jours de prévisions réelles lui sont plus favorables pour les personnes en attente, mais c'est trop court pour conclure : il reste en ombre jusqu'aux bilans.
+- La météo et l'alerte de dépassement ont été étudiées puis écartées pour l'instant ([décision](docs/decisions/0010-meteo-et-alerte.md)).
 
-## Tests et recette
+## 8. Limites connues
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest tests scripts/cloud -q -rs -p no:cacheprovider
-cd apps/web; npm test; npx tsc --noEmit; cd ../..
-.\.venv\Scripts\python.exe tests/browser/observatoire.py --url http://127.0.0.1:8765 --out reports/observatoire
-```
+- **Peu de recul.** Quelques jours de prévisions réelles ne prouvent rien. La règle des bilans est [fixée d'avance](docs/decisions/0011-regle-des-bilans.md).
+- **Trous de la source.** Le fournisseur ne publie pas toujours les nombres de patients : 122 heures sur 168 pendant la semaine de référence.
+- **Charge.** L'objectif d'une seconde avec 50 lecteurs simultanés n'est pas atteint sur la petite machine : jusqu'à 2,1 secondes pour une adresse neuve, et une série à 6,2 secondes inexpliquée.
+- **Assistant en ligne.** Il répond par règles, sans modèle de langage, et s'abstient donc souvent. Le modèle Qwen ne tourne que sur un poste.
+- **Petit territoire.** Trois hôpitaux d'une même région : rien ne permet d'étendre les résultats ailleurs.
 
-Les tests de base de données s'exécutent sur la base isolée `fluxivance_synthetic`, jamais sur l'archive réelle. Les parcours Playwright confrontent les chiffres affichés à l'API et vérifient qu'aucune requête ne sort vers un tiers. La CI ([`ci.yml`](.github/workflows/ci.yml)) rejoue les tests Python sur un PostgreSQL 16 éphémère, les tests et la compilation du site, ainsi que la construction des images Docker. Résultats et captures : [recette de l'observatoire](reports/observatoire/recette.md).
+## 9. Ce qui reste à faire
 
-## Documentation
+1. Prononcer l'acceptation de G4 et trancher G5.
+2. Réapprendre LightGBM chaque semaine.
+3. Essayer d'adapter Chronos-2 aux données locales (méthode LoRA, un réglage fin et léger) et publier le résultat, bon ou mauvais.
+4. Publier les bilans à 30, 60 et 90 jours : 20 janvier, 19 février et 21 mars 2027.
+5. Refaire l'étude de la météo après l'hiver.
 
-- [Cahier des charges V6.0](docs/CAHIER_DES_CHARGES.md), qui fait référence
-- [Guide d'exploitation](docs/EXPLOITATION.md) et [installation sur une VM gratuite](infra/DEPLOIEMENT_GRATUIT.md)
-- [Architecture](docs/ARCHITECTURE.md), [sources de données](docs/DATA_SOURCES.md), [feuille de route](docs/DEVELOPMENT_ROADMAP.md)
-- [Entraînement des modèles](docs/MODEL_TRAINING.md), [spécification de l'agent](docs/AGENT_SPECIFICATION.md), [protocole de validation](docs/VALIDATION_PROTOCOL.md), [critères de recette](docs/ACCEPTANCE_CRITERIA.md)
-- [Identité de marque](docs/BRAND_IDENTITY.md) et [revue design](docs/design/DESIGN_RESEARCH.md)
-- [Décisions d'architecture](docs/decisions), [règles de contribution](CONTRIBUTING.md), [journal des modifications](CHANGELOG.md)
+Le détail est dans la [feuille de route](docs/DEVELOPMENT_ROADMAP.md) et le [suivi des exigences](docs/BACKLOG.md).
 
-## Données, licence et attribution
+## 10. Documentation
 
-Les relevés proviennent du ministère de la Santé et des Services sociaux du Québec, diffusés par [Temps aux Urgences](https://patient.quebec/donnees) sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Fluxivance est un projet indépendant, sans affiliation avec le ministère, les établissements ou Temps aux Urgences. Les données restent soumises à leur propre licence. L'attribution exacte de chaque source figure dans le [registre](config/sources.yaml).
+| Document | Pour quoi faire |
+| --- | --- |
+| [Index de la documentation](docs/README.md) | Trouver le bon document |
+| [Cahier des charges](docs/CAHIER_DES_CHARGES.md) | Savoir ce qui est exigé |
+| [Architecture](docs/ARCHITECTURE.md) et [décisions](docs/decisions) | Comprendre les choix |
+| [Guide d'exploitation](docs/EXPLOITATION.md) | Faire tourner la plateforme et réparer une panne |
+| [Collecte en ligne](infra/COLLECTE_EN_LIGNE.md) | Comprendre la copie publique de l'archive |
+| [Installation sur une machine gratuite](infra/DEPLOIEMENT_GRATUIT.md) | Refaire l'hébergement |
+| [Contribuer](CONTRIBUTING.md) et [journal des modifications](CHANGELOG.md) | Proposer un changement, suivre l'historique |
 
-Aucune licence n'est encore accordée sur le code : tous droits réservés, sauf mention contraire.
+## 11. Données et licence
+
+Les relevés viennent du ministère de la Santé et des Services sociaux du Québec, diffusés par [Temps aux Urgences](https://patient.quebec/donnees) sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). L'attribution exacte de chaque source est dans le [registre](config/sources.yaml). Fluxivance est un projet indépendant, sans lien avec le ministère, les hôpitaux ou Temps aux Urgences.
+
+Aucune licence n'est encore accordée sur le code : tous droits réservés.

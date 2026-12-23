@@ -139,9 +139,9 @@ def main():
         results.append(r)
         print(f"{r['id']}: {r['status']}")
         (out/'audit.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    summary=['# Audit de téléchargement initial', '', 'Aucune source automatiquement qualifiée. Les fichiers en quarantaine ne sont pas des jeux d’apprentissage validés.', '']
+    summary=['# Audit de téléchargement initial', '', 'Aucune source automatiquement qualifiée. Les fichiers en quarantaine ne sont pas des jeux d\'apprentissage validés.', '']
     for r in results:
-        summary.append(f"- {r['id']} : {r['status']} — {r.get('detail','')}")
+        summary.append(f"- {r['id']} : {r['status']}, {r.get('detail','')}")
     (out/'summary.md').write_text('\n'.join(summary)+'\n',encoding='utf-8')
     print(f'Rapport : {out}')
     return int(any(r['status']=='failed' for r in results))

@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 if sys.version_info < (3, 12):
-    raise unittest.SkipTest("La mesure T10 utilise l’environnement Python 3.12.")
+    raise unittest.SkipTest("La mesure T10 utilise l'environnement Python 3.12.")
 
 import httpx
 import uvicorn

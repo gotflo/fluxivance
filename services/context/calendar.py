@@ -20,7 +20,7 @@ def holiday_on(day: date):
     june24 = date(year, 6, 24)
     easter_sunday = easter(year)
     dates = {
-        date(year, 1, 1): ("Jour de l’An", "civil"),
+        date(year, 1, 1): ("Jour de l'An", "civil"),
         easter_sunday - timedelta(days=2): ("Vendredi saint", "choix_employeur"),
         easter_sunday + timedelta(days=1): ("Lundi de Pâques", "choix_employeur"),
         may24 - timedelta(days=may24.weekday()): ("Journée nationale des patriotes", "civil"),

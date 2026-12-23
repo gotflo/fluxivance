@@ -5,6 +5,7 @@ Chaque outil renvoie des faits structurés (valeur, unité, instant, preuve). Le
 n'exécute de SQL libre ni ne consulte le Web.
 """
 import math
+import statistics
 import re
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
@@ -70,6 +71,7 @@ class NoArgs(BaseModel):
 SPECS = {
     "get_latest": (SitesArgs, "Dernier relevé publié par établissement, avec fraîcheur et preuve."),
     "compare_sites": (SitesArgs, "Comparer le dernier relevé des établissements pour un indicateur."),
+    "get_usual": (SitesArgs, "Comparer le dernier relevé aux 30 derniers jours, à la même heure."),
     "get_history": (HistoryArgs, "Résumé daté d'un historique (premier, dernier, min, max, moyenne)."),
     "get_forecasts": (ForecastArgs, "Prévisions enregistrées dans le registre prospectif."),
     "get_proof": (ProofArgs, "Fiche de preuve d'une prévision : entrées, observation, erreur."),
@@ -78,6 +80,10 @@ SPECS = {
     "get_context": (ContextArgs, "Calendrier civil local : jour, saison, jour férié."),
     "get_source_status": (NoArgs, "Registre des sources et état de qualification."),
 }
+
+
+# Même seuil que le site : en dessous de dix relevés à la même heure, « d'habitude » ne veut rien dire.
+HABIT_MIN = 10
 
 
 def number(value):
@@ -165,6 +171,28 @@ def tool_compare_sites(db, ctx, args: SitesArgs):
         limits.append("Au moins un relevé comparé est périmé.")
     return _result("compare_sites", args.model_dump(), "ok" if facts else "no_data", facts, evidence, limits,
                    statements)
+
+
+def tool_get_usual(db, ctx, args: SitesArgs):
+    """Dernier relevé face aux relevés de la même heure : la moitié centrale des jours compte comme habituelle."""
+    facts, evidence, limits = latest_values(db, ctx, args)
+    zone, statements = ctx["zone"], []
+    for fact in list(facts):
+        series = get_history(db, fact["site_id"], args.metric, fact["at"] - timedelta(days=30), fact["at"], 2000)
+        hour = fact["at"].astimezone(zone).hour
+        same = [p["value"] for p in series["items"] if p["value"] is not None and p["observed_at"] < fact["at"]
+                and p["observed_at"].astimezone(zone).hour == hour]
+        now = f"{fact['site']} : {number(fact['value'])} {UNITS[args.metric]} au relevé du {stamp(fact['at'], zone)}"
+        if len(same) < HABIT_MIN:
+            statements.append(now + ".")
+            limits.append(f"{fact['site']} : pas assez de jours archivés pour parler d'habitude.")
+            continue
+        low, middle, high = statistics.quantiles(same, n=4, method="inclusive")
+        verdict = "plus que" if fact["value"] > high else "moins que" if fact["value"] < low else "comme"
+        facts += [{"site": fact["site"], "value": v} for v in (middle, len(same))]
+        statements.append(f"{now}, {verdict} d'habitude. À cette heure, la valeur du milieu est de {number(middle)}, "
+                          f"sur {len(same)} jours.")
+    return _result("get_usual", args.model_dump(), "ok" if facts else "no_data", facts, evidence, limits, statements)
 
 
 def tool_get_history(db, ctx, args: HistoryArgs):
@@ -326,17 +354,11 @@ def tool_get_source_status(db, ctx, args: NoArgs):
 
 HANDLERS = {
     "get_latest": tool_get_latest, "compare_sites": tool_compare_sites, "get_history": tool_get_history,
+    "get_usual": tool_get_usual,
     "get_forecasts": tool_get_forecasts, "get_proof": tool_get_proof, "get_metrics": tool_get_metrics,
     "get_model_comparison": tool_get_model_comparison, "get_context": tool_get_context,
     "get_source_status": tool_get_source_status,
 }
-
-
-def openai_tools():
-    """Schéma des outils pour un serveur local compatible (llama.cpp / Ollama)."""
-    return [{"type": "function", "function": {"name": name, "description": description,
-                                              "parameters": model.model_json_schema()}}
-            for name, (model, description) in SPECS.items()]
 
 
 def run(db, ctx, name, raw_args):

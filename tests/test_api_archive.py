@@ -9,7 +9,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 if sys.version_info < (3, 12):
-    raise unittest.SkipTest("L’API utilise l’environnement Python 3.12.")
+    raise unittest.SkipTest("L'API utilise l'environnement Python 3.12.")
 
 import psycopg
 from alembic import command

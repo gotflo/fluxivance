@@ -127,4 +127,4 @@ def upgrade():
 
 
 def downgrade():
-    raise RuntimeError("Conserver les observations et leurs preuves de prévision et d’évaluation.")
+    raise RuntimeError("Conserver les observations et leurs preuves de prévision et d'évaluation.")

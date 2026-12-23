@@ -6,7 +6,7 @@ set -euo pipefail
 [[ ${EUID} -eq 0 ]] || { echo "Lancer avec sudo." >&2; exit 1; }
 . /etc/os-release
 [[ ${ID} == ubuntu ]] || { echo "Ubuntu 24.04 attendu." >&2; exit 1; }
-operator=${SUDO_USER:?Lancer avec sudo depuis le compte d’exploitation, pas depuis root.}
+operator=${SUDO_USER:?Lancer avec sudo depuis un compte ordinaire, pas depuis root.}
 repo=$(pwd -P)
 test -f "$repo/infra/compose.yaml" || { echo "Lancer depuis la racine du dépôt." >&2; exit 1; }
 
@@ -103,4 +103,4 @@ systemctl daemon-reload
 systemctl enable --now fluxivance-backup.timer fluxivance-archive.timer
 bash "$repo/scripts/cloud/install_copy.sh"
 
-echo "VM prête. Se reconnecter (groupe docker), puis suivre infra/DEPLOIEMENT_GRATUIT.md à l’étape « Secrets »."
+echo "VM prête. Se reconnecter (groupe docker), puis suivre infra/DEPLOIEMENT_GRATUIT.md à l'étape « Secrets »."

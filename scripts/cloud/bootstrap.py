@@ -18,7 +18,7 @@ from services.collectors import provision
 def main():
     name = sys.argv[1]
     if not re.fullmatch(r"fluxivance_bootstrap_[a-f0-9]{32}", name):
-        raise ValueError("Nom de base d’amorçage inattendu.")
+        raise ValueError("Nom de base d'amorçage inattendu.")
     with tempfile.TemporaryDirectory() as temp:
         credentials = Path(temp) / "pgpass"
         with os.fdopen(os.open(credentials, os.O_WRONLY | os.O_EXCL | os.O_CREAT, 0o600), "w") as file:
@@ -32,7 +32,7 @@ def main():
             if admin.execute("SELECT 1 FROM pg_database WHERE datname NOT IN ('postgres','template0','template1')").fetchone():
                 raise ValueError("Le cluster de reprise contient déjà une base applicative.")
             if admin.execute("SELECT 1 FROM pg_roles WHERE rolname IN ('fluxivance_reader','fluxivance_worker')").fetchone():
-                raise ValueError("Des rôles de l’application existent déjà dans le cluster.")
+                raise ValueError("Des rôles de l'application existent déjà dans le cluster.")
             admin.execute(sql.SQL("CREATE DATABASE {} TEMPLATE template0 ENCODING 'UTF8'").format(sql.Identifier(name)))
         command.upgrade(Config("alembic.ini"), TARGET)
         # Le provisionneur du projet lit le dernier champ d'un passfile individuel.

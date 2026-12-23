@@ -52,7 +52,7 @@ def read_transaction(pool):
             yield db
     except (psycopg.Error, OSError):
         raise HTTPException(503, detail={"status": "database_unavailable",
-                            "message": "La lecture de l’archive hospitalière est indisponible."}) from None
+                            "message": "La lecture de l'archive hospitalière est indisponible."}) from None
 
 
 async def connection(request: Request):

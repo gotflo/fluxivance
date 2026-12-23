@@ -7,7 +7,7 @@ import type {
 } from "echarts";
 import { abstentionText, chartPoints, latestRevisions, metrics, type ForecastItem, type Metric, type Point } from "../data";
 import { FONT_MONO, FONT_SANS, type ChartTokens } from "../design/chartTokens";
-import { clock, dayLabel, duration, hourLabel, num, pct, stamp, utcClock, zoneAbbr } from "../lib/format";
+import { ABSENT, clock, dayLabel, duration, hourLabel, num, pct, utcClock, zoneAbbr } from "../lib/format";
 import { hatch } from "./patterns";
 import { HOUR, MINUTE, gapAreas, localTicks, tickStep } from "./time";
 
@@ -54,12 +54,13 @@ function lameRender(t: ChartTokens, compact: boolean, crowded: boolean) {
     const abstained = api.value(6) === 1;
     const unsealed = api.value(7) === 1;
     const [cx, yBase] = api.coord([x, 0]);
-    const w = Math.max(8, Math.min(compact ? 16 : 24, (api.size?.([HOUR, 0]) as number[])[0] * 0.6));
+    const hourPx = (api.size?.([HOUR, 0]) as number[])[0];
+    const w = Math.max(8, Math.min(compact ? 16 : 24, hourPx * 0.6));
     const label = {
       type: "text" as const,
       style: {
-        // Deux jours de prévisions décachetées se chevaucheraient : leur horizon se lit alors dans l'infobulle.
-        text: unsealed && crowded ? "" : `+${h} h`,
+        // Étiquettes qui se chevaucheraient (deux jours de prévisions passées, écran étroit) : l'infobulle les donne.
+        text: (unsealed && crowded) || (hourPx < 18 && Number(h) < 6) ? "" : `+${h} h`,
         x: cx,
         y: yBase + 4,
         align: "center" as const,
@@ -157,7 +158,7 @@ export function traceOption(input: TraceInput): EChartsOption {
       {
         xAxis: start,
         itemStyle: { color: t.typical, opacity: 0.6 },
-        label: { show: !compact, formatter: "Avant l’archive", color: t.subtle, fontSize: 12, position: "insideTop" },
+        label: { show: !compact, formatter: "Avant l'archive", color: t.subtle, fontSize: 12, position: "insideTop" },
       },
       { xAxis: before },
     ]);
@@ -209,7 +210,7 @@ export function traceOption(input: TraceInput): EChartsOption {
       lineStyle: { color: t.obs, width: 1, type: "solid" },
       label: {
         show: !compact,
-        formatter: "Dernier relevé · " + clock(fold, zone),
+        formatter: "Dernier relevé, " + clock(fold, zone),
         position: "end",
         align: "right",
         padding: [0, 6, 0, 0],
@@ -251,28 +252,28 @@ export function traceOption(input: TraceInput): EChartsOption {
           : best,
       null,
     );
-    const head = input.synthetic ? "Synthétique · " : "";
+    const head = input.synthetic ? "Synthétique, " : "";
     const parts: string[] = [`<strong>${escape(head + input.label)}</strong>`];
     if (near) {
       const [at, p] = near;
       parts.push(escape(bothClocks(at, zone)));
       parts.push(
-        `<span class="tt-value">${escape(p.value === null ? "Relevé publié sans valeur" : valueText(metric, p.value))}</span>` +
-          (p.revision > 1 ? ` · révision ${p.revision}` : ""),
+        `<span class="tt-value">${escape(p.value === null ? "Publié sans chiffre" : valueText(metric, p.value))}</span>` +
+          (p.revision > 1 ? ", corrigé depuis" : ""),
       );
     } else {
       parts.push(escape(bothClocks(axisValue, zone)));
-      parts.push(axisValue > (fold ?? now) ? "Au-delà du dernier relevé" : "Aucun relevé à cette heure");
+      parts.push(axisValue > (fold ?? now) ? "Pas encore publié" : "Rien de publié à cette heure");
     }
     for (const f of forecasts) {
       const target = Date.parse(f.target_at);
       if (Math.abs(target - axisValue) > 35 * MINUTE) continue;
-      const interval = f.q10 !== null && f.q90 !== null ? ` · intervalle 80 % ${num(f.q10, 0)}–${num(f.q90, 0)}` : "";
+      const interval = f.q10 !== null && f.q90 !== null ? ` (de ${num(f.q10, 0)} à ${num(f.q90, 0)})` : "";
       parts.push(
         f.status === "abstained"
-          ? `+${f.horizon_h} h · Abstention${f.abstention_reason ? " : " + escape(abstentionText(f.abstention_reason)!) : ""}`
-          : `+${f.horizon_h} h · médiane ${num(f.point, 0)}${interval} · scellée ${escape(stamp(f.generated_at, zone))}` +
-              (f.actual !== null ? ` · observé ${num(f.actual, 0)}` : ""),
+          ? `+${f.horizon_h} h, pas de prévision${f.abstention_reason ? " : " + escape(abstentionText(f.abstention_reason)!) : ""}`
+          : `+${f.horizon_h} h, prévu ${num(f.point, 0)}${interval}` +
+              (f.actual !== null ? `, réel ${num(f.actual, 0)}` : ""),
       );
     }
     return parts.join("<br/>");
@@ -386,7 +387,7 @@ export function traceOption(input: TraceInput): EChartsOption {
       },
       {
         id: "vide",
-        name: "Relevé publié sans valeur",
+        name: "Publié sans chiffre",
         type: "scatter",
         data: empties,
         symbol: "emptyCircle",
@@ -397,7 +398,7 @@ export function traceOption(input: TraceInput): EChartsOption {
       },
       {
         id: "lames",
-        name: "Prévision scellée",
+        name: "Prévision",
         type: "custom",
         data: lames,
         renderItem: lameRender(t, compact, lames.length > 6),
@@ -417,7 +418,7 @@ export function traceOption(input: TraceInput): EChartsOption {
       },
       {
         id: "issues",
-        name: "Observé à l’échéance",
+        name: "Chiffre réel",
         type: "scatter",
         data: issues.map((f) => ({
           value: [Date.parse(f.target_at), f.actual],
@@ -439,29 +440,33 @@ export function describeTrace(
   points: Point[],
   zone: string,
   windowLabel: string,
-  sealed: number,
+  sealed: number | null,
 ): string {
   const rows = latestRevisions(points);
   const values = rows.map((p) => p.value).filter((v): v is number => v !== null);
   const last = [...rows].reverse().find((p) => p.value !== null);
   const gaps = gapAreas(rows.map((p) => Date.parse(p.observed_at)));
   const what = metrics[metric].label.toLocaleLowerCase("fr-CA");
-  if (!values.length) return `${label}, ${what}, ${windowLabel} : aucun relevé avec valeur dans la fenêtre.`;
+  if (!values.length) return `${label}, ${what}, ${windowLabel} : aucun chiffre publié.`;
   const fmt = (v: number) => (metric === "occupancy_pct" ? pct(v, 0) : num(v, 0));
   const gapText = gaps.length
-    ? `${gaps.length} période${gaps.length > 1 ? "s" : ""} sans relevé` +
+    ? `${gaps.length} période${gaps.length > 1 ? "s" : ""} sans chiffre publié` +
       ` (${gaps
         .slice(0, 3)
         .map(([a, b]) => `${clock(a, zone)} à ${clock(b, zone)}`)
-        .join(", ")}${gaps.length > 3 ? ", …" : ""})`
-    : "aucune période sans relevé";
+        .join(", ")}${gaps.length > 3 ? ", ..." : ""})`
+    : "aucune période sans chiffre";
   const empty = rows.length - values.length;
   const emptyText = empty
-    ? `${empty} relevé${empty > 1 ? "s" : ""} publié${empty > 1 ? "s" : ""} sans valeur (point${empty > 1 ? "s" : ""} au bas du graphique, à ne pas lire comme zéro) ; `
+    ? `${empty} relevé${empty > 1 ? "s" : ""} publié${empty > 1 ? "s" : ""} sans chiffre (rond${empty > 1 ? "s" : ""} vide${empty > 1 ? "s" : ""} au bas de la courbe, ce ne sont pas des zéros)`
     : "";
-  return (
-    `${label}, ${what}, ${windowLabel} : minimum ${fmt(Math.min(...values))}, maximum ${fmt(Math.max(...values))}, ` +
-    `dernier relevé ${last ? fmt(last.value as number) + " à " + clock(last.observed_at, zone) : "—"} ; ${gapText} ; ${emptyText}` +
-    (sealed ? `${sealed} prévision${sealed > 1 ? "s" : ""} scellée${sealed > 1 ? "s" : ""}.` : "aucune prévision scellée.")
-  );
+  const sealedText = sealed ? `${sealed} prévision${sealed > 1 ? "s" : ""} en cours` : sealed === 0 ? "aucune prévision en cours" : "";
+  const facts = [
+    `minimum ${fmt(Math.min(...values))}, maximum ${fmt(Math.max(...values))}, ` +
+      `dernier relevé ${last ? fmt(last.value as number) + " à " + clock(last.observed_at, zone) : ABSENT}`,
+    gapText,
+    emptyText,
+    sealedText,
+  ].filter(Boolean);
+  return `${label}, ${what}, ${windowLabel} : ${facts.join(" ; ")}.`;
 }

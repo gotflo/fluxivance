@@ -124,7 +124,11 @@ def hours_until(q, now):
     if clock and clock.group(4):
         hour = 12 if clock.group(4) == "midi" else 24
     elif clock and int(clock.group(1)) <= 24:
-        hour = int(clock.group(1)) + (12 if clock.group(2) == "pm" and int(clock.group(1)) < 12 else 0)
+        hour = int(clock.group(1))
+        # « Ce soir vers 9 h » veut dire 21 h ; « cet après-midi à 2 h », 14 h.
+        if hour < 12 and (clock.group(2) == "pm" or hour > 4 and re.search(r"\bsoir", q)
+                          or 0 < hour < 7 and "apres-midi" in q):
+            hour += 12
     elif "fin de l'apres-midi" in q or "fin d'apres-midi" in q:
         hour = 17
     else:

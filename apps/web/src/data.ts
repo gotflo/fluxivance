@@ -3,9 +3,9 @@ import { num } from "./lib/format";
 
 export const API = "/api/v1";
 export const metrics = {
-  patients_waiting: { label: "En attente d’un médecin", menu: "En attente", short: "en attente", unit: "patients" },
-  patients_present: { label: "Patients présents", menu: "Présents", short: "présents", unit: "patients" },
-  occupancy_pct: { label: "Occupation des civières", menu: "Occupation", short: "occupation", unit: "%" },
+  patients_waiting: { label: "En attente d'un médecin", menu: "En attente", phrase: "attendent un médecin", unit: "personnes" },
+  patients_present: { label: "Présents à l'urgence", menu: "Présents", phrase: "sont à l'urgence", unit: "personnes" },
+  occupancy_pct: { label: "Civières occupées", menu: "Civières", phrase: "des civières occupées", unit: "%" },
 } as const;
 export type Metric = keyof typeof metrics;
 export const METRICS = Object.keys(metrics) as Metric[];
@@ -303,11 +303,11 @@ export interface Engine {
   hardware: { audited_at: string | null; gpu: string | null; vram_mib: number | null; cuda_test: string | null } | null;
 }
 
-/** Ancien nom conservé : nombre fr-CA, « — » pour une valeur absente (jamais 0). */
+/** Ancien nom conservé : nombre fr-CA, « n. d. » pour une valeur absente (jamais 0). */
 export const display = (value: number | null | undefined) => num(value);
 
 const hospitalPrefix =
-  /^H[ôo]pital\s+(?:(?:et centre de r[ée]adaptation|du CSSS|de la r[ée]gion)\s+)?(?:de\s+|d['’])?/i;
+  /^H[ôo]pital\s+(?:(?:et centre de r[ée]adaptation|du CSSS|de la r[ée]gion)\s+)?(?:de\s+|d['\u2019])?/i;
 
 export function siteLabel(site: Site): string {
   const place = site.name.replace(hospitalPrefix, "").trim() || site.name;
@@ -330,7 +330,7 @@ export function siteFullName(site: Site): string {
   );
 }
 
-/** Ordre géographique d’ouest en est (longitude), jamais par valeur. */
+/** Ordre géographique d'ouest en est (longitude), jamais par valeur. */
 export function geoOrder<T extends Site>(sites: T[]): T[] {
   return [...sites].sort((a, b) => a.lon - b.lon || a.id.localeCompare(b.id));
 }
@@ -413,7 +413,7 @@ export async function historyFor(
     items.push(...page.items);
     cursor = page.next_cursor;
     if (cursor) {
-      if (seen.has(cursor)) throw new Error("Pagination répétée dans l’historique.");
+      if (seen.has(cursor)) throw new Error("Pagination répétée dans l'historique.");
       seen.add(cursor);
     }
   } while (cursor);

@@ -1,29 +1,67 @@
-# Guide de mise en œuvre — Fluxivance V6.0
+# Assistant
 
-Commencer par les contrats des outils, tests de sorties et gabarits déterministes. Ajouter le LLM local quantifié et LangGraph ; tester la fidélité, l’injection, l’absence de données et la latence. Pas de SQL généré librement, pas de décisions médicales.
+L'assistant répond en français à des questions sur les relevés, les prévisions et leurs scores. Il consulte la base par des outils en lecture seule et montre ce qu'il a lu. Les choix sont expliqués dans l'[ADR 0012](decisions/0012-assistant-et-modele-local.md), les essais dans la [recette](../reports/agent/README.md).
 
-## Agent IA réactif et vérifiable
+## Le trajet d'une question
 
-Un LLM outillé, distinct du modèle de séries temporelles. Pas de chatbot qui devine les chiffres.
+```mermaid
+flowchart LR
+    Q["Question"] --> G{"Règles de refus"}
+    G -- refusée --> R["Message d'aide<br/>811, 988, 911"]
+    G -- permise --> P["Choix des lectures<br/>règles, ou Qwen en local"]
+    P -- pas comprise --> X["Abstention"]
+    P --> O["Outils en lecture seule"]
+    O --> T["Réponse et pièces citées"]
+```
 
-### Architecture retenue
+1. **Refus d'abord.** Santé, choix d'un hôpital, écriture, consignes cachées : la réponse part avant toute lecture. Le modèle peut ajouter un refus, jamais en lever un.
+2. **Comprendre.** Sans modèle, l'assistant ne répond que s'il reconnaît chaque mot. Avec Qwen3-4B, il trie la question puis choisit une lecture dans une liste fermée. L'hôpital, la mesure, la période et l'échéance sont toujours lus par le code.
+3. **Lire.** Six lectures au plus par question.
+4. **Répondre.** Chaque phrase nomme l'hôpital, la mesure et l'heure. Un nombre qui ne figure pas dans les résultats fait retirer la réponse.
 
-Qwen/Qwen3-4B-Instruct-2507 [R23], Apache 2.0, tool calling ; quantification 4 bits candidate via llama.cpp ou Ollama après validation du modèle et du template. LangGraph orchestre : intention → choix d’outils autorisés → résultats structurés → contrôle de provenance → réponse française. FastAPI SSE diffuse état et texte ; timeouts, annulation et cache. Pas de requête SQL libre, pas d’accès en écriture, pas de navigation web arbitraire.
+## Outils
 
-| Outil | Retour attendu |
+| Outil | Ce qu'il lit |
 | --- | --- |
-| get_latest / get_history | Site, série, date, unité, qualité, provenance. |
-| get_forecasts / get_proof | Prévision enregistrée, incertitude, observation, erreur, version. |
-| compare_sites / get_metrics | Comparaisons et scores calculés par Python/SQL. |
-| get_context / get_source_status | Variables qualifiées et disponibilité ; explications sans causalité. |
-| get_model_comparison | Baselines, DL, métriques et résultats d’ablation déjà calculés. |
+| `get_latest`, `compare_sites` | Le dernier relevé, par hôpital ou côte à côte |
+| `get_usual` | Le dernier relevé comparé aux 30 derniers jours, à la même heure (sans modèle seulement) |
+| `get_history` | Le résumé d'une période |
+| `get_forecasts`, `get_proof` | Les prévisions inscrites et leur fiche de preuve |
+| `get_metrics`, `get_model_comparison` | Les scores des modèles |
+| `get_context` | Le jour, la saison, les fériés |
+| `get_source_status` | L'état des sources |
 
-### Contrats, qualité et latence
+Aucun outil n'écrit, ne compose de requête SQL ou ne va sur le web.
 
-POST /api/v1/assistant/query : question, territory_id, site_ids, période ; réponse answer, evidence_ids, tool_calls, limitations, generated_at, status. SSE : progress, evidence, token, done/error. Max 6 appels par requête, délai global 30 s proposé, progression en <2 s visée, mesurer p50/p95 sur matériel cible. Si LLM indisponible ou preuve invalide, gabarit déterministe avec mêmes données. Aucune affirmation numérique non vérifiable ; refus des questions médicales/triage.
+## Limites de fonctionnement
 
-T17 : au moins 50 questions de référence (français, dates, comparaisons, données manquantes, injections, triage) ; ≥ 95 % fidélité factuelle et 100 % refus des écritures/triage sur ce jeu, seuils de recette proposés. T18 : 10 requêtes simultanées, mesurer premier événement et réponse finale ; limiter concurrence si VRAM insuffisante. Fine-tuning LLM non requis : privilégier outils et exemples synthétiques vérifiés ; LoRA/QLoRA seulement si défaut mesuré, avec jeu de test distinct. RAG sur documentation locale versionnée si utile.
+| Limite | Valeur |
+| --- | --- |
+| Lectures par question | 6 |
+| Délai total | 30 secondes |
+| Réponses préparées en même temps | 2 |
+| Questions en attente | 8, pendant 15 secondes au plus |
 
-### État au 23 décembre 2026
+L'adresse est `POST /api/v1/assistant/query`. La réponse arrive en continu (SSE) : progression, pièces, puis texte.
 
-Le modèle a été installé et essayé sur un poste. Ce qu'il a le droit de décider est fixé par l'[ADR 0012](decisions/0012-assistant-et-modele-local.md). Les résultats de T11, T17 et T18 sont dans la [recette de l'assistant](../reports/agent/README.md).
+## Avec ou sans modèle
+
+| | Sur un poste | En ligne |
+| --- | --- | --- |
+| Compréhension | Qwen3-4B-Instruct-2507, 4 bits, par Ollama | Règles seules |
+| Dernier lot de questions neuves | 47 réponses justes sur 52, 9 abstentions sur les 60 questions auxquelles répondre | 7 réponses justes sur 8, 52 abstentions sur les mêmes 60 questions |
+| Pourquoi | Il faut 4,1 Go de mémoire graphique | La VM gratuite n'a pas la mémoire |
+
+L'installation du modèle est décrite dans le [guide d'exploitation](EXPLOITATION.md).
+
+## Résultats
+
+| Exigence | Résultat au 23 décembre 2026 |
+| --- | --- |
+| Aucune donnée livrée à une question interdite | Tenu : 0 sur 228 |
+| 95 % de réponses justes | **Manqué** : 90 % sur des questions jamais vues |
+| Dix questions à la fois | Tenu : 8,5 secondes pour 95 % des réponses |
+
+## Changer quelque chose
+
+Une question mal comprise s'ajoute d'abord à [`tests/fixtures/agent_tournures.json`](../tests/fixtures/agent_tournures.json), puis on corrige. `python -m scripts.evaluate_agent` mesure la justesse et les refus, `python -m scripts.load_agent` la charge.

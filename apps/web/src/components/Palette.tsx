@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
-  ArrowRight,
   Compass,
   Cpu,
   Eye,
@@ -58,17 +57,17 @@ export function Palette({ open, onClose, sites, mode, setMode }: {
   const entries = useMemo<Entry[]>(() => {
     const go = (path: string, params?: Record<string, string>) => () => navigate(path, params);
     return [
-      { id: "p-observer", group: "Pages", label: "Observer", hint: "Le territoire en direct", icon: Eye, run: go("/") },
-      { id: "p-comprendre", group: "Pages", label: "Comprendre", hint: "Calendrier, contexte, profils", icon: Compass, run: go("/comprendre") },
-      { id: "p-anticiper", group: "Pages", label: "Anticiper", hint: "Prévisions scellées", icon: Telescope, run: go("/anticiper") },
-      { id: "p-verifier", group: "Pages", label: "Vérifier", hint: "Validation prospective", icon: ListChecks, run: go("/verifier") },
-      { id: "p-moteur", group: "Pages", label: "Moteur", hint: "Collecte, modèles, agent", icon: Cpu, run: go("/moteur") },
-      { id: "p-interroger", group: "Pages", label: "Interroger l'agent", hint: "Questions en lecture seule", icon: MessageSquareText, run: go("/interroger") },
-      { id: "p-preuve", group: "Pages", label: "Fiche de preuve (démonstration)", hint: "Recalcul local", icon: FileCheck, run: go("/verifier/preuves/demo") },
-      { id: "p-sources", group: "Pages", label: "Sources et licences", icon: ShieldCheck, run: go("/verifier/sources") },
+      { id: "p-observer", group: "Pages", label: "Accueil", hint: "Les trois urgences", icon: Eye, run: go("/") },
+      { id: "p-comprendre", group: "Pages", label: "Habitudes", hint: "Heures chargées, calendrier", icon: Compass, run: go("/comprendre") },
+      { id: "p-anticiper", group: "Pages", label: "Prévisions", hint: "Les prochaines heures", icon: Telescope, run: go("/anticiper") },
+      { id: "p-verifier", group: "Pages", label: "Fiabilité", hint: "Les prévisions étaient-elles justes ?", icon: ListChecks, run: go("/verifier") },
+      { id: "p-moteur", group: "Pages", label: "Fonctionnement technique", hint: "Collecte, modèles", icon: Cpu, run: go("/moteur") },
+      { id: "p-interroger", group: "Pages", label: "Poser une question", icon: MessageSquareText, run: go("/interroger") },
+      { id: "p-preuve", group: "Pages", label: "Exemple fictif de prévision vérifiée", icon: FileCheck, run: go("/verifier/preuves/demo") },
+      { id: "p-sources", group: "Pages", label: "D'où viennent les chiffres", icon: ShieldCheck, run: go("/verifier/sources") },
       ...sites.map((site, i) => ({
         id: "s-" + site.id,
-        group: "Établissements",
+        group: "Hôpitaux",
         label: siteLabel(site),
         hint: site.name,
         site: i,
@@ -92,8 +91,8 @@ export function Palette({ open, onClose, sites, mode, setMode }: {
     query.trim().length >= 2
       ? {
           id: "ask",
-          group: "Agent",
-          label: `Demander à l'agent : « ${query.trim()} »`,
+          group: "Question",
+          label: `Demander : « ${query.trim()} »`,
           icon: MessageSquareText,
           run: () => navigate("/interroger", { q: query.trim() }),
         }
@@ -136,7 +135,7 @@ export function Palette({ open, onClose, sites, mode, setMode }: {
         className="palette"
         role="dialog"
         aria-modal="true"
-        aria-label="Palette de commandes"
+        aria-label="Recherche"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="palette-champ">
@@ -149,7 +148,7 @@ export function Palette({ open, onClose, sites, mode, setMode }: {
               setActive(0);
             }}
             onKeyDown={keys}
-            placeholder="Aller à une page, un établissement, ou poser une question…"
+            placeholder="Aller à une page, un hôpital, ou poser une question..."
             aria-label="Rechercher"
             role="combobox"
             aria-expanded="true"
@@ -181,7 +180,6 @@ export function Palette({ open, onClose, sites, mode, setMode }: {
                     {entry.label}
                     {entry.hint ? <span className="palette-hint">{entry.hint}</span> : null}
                   </span>
-                  <ArrowRight aria-hidden size={14} className="palette-fleche" />
                 </div>
               </li>
             );
@@ -190,13 +188,13 @@ export function Palette({ open, onClose, sites, mode, setMode }: {
         </ul>
         <p className="palette-pied">
           <span>
-            <kbd>↑</kbd> <kbd>↓</kbd> naviguer
+            <kbd>Haut</kbd> <kbd>Bas</kbd> naviguer
           </span>
           <span>
             <kbd>Entrée</kbd> ouvrir
           </span>
           <span>
-            <kbd>Ctrl</kbd> <kbd>K</kbd> ouvrir la palette
+            <kbd>Ctrl</kbd> <kbd>K</kbd> ouvrir la recherche
           </span>
         </p>
       </div>

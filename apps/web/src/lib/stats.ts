@@ -22,12 +22,19 @@ export interface ProfileHour {
 export type DayKind = "all" | "weekday" | "weekend";
 
 function weekdayOf(t: number, zone: string): number {
-  // 0 = dimanche … 6 = samedi, au calendrier local.
+  // 0 = dimanche ... 6 = samedi, au calendrier local.
   const [y, m, d] = localDateKey(t, zone).split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 }
 
-/** Profil horaire : médiane et P25–P75 par heure locale, effectif n (relevés avec valeur). */
+/** Relevés des jours d'avant : le jour du dernier relevé ne compte pas dans sa propre habitude. */
+export function earlierDays(points: Point[], zone = DEFAULT_ZONE): Point[] {
+  if (!points.length) return points;
+  const today = localDateKey(Math.max(...points.map((p) => Date.parse(p.observed_at))), zone);
+  return points.filter((p) => localDateKey(Date.parse(p.observed_at), zone) !== today);
+}
+
+/** Profil horaire : médiane et P25 à P75 par heure locale, effectif n (relevés avec valeur). */
 export function hourlyProfile(points: Point[], zone = DEFAULT_ZONE, kind: DayKind = "all"): ProfileHour[] {
   const buckets: number[][] = Array.from({ length: 24 }, () => []);
   for (const p of latestRevisions(points)) {
@@ -68,7 +75,7 @@ export interface CoverageRow {
 }
 
 /**
- * Matrice heure × jour : clés en UTC, libellés locaux. Une heure locale couverte compte si au moins un
+ * Matrice heure par jour : clés en UTC, libellés locaux. Une heure locale couverte compte si au moins un
  * relevé y a été publié ; « inexistante » marque l'heure sautée au passage à l'heure avancée.
  */
 export function coverageMatrix(points: Point[], end: number, days: number, zone = DEFAULT_ZONE): CoverageRow[] {

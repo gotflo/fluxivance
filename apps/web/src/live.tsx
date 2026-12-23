@@ -1,25 +1,27 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { request, type Engine } from "./data";
+import { X } from "lucide-react";
+import { request, type Engine, type Health } from "./data";
 
 /**
- * Pouls partagé de la plateforme : une lecture de /engine toutes les 30 s (onglet visible).
- * `beat` augmente quand un nouveau relevé entre dans l'archive : les vues l'ajoutent à leurs clés
- * de lecture et se mettent à jour d'elles-mêmes, sans recharger la page.
+ * Pouls partagé de la plateforme : une lecture de /health toutes les 30 s (onglet visible).
+ * `beat` est l'heure du dernier relevé, `null` avant la première lecture. Toutes les ressources la suivent :
+ * les chiffres d'une page et l'heure écrite en haut viennent ainsi du même relevé.
  */
 interface Live {
   engine: Engine | null;
   error?: string;
-  beat: number;
+  /** Dernier relevé publié, chaîne vide si on ne le connaît pas. */
+  beat: string | null;
   readAt?: number;
   refresh: () => void;
 }
 
-const LiveContext = createContext<Live>({ engine: null, beat: 0, refresh: () => undefined });
+const LiveContext = createContext<Live>({ engine: null, beat: null, refresh: () => undefined });
 const PERIOD_MS = 30_000;
 
-export function LiveProvider({ children, onArrival }: { children: ReactNode; onArrival?: (engine: Engine) => void }) {
-  const [state, setState] = useState<Omit<Live, "refresh">>({ engine: null, beat: 0 });
-  const lastObserved = useRef<string | null | undefined>(undefined);
+export function LiveProvider({ children, onArrival }: { children: ReactNode; onArrival?: (observedAt: string) => void }) {
+  const [state, setState] = useState<Omit<Live, "refresh">>({ engine: null, beat: null });
+  const lastObserved = useRef<string | null>(null);
   const arrival = useRef(onArrival);
   arrival.current = onArrival;
   const inflight = useRef<AbortController | null>(null);
@@ -28,17 +30,19 @@ export function LiveProvider({ children, onArrival }: { children: ReactNode; onA
     inflight.current?.abort();
     const controller = new AbortController();
     inflight.current = controller;
-    request<Engine>("/engine", {}, { signal: controller.signal })
-      .then((engine) => {
-        const observed = engine.archive.last_observed_at;
-        const isNew = lastObserved.current !== undefined && observed !== lastObserved.current;
+    request<Health>("/health", {}, { signal: controller.signal })
+      .then(async (health) => {
+        const observed = health.latest_observed_at ?? "";
+        const isNew = Boolean(lastObserved.current && observed && observed !== lastObserved.current);
         lastObserved.current = observed;
-        setState((prior) => ({ engine, beat: prior.beat + (isNew ? 1 : 0), readAt: Date.now() }));
-        if (isNew) arrival.current?.(engine);
+        setState((prior) => ({ ...prior, beat: observed, readAt: Date.now() }));
+        if (isNew) arrival.current?.(observed);
+        const engine = await request<Engine>("/engine", {}, { signal: controller.signal });
+        setState((prior) => ({ ...prior, engine, error: undefined }));
       })
       .catch((e: unknown) => {
         if (controller.signal.aborted) return;
-        setState((prior) => ({ ...prior, error: e instanceof Error ? e.message : "Lecture impossible." }));
+        setState((prior) => ({ ...prior, beat: prior.beat ?? "", error: e instanceof Error ? e.message : "Lecture impossible." }));
       });
   }, []);
 
@@ -65,7 +69,7 @@ export function useLive(): Live {
   return useContext(LiveContext);
 }
 
-/* ---------- Notifications discrètes ---------- */
+/* Notifications discrètes */
 
 export interface Toast {
   id: number;
@@ -96,7 +100,7 @@ export function Toasts({ toasts, dismiss }: { toasts: Toast[]; dismiss: (id: num
             {t.detail ? <p className="toast-detail">{t.detail}</p> : null}
           </div>
           <button type="button" className="toast-close" onClick={() => dismiss(t.id)} aria-label="Fermer la notification">
-            ×
+            <X aria-hidden size={14} />
           </button>
         </div>
       ))}

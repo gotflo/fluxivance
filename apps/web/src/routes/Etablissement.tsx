@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ChevronRight, Download, ExternalLink } from "lucide-react";
+import { Download } from "lucide-react";
 import {
   apiPath,
   historyFor,
@@ -20,24 +20,23 @@ import {
 import { EChart } from "../charts/EChart";
 import { profileOption } from "../charts/profile";
 import { describeTrace, traceOption, valueText } from "../charts/trace";
-import { axisMax, HOUR, isStale, MINUTE, SEALED_MS } from "../charts/time";
+import { axisMax, HOUR, isStale, MINUTE } from "../charts/time";
 import { useChartTokens, useReducedMotion } from "../design/theme";
 import {
+  ABSENT,
   age,
   clock,
   dayLabel,
   duration,
   isoUtc,
-  localDateKey,
   num,
   pct,
   shortDate,
-  signed,
   stamp,
-  zoneAbbr,
 } from "../lib/format";
+import { changeText, daysText, habit, habitText } from "../lib/clair";
 import { href, replaceQuery } from "../lib/router";
-import { coverageMatrix, hourlyProfile, type DayKind } from "../lib/stats";
+import { coverageMatrix, earlierDays, hourlyProfile, type DayKind } from "../lib/stats";
 import { Empty, Jauge, PageHead, ReadError, Sceau, Segmented, SiteMark, Skeleton, StatusTag, Tabs } from "../components/ui";
 import { useNow, useResource } from "../useResource";
 import { siteIndex, type ViewProps } from "./common";
@@ -81,16 +80,21 @@ export function Etablissement({ route, sites, zone }: ViewProps) {
     },
     { refreshMs: 5 * 60_000 },
   );
+  const month = useResource(site ? `mois|${site.id}` : null, async (signal) => {
+    const range = recentRange(30, Date.now());
+    const lists = await Promise.all(METRICS.map((m) => historyFor(site!, m, range, signal)));
+    return Object.fromEntries(METRICS.map((m, i) => [m, lists[i]])) as Record<Metric, Point[]>;
+  });
   const sources = useResource("sources", (signal) => request<{ items: Source[] }>("/sources", {}, { signal }));
 
   if (!site) {
     return (
       <div className="page">
-        <PageHead verb="Observer" title="Établissement inconnu">
-          <p>Aucun établissement de ce territoire ne porte l’identifiant « {id} ».</p>
+        <PageHead title="Hôpital inconnu">
+          <p>Aucun hôpital suivi ne correspond à cette adresse.</p>
         </PageHead>
         <a className="lien" href={href("/")}>
-          Revenir au territoire <ChevronRight aria-hidden size={14} />
+          Revenir à l'accueil
         </a>
       </div>
     );
@@ -105,11 +109,10 @@ export function Etablissement({ route, sites, zone }: ViewProps) {
 
   return (
     <div className="page etablissement">
-      <nav className="fil" aria-label="Fil d’Ariane">
-        <a href={href("/")}>Observer</a> › <span>{siteLabel(site)}</span>
+      <nav className="fil" aria-label="Fil d'Ariane">
+        <a href={href("/")}>Accueil</a> / <span>{siteLabel(site)}</span>
       </nav>
       <PageHead
-        verb="Observer"
         title={
           <>
             <SiteMark index={index} /> {siteFullName(site)}
@@ -117,7 +120,7 @@ export function Etablissement({ route, sites, zone }: ViewProps) {
         }
       >
         <p>
-          Permis <span className="num">{site.id}</span> · Service d’urgence ·{" "}
+          Service d'urgence.{" "}
           {latest.error && !l ? (
             <StatusTag kind="nodata" />
           ) : l ? (
@@ -125,13 +128,13 @@ export function Etablissement({ route, sites, zone }: ViewProps) {
               kind={stale ? "stale" : "fresh"}
               detail={
                 <>
-                  relevé <time dateTime={l.observed_at}>{clock(l.observed_at, zone)}</time> ·{" "}
+                  relevé <time dateTime={l.observed_at}>{clock(l.observed_at, zone)}</time>,{" "}
                   {stale ? "aucun relevé depuis " + duration(minutes) : age(minutes)}
                 </>
               }
             />
           ) : (
-            <span className="muted">Lecture…</span>
+            <span className="muted">Lecture...</span>
           )}
         </p>
       </PageHead>
@@ -139,17 +142,20 @@ export function Etablissement({ route, sites, zone }: ViewProps) {
       <section className="tuiles" aria-label="Dernier relevé">
         {METRICS.map((m) => {
           const v = l?.values[m];
-          const delta = m === metric ? change3h(history.data?.points ?? []) : null;
+          const past = month.data?.[m] ?? [];
+          const usual = habit(past, l?.observed_at, v, zone);
+          const delta = change3h(past);
           return (
             <article key={m} className="tuile">
-              <h2 className="eyebrow">{metrics[m].label}</h2>
+              <h2 className="tuile-titre">{metrics[m].label}</h2>
               <p className="valeur">
-                <span className="num">{m === "occupancy_pct" ? pct(v) : num(v, 0)}</span>
-                {m !== "occupancy_pct" && v !== null && v !== undefined ? <span className="unite"> patients</span> : null}
+                <span className="num">{latest.loading && !l ? "..." : m === "occupancy_pct" ? pct(v) : num(v, 0)}</span>
+                {m !== "occupancy_pct" && v !== null && v !== undefined ? <span className="unite"> personnes</span> : null}
               </p>
-              {v === null ? <p className="muted">Aucune valeur publiée</p> : null}
+              {v === null ? <p className="muted">Aucun chiffre publié</p> : null}
               {m === "occupancy_pct" ? <Jauge value={v} /> : null}
-              {delta !== null ? <p className="variation num">{signed3(delta, m)} en 3 h</p> : null}
+              {usual ? <p className="variation">{habitText(usual, m)}</p> : null}
+              {delta !== null ? <p className="variation">{changeText(delta, m)}</p> : null}
             </article>
           );
         })}
@@ -157,18 +163,18 @@ export function Etablissement({ route, sites, zone }: ViewProps) {
       <ReadError message={latest.error ?? history.error} at={latest.failedAt ?? history.failedAt} zone={zone} />
 
       <Tabs
-        label="Vues de l’établissement"
+        label="Vues de l'hôpital"
         value={tab}
         onChange={(v) => replaceQuery(route, { t: v === "releves" ? null : v })}
         tabs={[
-          { value: "releves", label: "Relevés" },
-          { value: "profils", label: "Profils et couverture" },
-          { value: "provenance", label: "Provenance" },
+          { value: "releves", label: "Évolution" },
+          { value: "profils", label: "Habitudes" },
+          { value: "provenance", label: "Origine" },
         ]}
       />
       <p className="onglets-liens">
-        <a href={href("/anticiper", { site: site.id })}>Prévisions de ce site ›</a>
-        <a href={href("/verifier/preuves", { site: site.id })}>Preuves de ce site ›</a>
+        <a href={href("/anticiper", { site: site.id })}>Ce qui est prévu</a>
+        <a href={href("/verifier/preuves", { site: site.id })}>Les prévisions passées</a>
       </p>
 
       {tab === "releves" && (
@@ -213,10 +219,6 @@ export function Etablissement({ route, sites, zone }: ViewProps) {
   );
 }
 
-function signed3(delta: number, metric: Metric) {
-  return signed(delta, 0) + (metric === "occupancy_pct" ? " pts" : "");
-}
-
 function Releves(props: {
   site: { id: string; name: string; lat: number; lon: number };
   metric: Metric;
@@ -250,7 +252,7 @@ function Releves(props: {
         zone,
         t: tokens,
         start,
-        end: Math.max(end, fold ?? end) + SEALED_MS,
+        end: Math.max(end, fold ?? end) + HOUR / 2,
         now: props.now,
         fold,
         stale: props.stale,
@@ -266,12 +268,12 @@ function Releves(props: {
   const exportParams = props.range
     ? { site_id: site.id, type: "observations", metric, from: props.range.from, to: props.range.to }
     : null;
-  const caption = describeTrace(label, metric, points, zone, period === 1 ? "24 dernières heures" : `${period} derniers jours`, 0);
+  const caption = describeTrace(label, metric, points, zone, period === 1 ? "24 dernières heures" : `${period} derniers jours`, null);
   return (
     <section className="bloc" aria-label="Relevés">
       <div className="controls">
         <Segmented
-          label="Indicateur"
+          label="Montrer"
           value={metric}
           options={METRICS.map((m) => ({ value: m, label: metrics[m].menu }))}
           onChange={props.onMetric}
@@ -281,27 +283,27 @@ function Releves(props: {
           value={period}
           options={([1, 7, 30] as Period[]).map((p) => ({
             value: p,
-            label: p === 1 ? "24 h" : p + " j",
+            label: p === 1 ? "24 heures" : p + " jours",
             disabled: p === 30 && props.archiveDays < 7,
             title:
               p === 30 && props.archiveDays < 7
-                ? `${p} jours : ${num(props.archiveDays, 1)} jours d’archive disponibles`
+                ? `${p} jours : ${num(props.archiveDays, 1)} jours d'archive disponibles`
                 : undefined,
           }))}
           onChange={props.onPeriod}
         />
         <Segmented
-          label="Vue"
+          label="Affichage"
           value={props.table ? "tableau" : "graphique"}
           options={[
-            { value: "graphique", label: "Graphique" },
+            { value: "graphique", label: "Courbe" },
             { value: "tableau", label: "Tableau" },
           ]}
           onChange={(v) => props.onTable(v === "tableau")}
         />
         {exportParams ? (
           <a className="bouton" href={apiPath("/reports/export", exportParams)} download>
-            <Download aria-hidden size={16} /> Exporter le CSV
+            <Download aria-hidden size={16} /> Télécharger (CSV)
           </a>
         ) : null}
       </div>
@@ -342,24 +344,21 @@ function Releves(props: {
         <figcaption>
           {rows.length ? (
             <>
-              Observations du {stamp(rows[0].observed_at, zone)} au {stamp(rows[rows.length - 1].observed_at, zone)} (
-              {zoneAbbr(end, zone)}) : <span className="num">{rows.length}</span> relevés
+              Du {stamp(rows[0].observed_at, zone)} au {stamp(rows[rows.length - 1].observed_at, zone)} :{" "}
+              <span className="num">{rows.length}</span> relevés
               {revised ? (
                 <>
-                  , <span className="num">{revised}</span> révisés
+                  , <span className="num">{revised}</span> {revised > 1 ? "corrigés" : "corrigé"} par le ministère
                 </>
               ) : null}
-              . Révision la plus récente affichée. {latest?.attribution ?? "Source : MSSS via patient.quebec."}
+              . {latest?.attribution ?? "Source : MSSS via patient.quebec."}
             </>
           ) : (
-            "Aucun relevé dans la période."
+            props.loading ? "Lecture des chiffres..." : "Aucun relevé dans la période."
           )}
-          <span className="visually-hidden"> {caption}</span>
+          {rows.length ? <span className="visually-hidden"> {caption}</span> : null}
         </figcaption>
       </figure>
-      <p className="muted">
-        Plage habituelle : disponible après 4 semaines d’archive ({num(props.archiveDays, 1)} jours à ce jour).
-      </p>
     </section>
   );
 }
@@ -377,21 +376,20 @@ function Profils(props: {
   onMetric: (m: Metric) => void;
 }) {
   const { points, zone, metric, tokens } = props;
-  const profile = useMemo(() => hourlyProfile(points, zone, props.kind), [points, zone, props.kind]);
+  const profile = useMemo(() => hourlyProfile(earlierDays(points, zone), zone, props.kind), [points, zone, props.kind]);
   const matrix = useMemo(() => coverageMatrix(points, props.end, 7, zone), [points, props.end, zone]);
   const yMax = axisMax(profile.map((p) => p.p75), metric === "occupancy_pct");
   const option = useMemo(
     () => profileOption(profile, metric, tokens, yMax, siteLabel(props.site)),
     [profile, metric, tokens, yMax, props.site],
   );
-  const days = new Set(latestRevisions(points).map((p) => localDateKey(Date.parse(p.observed_at), zone))).size;
   const covered = matrix.reduce((s, r) => s + r.covered, 0);
   const expected = matrix.reduce((s, r) => s + r.expected, 0);
   return (
     <section className="bloc" aria-label="Profils et couverture">
       <div className="controls">
         <Segmented
-          label="Indicateur"
+          label="Montrer"
           value={metric}
           options={METRICS.map((m) => ({ value: m, label: metrics[m].menu }))}
           onChange={props.onMetric}
@@ -401,21 +399,21 @@ function Profils(props: {
           value={props.kind}
           options={[
             { value: "all", label: "Tous" },
-            { value: "weekday", label: "Ouvrables" },
-            { value: "weekend", label: "Week-ends" },
+            { value: "weekday", label: "Semaine" },
+            { value: "weekend", label: "Fin de semaine" },
           ]}
           onChange={props.onKind}
         />
       </div>
-      <h2 className="h3">Profil horaire (30 derniers jours d’archive)</h2>
+      <h2 className="h3">Une journée ordinaire, heure par heure</h2>
       {props.loading && !points.length ? (
         <Skeleton height={260} />
       ) : (
         <figure className="trace">
           <EChart option={option} height={260} />
           <figcaption>
-            Médiane et plage P25–P75 par heure locale, sur {days} jours d’archive. Profil descriptif de
-            l’archive : ce n’est pas une prévision.
+            {daysText(profile)} La ligne montre la valeur du milieu : la moitié des jours est au-dessus, l'autre au-dessous.
+            La zone pâle contient un jour sur deux. Ce n'est pas une prévision.
           </figcaption>
           <div className="table-scroll">
             <table className="table-profil">
@@ -432,7 +430,7 @@ function Profils(props: {
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row">Médiane</th>
+                  <th scope="row">Milieu</th>
                   {profile.map((p) => (
                     <td key={p.hour} className="num">
                       {num(p.median, 0)}
@@ -440,7 +438,7 @@ function Profils(props: {
                   ))}
                 </tr>
                 <tr>
-                  <th scope="row">n</th>
+                  <th scope="row">Jours</th>
                   {profile.map((p) => (
                     <td key={p.hour} className="num muted">
                       {p.n}
@@ -452,13 +450,13 @@ function Profils(props: {
           </div>
         </figure>
       )}
-      <h2 className="h3">Couverture des relevés, heure × jour (7 jours)</h2>
+      <details className="options options--bloc">
+        <summary>Chiffres reçus, heure par heure (7 jours)</summary>
       <p className="muted">
-        <span className="num">{covered}</span> heures couvertes sur <span className="num">{expected}</span> écoulées (
-        {expected ? pct((covered / expected) * 100, 0) : "—"}). Heures locales ; une heure qui n’existe pas (passage à
-        l’heure avancée) est barrée.
+        <span className="num">{covered}</span> heures reçues sur <span className="num">{expected}</span> écoulées (
+        {expected ? pct((covered / expected) * 100, 0) : ABSENT}). Les autres n'ont jamais été publiées.
       </p>
-      <div className="matrice" role="table" aria-label="Couverture des relevés par heure locale et par jour">
+      <div className="matrice" role="table" aria-label="Chiffres reçus par heure et par jour">
         <div role="row" className="matrice-rangee matrice-entete">
           <span role="columnheader">Jour</span>
           {Array.from({ length: 24 }, (_, h) => (
@@ -477,7 +475,7 @@ function Profils(props: {
                 role="cell"
                 className="case"
                 data-s={cell.state}
-                title={`${row.date} ${String(cell.hour).padStart(2, "0")} h${cell.span > 1 ? " (×2)" : ""} : ${CELL_TEXT[cell.state]}`}
+                title={`${row.date} ${String(cell.hour).padStart(2, "0")} h${cell.span > 1 ? " (deux fois)" : ""} : ${CELL_TEXT[cell.state]}`}
               >
                 <span className="visually-hidden">{CELL_TEXT[cell.state]}</span>
               </span>
@@ -487,39 +485,40 @@ function Profils(props: {
       </div>
       <p className="legende">
         <span className="leg leg-case" data-s="releve">Relevé</span>
-        <span className="leg leg-case" data-s="revise">Révisé</span>
-        <span className="leg leg-case" data-s="vide">Publié sans valeur</span>
+        <span className="leg leg-case" data-s="revise">Corrigé</span>
+        <span className="leg leg-case" data-s="vide">Case laissée vide</span>
         <span className="leg leg-case" data-s="absent">Aucun relevé</span>
         <span className="leg leg-case" data-s="avenir">À venir</span>
       </p>
+      </details>
     </section>
   );
 }
 
 const CELL_TEXT: Record<string, string> = {
   releve: "relevé",
-  revise: "relevé révisé",
-  vide: "relevé publié sans valeur",
+  revise: "relevé corrigé",
+  vide: "relevé publié sans chiffre",
   absent: "aucun relevé",
   avenir: "à venir",
   inexistante: "heure inexistante",
 };
 
 function Provenance({ latest, zone, source }: { latest: Latest | null; zone: string; source?: Source }) {
-  if (!latest) return <Empty title="Aucun relevé publié pour cet établissement." />;
+  if (!latest) return <Empty title="Aucun chiffre publié pour cet hôpital." />;
   return (
     <section className="bloc provenance" aria-label="Provenance du dernier relevé">
       <div className="provenance-grille">
         <dl className="dl">
           <div>
-            <dt>Observé (heure du lot MSSS)</dt>
+            <dt>Heure du relevé</dt>
             <dd>
               <time dateTime={latest.observed_at}>{stamp(latest.observed_at, zone)}</time>{" "}
               <span className="muted num">{isoUtc(latest.observed_at)}</span>
             </dd>
           </div>
           <div>
-            <dt>Connu par Fluxivance</dt>
+            <dt>Reçu par Fluxivance</dt>
             <dd>
               <time dateTime={latest.known_at}>{stamp(latest.known_at, zone)}</time>{" "}
               <span className="muted num">{isoUtc(latest.known_at)}</span>
@@ -530,15 +529,15 @@ function Provenance({ latest, zone, source }: { latest: Latest | null; zone: str
             <dd className="num">r{latest.revision}</dd>
           </div>
           <div>
-            <dt>Empreinte du relevé brut (SHA-256)</dt>
+            <dt>Empreinte du fichier d'origine (SHA-256)</dt>
             <dd className="hash">{latest.raw_sha256}</dd>
           </div>
           <div>
-            <dt>Drapeaux de qualité</dt>
+            <dt>Signalements</dt>
             <dd>
               {latest.quality_flags.length
                 ? latest.quality_flags.map((f) => FLAG_LABELS[f] ?? f).join(" ; ")
-                : "Aucun drapeau"}
+                : "Aucun"}
             </dd>
           </div>
           <div>
@@ -550,15 +549,13 @@ function Provenance({ latest, zone, source }: { latest: Latest | null; zone: str
               <dt>Licence et source</dt>
               <dd>
                 <a href={source.license_url} target="_blank" rel="noreferrer">
-                  Licence <ExternalLink aria-hidden size={12} />
-                </a>{" "}
-                ·{" "}
+                  Licence
+                </a>,{" "}
                 {source.url ? (
                   <a href={source.url} target="_blank" rel="noreferrer">
-                    Point d’accès <ExternalLink aria-hidden size={12} />
+                    Voir la source
                   </a>
-                ) : null}{" "}
-                · vérifiée le {shortDate(source.checked_at, zone)}
+                ) : null}, vérifiée le {shortDate(source.checked_at, zone)}
               </dd>
             </div>
           ) : null}
@@ -566,8 +563,7 @@ function Provenance({ latest, zone, source }: { latest: Latest | null; zone: str
         <Sceau sha256={latest.raw_sha256} size={96} />
       </div>
       <p className="muted">
-        Le sceau est un glyphe déterministe dessiné à partir de l’empreinte : deux sceaux identiques correspondent à deux
-        empreintes identiques. Il n’a aucune valeur cryptographique.
+        Le dessin rond est tiré de l'empreinte : même fichier, même dessin. C'est un repère pour l'œil, pas une preuve.
       </p>
     </section>
   );

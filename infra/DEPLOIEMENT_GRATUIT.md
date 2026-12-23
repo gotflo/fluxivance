@@ -1,20 +1,20 @@
 # Héberger toute la plateforme sur une VM gratuite
 
-Ce guide met en ligne la plateforme sur une VM **Oracle Cloud Always Free**, l’option choisie par le titulaire le 7 décembre 2026 ([ADR 0003](../docs/decisions/0003-hebergement-prototype.md), [ADR 0007](../docs/decisions/0007-exploitation-sans-poste.md)). La VM fait tourner :
+Ce guide met en ligne la plateforme sur une VM **Oracle Cloud Always Free**, l'option retenue le 7 décembre 2026 ([ADR 0003](../docs/decisions/0003-hebergement-prototype.md), [ADR 0007](../docs/decisions/0007-exploitation-sans-poste.md)). La VM fait tourner :
 
-- PostgreSQL 16, l’API et le site, derrière Caddy ;
+- PostgreSQL 16, l'API et le site, derrière Caddy ;
 - le collecteur, toutes les 15 minutes, redémarré automatiquement par Docker ;
 - le service de prévision, toutes les 5 minutes, quand le profil `prevision` est activé : émission, vérification, LightGBM en ombre ;
-- chaque heure, l’import de la branche `archive` (collecte GitHub) puis la revue G1 de la base ;
+- chaque heure, l'import de la branche `archive` (collecte GitHub) puis la revue G1 de la base ;
 - chaque nuit, une sauvegarde de la base et des captures brutes.
 
 Une fois la bascule vérifiée, le poste Windows peut rester éteint.
 
-**En service depuis le 11 décembre 2026** sur une VM Micro (`fluxivance-micro`, section « En attendant l’Ampere »), faute de capacité Ampere à Montréal. La boucle de création de la VM Ampere a tourné sur le poste jusqu'au 20 décembre, sans trouver de place (400 séries d'essais) ; elle est arrêtée à la demande du titulaire. La relancer : `oracle_launch_task.ps1 install`. Recette : [reports/observatoire/recette.md](../reports/observatoire/recette.md).
+**En service depuis le 11 décembre 2026** sur une VM Micro (`fluxivance-micro`, section « En attendant l'Ampere »), faute de capacité Ampere à Montréal. La boucle de création de la VM Ampere a tourné sur le poste jusqu'au 20 décembre, sans trouver de place (400 séries d'essais) ; elle est arrêtée. La relancer : `oracle_launch_task.ps1 install`. Recette : [reports/observatoire/recette.md](../reports/observatoire/recette.md).
 
-> **Ce que seul le titulaire peut faire.** Créer le compte, saisir la carte de vérification, choisir la région d’origine, et autoriser l’accès à la VM : par la console, ou par une clé d’API de son profil si la capacité manque (section « Capacité Ampere épuisée »). Le reste se fait depuis le poste, par SSH.
+> **Ce qui se fait à la main.** Créer le compte, saisir la carte de vérification, choisir la région d'origine, et autoriser l'accès à la VM : par la console, ou par une clé d'API de son profil si la capacité manque (section « Capacité Ampere épuisée »). Le reste se fait depuis le poste, par SSH.
 
-## 1. Partie du titulaire (environ 20 minutes)
+## 1. Créer le compte et la VM (environ 20 minutes)
 
 ### Clé SSH, sur le poste
 
@@ -27,8 +27,8 @@ Appuyer deux fois sur Entrée à la question de la phrase de passe : le déploie
 
 ### Compte Oracle Cloud
 
-1. S’inscrire sur https://signup.cloud.oracle.com. **La région d’origine est définitive**, et les ressources gratuites n’existent que dans celle-ci : choisir Toronto (`ca-toronto-1`) ou Montréal (`ca-montreal-1`).
-2. La carte sert à la vérification d’identité. Rester en offre gratuite : ne pas passer le compte en paiement à l’usage, qui est une décision de dépense.
+1. S'inscrire sur https://signup.cloud.oracle.com. **La région d'origine est définitive**, et les ressources gratuites n'existent que dans celle-ci : choisir Toronto (`ca-toronto-1`) ou Montréal (`ca-montreal-1`).
+2. La carte sert à la vérification d'identité. Rester en offre gratuite : ne pas passer le compte en paiement à l'usage, qui est une décision de dépense.
 
 ### VM
 
@@ -43,24 +43,24 @@ Console Oracle, **Compute**, **Instances**, **Create instance** :
 | Clés SSH | « Paste public keys », puis coller le presse-papiers |
 | Volume de démarrage | 50 Go |
 
-Créer le réseau **avant** l’instance : Networking, Virtual cloud networks, Actions, « Start VCN Wizard », « Create VCN with Internet Connectivity », nom `fluxivance-vcn`. Créé depuis le formulaire de l’instance, le réseau ne permet pas d’attribuer l’adresse IPv4 publique (option grisée).
+Créer le réseau **avant** l'instance : Networking, Virtual cloud networks, Actions, « Start VCN Wizard », « Create VCN with Internet Connectivity », nom `fluxivance-vcn`. Créé depuis le formulaire de l'instance, le réseau ne permet pas d'attribuer l'adresse IPv4 publique (option grisée).
 
 ### Capacité Ampere épuisée : relance automatique
 
-L’erreur « Out of capacity for shape VM.Standard.A1.Flex » signifie qu’Oracle n’a plus de machine Ampere gratuite dans la région d’origine à cet instant (Montréal n’a qu’un domaine de disponibilité). Changer de région n’y échappe pas : les ressources gratuites n’existent que dans la région d’origine, qui ne se change pas, et Oracle n’autorise qu’un compte gratuit par personne.
+L'erreur « Out of capacity for shape VM.Standard.A1.Flex » signifie qu'Oracle n'a plus de machine Ampere gratuite dans la région d'origine à cet instant (Montréal n'a qu'un domaine de disponibilité). Changer de région n'y échappe pas : les ressources gratuites n'existent que dans la région d'origine, qui ne se change pas, et Oracle n'autorise qu'un compte gratuit par personne.
 
 `scripts/cloud/oracle_launch_retry.py` retente alors la création :
 
-- un essai toutes les 10 minutes environ (plus au plus une minute au hasard), en alternant 2 OCPU et 12 Go puis 1 OCPU et 6 Go ; chaque essai est un seul appel, sans relance interne du kit, car Oracle refuse (429) deux créations à une minute d’écart ;
-- jamais de doublon : avant chaque série, il vérifie qu’aucune instance active ne s’appelle `fluxivance` ;
-- uniquement des tailles de l’offre gratuite, ramenée en 2026 à 2 OCPU et 12 Go Ampere pour tout le compte ([ADR 0003](../docs/decisions/0003-hebergement-prototype.md)) ; rythme triplé si Oracle limite le débit (erreur 429) ; une coupure du réseau du poste ou une panne passagère d’Oracle ne l’arrête pas ; toute autre erreur l’arrête ;
+- un essai toutes les 10 minutes environ (plus au plus une minute au hasard), en alternant 2 OCPU et 12 Go puis 1 OCPU et 6 Go ; chaque essai est un seul appel, sans relance interne du SDK, car Oracle refuse (429) deux créations à une minute d'écart ;
+- jamais de doublon : avant chaque série, il vérifie qu'aucune instance active ne s'appelle `fluxivance` ;
+- uniquement des tailles de l'offre gratuite, ramenée en 2026 à 2 OCPU et 12 Go Ampere pour tout le compte ([ADR 0003](../docs/decisions/0003-hebergement-prototype.md)) ; rythme triplé si Oracle limite le débit (erreur 429) ; une coupure du réseau du poste ou une panne passagère d'Oracle ne l'arrête pas ; toute autre erreur l'arrête ;
 - une seule boucle à la fois (verrou `data/local/oracle_launch.lock`) ; une fois la VM enregistrée, le script ne fait plus rien ;
 - journal dans `data/local/oracle_launch.log`, adresse IP et état final dans `data/local/oracle_vm.json` (non suivis).
 
 Prérequis, une seule fois :
 
-1. Une clé d’API dans le profil du titulaire : « Tokens and keys », « Add API key », « Paste a public key », avec une clé RSA générée sur le poste. L’aperçu de configuration affiché ensuite donne `~/.oci/config` ; y pointer `key_file` vers la clé privée, lisible par le seul compte Windows.
-2. Le kit Oracle, dans un environnement séparé : ce n’est pas une dépendance du produit.
+1. Une clé d'API dans le profil Oracle : « Tokens and keys », « Add API key », « Paste a public key », avec une clé RSA générée sur le poste. L'aperçu de configuration affiché ensuite donne `~/.oci/config` ; y pointer `key_file` vers la clé privée, lisible par le seul compte Windows.
+2. Le SDK Oracle, dans un environnement séparé : ce n'est pas une dépendance du produit.
 
 ```powershell
 python -m venv data\local\oci-venv
@@ -76,7 +76,7 @@ Essai à blanc (lecture seule) :
 data\local\oci-venv\Scripts\python.exe -m scripts.cloud.oracle_launch_retry --dry-run
 ```
 
-Lancement par une tâche Windows, qui relance la boucle à l’ouverture de session et toutes les 15 minutes si elle s’est arrêtée (sans fenêtre, sans limite de durée) :
+Lancement par une tâche Windows, qui relance la boucle à l'ouverture de session et toutes les 15 minutes si elle s'est arrêtée (sans fenêtre, sans limite de durée) :
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\cloud\oracle_launch_task.ps1 install
@@ -98,19 +98,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\cloud\oracle_launch_
 Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object CommandLine -like '*oracle_launch_retry*' | ForEach-Object { Stop-Process -Id $_.ProcessId }
 ```
 
-Le poste doit rester allumé pendant l’attente ; après un redémarrage, la tâche reprend la boucle à l’ouverture de session. Une fois la VM créée, retirer la tâche ; la clé d’API peut être supprimée de la console, la garder permet de recréer la VM de la même façon si Oracle la récupère (supprimer alors `data/local/oracle_vm.json`).
+Le poste doit rester allumé pendant l'attente ; après un redémarrage, la tâche reprend la boucle à l'ouverture de session. Une fois la VM créée, retirer la tâche ; la clé d'API peut être supprimée de la console, la garder permet de recréer la VM de la même façon si Oracle la récupère (supprimer alors `data/local/oracle_vm.json`).
 
-### En attendant l’Ampere : VM Micro
+### En attendant l'Ampere : VM Micro
 
-`VM.Standard.E2.1.Micro` est elle aussi toujours gratuite (deux instances par compte), avec un processeur x86 et 1 Go de mémoire, prise sur un autre stock que l’Ampere. Le même script la crée avec `--micro` : nom `fluxivance-micro`, verrou, journal et état distincts (`data/local/oracle_launch_micro.*`, `data/local/oracle_vm_micro.json`), si bien que la boucle Ampere continue sans la voir.
+`VM.Standard.E2.1.Micro` est elle aussi toujours gratuite (deux instances par compte), avec un processeur x86 et 1 Go de mémoire, prise sur un autre stock que l'Ampere. Le même script la crée avec `--micro` : nom `fluxivance-micro`, verrou, journal et état distincts (`data/local/oracle_launch_micro.*`, `data/local/oracle_vm_micro.json`), si bien que la boucle Ampere continue sans la voir.
 
 ```powershell
 data\local\oci-venv\Scripts\python.exe -m scripts.cloud.oracle_launch_retry --micro
 ```
 
-La plateforme s’y déploie comme ci-dessous ; le swap de 2 Go de `provision_vm.sh` y devient indispensable, et la construction des images y prend plusieurs minutes. Les images du projet sont construites et démarrées par la CI sur ARM64 comme sur x86. Les deux VM et leurs disques de 50 Go restent dans l’offre gratuite (200 Go de stockage par compte). Quand l’Ampere arrive, la plateforme devra y passer depuis la Micro : la section 4 décrit le transfert depuis le poste, son équivalent depuis une VM reste à écrire et à vérifier.
+La plateforme s'y déploie comme ci-dessous ; le swap de 2 Go de `provision_vm.sh` y devient indispensable, et la construction des images y prend plusieurs minutes. Les images du projet sont construites et démarrées par la CI sur ARM64 comme sur x86. Les deux VM et leurs disques de 50 Go restent dans l'offre gratuite (200 Go de stockage par compte). Quand l'Ampere arrive, la plateforme devra y passer depuis la Micro : la section 4 décrit le transfert depuis le poste, son équivalent depuis une VM reste à écrire et à vérifier.
 
-Ne rien ouvrir d’autre que le port 22 (réglage par défaut). Quand l’instance est en état **Running**, transmettre son **adresse IPv4 publique**. Rien d’autre n’est nécessaire.
+Ne rien ouvrir d'autre que le port 22 (réglage par défaut). Quand l'instance est en état **Running**, transmettre son **adresse IPv4 publique**. Rien d'autre n'est nécessaire.
 
 ## 2. Préparer la VM
 
@@ -128,7 +128,7 @@ sudo bash scripts/cloud/provision_vm.sh
 exit   # se reconnecter pour appartenir au groupe docker
 ```
 
-Le script installe Docker et Compose depuis Ubuntu, active les correctifs de sécurité automatiques (redémarrage éventuel à 4 h UTC), ajoute 2 Go de swap et règle l’horloge en UTC. Il installe trois minuteries systemd qui restent inactives tant que `/etc/default/fluxivance` n’existe pas (étape 4) :
+Le script installe Docker et Compose depuis Ubuntu, active les correctifs de sécurité automatiques (redémarrage éventuel à 4 h UTC), ajoute 2 Go de swap et règle l'horloge en UTC. Il installe trois minuteries systemd qui restent inactives tant que `/etc/default/fluxivance` n'existe pas (étape 4) :
 
 - `fluxivance-backup.timer` : chaque nuit à 3 h 17 UTC, `pg_dump` et archive brute dans `/var/backups/fluxivance`, conservés 14 jours ;
 - `fluxivance-archive.timer` : chaque heure à la minute 57, `scripts/cloud/archive_sync.sh` ;
@@ -144,9 +144,9 @@ docker compose -f infra/compose.yaml config --quiet
 
 Les secrets restent dans `data/compose-secrets/` sur la VM, hors Git.
 
-## 4. Transférer l’archive du poste et basculer le collecteur
+## 4. Transférer l'archive du poste et basculer le collecteur
 
-La base du poste porte tout l’historique de la collecte. Elle passe sur la VM par un lot vérifié : dump, captures gzip et reçu. La collecte du poste est mise en pause **avant** l’export, pour que le lot soit complet. La collecte GitHub continue pendant la bascule, et ses captures entreront ensuite par l’import horaire.
+La base du poste porte tout l'historique de la collecte. Elle passe sur la VM par un lot vérifié : dump, captures gzip et reçu. La collecte du poste est mise en pause **avant** l'export, pour que le lot soit complet. La collecte GitHub continue pendant la bascule, et ses captures entreront ensuite par l'import horaire.
 
 Sur le poste, depuis la racine :
 
@@ -167,7 +167,7 @@ scp -i "$HOME\.ssh\fluxivance_oracle" reports/observatoire/restauration_<horodat
 scp -i "$HOME\.ssh\fluxivance_oracle" data/local/recu.json ubuntu@<IP>:transfert/receipt.json
 ```
 
-Sur la VM, `bash scripts/cloud/restore_compose.sh ~/transfert` restaure dans un projet Compose neuf (`fluxivance-reprise-…`, nom affiché). Le script compare le dump, les gzip et le reçu, puis renomme la base candidate. Toute la plateforme tourne ensuite **sous ce nom de projet**, qui porte les volumes restaurés :
+Sur la VM, `bash scripts/cloud/restore_compose.sh ~/transfert` restaure dans un projet Compose neuf (`fluxivance-reprise-...`, nom affiché). Le script compare le dump, les gzip et le reçu, puis renomme la base candidate. Toute la plateforme tourne ensuite **sous ce nom de projet**, qui porte les volumes restaurés :
 
 ```sh
 P=<projet-de-reprise>
@@ -183,7 +183,7 @@ bash scripts/cloud/check_stack.sh
 sudo systemctl start fluxivance-backup.service && ls -l /var/backups/fluxivance
 ```
 
-`fluxivance-archive.service` importe la branche `archive` : les captures déjà importées par le poste sont reconnues par leur empreinte et ignorées. `check_stack.sh` vérifie le site, l’API derrière Caddy, la migration et la relecture d’une sauvegarde. Le premier lot de la VM, sa provenance et ses révisions sont à consigner dans `reports/observatoire/recette.md`.
+`fluxivance-archive.service` importe la branche `archive` : les captures déjà importées par le poste sont reconnues par leur empreinte et ignorées. `check_stack.sh` vérifie le site, l'API derrière Caddy, la migration et la relecture d'une sauvegarde. Le premier lot de la VM, sa provenance et ses révisions sont à consigner dans `reports/observatoire/recette.md`.
 
 Le poste reste en pause : il peut être éteint. Sa tâche Windows respecte la pause, mais elle ouvre brièvement une fenêtre noire toutes les 15 minutes : la désactiver avec `Disable-ScheduledTask Fluxivance-Collecte-Saguenay`, et la réactiver avec `Enable-ScheduledTask` avant de reprendre la collecte sur le poste.
 
@@ -256,7 +256,7 @@ docker compose -f infra/compose.yaml --profile collecte --profile prevision up -
 bash scripts/cloud/check_stack.sh
 ```
 
-Ne déployer qu’un commit dont la CI est au vert.
+Ne déployer qu'un commit dont la CI est au vert.
 
 ### Copier un paquet de modèles
 
@@ -271,10 +271,10 @@ Au passage suivant, `docker compose -f infra/compose.yaml --profile prevision lo
 
 ## 7. Exposer le site sur Internet (décision distincte)
 
-Uniquement après accord explicite du titulaire (ADR 0003, point 4). Le service `web` passe en HTTPS automatique ; l’API d’administration et PostgreSQL ne sont jamais publiés.
+Uniquement après une décision explicite (ADR 0003, point 4). Le service `web` passe en HTTPS automatique ; l'API d'administration et PostgreSQL ne sont jamais publiés.
 
-1. Console Oracle : ajouter à la liste de sécurité du sous-réseau deux règles d’entrée TCP 80 et 443.
-2. Sur la VM (les images Ubuntu d’Oracle filtrent aussi avec iptables) :
+1. Console Oracle : ajouter à la liste de sécurité du sous-réseau deux règles d'entrée TCP 80 et 443.
+2. Sur la VM (les images Ubuntu d'Oracle filtrent aussi avec iptables) :
 
 ```sh
 sudo iptables -I INPUT 5 -p tcp -m state --state NEW -m multiport --dports 80,443 -j ACCEPT
@@ -282,11 +282,11 @@ sudo netfilter-persistent save
 FLUXIVANCE_PUBLIC_HOST=<IP-avec-tirets>.sslip.io docker compose -f infra/compose.yaml -f infra/compose.public.yaml up -d web
 ```
 
-`sslip.io` fournit un nom DNS gratuit dérivé de l’adresse IP, sans inscription ; un domaine personnel peut le remplacer. Le site porte la mention « prototype expérimental », n’est pas indexé (`X-Robots-Tag`) et ne revendique aucune affiliation.
+`sslip.io` fournit un nom DNS gratuit dérivé de l'adresse IP, sans inscription ; un domaine personnel peut le remplacer. Le site porte la mention « prototype expérimental », n'est pas indexé (`X-Robots-Tag`) et ne revendique aucune affiliation.
 
 ## Limites connues
 
-- **Récupération des VM inactives.** Oracle peut récupérer une instance Always Free jugée inactive sur 7 jours (CPU au 95ᵉ centile sous 20 %, réseau sous 20 %, mémoire sous 20 % pour A1). La plateforme seule est légère : le risque est réel. Parades : la branche `archive`, copie publique indépendante des captures GitHub, à partir de laquelle le workflow `controle` reconstruit une base ; les sauvegardes quotidiennes ; la procédure de reprise ci-dessus. Les sauvegardes partent chaque nuit vers un espace de stockage privé et se copient aussi sur le poste (étape 5). Cet espace appartient au même compte Oracle : seule la copie du poste survivrait à la fermeture du compte. L’agent et les modèles, quand ils tourneront sur la VM, occuperont durablement de la mémoire.
-- **Deux collecteurs.** La VM et GitHub collectent chacun de leur côté ; la base de la VM réunit les deux par l’import horaire. Plus la collecte GitHub est régulière (déclenchement externe, [guide](COLLECTE_EN_LIGNE.md#déclenchement-fiable)), plus la copie publique est complète.
-- **Limitation de débit.** Derrière Caddy, l’API voit une seule adresse cliente : la limite de 600 lectures par minute devient globale. C’est suffisant pour un prototype.
+- **Récupération des VM inactives.** Oracle peut récupérer une instance Always Free jugée inactive sur 7 jours (CPU au 95ᵉ centile sous 20 %, réseau sous 20 %, mémoire sous 20 % pour A1). La plateforme seule est légère : le risque est réel. Parades : la branche `archive`, copie publique indépendante des captures GitHub, à partir de laquelle le workflow `controle` reconstruit une base ; les sauvegardes quotidiennes ; la procédure de reprise ci-dessus. Les sauvegardes partent chaque nuit vers un espace de stockage privé et se copient aussi sur le poste (étape 5). Cet espace appartient au même compte Oracle : seule la copie du poste survivrait à la fermeture du compte. L'agent et les modèles, quand ils tourneront sur la VM, occuperont durablement de la mémoire.
+- **Deux collecteurs.** La VM et GitHub collectent chacun de leur côté ; la base de la VM réunit les deux par l'import horaire. Plus la collecte GitHub est régulière (déclenchement externe, [guide](COLLECTE_EN_LIGNE.md#déclenchement-fiable)), plus la copie publique est complète.
+- **Limitation de débit.** Derrière Caddy, l'API voit une seule adresse cliente : la limite de 600 lectures par minute devient globale. C'est suffisant pour un prototype.
 - **Vérifié et non vérifié.** La CI construit et démarre la plateforme sur x86 et ARM64 à chaque poussée : migrations, rôles, API derrière le site, redémarrage, sauvegarde, import de la branche et contrôle G1 sur une base vide (`scripts/cloud/check_stack.sh`). `provision_vm.sh`, `restore_compose.sh` et les minuteries systemd ont servi le 11 décembre puis lors de la reprise chronométrée du 23 décembre, sur deux VM Micro. Le HTTPS public reste à exécuter.

@@ -1,6 +1,6 @@
 import { ApiError, latestRevisions, request, type Latest, type Point, type Site } from "../data";
 import { HOUR, isStale, MINUTE } from "../charts/time";
-import { age, duration } from "./format";
+import { age, duration, localHour } from "./format";
 
 export type LatestResult = { site: Site; latest: Latest | null; missing: boolean; error?: string };
 
@@ -43,7 +43,7 @@ const COUNTS = ["aucune", "une", "deux", "trois", "quatre", "cinq", "six"];
 
 /** Moment de la journée du relevé, en heure locale du territoire. */
 export function partOfDay(t: number, zone: string): string {
-  const hour = Number(new Intl.DateTimeFormat("fr-CA", { hour: "numeric", hourCycle: "h23", timeZone: zone }).format(t));
+  const hour = localHour(t, zone);
   if (hour >= 5 && hour < 12) return "Ce matin";
   if (hour >= 12 && hour < 18) return "Cet après-midi";
   if (hour >= 18 && hour < 23) return "Ce soir";

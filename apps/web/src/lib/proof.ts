@@ -1,7 +1,7 @@
 // Recalcul côté client de la fiche de preuve, à partir des seules valeurs affichées.
 import type { EvaluationStatus, Proof, ProofEvaluation } from "../data";
 
-/** Convention du registre : erreur = prévu (médiane) − observé. */
+/** Convention du registre : erreur = prévu (médiane) - observé. */
 export interface Recomputed {
   error: number;
   absError: number;
@@ -44,7 +44,7 @@ export function compareWithLedger(proof: Proof): Comparison {
   const differences: string[] = [];
   if (verified.error === null || !close(result.error, verified.error)) differences.push("erreur signée");
   if (verified.abs_error === null || !close(result.absError, verified.abs_error)) differences.push("erreur absolue");
-  if (result.covered !== null && result.covered !== verified.covered) differences.push("appartenance à l’intervalle");
+  if (result.covered !== null && result.covered !== verified.covered) differences.push("appartenance à l'intervalle");
   return { identical: differences.length === 0, differences, result };
 }
 
@@ -72,38 +72,38 @@ export function unverified(status: EvaluationStatus, due: boolean, hour: string)
     case "abstained":
       return {
         ...closed,
-        stamp: "Abstention",
+        stamp: "Pas de prévision",
         step: "sans objet",
-        observed: "Aucune valeur n'a été émise : il n'y a rien à comparer au relevé.",
+        observed: "Il n'y a donc rien à comparer.",
       };
     case "invalid":
       return {
         ...closed,
-        stamp: "Invalide",
+        stamp: "Sans chiffre",
         step: "sans valeur",
-        observed: `Le relevé de ${hour} a été publié sans valeur exploitable.`,
+        observed: `Le relevé de ${hour} a été publié sans chiffre : aucune comparaison possible.`,
       };
     case "missing":
       return {
         ...closed,
-        stamp: "Manquante",
+        stamp: "Jamais publié",
         step: "jamais publié",
-        observed: `Aucun relevé n'a été publié pour ${hour} dans le délai prévu.`,
+        observed: `Aucun chiffre n'a été publié pour ${hour} : aucune comparaison possible.`,
       };
     case "conflict":
       return {
         ...closed,
-        stamp: "Conflit",
+        stamp: "À examiner",
         step: "ambigu",
         observed: `Aucun relevé ne se rattache sans ambiguïté à l'échéance de ${hour}.`,
       };
     default:
       return {
-        stamp: due ? "En attente du relevé" : "Scellée",
+        stamp: due ? "Chiffre réel attendu" : "Enregistrée",
         tone: "scellee",
         step: "après publication",
-        observed: `Disponible après publication du relevé de ${hour}.`,
-        error: "Le calcul apparaît une fois le relevé de vérification rapproché.",
+        observed: `La comparaison se fera dès que le chiffre de ${hour} sera publié.`,
+        error: "Le calcul apparaîtra dès que le chiffre réel sera publié.",
       };
   }
 }
@@ -114,7 +114,7 @@ export interface TimelineCheck {
   label: string;
 }
 
-/** Contrôles d'ordre recalculés dans le navigateur : known_at ≤ cutoff_at ≤ generated_at < target_at. */
+/** Contrôles d'ordre recalculés dans le navigateur : known_at <= cutoff_at <= generated_at < target_at. */
 export function timelineChecks(proof: Proof): TimelineCheck[] {
   const f = proof.forecast;
   const t = (v: string | null | undefined) => (v ? Date.parse(v) : NaN);
@@ -127,14 +127,14 @@ export function timelineChecks(proof: Proof): TimelineCheck[] {
     {
       key: "inputs",
       ok: known.length > 0 && known.every((k) => k <= cutoff),
-      label: "Toutes les entrées étaient connues au cutoff (known_at ≤ cutoff_at)",
+      label: "Tous les chiffres utilisés étaient connus au moment du calcul (known_at <= cutoff_at)",
     },
-    { key: "cutoff", ok: t(f.origin_at) <= cutoff && cutoff <= generated, label: "Cutoff avant l’émission (cutoff_at ≤ generated_at)" },
-    { key: "target", ok: generated < target, label: "Émise avant l’échéance (generated_at < target_at)" },
+    { key: "cutoff", ok: t(f.origin_at) <= cutoff && cutoff <= generated, label: "Données figées avant la prévision (cutoff_at <= generated_at)" },
+    { key: "target", ok: generated < target, label: "Prévision faite avant l'heure visée (generated_at < target_at)" },
     {
       key: "published",
       ok: verified?.known_at ? t(verified.known_at) > generated : null,
-      label: "Relevé de vérification publié après l’émission",
+      label: "Relevé de vérification publié après l'émission",
     },
   ];
 }

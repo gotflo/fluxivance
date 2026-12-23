@@ -84,12 +84,19 @@ class ResponseCacheTests(unittest.IsolatedAsyncioTestCase):
         with patch("apps.api.cache.monotonic", return_value=150):
             answers = await asyncio.gather(*(cache.serve("a", source) for _ in range(50)))
             self.assertEqual({a.body for a in answers}, {b"lecture 1"})
-            await cache.pending["a"]
+            await cache.pending["a", None]
             self.assertEqual((await cache.serve("a", source)).body, b"lecture 2")
         self.assertEqual(source.calls, 2)
         # Au-delà de la minute, l'ancienne réponse n'est plus montrée : le lecteur attend la nouvelle.
         with patch("apps.api.cache.monotonic", return_value=221):
             self.assertEqual((await cache.serve("a", source)).body, b"lecture 3")
+
+    async def test_un_nouveau_releve_ecarte_les_reponses_d_avant(self):
+        cache, source = ResponseCache(10, grace=60), Source()
+        cache.follow("14 h 50")
+        self.assertEqual((await cache.serve("a", source)).body, b"lecture 1")
+        cache.follow("15 h 50")
+        self.assertEqual((await cache.serve("a", source)).body, b"lecture 2")
 
     async def test_failed_recomputation_keeps_the_previous_answer_for_a_minute_only(self):
         cache, source = ResponseCache(10, grace=60), Source()
@@ -103,7 +110,7 @@ class ResponseCacheTests(unittest.IsolatedAsyncioTestCase):
         with patch("apps.api.cache.monotonic", return_value=150), self.assertLogs("fluxivance.api", "ERROR"):
             for compute in (source, broken):
                 self.assertEqual((await cache.serve("a", compute)).status_code, 200)
-                await asyncio.wait([cache.pending["a"]])
+                await asyncio.wait([cache.pending["a", None]])
         with patch("apps.api.cache.monotonic", return_value=171):
             self.assertEqual((await cache.serve("a", source)).status_code, 503)
             with self.assertRaises(OSError), self.assertLogs("fluxivance.api", "ERROR"):
@@ -115,7 +122,7 @@ class ResponseCacheTests(unittest.IsolatedAsyncioTestCase):
         for second, key in enumerate("abcd"):
             with patch("apps.api.cache.monotonic", return_value=100 + second):
                 await cache.serve(key, source)
-        self.assertEqual(sorted(cache.saved), ["c", "d"])
+        self.assertEqual(sorted(key for key, _ in cache.saved), ["c", "d"])
         cache = ResponseCache(10, max_bytes=5)
         await cache.serve("a", source)
         self.assertEqual(cache.saved, {})
@@ -145,7 +152,7 @@ class SharedPathTests(unittest.TestCase):
                 self.assertEqual(client.get("/api/v1/sites/inconnu/chemin").status_code, 404)
                 self.assertEqual(client.get("/api/v1/sources").status_code, 200)
             self.assertEqual([json.loads(r.getMessage())["status"] for r in journal.records], [404, 200])
-            self.assertEqual([key[0] for key in main.cache.saved], ["/api/v1/sources"])
+            self.assertEqual([key[0][0] for key in main.cache.saved], ["/api/v1/sources"])
 
 
 if __name__ == "__main__":

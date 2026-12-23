@@ -18,7 +18,7 @@ import { siteGlyphs } from "../design/chartTokens";
 import { jaugeMax } from "../charts/time";
 import { clock, num, pct } from "../lib/format";
 
-/* ---------- Étiquette d'état : icône et libellé toujours, couleur en renfort ---------- */
+/* Étiquette d'état : icône et libellé toujours, couleur en renfort */
 
 export type TagKind =
   | "fresh"
@@ -39,20 +39,20 @@ export type TagKind =
 
 const TAGS: Record<TagKind, { icon: LucideIcon; label: string; tone: string }> = {
   fresh: { icon: Radio, label: "À jour", tone: "fresh" },
-  stale: { icon: ClockExclamationPoint, label: "Périmé", tone: "stale" },
-  nodata: { icon: CircleDashed, label: "Aucun relevé publié", tone: "pending" },
+  stale: { icon: ClockExclamationPoint, label: "Chiffres anciens", tone: "stale" },
+  nodata: { icon: CircleDashed, label: "Aucun chiffre publié", tone: "pending" },
   unavailable: { icon: Unplug, label: "Lecture impossible", tone: "pending" },
-  sealed: { icon: LockKeyhole, label: "Scellée", tone: "sealed" },
-  experimental: { icon: FlaskConical, label: "Expérimental, non qualifié", tone: "experimental" },
-  qualified: { icon: BadgeCheck, label: "Qualifié", tone: "qualified" },
-  abstained: { icon: CircleSlash, label: "Abstention", tone: "abstain" },
-  synthetic: { icon: FlaskConical, label: "Synthétique, démonstration logicielle", tone: "synthetic" },
-  pending: { icon: Hourglass, label: "En attente du relevé", tone: "pending" },
-  awaiting_target: { icon: LockKeyhole, label: "Scellée", tone: "sealed" },
-  verified: { icon: Stamp, label: "Vérifiée", tone: "verified" },
-  missing: { icon: CircleDashed, label: "Manquante", tone: "missing" },
-  invalid: { icon: Ban, label: "Invalide", tone: "stale" },
-  conflict: { icon: TriangleExclamationPoint, label: "Conflit", tone: "outside" },
+  sealed: { icon: LockKeyhole, label: "Enregistrée", tone: "sealed" },
+  experimental: { icon: FlaskConical, label: "À l'essai", tone: "experimental" },
+  qualified: { icon: BadgeCheck, label: "Validée", tone: "qualified" },
+  abstained: { icon: CircleSlash, label: "Pas de prévision", tone: "abstain" },
+  synthetic: { icon: FlaskConical, label: "Exemple fictif", tone: "synthetic" },
+  pending: { icon: Hourglass, label: "Chiffre réel attendu", tone: "pending" },
+  awaiting_target: { icon: LockKeyhole, label: "Enregistrée", tone: "sealed" },
+  verified: { icon: Stamp, label: "Comparée", tone: "verified" },
+  missing: { icon: CircleDashed, label: "Jamais publié", tone: "missing" },
+  invalid: { icon: Ban, label: "Publié sans chiffre", tone: "stale" },
+  conflict: { icon: TriangleExclamationPoint, label: "À examiner", tone: "outside" },
 };
 
 export function StatusTag({ kind, detail, label }: { kind: TagKind; detail?: ReactNode; label?: string }) {
@@ -63,7 +63,7 @@ export function StatusTag({ kind, detail, label }: { kind: TagKind; detail?: Rea
       <Icon aria-hidden size={14} strokeWidth={2} />
       <span>
         {label ?? tag.label}
-        {detail ? <> · {detail}</> : null}
+        {detail ? <>, {detail}</> : null}
       </span>
     </span>
   );
@@ -83,7 +83,7 @@ export function evaluationTag(status: string): TagKind {
   )[status] ?? "pending";
 }
 
-/* ---------- Identité d'un site : forme obligatoire selon l'ordre géographique ---------- */
+/* Identité d'un site : forme obligatoire selon l'ordre géographique */
 
 export function SiteMark({ index, title }: { index: number; title?: string }) {
   const slot = Math.min(index, siteGlyphs.length - 1);
@@ -99,7 +99,7 @@ export function SiteMark({ index, title }: { index: number; title?: string }) {
   );
 }
 
-/* ---------- Jauge à débordement : occupation > 100 % possible, sans rouge ---------- */
+/* Jauge à débordement : occupation > 100 % possible, sans rouge */
 
 export function Jauge({ value, compact = false }: { value: number | null | undefined; compact?: boolean }) {
   const max = jaugeMax(value);
@@ -126,7 +126,7 @@ export function Jauge({ value, compact = false }: { value: number | null | undef
           <span>0</span>
           <span style={{ left: `calc(100 / ${max} * 100%)` }}>100 %</span>
           <span className="jauge-capacite" style={{ left: `calc(100 / ${max} * 100%)` }}>
-            capacité fonctionnelle
+            toutes les civières prévues
           </span>
         </div>
       )}
@@ -134,7 +134,7 @@ export function Jauge({ value, compact = false }: { value: number | null | undef
   );
 }
 
-/* ---------- Sceau d'empreinte : glyphe déterministe, sans valeur cryptographique ---------- */
+/* Sceau d'empreinte : glyphe déterministe, sans valeur cryptographique */
 
 export function sealRays(sha256: string): number[] {
   return (sha256.match(/[0-9a-f]{2}/gi) ?? []).slice(0, 32).map((h) => parseInt(h, 16));
@@ -152,7 +152,7 @@ export function Sceau({ sha256, size = 72, verified = false }: { sha256: string;
       width={size}
       height={size}
       role="img"
-      aria-label={`Sceau de l’empreinte ${sha256.slice(0, 8)}…${sha256.slice(-4)}`}
+      aria-label={`Sceau de l'empreinte ${sha256.slice(0, 8)}...${sha256.slice(-4)}`}
     >
       <circle cx={c} cy={c} r={r1 + 3} fill="none" stroke="currentColor" strokeWidth={1} />
       {bytes.map((b, i) => {
@@ -171,9 +171,6 @@ export function Sceau({ sha256, size = 72, verified = false }: { sha256: string;
           />
         );
       })}
-      <text x={c} y={c + size * 0.06} textAnchor="middle" fontFamily="DM Mono, monospace" fontSize={size * 0.17} fill="currentColor">
-        {sha256.slice(0, 4)}
-      </text>
     </svg>
   );
 }
@@ -182,19 +179,19 @@ export function Tampon({ children, kind }: { children: ReactNode; kind: "scellee
   return <span className={"tampon tampon--" + kind}>{children}</span>;
 }
 
-/* ---------- Bandeau synthétique : non masquable ---------- */
+/* Bandeau synthétique : non masquable */
 
 export function BandeauSynthetique({ detail }: { detail?: string }) {
   return (
     <div className="bandeau-synthetique" role="note">
       <FlaskConical aria-hidden size={16} />
-      <strong>DONNÉES SYNTHÉTIQUES : démonstration du logiciel. Aucun résultat réel.</strong>
+      <strong>EXEMPLE FICTIF (données synthétiques) : aucun résultat réel.</strong>
       {detail ? <span> {detail}</span> : null}
     </div>
   );
 }
 
-/* ---------- Dix pastilles : cadrage fréquentiel de l'intervalle 80 % ---------- */
+/* Dix pastilles : cadrage fréquentiel de l'intervalle 80 % */
 
 export function DixPastilles({
   q10,
@@ -206,31 +203,31 @@ export function DixPastilles({
   actual?: number | null;
 }) {
   if (q10 === null || q90 === null) {
-    return <p className="muted">Ce modèle n’émet pas d’intervalle : aucun cadrage fréquentiel à afficher.</p>;
+    return <p className="muted">Ce modèle donne un seul chiffre, sans fourchette.</p>;
   }
   const where =
     actual === null || actual === undefined ? null : actual < q10 ? 0 : actual > q90 ? 9 : 4.5;
   const sentence =
-    `Si l’intervalle est bien calibré, 8 relevés sur 10 tombent entre ${num(q10, 0)} et ${num(q90, 0)}` +
+    `Le chiffre réel devrait tomber entre ${num(q10, 0)} et ${num(q90, 0)} environ 8 fois sur 10` +
     (where === null
       ? "."
       : where === 4.5
-        ? ` ; le relevé observé (${num(actual)}) est tombé dans l’intervalle.`
-        : ` ; le relevé observé (${num(actual)}) est tombé ${where === 0 ? "au-dessous" : "au-dessus"} de l’intervalle.`);
+        ? `. Cette fois, il y est : ${num(actual)}.`
+        : `. Cette fois, il est ${where === 0 ? "au-dessous" : "au-dessus"} : ${num(actual)}.`);
   return (
     <div className="pastilles" role="img" aria-label={sentence}>
       <div className="pastilles-rangee" aria-hidden>
         {Array.from({ length: 10 }, (_, i) => (
           <i key={i} data-bord={i === 0 || i === 9 ? "" : undefined} />
         ))}
-        {where !== null && <b className="pastilles-repere" style={{ left: `calc(${where} * 10% + 5%)` }}>▼</b>}
+        {where !== null && <b className="pastilles-repere" style={{ left: `calc(${where} * 10% + 5%)` }} />}
       </div>
       <p>{sentence}</p>
     </div>
   );
 }
 
-/* ---------- Contrôles : bascule segmentée et onglets accessibles ---------- */
+/* Contrôles : bascule segmentée et onglets accessibles */
 
 export function Segmented<T extends string | number>({
   label,
@@ -325,12 +322,11 @@ export function Tabs<T extends string>({
   );
 }
 
-/* ---------- États de page ---------- */
+/* États de page */
 
-export function PageHead({ verb, title, children }: { verb: string; title: ReactNode; children?: ReactNode }) {
+export function PageHead({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
     <header className="page-head">
-      <p className="eyebrow">{verb}</p>
       <h1>{title}</h1>
       {children ? <div className="page-lede">{children}</div> : null}
     </header>
@@ -359,7 +355,7 @@ export function ReadError({ message, at, zone }: { message?: string; at?: number
   );
 }
 
-export function Skeleton({ height = 96, label = "Lecture des relevés…" }: { height?: number; label?: string }) {
+export function Skeleton({ height = 96, label = "Lecture des relevés..." }: { height?: number; label?: string }) {
   return (
     <div className="skeleton" style={{ height }} role="status">
       <span>{label}</span>

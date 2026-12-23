@@ -44,11 +44,11 @@ def initialize(directory):
     # La commande « upgrade » ne doit jamais servir à ramener un schéma plus récent.
     with psycopg.connect() as db:
         if db.info.server_version // 10_000 != 16:
-            raise RuntimeError("L’observatoire Compose requiert PostgreSQL 16.")
+            raise RuntimeError("L'observatoire Compose requiert PostgreSQL 16.")
         if db.execute("SELECT to_regclass('public.alembic_version')").fetchone()[0]:
             versions = {r[0] for r in db.execute("SELECT version_num FROM public.alembic_version")}
             if len(versions) != 1 or not versions <= {*PREVIOUS, TARGET}:
-                raise RuntimeError("Migration existante incompatible avec l’observatoire.")
+                raise RuntimeError("Migration existante incompatible avec l'observatoire.")
     command.upgrade(Config("alembic.ini"), TARGET)
     os.environ["FLUXIVANCE_WORKER_PASSFILE"] = passfile(directory, "worker")
     provision.main()
@@ -73,7 +73,7 @@ def archive_command(mode, environ):
     code = environ.get("FLUXIVANCE_IMPORT_CODE", "0")
     version = environ.get("FLUXIVANCE_CODE_VERSION", "")
     if not re.fullmatch(r"[0-9]{1,3}", code) or not re.fullmatch(r"(?:[0-9a-f]{7,40})?", version):
-        raise SystemExit("Code d’import ou version du code invalide.")
+        raise SystemExit("Code d'import ou version du code invalide.")
     command = ["-m", "scripts.online_control", "--out-dir", CONTROL_DIR, "--scope", "service", "--import-code", code]
     return command + (["--code-version", version] if version else [])
 

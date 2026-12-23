@@ -1,6 +1,6 @@
 # ADR 0006 : typographie Poppins et application stricte de la revue design
 
-Décision du 7 décembre 2026, à la demande du titulaire. **Statut : appliquée.** Aucun engagement, coût ni droit n'est modifié : seule l'interface change.
+Décision du 7 décembre 2026. **Statut : appliquée, menu et mots revus par l'[ADR 0013](0013-un-site-pour-tout-le-monde.md).** Aucun engagement, coût ni droit n'est modifié : seule l'interface change.
 
 ## Contexte
 
@@ -13,7 +13,7 @@ Le 6 décembre, une seconde passe graphique a pris des libertés avec la [revue 
 - police d'affichage à empattements ;
 - grain et dégradés.
 
-Le titulaire a jugé le résultat artificiel. Il a demandé deux choses : revenir à la revue et adopter Poppins comme caractère de la plateforme.
+À l'usage, le résultat paraissait artificiel. Deux choses ont donc été décidées : revenir à la revue et adopter Poppins comme caractère de la plateforme.
 
 ## Décision
 
@@ -23,7 +23,7 @@ Le titulaire a jugé le résultat artificiel. Il a demandé deux choses : reveni
    - accueil en pistes ([ADR 0004](0004-interface-pli-cachete.md)) ;
    - angles nets ;
    - « À jour » neutre, sans vert ;
-   - logo d'origine (`assets/fluxivance-mark.svg`) ;
+   - logo d'origine ;
    - aucune pulsation, aucun compteur animé, aucune transition décorative ;
    - chargement sans scintillement.
 2. **Poppins remplace DM Sans** pour le texte et les titres : graisses 400, 500, 600 et 700, licence OFL 1.1, servie localement par Fontsource.
@@ -32,7 +32,7 @@ Le titulaire a jugé le résultat artificiel. Il a demandé deux choses : reveni
    - largeurs des chiffres de 350 à 647 unités.
 
    Les valeurs, empreintes et identifiants passent donc en Geist Mono Variable, variante prévue au § 5.5 de la revue. Les heures écrites dans le texte restent en Poppins.
-4. **Ajouts conservés hors revue.** Le titulaire veut voir que la plateforme repose sur des modèles et un agent, et qu'elle tourne seule. Sont donc conservés :
+4. **Ajouts conservés hors revue.** On doit voir que la plateforme repose sur des modèles et un agent, et qu'elle tourne seule. Sont donc conservés :
    - la page **Moteur**, accessible depuis l'en-tête, qui donne l'état lu dans `/api/v1/engine` ;
    - la **chaîne** des cinq étapes, statique ;
    - la relecture de l'état toutes les 30 secondes, avec une annonce discrète à l'arrivée d'un relevé ;
@@ -47,4 +47,4 @@ Le titulaire a jugé le résultat artificiel. Il a demandé deux choses : reveni
   - l'absence de cartes, de bandeau d'accroche et de bouton flottant.
 - Les couleurs et les durées viennent de `apps/web/src/design/tokens.css`, aligné sur le § 5.8 de la revue.
 
-[ADR 0004](0004-interface-pli-cachete.md) · [Revue design](../design/DESIGN_RESEARCH.md) · [Charte](../BRAND_IDENTITY.md)
+[ADR 0004](0004-interface-pli-cachete.md), [Revue design](../design/DESIGN_RESEARCH.md), [Charte](../BRAND_IDENTITY.md)

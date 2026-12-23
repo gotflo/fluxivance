@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLive } from "./live";
 
 export interface Resource<T> {
   data: T | null;
@@ -25,7 +26,8 @@ interface Options {
 /**
  * Lecture d'une ressource identifiée par une clé qui décrit toutes les entrées de la requête.
  * Une relecture de la même clé garde la donnée affichée ; une autre clé ne montre jamais la donnée
- * d'une vue différente (un autre site ou un autre indicateur).
+ * d'une vue différente (un autre site ou un autre indicateur). Un nouveau relevé relance toutes les lectures, sans
+ * vider la page.
  */
 export function useResource<T>(
   key: string | null,
@@ -36,9 +38,10 @@ export function useResource<T>(
   const loader = useRef(load);
   loader.current = load;
   const [tick, setTick] = useState(0);
+  const { beat } = useLive();
 
   useEffect(() => {
-    if (key === null) return;
+    if (key === null || beat === null) return;
     const controller = new AbortController();
     setState((prior) =>
       prior.key === key ? { ...prior, refreshing: true } : { key, data: null, loading: true, refreshing: false },
@@ -60,7 +63,7 @@ export function useResource<T>(
         }));
       });
     return () => controller.abort();
-  }, [key, tick]);
+  }, [key, tick, beat]);
 
   useEffect(() => {
     if (!options.refreshMs || key === null) return;

@@ -4,7 +4,7 @@ export type Verb = "observer" | "comprendre" | "anticiper" | "verifier" | "moteu
 
 export interface Route {
   verb: Verb;
-  /** Segments après le verbe : ["jonquiere-id"], ["preuves", "uuid"], ["sources"]… */
+  /** Segments après le verbe : ["jonquiere-id"], ["preuves", "uuid"], ["sources"]... */
   parts: string[];
   query: URLSearchParams;
   path: string;
