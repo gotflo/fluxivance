@@ -34,10 +34,10 @@ import {
   shortDate,
   stamp,
 } from "../lib/format";
-import { changeText, daysText, habit, habitText } from "../lib/clair";
+import { changeText, daysText, habit } from "../lib/clair";
 import { href, replaceQuery } from "../lib/router";
 import { coverageMatrix, earlierDays, hourlyProfile, type DayKind } from "../lib/stats";
-import { Empty, Jauge, PageHead, ReadError, Sceau, Segmented, SiteMark, Skeleton, StatusTag, Tabs } from "../components/ui";
+import { Empty, Habitude, Jauge, PageHead, ReadError, Sceau, Segmented, SiteMark, Skeleton, StatusTag, Tabs } from "../components/ui";
 import { useNow, useResource } from "../useResource";
 import { siteIndex, type ViewProps } from "./common";
 import { change3h } from "../lib/latest";
@@ -154,7 +154,11 @@ export function Etablissement({ route, sites, zone }: ViewProps) {
               </p>
               {v === null ? <p className="muted">Aucun chiffre publié</p> : null}
               {m === "occupancy_pct" ? <Jauge value={v} /> : null}
-              {usual ? <p className="variation">{habitText(usual, m)}</p> : null}
+              {usual ? (
+                <p className="variation">
+                  <Habitude usual={usual} metric={m} />
+                </p>
+              ) : null}
               {delta !== null ? <p className="variation">{changeText(delta, m)}</p> : null}
             </article>
           );

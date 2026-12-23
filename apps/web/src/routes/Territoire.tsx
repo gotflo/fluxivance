@@ -109,7 +109,7 @@ export function Territoire({ route, territory, sites, zone }: ViewProps) {
             Comment ça marche
           </h2>
           <ol className="methode">
-            <li>Fluxivance garde chaque chiffre publié par le ministère. « D'habitude » veut dire : à la même heure, les jours d'avant.</li>
+            <li>Fluxivance garde chaque chiffre publié par le ministère. « D'habitude » donne la fourchette de la moitié des jours d'avant, à la même heure.</li>
             <li>Il enregistre une prévision avant de connaître la suite. Elle ne peut plus être changée.</li>
             <li>Il la compare ensuite au chiffre réel et publie l'écart, bon ou mauvais.</li>
           </ol>

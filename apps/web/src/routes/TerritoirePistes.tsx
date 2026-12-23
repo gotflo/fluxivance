@@ -17,11 +17,11 @@ import { EChart } from "../charts/EChart";
 import { describeTrace, traceOption, valueText } from "../charts/trace";
 import { axisMax, gapAreas, HOUR, MINUTE, SEALED_MS } from "../charts/time";
 import { useChartTokens, useReducedMotion } from "../design/theme";
-import { amount, changeText, habit, habitText, margin, nextForecast } from "../lib/clair";
+import { amount, changeText, habit, margin, nextForecast } from "../lib/clair";
 import { clock, num, pct, stamp } from "../lib/format";
 import { change3h, freshness, type LatestResult } from "../lib/latest";
 import { href, replaceQuery } from "../lib/router";
-import { ReadError, Segmented, SiteMark, Skeleton, StatusTag } from "../components/ui";
+import { Habitude, ReadError, Segmented, SiteMark, Skeleton, StatusTag } from "../components/ui";
 import { useResource } from "../useResource";
 import type { ViewProps } from "./common";
 
@@ -330,7 +330,9 @@ function Piste({
             </p>
             <ul className="faits">
               {usual ? (
-                <li>{habitText(usual, metric)}</li>
+                <li>
+                  <Habitude usual={usual} metric={metric} />
+                </li>
               ) : null}
               {delta !== null ? <li>{changeText(delta, metric)}</li> : null}
               {next ? (

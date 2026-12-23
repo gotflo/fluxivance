@@ -102,7 +102,7 @@ class AgentReferenceSet(unittest.TestCase):
         _, result = self.run_question(question, extra=month(10))
         self.assertEqual([c["name"] for c in result["tool_calls"]], ["get_usual"])
         self.assertIn("31 personnes en attente au relevé du 06/12 à 10 h 50, plus que d'habitude", result["answer"])
-        self.assertIn("la valeur du milieu est de 25,5, sur 10 jours", result["answer"])
+        self.assertIn("la moitié des 10 jours d'avant était entre 24 et 27", result["answer"])
         _, result = self.run_question(question, extra=month(9))
         self.assertNotIn("habitude", result["answer"])
         self.assertIn("pas assez de jours archivés", result["limitations"][0])

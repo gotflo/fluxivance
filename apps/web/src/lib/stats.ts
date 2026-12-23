@@ -19,6 +19,14 @@ export interface ProfileHour {
   p75: number | null;
 }
 
+/**
+ * Moitié centrale des jours, en nombres entiers. Les relevés sont entiers : ramener les bornes vers l'intérieur ne
+ * change aucun verdict, et la fourchette affichée ne contredit jamais la phrase qui l'accompagne.
+ */
+export function middleHalf(slot: ProfileHour): [number, number] | null {
+  return slot.p25 === null || slot.p75 === null ? null : [Math.ceil(slot.p25), Math.floor(slot.p75)];
+}
+
 export type DayKind = "all" | "weekday" | "weekend";
 
 function weekdayOf(t: number, zone: string): number {

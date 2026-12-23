@@ -164,7 +164,7 @@ Tout l'état d'une vue (hôpital, mesure, horizon, période) est dans l'adresse 
 | Prévision | « Prévu vers 18 h 50 : 16 personnes si rien ne change (on se trompe de 4 en moyenne) » | « Prévision scellée », « L'IA prévoit » |
 | Intervalle | « Entre 12 et 20, 8 fois sur 10 » | « q10 », « Fourchette garantie » |
 | Écart | « La prévision était trop haute de 3 personnes » | « MAE », « Raté », « réussi » |
-| Habitude | « Plus que d'habitude (11 à cette heure) » | « P25 à P75 », « anormal » |
+| Habitude | « Plus que d'habitude (entre 8 et 14 à cette heure) » | « P25 à P75 », « anormal » |
 | Occupation élevée | « 12 points au-delà de 100 % » | « Saturé », « débordé » |
 | Comparaison | « Côte à côte » | « Meilleure urgence » |
 

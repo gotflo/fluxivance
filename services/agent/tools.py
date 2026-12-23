@@ -5,8 +5,8 @@ Chaque outil renvoie des faits structurés (valeur, unité, instant, preuve). Le
 n'exécute de SQL libre ni ne consulte le Web.
 """
 import math
-import statistics
 import re
+import statistics
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal
@@ -187,11 +187,14 @@ def tool_get_usual(db, ctx, args: SitesArgs):
             statements.append(now + ".")
             limits.append(f"{fact['site']} : pas assez de jours archivés pour parler d'habitude.")
             continue
-        low, middle, high = statistics.quantiles(same, n=4, method="inclusive")
+        low, _, high = statistics.quantiles(same, n=4, method="inclusive")
+        # Relevés entiers : l'entier intérieur garde le même verdict, et la fourchette ne contredit pas la phrase.
+        low, high = math.ceil(low), math.floor(high)
         verdict = "plus que" if fact["value"] > high else "moins que" if fact["value"] < low else "comme"
-        facts += [{"site": fact["site"], "value": v} for v in (middle, len(same))]
-        statements.append(f"{now}, {verdict} d'habitude. À cette heure, la valeur du milieu est de {number(middle)}, "
-                          f"sur {len(same)} jours.")
+        facts += [{"site": fact["site"], "value": v} for v in (low, high, len(same))]
+        usual = f"à {number(low)}" if low == high else f"entre {number(low)} et {number(high)}"
+        statements.append(f"{now}, {verdict} d'habitude. À cette heure, la moitié des {len(same)} jours d'avant "
+                          f"était {usual}.")
     return _result("get_usual", args.model_dump(), "ok" if facts else "no_data", facts, evidence, limits, statements)
 
 

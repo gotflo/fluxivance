@@ -934,6 +934,10 @@ p > .tag {
 .methode li {
   margin-bottom: var(--sp-2);
 }
+.bloc-ligne {
+  display: inline-block;
+}
+
 .faits {
   list-style: none;
   display: grid;

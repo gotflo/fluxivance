@@ -354,3 +354,15 @@ Essais du 23 décembre 2026 sur le poste, API locale et copie des données réel
 | Modèle sur la VM en ligne | Sans objet : 952 Mo de mémoire. L'assistant y répond par règles |
 
 **Mise en service, 23 décembre 2026 à 20 h 36 UTC : PASS.** Version `daaedbb`. Contrôle de la pile réussi. Registre intact : même empreinte avant et après pour 8 856 prévisions et 14 826 évaluations. Onze questions posées à l'assistant en ligne : réponses, refus et abstentions comme attendu.
+
+## Complément : site simplifié et nouveau logo en service
+
+**Mise en service, 23 décembre 2026 à 22 h 14 UTC : PASS.** Version `b1143db`, CI réussie, sauvegarde juste avant. Aucune migration.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Coupure des lectures | 1 min 51 s. La commande de bascule a été interrompue par une limite de temps du poste, puis relancée |
+| Contrôle de la pile | **PASS** : santé, prévisions, modèle en ombre, copie hors de la VM, sauvegarde relue |
+| Registre | Intact : mêmes empreintes avant et après pour 8 964 prévisions et 15 150 évaluations |
+| Parcours sur le site en service | **PASS** : 15 contrôles, aucune erreur de page |
+| Assistant | Cinq questions : trois réponses exactes, dont « plus de monde que d'habitude », et deux refus attendus |

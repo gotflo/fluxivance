@@ -7,7 +7,7 @@ import { age, clock, duration, isoUtc, num, pct, shortHash, signed, zoneAbbr } f
 import { compareWithLedger, recompute, timelineChecks } from "../src/lib/proof.ts";
 import { lede, partOfDay } from "../src/lib/latest.ts";
 import { href, resolve } from "../src/lib/router.ts";
-import { battementSlots, battementSummary, coverageMatrix, earlierDays, hourlyProfile } from "../src/lib/stats.ts";
+import { battementSlots, battementSummary, coverageMatrix, earlierDays, hourlyProfile, middleHalf } from "../src/lib/stats.ts";
 import { sealRays } from "../src/components/ui.tsx";
 
 // Fixtures synthétiques : aucune ne décrit un établissement réel.
@@ -201,7 +201,13 @@ test("phrases : « d'habitude » compare à la même heure, et se tait sans dix 
   const now = at(12);
   assert.equal(habit(month, now, 30)?.text, "plus que d'habitude");
   assert.equal(habit(month, now, 11)?.text, "moins que d'habitude");
-  assert.equal(habitText(habit(month, now, 19)!, "patients_waiting"), "Comme d'habitude (19 à cette heure)");
+  assert.equal(habitText(habit(month, now, 19)!, "patients_waiting").join(" "), "Comme d'habitude (entre 15 et 23 à cette heure)");
+  // Aux bornes, la phrase et la fourchette disent la même chose.
+  assert.equal(habitText(habit(month, now, 23)!, "patients_waiting").join(" "), "Comme d'habitude (entre 15 et 23 à cette heure)");
+  assert.equal(habitText(habit(month, now, 24)!, "patients_waiting").join(" "), "Plus que d'habitude (entre 15 et 23 à cette heure)");
+  assert.equal(habitText(habit(month, now, 14)!, "occupancy_pct").join(" "), "Moins que d'habitude (entre 15 et 23\u00a0% à cette heure)");
+  const flat = month.map((p) => ({ ...p, value: 11 }));
+  assert.equal(habitText(habit(flat, now, 11)!, "patients_waiting").join(" "), "Comme d'habitude (11 à cette heure)");
   assert.equal(habit(month.slice(1), now, 30), null);
   assert.equal(habit(month, now, null), null);
   // Le relevé du jour ne compte pas dans sa propre habitude.
@@ -243,10 +249,11 @@ test("phrases : la prévision montrée est à trois heures, sinon la plus proche
   assert.equal(margin(0.2, "occupancy_pct"), "on se trompe de 1 point en moyenne");
 });
 
-test("phrases : la page des habitudes et l'accueil donnent la même valeur à la même heure", () => {
+test("phrases : la page des habitudes et l'accueil donnent la même fourchette à la même heure", () => {
   const month = Array.from({ length: 12 }, (_, i) => point(new Date(Date.UTC(2026, 11, i + 1, 20, 50)).toISOString(), 4 + i));
   const now = new Date(Date.UTC(2026, 11, 13, 20, 50)).toISOString();
   const all = [...month, point(now, 60)];
   const slot = hourlyProfile(earlierDays(all))[15];
-  assert.deepEqual([slot.median, slot.n], [habit(all, now, 60)?.median, 12]);
+  const usual = habit(all, now, 60);
+  assert.deepEqual([middleHalf(slot), slot.n], [[usual?.low, usual?.high], 12]);
 });

@@ -1,13 +1,14 @@
 // Phrases simples tirées des mesures. Chaque phrase reprend une valeur publiée ou un calcul sur l'archive.
 import type { ForecastItem, Metric, MetricRow, Point } from "../data";
 import { DEFAULT_ZONE, localHour, num } from "./format";
-import { hourlyProfile, type ProfileHour } from "./stats";
+import { hourlyProfile, middleHalf, type ProfileHour } from "./stats";
 
 /** En dessous de dix relevés à la même heure, « d'habitude » ne veut rien dire. */
 const HABIT_MIN = 10;
 
 export interface Habit {
-  median: number;
+  low: number;
+  high: number;
   n: number;
   text: string;
 }
@@ -17,15 +18,18 @@ export function habit(points: Point[], latestAt: string | undefined, value: numb
   if (!latestAt || typeof value !== "number") return null;
   const before = points.filter((p) => Date.parse(p.observed_at) < Date.parse(latestAt));
   const slot = hourlyProfile(before, zone)[localHour(Date.parse(latestAt), zone)];
-  if (slot.n < HABIT_MIN || slot.median === null || slot.p25 === null || slot.p75 === null) return null;
-  const text = value > slot.p75 ? "plus que d'habitude" : value < slot.p25 ? "moins que d'habitude" : "comme d'habitude";
-  return { median: slot.median, n: slot.n, text };
+  const half = middleHalf(slot);
+  if (slot.n < HABIT_MIN || !half) return null;
+  const [low, high] = half;
+  const text = value > high ? "plus que d'habitude" : value < low ? "moins que d'habitude" : "comme d'habitude";
+  return { low, high, n: slot.n, text };
 }
 
-/** « Plus que d'habitude (22 à cette heure) ». */
-export function habitText(usual: Habit, metric: Metric): string {
+/** « Plus que d'habitude », puis « (entre 14 et 22 à cette heure) » : deux morceaux, pour couper la ligne au bon endroit. */
+export function habitText(usual: Habit, metric: Metric): [string, string] {
   const unit = metric === "occupancy_pct" ? "\u00a0%" : "";
-  return `${usual.text[0].toUpperCase()}${usual.text.slice(1)} (${num(usual.median, 0)}${unit} à cette heure)`;
+  const range = usual.low === usual.high ? num(usual.low, 0) : `entre ${num(usual.low, 0)} et ${num(usual.high, 0)}`;
+  return [`${usual.text[0].toUpperCase()}${usual.text.slice(1)}`, `(${range}${unit} à cette heure)`];
 }
 
 /** L'heure la plus chargée, si assez d'heures sont connues. À valeur du milieu égale, celle dont les gros jours montent le plus haut. */

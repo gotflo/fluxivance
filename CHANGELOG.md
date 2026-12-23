@@ -4,6 +4,16 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 23 décembre 2026
 
+### Dire « d'habitude » avec une fourchette
+
+Travaux du 23 décembre, de 22 h 14 à 22 h 28 UTC.
+
+- La version `b1143db` est en service sur la VM depuis 22 h 14 UTC : recette et parcours dans le navigateur réussis, registre identique, 1 min 51 s de coupure.
+- Constat sur le site en service : « 26 attendent un médecin, comme d'habitude (19 à cette heure) » était juste, mais semblait se contredire. Le site affiche maintenant la fourchette : « entre 17 et 30 à cette heure » dans cet exemple.
+- L'assistant donne la même fourchette que le site. Les bornes sont des nombres entiers qui suivent exactement le verdict.
+- L'infobulle des profils est écrite en mots courants, sans « P25 à P75 ».
+- Tests : suite complète, 249 réussis, 1 sauté ; site, 24 réussis ; parcours dans le navigateur, 15 contrôles réussis ; phrases contrôlées de 320 à 1280 px.
+
 ### Adopter le nouveau logo, la feuille ouverte
 
 Travaux du 23 décembre, de 21 h 56 à 22 h 00 UTC.

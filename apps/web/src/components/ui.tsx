@@ -14,8 +14,10 @@ import {
   Unplug,
   type LucideIcon,
 } from "lucide-react";
+import type { Metric } from "../data";
 import { siteGlyphs } from "../design/chartTokens";
 import { jaugeMax } from "../charts/time";
+import { habitText, type Habit } from "../lib/clair";
 import { clock, num, pct } from "../lib/format";
 
 /* Étiquette d'état : icône et libellé toujours, couleur en renfort */
@@ -352,6 +354,16 @@ export function ReadError({ message, at, zone }: { message?: string; at?: number
       <Unplug aria-hidden size={14} /> Lecture impossible{at ? ` à ${clock(at, zone)}` : ""} : {message} Les dernières
       valeurs lues restent affichées et datées.
     </p>
+  );
+}
+
+/** La fourchette passe à la ligne d'un bloc, sans laisser un mot seul. */
+export function Habitude({ usual, metric }: { usual: Habit; metric: Metric }) {
+  const [verdict, range] = habitText(usual, metric);
+  return (
+    <>
+      {verdict} <span className="bloc-ligne">{range}</span>
+    </>
   );
 }
 

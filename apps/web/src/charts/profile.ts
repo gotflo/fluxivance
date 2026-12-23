@@ -3,7 +3,7 @@ import type { EChartsOption } from "echarts";
 import type { Metric } from "../data";
 import { FONT_MONO, FONT_SANS, type ChartTokens } from "../design/chartTokens";
 import { num, pct } from "../lib/format";
-import type { ProfileHour } from "../lib/stats";
+import { middleHalf, type ProfileHour } from "../lib/stats";
 
 export function profileOption(
   profile: ProfileHour[],
@@ -31,9 +31,10 @@ export function profileOption(
         const list = Array.isArray(params) ? params : [params];
         const index = (list[0] as { dataIndex: number }).dataIndex;
         const p = profile[index];
-        return p.n
-          ? `<strong>${label}</strong><br/>${hours[index]}, médiane ${fmt(p.median)}<br/>P25 à P75 : ${fmt(p.p25)} à ${fmt(p.p75)}, n = ${p.n}`
-          : `<strong>${label}</strong><br/>${hours[index]}, aucun relevé`;
+        const half = middleHalf(p);
+        return half
+          ? `<strong>${label}, ${hours[index]}</strong><br/>Valeur du milieu : ${fmt(p.median)}<br/>Un jour sur deux entre ${fmt(half[0])} et ${fmt(half[1])}<br/>Sur ${p.n} jours`
+          : `<strong>${label}, ${hours[index]}</strong><br/>Aucun relevé`;
       },
     },
     xAxis: {
@@ -71,7 +72,7 @@ export function profileOption(
       },
       {
         id: "plage",
-        name: "P25 à P75",
+        name: "Un jour sur deux",
         type: "line",
         stack: "plage",
         data: profile.map((p) => (p.p25 === null || p.p75 === null ? null : p.p75 - p.p25)),
