@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-24 16:52 UTC, exécution `51628738286.1`, code `f96dfc1`.
+Contrôle du 2026-12-24 16:53 UTC, exécution `51628790702.1`, code `f96dfc1`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
