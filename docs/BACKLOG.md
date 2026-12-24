@@ -21,7 +21,7 @@
 | F13 Scores | T08 | Fait | Erreurs, biais, couverture et effectifs vérifiés sur des cas calculés à la main |
 | F14 Fiche de preuve | T07, T10 | Fait | Fiches réelles vérifiées à l'écran le 23 décembre ([recette](../reports/observatoire/recette.md)) |
 | F15 Abstention | T01, T07, T15 | Fait | Motif inscrit au registre et affiché |
-| F16 Modèles d'apprentissage | T09, T13 à T16 | En partie | LightGBM, Chronos-2 et TimesFM comparés sur archives, LightGBM en ombre. Reste l'adaptation LoRA |
+| F16 Modèles d'apprentissage | T09, T13 à T16 | En partie | LightGBM, Chronos-2 et TimesFM comparés sur archives, LightGBM en ombre. Apprentissage sur toutes les urgences essayé, non retenu ([étude](../reports/backtest/toutes_urgences_20261223/README.md)). Reste l'adaptation LoRA |
 | F17 Intervalles | T09, T16 | En partie | LightGBM calibré, mais trop étroit à 6 heures sur le réel (70 %). Modèles neuronaux à calibrer |
 | F18 Ablations | T09, T16 | En partie | Faites pour LightGBM ([rapport](../reports/backtest/ablations_20261223/README.md)) : seul le calendrier compte nettement. Reste la comparaison avec et sans LoRA |
 | F19 Bilans à 30, 60 et 90 jours | T07 à T09 | En attente | Règle écrite d'avance ([ADR 0011](decisions/0011-regle-des-bilans.md)), outil prêt. Premier bilan le 20 janvier 2027 |

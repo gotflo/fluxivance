@@ -38,9 +38,13 @@ def truths(db, site, metric):
     return {as_utc(at): float(value) for at, value, flags in rows if valid_value(value, flags, metric)}
 
 
-def replay(db, model, sites, horizons, start, end):
-    """Prévisions de chaque modèle par (site, mesure, horizon), et décompte des abstentions."""
-    if model.data_until > start:
+def replay(db, model, sites, horizons, start, end, others=None):
+    """Prévisions de chaque modèle par (site, mesure, horizon), et décompte des abstentions.
+
+    `others` : autres modèles appris, par nom, qui prévoient sur les mêmes contextes.
+    """
+    learned = {"lightgbm": model, **(others or {})}
+    if any(m.data_until > start for m in learned.values()):
         raise ValueError("Le paquet a été appris sur une partie de la période à rejouer.")
     cases, abstentions = defaultdict(list), Counter()
     for site in sites:
@@ -63,9 +67,10 @@ def replay(db, model, sites, horizons, start, end):
                         point, reason = predict(snapshot, now, horizon, name)
                         answers[name] = None if reason else (point, None, None)
                         abstentions[metric, name, reason or "prévision"] += 1
-                    quantiles, reason = model.predict(snapshot, now, horizon)
-                    answers["lightgbm"] = None if reason else (quantiles.q50, quantiles.q10, quantiles.q90)
-                    abstentions[metric, "lightgbm", reason or "prévision"] += 1
+                    for name, one in learned.items():
+                        quantiles, reason = one.predict(snapshot, now, horizon)
+                        answers[name] = None if reason else (quantiles.q50, quantiles.q10, quantiles.q90)
+                        abstentions[metric, name, reason or "prévision"] += 1
                     if actuals.get(target) is not None:
                         cases[site, metric, horizon].append((actuals[target], answers))
     return cases, abstentions

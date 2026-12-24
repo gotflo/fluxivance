@@ -366,3 +366,5 @@ Essais du 23 décembre 2026 sur le poste, API locale et copie des données réel
 | Registre | Intact : mêmes empreintes avant et après pour 8 964 prévisions et 15 150 évaluations |
 | Parcours sur le site en service | **PASS** : 15 contrôles, aucune erreur de page |
 | Assistant | Cinq questions : trois réponses exactes, dont « plus de monde que d'habitude », et deux refus attendus |
+
+**Fourchette d'habitude en service, 23 décembre 2026 à 23 h 52 UTC : PASS.** Version `a518121`, CI réussie, sauvegarde juste avant. Coupure d'une minute et demie environ. Contrôle de la pile réussi, registre identique pour 9 180 prévisions et 15 474 évaluations. Le site et l'assistant donnent la même fourchette aux deux hôpitaux comparés. Un premier parcours, lancé pendant le contrôle de la pile, a échoué ; relancé seul, il a réussi deux fois de suite.

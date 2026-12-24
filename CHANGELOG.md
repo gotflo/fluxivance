@@ -4,6 +4,16 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 23 décembre 2026
 
+### Essayer d'apprendre de toutes les urgences du Québec
+
+Travaux du 23 décembre à 23 h 50 au 24 décembre à 0 h 50 UTC.
+
+- La version `a518121` est en service sur la VM depuis 23 h 52 UTC : recette réussie, registre identique, une minute et demie de coupure environ.
+- Étude : LightGBM appris sur les 109 urgences qui ont des données dans les archives, puis jugé sur les trois hôpitaux suivis. Règle de décision écrite avant le calcul.
+- Résultat : non retenu. La meilleure recette, une moyenne avec le modèle de service, réduit l'erreur de 1,1 % au test et de 0,7 % sur les relevés reçus du 13 au 23 décembre. Il en fallait 2.
+- Le rejeu peut comparer plusieurs modèles sur les mêmes contextes. Il redonne exactement les 27 erreurs du 20 décembre.
+- Tests : suite complète, 262 réussis, 1 sauté, dont 13 nouveaux.
+
 ### Dire « d'habitude » avec une fourchette
 
 Travaux du 23 décembre, de 22 h 14 à 22 h 28 UTC.

@@ -31,6 +31,8 @@ Nombre de cas, sur 45 (3 hôpitaux, 3 mesures, 5 horizons), face au meilleur mod
 
 Ces chiffres sont flatteurs : ils reposent sur des archives dont l'heure de publication est reconstituée. Rejoué sur la vraie semaine du 13 au 20 décembre, LightGBM ne bat le dernier relevé connu qu'à 6 heures, avec 10 % d'erreur en moins et des intervalles trop étroits (70 % de couverture au lieu de 80 %).
 
+Apprendre aussi des autres urgences du Québec a été essayé le 23 décembre, à partir des mêmes archives. Le gain est trop petit pour changer de modèle : 1 % d'erreur en moins au test, moins de 1 % sur les relevés réels ([étude](../reports/backtest/toutes_urgences_20261223/README.md)).
+
 Rapports : [modèles neuronaux](../reports/backtest/retrospectif_20261212/README.md), [LightGBM](../reports/backtest/apprentissage_classique_20261212/README.md), [rejeu](../reports/backtest/rejeu_20261220/README.md), [ablations](../reports/backtest/ablations_20261223/README.md), [alerte de dépassement](../reports/backtest/alerte_20261223/README.md).
 
 ## Règles d'apprentissage
@@ -50,6 +52,7 @@ Rapports : [modèles neuronaux](../reports/backtest/retrospectif_20261212/README
 | `python -m ml.evaluation.run_backtest --archives boussole=FICHIER github=FICHIER --models lightgbm --allow-real-data --out DOSSIER` | Comparatif sur les archives réelles |
 | `python -m ml.classical.train --archives ... --database --allow-real-data` | Apprend un paquet pour le service |
 | `python -m ml.evaluation.replay --bundle PAQUET --start DATE --end DATE --allow-real-data --out DOSSIER` | Rejoue un paquet sur des relevés reçus après son apprentissage |
+| `python -m ml.evaluation.common_model --help` | Compare un modèle appris sur toutes les urgences au modèle de service |
 
 Les modèles neuronaux demandent un environnement séparé et 1,4 Go de poids, vérifiés par leurs empreintes. Le comparatif prend moins d'une minute par mesure sur une RTX 4060, avec 1,3 Go de mémoire graphique.
 

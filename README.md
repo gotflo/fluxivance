@@ -168,6 +168,7 @@ Ce que disent les mesures jusqu'ici :
 
 - Sur les archives historiques, LightGBM fait mieux que le meilleur modèle simple dans 37 cas sur 45 (3 hôpitaux, 3 mesures, 5 échéances de 1 à 24 heures), TimesFM 2.5 dans 34 et Chronos-2 dans 31 ([modèles neuronaux](reports/backtest/retrospectif_20261212/README.md), [LightGBM](reports/backtest/apprentissage_classique_20261212/README.md)).
 - Rejoué sur la semaine du 13 au 20 décembre, LightGBM ne bat le dernier relevé connu qu'à 6 heures ([rapport](reports/backtest/rejeu_20261220/README.md)). Les premiers jours de prévisions réelles lui sont plus favorables pour les personnes en attente, mais c'est trop court pour conclure : il reste en ombre jusqu'aux bilans.
+- Apprendre aussi des autres urgences du Québec ne réduit l'erreur que de 1 % : trop peu pour changer de modèle ([étude](reports/backtest/toutes_urgences_20261223/README.md)).
 - La météo et l'alerte de dépassement ont été étudiées puis écartées pour l'instant ([décision](docs/decisions/0010-meteo-et-alerte.md)).
 
 ## 8. Limites connues

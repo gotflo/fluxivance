@@ -37,4 +37,6 @@ En service, limiter le calcul à un fil (`OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THRE
 
 Comparatif du 12 décembre 2026 : [rapport](../../reports/backtest/apprentissage_classique_20261212/README.md). Sur les mêmes couples que Chronos-2 et TimesFM 2.5, LightGBM fait mieux que le meilleur modèle simple dans 37 combinaisons sur 45, jeu égal dans 8, moins bien dans aucune. Il sous-estime quand le niveau monte : il doit être réappris chaque semaine.
 
+Apprentissage sur toutes les urgences des archives, 23 décembre 2026 : [étude](../../reports/backtest/toutes_urgences_20261223/README.md), code dans [`common.py`](common.py). Non retenu : le gain reste sous le seuil fixé d'avance.
+
 Rejeu du 13 au 20 décembre 2026 : [rapport](../../reports/backtest/rejeu_20261220/README.md). Sur cette semaine de relevés réels, il ne fait pas mieux que le dernier relevé connu à 1 et 3 heures, et réduit l'erreur de 10 % à 6 heures (6 % contre le meilleur modèle simple). Ses intervalles à 6 heures sont trop étroits (70 % de couverture au lieu de 80 %).
