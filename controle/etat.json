@@ -1,6 +1,6 @@
 {
   "as_of": {
-    "at": "2026-12-25T00:52:52.318371Z",
+    "at": "2026-12-25T01:52:45.827834Z",
     "database": "fluxivance",
     "db_role": "fluxivance_worker",
     "read_only": "on",
@@ -27,8 +27,8 @@
     "status": "PASS",
     "failures": {},
     "examples": [],
-    "verified_distinct_gzip": 1297,
-    "manifest_sha256": "475c0ff16b52a2c3432538efd139c6573b4c22a2ec7fc8077828a2e26e06019d",
+    "verified_distinct_gzip": 1301,
+    "manifest_sha256": "6fa57e2f8f8c7b3fe12eb7b9bf70d479686d70dc7d58e517a080181c2811be01",
     "snapshots_before_contract_link": [],
     "snapshots_using_original_site_selection": []
   },
@@ -118,18 +118,18 @@
     ],
     "unexpected": []
   },
-  "raw_snapshots": 1297,
-  "observation_revisions": 975,
+  "raw_snapshots": 1301,
+  "observation_revisions": 978,
   "latest_readable_snapshot": {
-    "raw_id": 1297,
-    "sha256": "b351b12d23c9441806f0a5668eff0443e26756f85bc2e2f8e31c237e0fb1bebe",
-    "received_at": "2026-12-25T00:49:18.842056Z",
-    "provider_batch_at": "2026-12-24T23:50:00Z",
+    "raw_id": 1301,
+    "sha256": "c2821d7ee3d565107f0c2f02c4ed83f15d6010080e2fd71b73e225866d5c5ada",
+    "received_at": "2026-12-25T01:49:18.532334Z",
+    "provider_batch_at": "2026-12-25T00:50:00Z",
     "provider_stale": false,
     "stale_at_fetch": false,
-    "provider_age_at_fetch_seconds": 3558.842056,
-    "seconds_since_receipt": 213.476315,
-    "provider_age_as_of_check_seconds": 3772.318371,
+    "provider_age_at_fetch_seconds": 3558.532334,
+    "seconds_since_receipt": 207.2955,
+    "provider_age_as_of_check_seconds": 3765.827834,
     "stale_as_of_check": false
   },
   "job_counts": {},
@@ -137,13 +137,13 @@
     "journal_available": true,
     "counts": {
       "skipped": 33,
-      "ok": 1252,
+      "ok": 1256,
       "stale": 45
     },
-    "attempts": 1297
+    "attempts": 1301
   },
   "poll_intervals_seconds": {
-    "count": 1296,
+    "count": 1300,
     "min": 305.012556,
     "max": 61449.542037
   },
@@ -153,17 +153,17 @@
       "couverture_horaire"
     ],
     "polling": {
-      "start_utc": "2026-12-18T00:52:52.318371Z",
-      "end_utc": "2026-12-25T00:52:52.318371Z",
+      "start_utc": "2026-12-18T01:52:45.827834Z",
+      "end_utc": "2026-12-25T01:52:45.827834Z",
       "interval_minutes": 15,
       "missed_intervals": 0,
       "gaps": []
     },
     "first_job_started_at": "2026-12-07T10:16:20.998884Z",
-    "last_job_started_at": "2026-12-25T00:49:18.293419Z",
-    "elapsed_since_first_job_seconds": 1521391.319487,
-    "start_utc": "2026-12-18T00:00:00Z",
-    "end_exclusive_utc": "2026-12-25T00:00:00Z",
+    "last_job_started_at": "2026-12-25T01:49:17.989212Z",
+    "elapsed_since_first_job_seconds": 1524984.82895,
+    "start_utc": "2026-12-18T01:00:00Z",
+    "end_exclusive_utc": "2026-12-25T01:00:00Z",
     "partial_current_hour_excluded": true,
     "job_hours": {
       "expected_hours": 168,
