@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-25 12:52 UTC, exécution `51787969808.1`, code `f96dfc1`.
+Contrôle du 2026-12-25 13:52 UTC, exécution `51795275460.1`, code `f96dfc1`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
@@ -8,21 +8,21 @@ La base est reconstruite à partir de cette branche seulement : seules les captu
 | Statut G1 | Accepté par décision (docs/decisions/0008-ouverture-g1.md) |
 | Résultat du calcul | À revoir |
 | Points à surveiller | heures sans lot ou sans valeur sur les 168 de la fenêtre |
-| Fenêtre examinée | du 2026-12-18 12:00 UTC au 2026-12-25 12:00 UTC |
+| Fenêtre examinée | du 2026-12-18 13:00 UTC au 2026-12-25 13:00 UTC |
 | Échéances de 15 minutes manquées | 0 |
-| Exécutions en ligne importées | ok 1301, skipped 34, stale 45 |
-| Captures brutes | 1346 ; intégrité PASS (1346 gzip relus) |
-| Dernière capture reçue | 2026-12-25 12:49 UTC |
-| Dernier lot du fournisseur | 2026-12-25 11:50 UTC |
+| Exécutions en ligne importées | ok 1305, skipped 34, stale 45 |
+| Captures brutes | 1350 ; intégrité PASS (1350 gzip relus) |
+| Dernière capture reçue | 2026-12-25 13:49 UTC |
+| Dernier lot du fournisseur | 2026-12-25 12:50 UTC |
 | Import de la branche | complet |
 
 ## Heures couvertes par site, sur 168
 
 | Site | Établissement | Heures avec un lot | Occupation | Patients en attente | Patients présents |
 | --- | --- | --- | --- | --- | --- |
-| 51218394 | HÔPITAL DE CHICOUTIMI | 166 | 166 | 151 | 151 |
-| 51221364 | HÔPITAL DE LA BAIE | 166 | 166 | 151 | 151 |
-| 51224541 | HÔPITAL ET CENTRE DE RÉADAPTATION DE JONQUIÈRE | 166 | 166 | 151 | 151 |
+| 51218394 | HÔPITAL DE CHICOUTIMI | 167 | 167 | 152 | 152 |
+| 51221364 | HÔPITAL DE LA BAIE | 167 | 167 | 152 | 152 |
+| 51224541 | HÔPITAL ET CENTRE DE RÉADAPTATION DE JONQUIÈRE | 167 | 167 | 152 | 152 |
 
 Les trois dernières colonnes comptent les heures avec une valeur : un lot peut arriver sans nombre de patients.
 
