@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-27 19:13 UTC, exécution `52157857850.1`, code `f96dfc1`.
+Contrôle du 2026-12-27 19:52 UTC, exécution `52162612988.1`, code `f96dfc1`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
@@ -10,19 +10,19 @@ La base est reconstruite à partir de cette branche seulement : seules les captu
 | Points à surveiller | heures sans lot ou sans valeur sur les 168 de la fenêtre |
 | Fenêtre examinée | du 2026-12-20 19:00 UTC au 2026-12-27 19:00 UTC |
 | Échéances de 15 minutes manquées | 0 |
-| Exécutions en ligne importées | ok 1520, skipped 42, stale 45 |
-| Captures brutes | 1565 ; intégrité PASS (1565 gzip relus) |
-| Dernière capture reçue | 2026-12-27 19:04 UTC |
-| Dernier lot du fournisseur | 2026-12-27 17:50 UTC |
+| Exécutions en ligne importées | ok 1523, skipped 42, stale 45 |
+| Captures brutes | 1568 ; intégrité PASS (1568 gzip relus) |
+| Dernière capture reçue | 2026-12-27 19:49 UTC |
+| Dernier lot du fournisseur | 2026-12-27 18:50 UTC |
 | Import de la branche | complet |
 
 ## Heures couvertes par site, sur 168
 
 | Site | Établissement | Heures avec un lot | Occupation | Patients en attente | Patients présents |
 | --- | --- | --- | --- | --- | --- |
-| 51218394 | HÔPITAL DE CHICOUTIMI | 166 | 166 | 157 | 157 |
-| 51221364 | HÔPITAL DE LA BAIE | 166 | 166 | 157 | 157 |
-| 51224541 | HÔPITAL ET CENTRE DE RÉADAPTATION DE JONQUIÈRE | 166 | 166 | 157 | 157 |
+| 51218394 | HÔPITAL DE CHICOUTIMI | 167 | 167 | 158 | 158 |
+| 51221364 | HÔPITAL DE LA BAIE | 167 | 167 | 158 | 158 |
+| 51224541 | HÔPITAL ET CENTRE DE RÉADAPTATION DE JONQUIÈRE | 167 | 167 | 158 | 158 |
 
 Les trois dernières colonnes comptent les heures avec une valeur : un lot peut arriver sans nombre de patients.
 
