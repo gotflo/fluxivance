@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-28 12:33 UTC, exécution `52295722688.1`, code `f96dfc1`.
+Contrôle du 2026-12-28 12:52 UTC, exécution `52298854065.1`, code `f96dfc1`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
@@ -10,9 +10,9 @@ La base est reconstruite à partir de cette branche seulement : seules les captu
 | Points à surveiller | heures sans lot ou sans valeur sur les 168 de la fenêtre |
 | Fenêtre examinée | du 2026-12-21 12:00 UTC au 2026-12-28 12:00 UTC |
 | Échéances de 15 minutes manquées | 0 |
-| Exécutions en ligne importées | ok 1591, skipped 43, stale 45 |
-| Captures brutes | 1636 ; intégrité PASS (1636 gzip relus) |
-| Dernière capture reçue | 2026-12-28 12:19 UTC |
+| Exécutions en ligne importées | ok 1593, skipped 43, stale 45 |
+| Captures brutes | 1638 ; intégrité PASS (1638 gzip relus) |
+| Dernière capture reçue | 2026-12-28 12:49 UTC |
 | Dernier lot du fournisseur | 2026-12-28 11:50 UTC |
 | Import de la branche | complet |
 
