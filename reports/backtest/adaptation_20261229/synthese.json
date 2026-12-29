@@ -1,0 +1,1294 @@
+{
+ "adaptation": {
+  "availability": "reconstructed",
+  "min_gain": 0.02,
+  "recipes": {
+   "adapte": {
+    "validation_ratio": 0.9668238645592984,
+    "validation_cases": 27,
+    "fenetres_completes": {
+     "cases": 27,
+     "mieux": 20,
+     "égal": 7,
+     "moins bien": 0,
+     "ratio": 0.95294779143608,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 5,
+       "égal": 4,
+       "moins bien": 0,
+       "ratio": 0.9732408838894969
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 6,
+       "égal": 3,
+       "moins bien": 0,
+       "ratio": 0.9532683042120944
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 9,
+       "égal": 0,
+       "moins bien": 0,
+       "ratio": 0.9327641069976315
+      }
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "cases": 9,
+       "mieux": 7,
+       "égal": 2,
+       "moins bien": 0,
+       "ratio": 0.9522739323360465
+      },
+      "patients_present": {
+       "cases": 9,
+       "mieux": 6,
+       "égal": 3,
+       "moins bien": 0,
+       "ratio": 0.9560074967284098
+      },
+      "patients_waiting": {
+       "cases": 9,
+       "mieux": 7,
+       "égal": 2,
+       "moins bien": 0,
+       "ratio": 0.950570056470589
+      }
+     }
+    },
+    "toutes_origines": {
+     "cases": 27,
+     "mieux": 16,
+     "égal": 11,
+     "moins bien": 0,
+     "ratio": 0.9590881883618896,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 6,
+       "égal": 3,
+       "moins bien": 0,
+       "ratio": 0.9725741752633229
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 4,
+       "égal": 5,
+       "moins bien": 0,
+       "ratio": 0.9615104657702057
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 6,
+       "égal": 3,
+       "moins bien": 0,
+       "ratio": 0.9434065302032022
+      }
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "cases": 9,
+       "mieux": 4,
+       "égal": 5,
+       "moins bien": 0,
+       "ratio": 0.9645574992398013
+      },
+      "patients_present": {
+       "cases": 9,
+       "mieux": 5,
+       "égal": 4,
+       "moins bien": 0,
+       "ratio": 0.9640262314922816
+      },
+      "patients_waiting": {
+       "cases": 9,
+       "mieux": 7,
+       "égal": 2,
+       "moins bien": 0,
+       "ratio": 0.9487649977348991
+      }
+     }
+    },
+    "rejeu": {
+     "cases": 27,
+     "mieux": 11,
+     "égal": 16,
+     "moins bien": 0,
+     "ratio": 0.9723005606578172,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 4,
+       "égal": 5,
+       "moins bien": 0,
+       "ratio": 0.9762024352424321,
+       "persistence_ratio": 0.9977000926938595,
+       "full_persistence_ratio": 1.022021720777708,
+       "coverage": 0.7502261396011396,
+       "full_coverage": 0.744179131054131
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 4,
+       "égal": 5,
+       "moins bien": 0,
+       "ratio": 0.9747736573082206,
+       "persistence_ratio": 0.8745547269668613,
+       "full_persistence_ratio": 0.8971874859461141,
+       "coverage": 0.7031550160958757,
+       "full_coverage": 0.7340570398178856
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 3,
+       "égal": 6,
+       "moins bien": 0,
+       "ratio": 0.9659573195504291,
+       "persistence_ratio": 0.7537017894989541,
+       "full_persistence_ratio": 0.7802640698967301,
+       "coverage": 0.7621223537186168,
+       "full_coverage": 0.774449782605997
+      }
+     }
+    }
+   },
+   "adapte_graine2": {
+    "validation_ratio": 0.9642020436950403,
+    "validation_cases": 27,
+    "fenetres_completes": {
+     "cases": 27,
+     "mieux": 22,
+     "égal": 5,
+     "moins bien": 0,
+     "ratio": 0.9509579053546997,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 5,
+       "égal": 4,
+       "moins bien": 0,
+       "ratio": 0.9701325214628935
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 8,
+       "égal": 1,
+       "moins bien": 0,
+       "ratio": 0.9515068371009139
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 9,
+       "égal": 0,
+       "moins bien": 0,
+       "ratio": 0.9316245027662743
+      }
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "cases": 9,
+       "mieux": 9,
+       "égal": 0,
+       "moins bien": 0,
+       "ratio": 0.9476028686692667
+      },
+      "patients_present": {
+       "cases": 9,
+       "mieux": 6,
+       "égal": 3,
+       "moins bien": 0,
+       "ratio": 0.9538287045995159
+      },
+      "patients_waiting": {
+       "cases": 9,
+       "mieux": 7,
+       "égal": 2,
+       "moins bien": 0,
+       "ratio": 0.9514525282828163
+      }
+     }
+    },
+    "toutes_origines": {
+     "cases": 27,
+     "mieux": 16,
+     "égal": 11,
+     "moins bien": 0,
+     "ratio": 0.9585910405676925,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 6,
+       "égal": 3,
+       "moins bien": 0,
+       "ratio": 0.9704694173973806
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 5,
+       "égal": 4,
+       "moins bien": 0,
+       "ratio": 0.9622063374653262
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 5,
+       "égal": 4,
+       "moins bien": 0,
+       "ratio": 0.9433004241998717
+      }
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "cases": 9,
+       "mieux": 6,
+       "égal": 3,
+       "moins bien": 0,
+       "ratio": 0.959262164754753
+      },
+      "patients_present": {
+       "cases": 9,
+       "mieux": 4,
+       "égal": 5,
+       "moins bien": 0,
+       "ratio": 0.9635312898771592
+      },
+      "patients_waiting": {
+       "cases": 9,
+       "mieux": 6,
+       "égal": 3,
+       "moins bien": 0,
+       "ratio": 0.9530089050179711
+      }
+     }
+    },
+    "rejeu": {
+     "cases": 27,
+     "mieux": 12,
+     "égal": 15,
+     "moins bien": 0,
+     "ratio": 0.9704785045868309,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 5,
+       "égal": 4,
+       "moins bien": 0,
+       "ratio": 0.9732803564686746,
+       "persistence_ratio": 0.9947136647172558,
+       "full_persistence_ratio": 1.022021720777708,
+       "coverage": 0.7526469017094017,
+       "full_coverage": 0.744179131054131
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 4,
+       "égal": 5,
+       "moins bien": 0,
+       "ratio": 0.9715914179508089,
+       "persistence_ratio": 0.8716996616381064,
+       "full_persistence_ratio": 0.8971874859461141,
+       "coverage": 0.6981943813141941,
+       "full_coverage": 0.7340570398178856
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 3,
+       "égal": 6,
+       "moins bien": 0,
+       "ratio": 0.9665762801774841,
+       "persistence_ratio": 0.7541847422369258,
+       "full_persistence_ratio": 0.7802640698967301,
+       "coverage": 0.7605189953560859,
+       "full_coverage": 0.774449782605997
+      }
+     }
+    }
+   }
+  },
+  "chosen": "adapte",
+  "conditions": {
+   "validation": true,
+   "test": true,
+   "plus_de_mieux_au_test": true,
+   "rejeu": true
+  },
+  "decision": "oui"
+ },
+ "service": {
+  "availability": "reconstructed",
+  "min_gain": 0.02,
+  "recipes": {
+   "zero_shot": {
+    "validation_ratio": 1.0662545842143838,
+    "validation_cases": 27,
+    "fenetres_completes": {
+     "cases": 27,
+     "mieux": 0,
+     "égal": 12,
+     "moins bien": 15,
+     "ratio": 1.0667603098526668,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 4,
+       "moins bien": 5,
+       "ratio": 1.0456420607140802
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 3,
+       "moins bien": 6,
+       "ratio": 1.0707188598865682
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 5,
+       "moins bien": 4,
+       "ratio": 1.084281504539332
+      }
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 2,
+       "moins bien": 7,
+       "ratio": 1.0842625522130116
+      },
+      "patients_present": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 6,
+       "moins bien": 3,
+       "ratio": 1.0428320193769882
+      },
+      "patients_waiting": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 4,
+       "moins bien": 5,
+       "ratio": 1.0736228118254865
+      }
+     }
+    },
+    "toutes_origines": {
+     "cases": 27,
+     "mieux": 0,
+     "égal": 12,
+     "moins bien": 15,
+     "ratio": 1.032024306454011,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 4,
+       "moins bien": 5,
+       "ratio": 1.0305472961719366
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 4,
+       "moins bien": 5,
+       "ratio": 1.0289780007148734
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 4,
+       "moins bien": 5,
+       "ratio": 1.0365631369853407
+      }
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 2,
+       "moins bien": 7,
+       "ratio": 1.057720007201691
+      },
+      "patients_present": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 7,
+       "moins bien": 2,
+       "ratio": 0.9895755762246876
+      },
+      "patients_waiting": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 3,
+       "moins bien": 6,
+       "ratio": 1.0501469873955929
+      }
+     }
+    },
+    "rejeu": {
+     "cases": 27,
+     "mieux": 2,
+     "égal": 17,
+     "moins bien": 8,
+     "ratio": 1.0283041891019635,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 3,
+       "moins bien": 6,
+       "ratio": 1.0408167911199802,
+       "persistence_ratio": 1.022021720777708,
+       "full_persistence_ratio": 0.9819419993003305,
+       "coverage": 0.744179131054131,
+       "full_coverage": 0.7647685185185185
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 7,
+       "moins bien": 1,
+       "ratio": 1.0163998820739468,
+       "persistence_ratio": 0.8971874859461141,
+       "full_persistence_ratio": 0.8827111275489508,
+       "coverage": 0.7340570398178856,
+       "full_coverage": 0.7210877482421734
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 7,
+       "moins bien": 1,
+       "ratio": 1.0278409567681575,
+       "persistence_ratio": 0.7802640698967301,
+       "full_persistence_ratio": 0.7591291870194744,
+       "coverage": 0.774449782605997,
+       "full_coverage": 0.7239311023828827
+      }
+     }
+    }
+   },
+   "adapte": {
+    "validation_ratio": 1.0308803777142184,
+    "validation_cases": 27,
+    "fenetres_completes": {
+     "cases": 27,
+     "mieux": 0,
+     "égal": 23,
+     "moins bien": 4,
+     "ratio": 1.016566881265767,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 8,
+       "moins bien": 1,
+       "ratio": 1.0176616034014065
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 7,
+       "moins bien": 2,
+       "ratio": 1.0206823518519759
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 8,
+       "moins bien": 1,
+       "ratio": 1.0113788693156784
+      }
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 6,
+       "moins bien": 3,
+       "ratio": 1.0325149642806026
+      },
+      "patients_present": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 9,
+       "moins bien": 0,
+       "ratio": 0.996955228352827
+      },
+      "patients_waiting": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 8,
+       "moins bien": 1,
+       "ratio": 1.0205536968650653
+      }
+     }
+    },
+    "toutes_origines": {
+     "cases": 27,
+     "mieux": 1,
+     "égal": 22,
+     "moins bien": 4,
+     "ratio": 0.9899980740707429,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 5,
+       "moins bien": 3,
+       "ratio": 1.0026399497293081
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 8,
+       "moins bien": 1,
+       "ratio": 0.9898028912395538
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 9,
+       "moins bien": 0,
+       "ratio": 0.977708354488824
+      }
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 6,
+       "moins bien": 3,
+       "ratio": 1.019355565840707
+      },
+      "patients_present": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 8,
+       "moins bien": 0,
+       "ratio": 0.9549376808534534
+      },
+      "patients_waiting": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 8,
+       "moins bien": 1,
+       "ratio": 0.9967868962358427
+      }
+     }
+    },
+    "rejeu": {
+     "cases": 27,
+     "mieux": 2,
+     "égal": 22,
+     "moins bien": 3,
+     "ratio": 0.9998207395906211,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 7,
+       "moins bien": 2,
+       "ratio": 1.0160478861325386,
+       "persistence_ratio": 0.9977000926938595,
+       "full_persistence_ratio": 0.9819419993003305,
+       "coverage": 0.7502261396011396,
+       "full_coverage": 0.7647685185185185
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 7,
+       "moins bien": 1,
+       "ratio": 0.9907598303368651,
+       "persistence_ratio": 0.8745547269668613,
+       "full_persistence_ratio": 0.8827111275489508,
+       "coverage": 0.7031550160958757,
+       "full_coverage": 0.7210877482421734
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 8,
+       "moins bien": 0,
+       "ratio": 0.9928504955239178,
+       "persistence_ratio": 0.7537017894989541,
+       "full_persistence_ratio": 0.7591291870194744,
+       "coverage": 0.7621223537186168,
+       "full_coverage": 0.7239311023828827
+      }
+     }
+    }
+   },
+   "moyenne_zero_shot": {
+    "validation_ratio": 1.0021874484099649,
+    "validation_cases": 27,
+    "fenetres_completes": {
+     "cases": 27,
+     "mieux": 1,
+     "égal": 23,
+     "moins bien": 3,
+     "ratio": 1.0058938562432753,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 7,
+       "moins bien": 1,
+       "ratio": 1.0041354985545794
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 7,
+       "moins bien": 2,
+       "ratio": 1.0084868938327471
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 9,
+       "moins bien": 0,
+       "ratio": 1.0050643936559716
+      }
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 7,
+       "moins bien": 2,
+       "ratio": 1.0237270096001796
+      },
+      "patients_present": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 9,
+       "moins bien": 0,
+       "ratio": 0.9855181171457844
+      },
+      "patients_waiting": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 7,
+       "moins bien": 1,
+       "ratio": 1.008806083634377
+      }
+     }
+    },
+    "toutes_origines": {
+     "cases": 27,
+     "mieux": 7,
+     "égal": 18,
+     "moins bien": 2,
+     "ratio": 0.9868034193141448,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 2,
+       "égal": 5,
+       "moins bien": 2,
+       "ratio": 0.9956807737813476
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 3,
+       "égal": 6,
+       "moins bien": 0,
+       "ratio": 0.9847130534794731
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 2,
+       "égal": 7,
+       "moins bien": 0,
+       "ratio": 0.9800813404506933
+      }
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 7,
+       "moins bien": 2,
+       "ratio": 1.0120527662734724
+      },
+      "patients_present": {
+       "cases": 9,
+       "mieux": 6,
+       "égal": 3,
+       "moins bien": 0,
+       "ratio": 0.9575709627254528
+      },
+      "patients_waiting": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 8,
+       "moins bien": 0,
+       "ratio": 0.9915572917705959
+      }
+     }
+    },
+    "rejeu": {
+     "cases": 27,
+     "mieux": 4,
+     "égal": 22,
+     "moins bien": 1,
+     "ratio": 0.9803601774272402,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 7,
+       "moins bien": 1,
+       "ratio": 0.9977830000395286,
+       "persistence_ratio": 0.9797650339266966,
+       "full_persistence_ratio": 0.9819419993003305,
+       "coverage": 0.7541728988603988,
+       "full_coverage": 0.7647685185185185
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 8,
+       "moins bien": 0,
+       "ratio": 0.9787480384867685,
+       "persistence_ratio": 0.8639517846389793,
+       "full_persistence_ratio": 0.8827111275489508,
+       "coverage": 0.7245622501678797,
+       "full_coverage": 0.7210877482421734
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 2,
+       "égal": 7,
+       "moins bien": 0,
+       "ratio": 0.9648281816162706,
+       "persistence_ratio": 0.7324292331238372,
+       "full_persistence_ratio": 0.7591291870194744,
+       "coverage": 0.7407792569928484,
+       "full_coverage": 0.7239311023828827
+      }
+     }
+    }
+   },
+   "moyenne_adapte": {
+    "validation_ratio": 0.9912886803999579,
+    "validation_cases": 27,
+    "fenetres_completes": {
+     "cases": 27,
+     "mieux": 2,
+     "égal": 24,
+     "moins bien": 1,
+     "ratio": 0.9886867260849869,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 7,
+       "moins bien": 1,
+       "ratio": 0.9966264042347902
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 9,
+       "moins bien": 0,
+       "ratio": 0.990852607245898
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 8,
+       "moins bien": 0,
+       "ratio": 0.9786663698907638
+      }
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 8,
+       "moins bien": 1,
+       "ratio": 1.0028886095182479
+      },
+      "patients_present": {
+       "cases": 9,
+       "mieux": 2,
+       "égal": 7,
+       "moins bien": 0,
+       "ratio": 0.9701456382636561
+      },
+      "patients_waiting": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 9,
+       "moins bien": 0,
+       "ratio": 0.9933138159972222
+      }
+     }
+    },
+    "toutes_origines": {
+     "cases": 27,
+     "mieux": 9,
+     "égal": 17,
+     "moins bien": 1,
+     "ratio": 0.9742566194543443,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 2,
+       "égal": 6,
+       "moins bien": 1,
+       "ratio": 0.9883325855869097
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 4,
+       "égal": 5,
+       "moins bien": 0,
+       "ratio": 0.9727509036481546
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 3,
+       "égal": 6,
+       "moins bien": 0,
+       "ratio": 0.9618676938256766
+      }
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 8,
+       "moins bien": 1,
+       "ratio": 0.9975245646635233
+      },
+      "patients_present": {
+       "cases": 9,
+       "mieux": 7,
+       "égal": 2,
+       "moins bien": 0,
+       "ratio": 0.9494160465956789
+      },
+      "patients_waiting": {
+       "cases": 9,
+       "mieux": 2,
+       "égal": 7,
+       "moins bien": 0,
+       "ratio": 0.9764273345123408
+      }
+     }
+    },
+    "rejeu": {
+     "cases": 27,
+     "mieux": 8,
+     "égal": 18,
+     "moins bien": 1,
+     "ratio": 0.978636525923383,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 7,
+       "moins bien": 1,
+       "ratio": 0.9951234834957563,
+       "persistence_ratio": 0.9771535429345325,
+       "full_persistence_ratio": 0.9819419993003305,
+       "coverage": 0.7554326923076924,
+       "full_coverage": 0.7647685185185185
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 3,
+       "égal": 6,
+       "moins bien": 0,
+       "ratio": 0.9771344253392358,
+       "persistence_ratio": 0.8625274303580929,
+       "full_persistence_ratio": 0.8827111275489508,
+       "coverage": 0.6974321419953649,
+       "full_coverage": 0.7210877482421734
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 4,
+       "égal": 5,
+       "moins bien": 0,
+       "ratio": 0.9639022051552351,
+       "persistence_ratio": 0.7317262973657722,
+       "full_persistence_ratio": 0.7591291870194744,
+       "coverage": 0.7315353564870122,
+       "full_coverage": 0.7239311023828827
+      }
+     }
+    }
+   },
+   "adapte_graine2": {
+    "validation_ratio": 1.0280848491987142,
+    "validation_cases": 27,
+    "fenetres_completes": {
+     "cases": 27,
+     "mieux": 0,
+     "égal": 24,
+     "moins bien": 3,
+     "ratio": 1.0144441497730226,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 8,
+       "moins bien": 1,
+       "ratio": 1.0144113689082068
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 8,
+       "moins bien": 1,
+       "ratio": 1.018796315794965
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 8,
+       "moins bien": 1,
+       "ratio": 1.010143217525123
+      }
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 6,
+       "moins bien": 3,
+       "ratio": 1.0274503048677104
+      },
+      "patients_present": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 9,
+       "moins bien": 0,
+       "ratio": 0.99468311415725
+      },
+      "patients_waiting": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 9,
+       "moins bien": 0,
+       "ratio": 1.0215011387334656
+      }
+     }
+    },
+    "toutes_origines": {
+     "cases": 27,
+     "mieux": 1,
+     "égal": 23,
+     "moins bien": 3,
+     "ratio": 0.989547185260337,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 6,
+       "moins bien": 2,
+       "ratio": 1.000810051913991
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 8,
+       "moins bien": 1,
+       "ratio": 0.9902829267627028
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 9,
+       "moins bien": 0,
+       "ratio": 0.977684146922799
+      }
+     },
+     "by_metric": {
+      "occupancy_pct": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 7,
+       "moins bien": 2,
+       "ratio": 1.0141249016740699
+      },
+      "patients_present": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 8,
+       "moins bien": 0,
+       "ratio": 0.9544139691561141
+      },
+      "patients_waiting": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 8,
+       "moins bien": 1,
+       "ratio": 1.001108823895156
+      }
+     }
+    },
+    "rejeu": {
+     "cases": 27,
+     "mieux": 2,
+     "égal": 23,
+     "moins bien": 2,
+     "ratio": 0.9979471117000472,
+     "by_horizon": {
+      "1": {
+       "cases": 9,
+       "mieux": 0,
+       "égal": 7,
+       "moins bien": 2,
+       "ratio": 1.0130065374798363,
+       "persistence_ratio": 0.9947136647172558,
+       "full_persistence_ratio": 0.9819419993003305,
+       "coverage": 0.7526469017094017,
+       "full_coverage": 0.7647685185185185
+      },
+      "3": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 8,
+       "moins bien": 0,
+       "ratio": 0.9875254026292608,
+       "persistence_ratio": 0.8716996616381064,
+       "full_persistence_ratio": 0.8827111275489508,
+       "coverage": 0.6981943813141941,
+       "full_coverage": 0.7210877482421734
+      },
+      "6": {
+       "cases": 9,
+       "mieux": 1,
+       "égal": 8,
+       "moins bien": 0,
+       "ratio": 0.9934866886070319,
+       "persistence_ratio": 0.7541847422369258,
+       "full_persistence_ratio": 0.7591291870194744,
+       "coverage": 0.7605189953560859,
+       "full_coverage": 0.7239311023828827
+      }
+     }
+    }
+   }
+  },
+  "chosen": "moyenne_adapte",
+  "conditions": {
+   "validation": false,
+   "test": false,
+   "plus_de_mieux_au_test": true,
+   "rejeu": true
+  },
+  "decision": "non"
+ },
+ "coverage": [
+  {
+   "model": "service",
+   "horizon": 1,
+   "calibrated": true,
+   "coverage": 0.7983381416035581
+  },
+  {
+   "model": "service",
+   "horizon": 3,
+   "calibrated": true,
+   "coverage": 0.7771131051290573
+  },
+  {
+   "model": "service",
+   "horizon": 6,
+   "calibrated": true,
+   "coverage": 0.7762117687342014
+  },
+  {
+   "model": "zero_shot",
+   "horizon": 1,
+   "calibrated": false,
+   "coverage": 0.7961560550814066
+  },
+  {
+   "model": "zero_shot",
+   "horizon": 3,
+   "calibrated": false,
+   "coverage": 0.7560768871835671
+  },
+  {
+   "model": "zero_shot",
+   "horizon": 6,
+   "calibrated": false,
+   "coverage": 0.7384043156725111
+  },
+  {
+   "model": "zero_shot",
+   "horizon": 1,
+   "calibrated": true,
+   "coverage": 0.8108563395707283
+  },
+  {
+   "model": "zero_shot",
+   "horizon": 3,
+   "calibrated": true,
+   "coverage": 0.7736722492455294
+  },
+  {
+   "model": "zero_shot",
+   "horizon": 6,
+   "calibrated": true,
+   "coverage": 0.7754497450409714
+  },
+  {
+   "model": "adapte",
+   "horizon": 1,
+   "calibrated": false,
+   "coverage": 0.7770598763206047
+  },
+  {
+   "model": "adapte",
+   "horizon": 3,
+   "calibrated": false,
+   "coverage": 0.7746742936174642
+  },
+  {
+   "model": "adapte",
+   "horizon": 6,
+   "calibrated": false,
+   "coverage": 0.7710320217797785
+  },
+  {
+   "model": "adapte",
+   "horizon": 1,
+   "calibrated": true,
+   "coverage": 0.8175044409718049
+  },
+  {
+   "model": "adapte",
+   "horizon": 3,
+   "calibrated": true,
+   "coverage": 0.7859300885223118
+  },
+  {
+   "model": "adapte",
+   "horizon": 6,
+   "calibrated": true,
+   "coverage": 0.7994954530348349
+  },
+  {
+   "model": "moyenne_zero_shot",
+   "horizon": 1,
+   "calibrated": false,
+   "coverage": 0.7914279226936998
+  },
+  {
+   "model": "moyenne_zero_shot",
+   "horizon": 3,
+   "calibrated": false,
+   "coverage": 0.7433641835436452
+  },
+  {
+   "model": "moyenne_zero_shot",
+   "horizon": 6,
+   "calibrated": false,
+   "coverage": 0.7354334303486846
+  },
+  {
+   "model": "moyenne_zero_shot",
+   "horizon": 1,
+   "calibrated": true,
+   "coverage": 0.8042833673919141
+  },
+  {
+   "model": "moyenne_zero_shot",
+   "horizon": 3,
+   "calibrated": true,
+   "coverage": 0.7683582249883347
+  },
+  {
+   "model": "moyenne_zero_shot",
+   "horizon": 6,
+   "calibrated": true,
+   "coverage": 0.7678160803783934
+  },
+  {
+   "model": "moyenne_adapte",
+   "horizon": 1,
+   "calibrated": false,
+   "coverage": 0.7766174486783934
+  },
+  {
+   "model": "moyenne_adapte",
+   "horizon": 3,
+   "calibrated": false,
+   "coverage": 0.7572702767119517
+  },
+  {
+   "model": "moyenne_adapte",
+   "horizon": 6,
+   "calibrated": false,
+   "coverage": 0.7433927174704842
+  },
+  {
+   "model": "moyenne_adapte",
+   "horizon": 1,
+   "calibrated": true,
+   "coverage": 0.8123355504801592
+  },
+  {
+   "model": "moyenne_adapte",
+   "horizon": 3,
+   "calibrated": true,
+   "coverage": 0.78408041867663
+  },
+  {
+   "model": "moyenne_adapte",
+   "horizon": 6,
+   "calibrated": true,
+   "coverage": 0.7757468335733539
+  },
+  {
+   "model": "adapte_graine2",
+   "horizon": 1,
+   "calibrated": false,
+   "coverage": 0.7836712478796863
+  },
+  {
+   "model": "adapte_graine2",
+   "horizon": 3,
+   "calibrated": false,
+   "coverage": 0.7796291260897442
+  },
+  {
+   "model": "adapte_graine2",
+   "horizon": 6,
+   "calibrated": false,
+   "coverage": 0.7744007036130666
+  },
+  {
+   "model": "adapte_graine2",
+   "horizon": 1,
+   "calibrated": true,
+   "coverage": 0.8147714068197299
+  },
+  {
+   "model": "adapte_graine2",
+   "horizon": 3,
+   "calibrated": true,
+   "coverage": 0.7971288155734816
+  },
+  {
+   "model": "adapte_graine2",
+   "horizon": 6,
+   "calibrated": true,
+   "coverage": 0.7990976565253733
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 """Adaptation LoRA de Chronos-2 aux urgences du Québec : préparation des fenêtres, apprentissage, prévision.
 
-LoRA ajoute à Chronos-2 de petites matrices apprises (moins de 1 % de ses paramètres) sans toucher à ses poids. Un
+LoRA ajoute à Chronos-2 de petites matrices apprises (environ 1 % de ses paramètres) sans toucher à ses poids. Un
 seul adaptateur apprend les trois mesures de toutes les urgences des archives : Chronos-2 ramène lui-même chaque
 fenêtre à une échelle commune.
 

@@ -1,6 +1,6 @@
 # Suivi des exigences
 
-État au 23 décembre 2026 des 24 exigences du [cahier des charges](CAHIER_DES_CHARGES.md#exigences-fonctionnelles). Les tests T01 à T18 y sont [décrits](CAHIER_DES_CHARGES.md#tests-et-critères-de-recette). L'avancement par jalon est dans les [jalons](DEVELOPMENT_ROADMAP.md).
+État au 29 décembre 2026 des 24 exigences du [cahier des charges](CAHIER_DES_CHARGES.md#exigences-fonctionnelles). Les tests T01 à T18 y sont [décrits](CAHIER_DES_CHARGES.md#tests-et-critères-de-recette). L'avancement par jalon est dans les [jalons](DEVELOPMENT_ROADMAP.md).
 
 **Fait** : la recette est passée et la preuve est citée. **En partie** : utilisable, avec un reste nommé. **En attente** : dépend d'une date.
 
@@ -21,9 +21,9 @@
 | F13 Scores | T08 | Fait | Erreurs, biais, couverture et effectifs vérifiés sur des cas calculés à la main |
 | F14 Fiche de preuve | T07, T10 | Fait | Fiches réelles vérifiées à l'écran le 23 décembre ([recette](../reports/observatoire/recette.md)) |
 | F15 Abstention | T01, T07, T15 | Fait | Motif inscrit au registre et affiché |
-| F16 Modèles d'apprentissage | T09, T13 à T16 | En partie | LightGBM, Chronos-2 et TimesFM comparés sur archives, LightGBM en ombre. Apprentissage sur toutes les urgences essayé, non retenu ([étude](../reports/backtest/toutes_urgences_20261223/README.md)). Reste l'adaptation LoRA |
-| F17 Intervalles | T09, T16 | En partie | LightGBM calibré, mais trop étroit à 6 heures sur le réel (70 %). Modèles neuronaux à calibrer |
-| F18 Ablations | T09, T16 | En partie | Faites pour LightGBM ([rapport](../reports/backtest/ablations_20261223/README.md)) : seul le calendrier compte nettement. Reste la comparaison avec et sans LoRA |
+| F16 Modèles d'apprentissage | T09, T13 à T16 | Fait | LightGBM, Chronos-2 et TimesFM comparés sur archives, LightGBM en ombre. Deux pistes essayées et non retenues : apprendre de toutes les urgences ([étude](../reports/backtest/toutes_urgences_20261223/README.md)), adapter Chronos-2 ([étude](../reports/backtest/adaptation_20261229/README.md)) |
+| F17 Intervalles | T09, T16 | En partie | LightGBM et Chronos-2 calibrés, mais trop étroits sur le réel : 70 à 77 % pour 80 % visés. TimesFM non calibré |
+| F18 Ablations | T09, T16 | Fait | Pour LightGBM, seul le calendrier compte nettement ([rapport](../reports/backtest/ablations_20261223/README.md)). Pour Chronos-2, l'adaptation retire 4,7 % d'erreur au test ([étude](../reports/backtest/adaptation_20261229/README.md)) |
 | F19 Bilans à 30, 60 et 90 jours | T07 à T09 | En attente | Règle écrite d'avance ([ADR 0011](decisions/0011-regle-des-bilans.md)), outil prêt. Premier bilan le 20 janvier 2027 |
 | F20 Assistant | T10, T11, T17, T18 | En partie | Refus et charge tenus. 90 % de réponses justes pour 95 % visés ([recette](../reports/agent/README.md)) |
 | F21 Alerte de dépassement | T07 à T09 | Fait | Étudiée puis désactivée : elle n'annonce rien d'avance ([rapport](../reports/backtest/alerte_20261223/README.md)). À remesurer sur les prévisions réelles |

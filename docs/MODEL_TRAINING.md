@@ -15,6 +15,7 @@ Pour chaque hôpital : patients en attente, patients présents et occupation des
 | `weekly-naive-v2` | La valeur de la semaine passée, même jour et même heure | Affiché |
 | LightGBM | Arbres de décision, régression quantile | En ombre : scellé et vérifié, pas affiché ([guide](../ml/classical/README.md)) |
 | Chronos-2 | Modèle de fondation d'Amazon, sans réglage | Comparé hors ligne ([guide](../ml/deep/README.md)) |
+| Chronos-2 adapté | Le même, réglé sur les urgences du Québec (méthode LoRA) | Étudié, non retenu ([étude](../reports/backtest/adaptation_20261229/README.md)) |
 | TimesFM 2.5 | Modèle de fondation de Google, sans réglage | Comparé hors ligne |
 
 **En ombre** veut dire que le modèle travaille en conditions réelles sans que ses prévisions soient montrées. Ses scores sont publiés. Il ne sera affiché que s'il fait ses preuves.
@@ -32,6 +33,8 @@ Nombre de cas, sur 45 (3 hôpitaux, 3 mesures, 5 horizons), face au meilleur mod
 Ces chiffres sont flatteurs : ils reposent sur des archives dont l'heure de publication est reconstituée. Rejoué sur la vraie semaine du 13 au 20 décembre, LightGBM ne bat le dernier relevé connu qu'à 6 heures, avec 10 % d'erreur en moins et des intervalles trop étroits (70 % de couverture au lieu de 80 %).
 
 Apprendre aussi des autres urgences du Québec a été essayé le 23 décembre, à partir des mêmes archives. Le gain est trop petit pour changer de modèle : 1 % d'erreur en moins au test, moins de 1 % sur les relevés réels ([étude](../reports/backtest/toutes_urgences_20261223/README.md)).
+
+Adapter Chronos-2 aux urgences du Québec a été essayé le 29 décembre. L'adaptation lui retire 4,7 % d'erreur au test et 2,8 % sur les relevés réels. Il rattrape ainsi LightGBM sans le dépasser : la moyenne des deux ne gagne que 1,1 % au test, pour 2 % demandés ([étude](../reports/backtest/adaptation_20261229/README.md)).
 
 Rapports : [modèles neuronaux](../reports/backtest/retrospectif_20261212/README.md), [LightGBM](../reports/backtest/apprentissage_classique_20261212/README.md), [rejeu](../reports/backtest/rejeu_20261220/README.md), [ablations](../reports/backtest/ablations_20261223/README.md), [alerte de dépassement](../reports/backtest/alerte_20261223/README.md).
 
@@ -53,12 +56,12 @@ Rapports : [modèles neuronaux](../reports/backtest/retrospectif_20261212/README
 | `python -m ml.classical.train --archives ... --database --allow-real-data` | Apprend un paquet pour le service |
 | `python -m ml.evaluation.replay --bundle PAQUET --start DATE --end DATE --allow-real-data --out DOSSIER` | Rejoue un paquet sur des relevés reçus après son apprentissage |
 | `python -m ml.evaluation.common_model --help` | Compare un modèle appris sur toutes les urgences au modèle de service |
+| `python -m ml.evaluation.adaptation --help` | Adapte Chronos-2, puis le compare au modèle de service |
 
 Les modèles neuronaux demandent un environnement séparé et 1,4 Go de poids, vérifiés par leurs empreintes. Le comparatif prend moins d'une minute par mesure sur une RTX 4060, avec 1,3 Go de mémoire graphique.
 
 ## Ce qui reste
 
-- Réapprendre LightGBM chaque semaine : il sous-estime quand le niveau monte.
-- Calibrer les intervalles de Chronos-2 et de TimesFM.
-- Essayer l'adaptation LoRA de Chronos-2. Le corpus suffit (67 jours, 99 % de couverture, pour 60 jours et 80 % exigés) ; elle demande de télécharger les poids.
+- Réapprendre LightGBM chaque semaine avec `scripts/reapprendre.ps1` : il sous-estime quand le niveau monte.
+- Élargir les intervalles sur les relevés réels : à 3 et 6 heures, ceux de LightGBM ne couvrent que 72 % des cas pour 80 % visés.
 - Décider, au vu des [bilans](VALIDATION_PROTOCOL.md#les-bilans), si LightGBM mérite d'être affiché.

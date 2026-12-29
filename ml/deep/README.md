@@ -38,6 +38,11 @@ L'option `--index-strategy` laisse uv chercher chaque bibliothèque dans les deu
 
 La dernière commande dépose environ 1,4 Go dans `data/models` (hors Git) et vérifie chaque fichier. Un dossier déjà conforme n'est pas retéléchargé.
 
-## Contrôles restant
+## Adapter Chronos-2
 
-Calibrer les intervalles hors test (F17), comme pour le [modèle d'apprentissage classique](../classical/README.md), conserver les prévisions origine par origine pour un test apparié avec lui, mesurer le temps d'un appel isolé, puis faire tourner les challengers en mode ombre sur les émissions prospectives une fois la porte G1 ouverte. L'adaptation LoRA et toute promotion relèvent des critères de l'annexe B.
+[`lora.py`](lora.py) apprend un petit adaptateur sur toutes les urgences des archives, sans toucher aux poids d'origine. L'adaptateur va dans `data/models/lora`, hors de Git, et son empreinte est vérifiée avant usage. L'[étude du 29 décembre](../../reports/backtest/adaptation_20261229/README.md) donne les commandes, la règle de décision et les résultats : l'adaptation aide Chronos-2, sans le faire passer assez devant LightGBM.
+
+## Contrôles restants
+
+- Calibrer les intervalles de TimesFM, comme ceux de Chronos-2 dans l'étude (F17).
+- Mesurer le temps d'un appel isolé et la mémoire sans carte graphique, avant toute mise en ombre. La machine en ligne, avec 1 Go de mémoire, ne peut pas charger ces modèles.

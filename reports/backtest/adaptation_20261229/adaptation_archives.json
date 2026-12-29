@@ -1,0 +1,341 @@
+{
+ "metric": [
+  "occupancy_pct",
+  "patients_present",
+  "patients_waiting"
+ ],
+ "availability": "reconstructed",
+ "generated_at": "2026-12-29T18:08:59.869642+00:00",
+ "archives": [
+  {
+   "format": "boussole",
+   "file": "boussole_archive_e63d96a438fb7eb1.csv",
+   "sha256": "e63d96a438fb7eb142209fdb4562697c796d773c15de3e116eafe0076dfdd6d1"
+  },
+  {
+   "format": "github",
+   "file": "github_archive_ef1d703a332a4277.csv",
+   "sha256": "ef1d703a332a42770a31badffffafc1b269405dd1226ee0d6e359744cf422387"
+  }
+ ],
+ "context_hours": 168,
+ "horizons": [
+  1,
+  3,
+  6
+ ],
+ "lightgbm": "4.7.0",
+ "scope": "archives",
+ "until": null,
+ "rate": 0.0001,
+ "stages": {
+  "occupancy_pct": {
+   "start": "2026-08-10T18:00:00+00:00",
+   "train_stop": 1609,
+   "first": 1633,
+   "middle": 1893,
+   "stop": 2154
+  },
+  "patients_present": {
+   "start": "2026-08-10T18:00:00+00:00",
+   "train_stop": 1609,
+   "first": 1633,
+   "middle": 1893,
+   "stop": 2154
+  },
+  "patients_waiting": {
+   "start": "2026-08-10T18:00:00+00:00",
+   "train_stop": 1609,
+   "first": 1633,
+   "middle": 1893,
+   "stop": 2154
+  }
+ },
+ "runs": [
+  {
+   "name": "archives_1e-05_20261229",
+   "rate": 1e-05,
+   "seed": 20261229,
+   "series": 323,
+   "windows": 6762,
+   "history": [
+    {
+     "step": 0,
+     "eval_loss": 1.9204087257385254
+    },
+    {
+     "step": 200,
+     "eval_loss": 1.9069262742996216
+    },
+    {
+     "step": 400,
+     "eval_loss": 1.892686128616333
+    },
+    {
+     "step": 600,
+     "eval_loss": 1.8888827562332153
+    },
+    {
+     "step": 800,
+     "eval_loss": 1.878811001777649
+    },
+    {
+     "step": 1000,
+     "eval_loss": 1.876800775527954
+    },
+    {
+     "step": 1200,
+     "eval_loss": 1.8722105026245117
+    },
+    {
+     "step": 1400,
+     "eval_loss": 1.869845986366272
+    },
+    {
+     "step": 1600,
+     "eval_loss": 1.8657790422439575
+    },
+    {
+     "step": 1800,
+     "eval_loss": 1.8656399250030518
+    },
+    {
+     "step": 2000,
+     "eval_loss": 1.8680810928344727
+    },
+    {
+     "step": 2200,
+     "eval_loss": 1.8637070655822754
+    },
+    {
+     "step": 2400,
+     "eval_loss": 1.863966464996338
+    },
+    {
+     "step": 2600,
+     "eval_loss": 1.8654354810714722
+    },
+    {
+     "step": 2800,
+     "eval_loss": 1.864661455154419
+    },
+    {
+     "step": 3000,
+     "eval_loss": 1.8638057708740234
+    }
+   ],
+   "best": {
+    "step": 2200,
+    "eval_loss": 1.8637070655822754
+   },
+   "seconds": 641.1,
+   "parameters": 1206912,
+   "peak_mb": 1751,
+   "adapter": {
+    "adapter_config.json": {
+     "bytes": 1393,
+     "sha256": "06cef200d64486a6ec453833157db03e373110256d8d744e2a347a9863a1cead"
+    },
+    "adapter_model.safetensors": {
+     "bytes": 4854584,
+     "sha256": "a1460586375b01ee46f1cdd9e3cd97655bc152b455865b4fc247735deadaad91"
+    }
+   }
+  },
+  {
+   "name": "archives_0.0001_20261229",
+   "rate": 0.0001,
+   "seed": 20261229,
+   "series": 323,
+   "windows": 6762,
+   "history": [
+    {
+     "step": 0,
+     "eval_loss": 1.9204087257385254
+    },
+    {
+     "step": 200,
+     "eval_loss": 1.8629133701324463
+    },
+    {
+     "step": 400,
+     "eval_loss": 1.8507921695709229
+    },
+    {
+     "step": 600,
+     "eval_loss": 1.8483526706695557
+    },
+    {
+     "step": 800,
+     "eval_loss": 1.8483412265777588
+    },
+    {
+     "step": 1000,
+     "eval_loss": 1.8426835536956787
+    },
+    {
+     "step": 1200,
+     "eval_loss": 1.8362373113632202
+    },
+    {
+     "step": 1400,
+     "eval_loss": 1.8364992141723633
+    },
+    {
+     "step": 1600,
+     "eval_loss": 1.8345718383789062
+    },
+    {
+     "step": 1800,
+     "eval_loss": 1.8286348581314087
+    },
+    {
+     "step": 2000,
+     "eval_loss": 1.8339589834213257
+    },
+    {
+     "step": 2200,
+     "eval_loss": 1.8261704444885254
+    },
+    {
+     "step": 2400,
+     "eval_loss": 1.826033353805542
+    },
+    {
+     "step": 2600,
+     "eval_loss": 1.8329545259475708
+    },
+    {
+     "step": 2800,
+     "eval_loss": 1.8238333463668823
+    },
+    {
+     "step": 3000,
+     "eval_loss": 1.8236668109893799
+    }
+   ],
+   "best": {
+    "step": 3000,
+    "eval_loss": 1.8236668109893799
+   },
+   "seconds": 782.7,
+   "parameters": 1206912,
+   "peak_mb": 1751,
+   "adapter": {
+    "adapter_config.json": {
+     "bytes": 1393,
+     "sha256": "06cef200d64486a6ec453833157db03e373110256d8d744e2a347a9863a1cead"
+    },
+    "adapter_model.safetensors": {
+     "bytes": 4854584,
+     "sha256": "4cd6785d97bd7365c33aeb96b0d76cf90aa0ede267e41164377038042916f6df"
+    }
+   }
+  },
+  {
+   "name": "archives_0.0001_20261230",
+   "rate": 0.0001,
+   "seed": 20261230,
+   "series": 323,
+   "windows": 6762,
+   "history": [
+    {
+     "step": 0,
+     "eval_loss": 1.9204087257385254
+    },
+    {
+     "step": 200,
+     "eval_loss": 1.8673919439315796
+    },
+    {
+     "step": 400,
+     "eval_loss": 1.8535054922103882
+    },
+    {
+     "step": 600,
+     "eval_loss": 1.8459581136703491
+    },
+    {
+     "step": 800,
+     "eval_loss": 1.841562271118164
+    },
+    {
+     "step": 1000,
+     "eval_loss": 1.8450994491577148
+    },
+    {
+     "step": 1200,
+     "eval_loss": 1.8368924856185913
+    },
+    {
+     "step": 1400,
+     "eval_loss": 1.8470301628112793
+    },
+    {
+     "step": 1600,
+     "eval_loss": 1.8347591161727905
+    },
+    {
+     "step": 1800,
+     "eval_loss": 1.8360494375228882
+    },
+    {
+     "step": 2000,
+     "eval_loss": 1.8326542377471924
+    },
+    {
+     "step": 2200,
+     "eval_loss": 1.8328008651733398
+    },
+    {
+     "step": 2400,
+     "eval_loss": 1.8242909908294678
+    },
+    {
+     "step": 2600,
+     "eval_loss": 1.8212916851043701
+    },
+    {
+     "step": 2800,
+     "eval_loss": 1.825297236442566
+    },
+    {
+     "step": 3000,
+     "eval_loss": 1.8254164457321167
+    }
+   ],
+   "best": {
+    "step": 2600,
+    "eval_loss": 1.8212916851043701
+   },
+   "seconds": 764.1,
+   "parameters": 1206912,
+   "peak_mb": 1751,
+   "adapter": {
+    "adapter_config.json": {
+     "bytes": 1393,
+     "sha256": "06cef200d64486a6ec453833157db03e373110256d8d744e2a347a9863a1cead"
+    },
+    "adapter_model.safetensors": {
+     "bytes": 4854584,
+     "sha256": "f63d63d91fd0bd46977f1a1bc8d74470566596d81ee93dfde66fac7320f76fa1"
+    }
+   }
+  }
+ ],
+ "adapted": {
+  "adapte": "archives_0.0001_20261229",
+  "adapte_graine2": "archives_0.0001_20261230"
+ },
+ "batch": 64,
+ "max_steps": 3000,
+ "length": 6,
+ "device": "cuda",
+ "versions": {
+  "torch": "2.11.0+cu128",
+  "chronos-forecasting": "2.3.2",
+  "transformers": "5.27.1",
+  "peft": "0.22.0"
+ },
+ "seconds": 2214.8
+}

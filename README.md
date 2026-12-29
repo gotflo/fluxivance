@@ -152,6 +152,7 @@ Ce que disent les mesures jusqu'ici :
 - Sur les archives historiques, LightGBM fait mieux que le meilleur modèle simple dans 37 cas sur 45 (3 hôpitaux, 3 mesures, 5 échéances de 1 à 24 heures), TimesFM 2.5 dans 34 et Chronos-2 dans 31 ([modèles neuronaux](reports/backtest/retrospectif_20261212/README.md), [LightGBM](reports/backtest/apprentissage_classique_20261212/README.md)).
 - Rejoué sur la semaine du 13 au 20 décembre, LightGBM ne bat le dernier relevé connu qu'à 6 heures ([rapport](reports/backtest/rejeu_20261220/README.md)). Les premiers jours de prévisions réelles lui sont plus favorables pour les personnes en attente, mais c'est trop court pour conclure : il reste en ombre jusqu'aux bilans.
 - Apprendre aussi des autres urgences du Québec ne réduit l'erreur que de 1 % : trop peu pour changer de modèle ([étude](reports/backtest/toutes_urgences_20261223/README.md)).
+- Adapter Chronos-2 aux urgences du Québec (méthode LoRA, un réglage fin et léger) lui retire 4,7 % d'erreur. Il rattrape LightGBM sans le dépasser assez pour changer de modèle ([étude](reports/backtest/adaptation_20261229/README.md)).
 - La météo et l'alerte de dépassement ont été étudiées puis écartées pour l'instant ([décision](docs/decisions/0010-meteo-et-alerte.md)).
 
 ## 8. Limites connues
@@ -166,9 +167,8 @@ Ce que disent les mesures jusqu'ici :
 
 1. Prononcer l'acceptation de G4 et trancher G5.
 2. Réapprendre LightGBM chaque semaine.
-3. Essayer d'adapter Chronos-2 aux données locales (méthode LoRA, un réglage fin et léger) et publier le résultat, bon ou mauvais.
-4. Publier les bilans à 30, 60 et 90 jours : 20 janvier, 19 février et 21 mars 2027.
-5. Refaire l'étude de la météo après l'hiver.
+3. Publier les bilans à 30, 60 et 90 jours : 20 janvier, 19 février et 21 mars 2027.
+4. Refaire l'étude de la météo après l'hiver.
 
 Le détail est dans la [feuille de route](docs/DEVELOPMENT_ROADMAP.md) et le [suivi des exigences](docs/BACKLOG.md).
 

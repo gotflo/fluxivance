@@ -1,6 +1,6 @@
 # Jalons
 
-Où en est le projet au 23 décembre 2026 et ce qui vient ensuite. Le contenu exigé pour chaque jalon est dans le [cahier des charges](CAHIER_DES_CHARGES.md#contrôle-des-jalons-et-livraison), le détail par exigence dans le [suivi](BACKLOG.md).
+Où en est le projet au 29 décembre 2026 et ce qui vient ensuite. Le contenu exigé pour chaque jalon est dans le [cahier des charges](CAHIER_DES_CHARGES.md#contrôle-des-jalons-et-livraison), le détail par exigence dans le [suivi](BACKLOG.md).
 
 ## Vue d'ensemble
 
@@ -29,14 +29,14 @@ Où en est le projet au 23 décembre 2026 et ce qui vient ensuite. Le contenu ex
 
 **G6, modèles.** Sur archives, LightGBM fait mieux que le meilleur modèle simple dans 37 cas sur 45, TimesFM 2.5 dans 34, Chronos-2 dans 31. Rejoué sur la semaine du 13 au 20 décembre, LightGBM ne gagne qu'à 6 heures. Les premiers jours réels sont meilleurs, mais trop courts pour conclure : il reste en ombre ([ADR 0009](decisions/0009-modeles-en-ombre.md)).
 
-**G7, livraison.** Ablations, pannes provoquées et guide d'exploitation faits. Reste l'adaptation LoRA de Chronos-2.
+**G7, livraison.** Ablations, pannes provoquées et guide d'exploitation faits. Chronos-2 adapté aux urgences du Québec se trompe moins qu'avant (4,7 % au test), sans dépasser assez LightGBM pour le rejoindre en ombre ([étude](../reports/backtest/adaptation_20261229/README.md)). Reste à confirmer le suivi des modèles sans MLflow ([ADR 0014](decisions/0014-suivi-des-modeles-sans-mlflow.md)).
 
 ## Ce qui reste, dans l'ordre
 
 1. Prononcer l'acceptation de G4.
 2. Trancher G5 : accepter 90 % ou continuer à travailler l'assistant.
-3. Réapprendre LightGBM chaque semaine et recopier le paquet sur la VM.
-4. Essayer l'adaptation LoRA de Chronos-2 et publier le résultat, bon ou mauvais.
+3. Confirmer ou refuser l'[ADR 0014](decisions/0014-suivi-des-modeles-sans-mlflow.md).
+4. Réapprendre LightGBM chaque semaine : une seule commande, `scripts/reapprendre.ps1`.
 5. Tenir la cible de charge : 1 seconde pour 50 lecteurs simultanés, encore manquée sur la petite VM.
 6. Publier les trois bilans à leurs dates.
 7. Refaire l'étude de la météo après l'hiver.

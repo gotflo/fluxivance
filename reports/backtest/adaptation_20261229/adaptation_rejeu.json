@@ -1,0 +1,251 @@
+{
+ "metric": [
+  "occupancy_pct",
+  "patients_present",
+  "patients_waiting"
+ ],
+ "availability": "reconstructed",
+ "generated_at": "2026-12-29T18:17:50.135176+00:00",
+ "archives": [
+  {
+   "format": "boussole",
+   "file": "boussole_archive_e63d96a438fb7eb1.csv",
+   "sha256": "e63d96a438fb7eb142209fdb4562697c796d773c15de3e116eafe0076dfdd6d1"
+  },
+  {
+   "format": "github",
+   "file": "github_archive_ef1d703a332a4277.csv",
+   "sha256": "ef1d703a332a42770a31badffffafc1b269405dd1226ee0d6e359744cf422387"
+  }
+ ],
+ "context_hours": 168,
+ "horizons": [
+  1,
+  3,
+  6
+ ],
+ "lightgbm": "4.7.0",
+ "scope": "rejeu",
+ "until": "2026-12-13T08:00:00+00:00",
+ "rate": 0.0001,
+ "stages": {
+  "occupancy_pct": {
+   "start": "2026-08-10T18:00:00+00:00",
+   "train_stop": 2235,
+   "first": 2241,
+   "middle": 2615,
+   "stop": 2989
+  },
+  "patients_present": {
+   "start": "2026-08-10T18:00:00+00:00",
+   "train_stop": 2235,
+   "first": 2241,
+   "middle": 2615,
+   "stop": 2989
+  },
+  "patients_waiting": {
+   "start": "2026-08-10T18:00:00+00:00",
+   "train_stop": 2235,
+   "first": 2241,
+   "middle": 2615,
+   "stop": 2989
+  }
+ },
+ "runs": [
+  {
+   "name": "rejeu_0.0001_20261229",
+   "rate": 0.0001,
+   "seed": 20261229,
+   "series": 323,
+   "windows": 9995,
+   "history": [
+    {
+     "step": 0,
+     "eval_loss": 2.1412158012390137
+    },
+    {
+     "step": 200,
+     "eval_loss": 2.0629544258117676
+    },
+    {
+     "step": 400,
+     "eval_loss": 2.052138328552246
+    },
+    {
+     "step": 600,
+     "eval_loss": 2.0514254570007324
+    },
+    {
+     "step": 800,
+     "eval_loss": 2.04095721244812
+    },
+    {
+     "step": 1000,
+     "eval_loss": 2.042206287384033
+    },
+    {
+     "step": 1200,
+     "eval_loss": 2.0397684574127197
+    },
+    {
+     "step": 1400,
+     "eval_loss": 2.040109634399414
+    },
+    {
+     "step": 1600,
+     "eval_loss": 2.037858486175537
+    },
+    {
+     "step": 1800,
+     "eval_loss": 2.029391288757324
+    },
+    {
+     "step": 2000,
+     "eval_loss": 2.035449266433716
+    },
+    {
+     "step": 2200,
+     "eval_loss": 2.031604528427124
+    },
+    {
+     "step": 2400,
+     "eval_loss": 2.029399871826172
+    },
+    {
+     "step": 2600,
+     "eval_loss": 2.028494358062744
+    },
+    {
+     "step": 2800,
+     "eval_loss": 2.0295028686523438
+    },
+    {
+     "step": 3000,
+     "eval_loss": 2.028068780899048
+    }
+   ],
+   "best": {
+    "step": 3000,
+    "eval_loss": 2.028068780899048
+   },
+   "seconds": 856.9,
+   "parameters": 1206912,
+   "peak_mb": 1751,
+   "adapter": {
+    "adapter_config.json": {
+     "bytes": 1393,
+     "sha256": "a69de42a5d410d88b6775771ecdfd78c7e939ef7cf9da58cb3d93bae1a0eba8b"
+    },
+    "adapter_model.safetensors": {
+     "bytes": 4854584,
+     "sha256": "2fc53bf2bb403e309c7226afb9ba574cfe3bbd865e600b82a3c099432dbd32e4"
+    }
+   }
+  },
+  {
+   "name": "rejeu_0.0001_20261230",
+   "rate": 0.0001,
+   "seed": 20261230,
+   "series": 323,
+   "windows": 9995,
+   "history": [
+    {
+     "step": 0,
+     "eval_loss": 2.1412158012390137
+    },
+    {
+     "step": 200,
+     "eval_loss": 2.0658819675445557
+    },
+    {
+     "step": 400,
+     "eval_loss": 2.053030490875244
+    },
+    {
+     "step": 600,
+     "eval_loss": 2.043976068496704
+    },
+    {
+     "step": 800,
+     "eval_loss": 2.039415121078491
+    },
+    {
+     "step": 1000,
+     "eval_loss": 2.0361168384552
+    },
+    {
+     "step": 1200,
+     "eval_loss": 2.0377182960510254
+    },
+    {
+     "step": 1400,
+     "eval_loss": 2.0354371070861816
+    },
+    {
+     "step": 1600,
+     "eval_loss": 2.0317490100860596
+    },
+    {
+     "step": 1800,
+     "eval_loss": 2.0323965549468994
+    },
+    {
+     "step": 2000,
+     "eval_loss": 2.030653238296509
+    },
+    {
+     "step": 2200,
+     "eval_loss": 2.028881788253784
+    },
+    {
+     "step": 2400,
+     "eval_loss": 2.028498649597168
+    },
+    {
+     "step": 2600,
+     "eval_loss": 2.0273947715759277
+    },
+    {
+     "step": 2800,
+     "eval_loss": 2.026402711868286
+    },
+    {
+     "step": 3000,
+     "eval_loss": 2.027555227279663
+    }
+   ],
+   "best": {
+    "step": 2800,
+    "eval_loss": 2.026402711868286
+   },
+   "seconds": 966.2,
+   "parameters": 1206912,
+   "peak_mb": 1751,
+   "adapter": {
+    "adapter_config.json": {
+     "bytes": 1393,
+     "sha256": "a69de42a5d410d88b6775771ecdfd78c7e939ef7cf9da58cb3d93bae1a0eba8b"
+    },
+    "adapter_model.safetensors": {
+     "bytes": 4854584,
+     "sha256": "d01570866e09c3d0f6b4c8f68f92cbfe198516eaf4d1f8e0fc86c8aaf23b28cd"
+    }
+   }
+  }
+ ],
+ "adapted": {
+  "adapte": "rejeu_0.0001_20261229",
+  "adapte_graine2": "rejeu_0.0001_20261230"
+ },
+ "batch": 64,
+ "max_steps": 3000,
+ "length": 6,
+ "device": "cuda",
+ "versions": {
+  "torch": "2.11.0+cu128",
+  "chronos-forecasting": "2.3.2",
+  "transformers": "5.27.1",
+  "peft": "0.22.0"
+ },
+ "seconds": 1878.2
+}

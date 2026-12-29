@@ -4,6 +4,16 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 29 décembre 2026
 
+### Publier l'adaptation de Chronos-2
+
+Travaux du 29 décembre, de 18 h 00 à 18 h 25 UTC.
+
+- Chronos-2 adapté aux urgences du Québec se trompe moins que Chronos-2 tel quel : 4,7 % d'erreur en moins au test, 2,8 % sur les relevés reçus, aucun cas moins bon.
+- Il ne dépasse pas assez LightGBM : la moyenne des deux gagne 1,1 % au test, pour 2 % demandés par la règle. Rien ne change sur le site.
+- Proposition de décision 0014 : suivre les modèles avec les manifestes déjà en place, sans MLflow. Elle attend une confirmation.
+- Documents mis à jour : modèles, jalons, suivi des exigences, architecture et README.
+- Tests : suite complète, 276 réussis, 1 sauté.
+
 ### Préparer l'adaptation de Chronos-2 et simplifier le réapprentissage
 
 Travaux du 29 décembre, de 17 h 20 à 18 h 00 UTC.
