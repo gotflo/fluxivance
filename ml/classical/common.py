@@ -177,7 +177,7 @@ class CommonBoosting:
         self.params = {**COMMON_PARAMS, **(params or {})}
         self.max_rounds, self.patience = max_rounds, patience
 
-    def _two_passes(self, x, y, masks, params, names, offsets=None):
+    def two_passes(self, x, y, masks, params, names, offsets=None):
         """Boosters du premier apprentissage, boosters réappris jusqu'à la fin de la validation, itérations."""
         learn, stop, _ = masks
         first, final, rounds = [], [], {}
@@ -201,7 +201,7 @@ class CommonBoosting:
         origins = np.concatenate([s.origins for s in sites])
         if len(origins) and origins.max() >= stages.stop:
             raise ValueError("Une urgence dépasse la fin de la validation.")
-        first, final, rounds = self._two_passes(x, y, stages.masks(origins), self.params, COMMON_FEATURES)
+        first, final, rounds = self.two_passes(x, y, stages.masks(origins), self.params, COMMON_FEATURES)
         threads = self.params["num_threads"]
         return CommonPart(first, threads), CommonPart(final, threads), {
             "sites": len(sites), "rows": int(np.count_nonzero(~np.isnan(y))), "rounds": rounds}
@@ -215,11 +215,11 @@ class CommonBoosting:
                 or not np.any(stop & observed) or not np.any(check & observed)):
             return None
         common_first, common_final = common
-        first, final, rounds = self._two_passes(own.x, own.y, masks, self.local.params, FEATURES)
+        first, final, rounds = self.two_passes(own.x, own.y, masks, self.local.params, FEATURES)
         alone_first, alone_final = LocalPart(first), LocalPart(final)
         offsets = common_first.deltas(own.x), common_final.deltas(own.x)
-        first, final, tuned = self._two_passes(own.x, own.y, masks, self.local.params, FEATURES, offsets)
-        twin = self._two_passes(own.x, own.y, masks, {**self.local.params, "seed": CONTROL_SEED}, FEATURES)
+        first, final, tuned = self.two_passes(own.x, own.y, masks, self.local.params, FEATURES, offsets)
+        twin = self.two_passes(own.x, own.y, masks, {**self.local.params, "seed": CONTROL_SEED}, FEATURES)
         result = {
             LOCAL: finish(alone_first, alone_final, own, check),
             "commun": finish(common_first, common_final, own, check),

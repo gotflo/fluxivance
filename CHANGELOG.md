@@ -4,6 +4,17 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 29 décembre 2026
 
+### Préparer l'adaptation de Chronos-2 et simplifier le réapprentissage
+
+Travaux du 29 décembre, de 17 h 20 à 18 h 00 UTC.
+
+- L'étude d'adaptation de Chronos-2 (méthode LoRA) est écrite, avec sa règle de décision, avant toute lecture de ses résultats.
+- LightGBM a été réappris sur les données jusqu'au 29 décembre et copié sur la VM, toujours en ombre. Un essai arrêté au 25 décembre fait jeu égal avec l'ancien modèle sur les quatre jours suivants.
+- Nouvelle commande `scripts/reapprendre.ps1` : elle importe, contrôle, apprend et copie, et s'arrête à la première anomalie.
+- Correction : après son apprentissage, Chronos-2 restait en mode apprentissage et répondait en partie au hasard. Un contrôle du rechargement l'a montré.
+- Correction dans les guides : la commande de contrôle de l'archive et celle d'installation des modèles neuronaux échouaient.
+- Tests : suite complète, 276 réussis, 1 sauté, dont 14 nouveaux.
+
 ### Dessiner l'architecture dans un schéma animé
 
 Travaux du 29 décembre, de 17 h 25 à 18 h 00 UTC.

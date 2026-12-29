@@ -30,9 +30,11 @@ Les bibliothèques du comparatif vivent dans un environnement séparé de celui 
 
 ```powershell
 data\tooling\uv\bin\uv.exe venv data\tooling\ml-venv --python data\tooling\python\cpython-3.12-windows-x86_64-none\python.exe
-data\tooling\uv\bin\uv.exe pip install --python data\tooling\ml-venv\Scripts\python.exe -r ml\deep\requirements.txt
+data\tooling\uv\bin\uv.exe pip install --index-strategy unsafe-best-match --python data\tooling\ml-venv\Scripts\python.exe -r ml\deep\requirements.txt
 python -m scripts.fetch_checkpoints
 ```
+
+L'option `--index-strategy` laisse uv chercher chaque bibliothèque dans les deux index : sans elle, il s'arrête à celui de PyTorch, qui n'a pas toutes les versions.
 
 La dernière commande dépose environ 1,4 Go dans `data/models` (hors Git) et vérifie chaque fichier. Un dossier déjà conforme n'est pas retéléchargé.
 

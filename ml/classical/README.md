@@ -14,7 +14,13 @@ LightGBM en régression quantile directe. Il sert au comparatif G6 et tourne **e
 
 [`train.py`](train.py) apprend sur tout l'historique disponible et écrit un paquet immuable ([`bundle.py`](bundle.py)) : un fichier par modèle et un manifeste (empreintes, versions des bibliothèques, empreinte des données, commit du code). Le nom du paquet porte la date des dernières données et l'empreinte du manifeste. Le service refuse un fichier altéré, une autre version de LightGBM, un modèle appris sur des données postérieures à l'heure de coupure ou sur des données synthétiques.
 
-Réapprentissage chaque semaine, sur le poste :
+Réapprentissage chaque semaine, sur le poste, en une commande :
+
+```powershell
+.\scripts\reapprendre.ps1
+```
+
+Elle s'arrête à la première anomalie. Avec `-Essai`, elle fait tout sauf la copie. Voici ce qu'elle enchaîne :
 
 1. Importer la branche `archive` dans la base locale ([guide](../../infra/COLLECTE_EN_LIGNE.md)).
 2. Apprendre, une fois le code validé dans Git : le paquet cite le commit qui l'a produit, et la commande refuse un arbre de travail modifié (`--allow-modified-code` pour un essai). Elle relit le paquet écrit et compare ses prévisions à celles du modèle en mémoire. Vérifier `conflicts` dans sa sortie : il compte les heures où les origines réunies (archives et base) se contredisent. Les archives actuelles s'arrêtent avant les premiers relevés de la base : elles ne se recoupent qu'entre elles.

@@ -149,7 +149,7 @@ $env:PGHOST = '127.0.0.1'; $env:PGPORT = '55432'; $env:PGDATABASE = 'fluxivance'
 $env:PGUSER = 'fluxivance_worker'; $env:PGPASSFILE = (Resolve-Path data/local/pgpass); $env:PYTHONUTF8 = '1'
 .\.venv\Scripts\python.exe -m scripts.import_online_archive --archive-dir ..\fluxivance-archive --dry-run
 .\.venv\Scripts\python.exe -m scripts.import_online_archive --archive-dir ..\fluxivance-archive
-.\.venv\Scripts\python.exe scripts/verify_archive.py --out reports/observatoire
+.\.venv\Scripts\python.exe -m scripts.verify_archive --out reports/observatoire
 ```
 
 Fonctionnement :

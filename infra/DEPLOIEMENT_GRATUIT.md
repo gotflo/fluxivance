@@ -260,7 +260,7 @@ Ne déployer qu'un commit dont la CI est au vert.
 
 ### Copier un paquet de modèles
 
-Une fois par semaine environ, après l'apprentissage sur le poste ([ml/classical](../ml/classical/README.md)). La première fois, créer `data/models/lightgbm` avant de démarrer `forecaster`, sinon Docker crée le dossier au nom de root. La copie passe par un nom provisoire, pour que le service ne lise jamais un paquet incomplet :
+Une fois par semaine environ, `scripts/reapprendre.ps1` apprend sur le poste et fait cette copie ([ml/classical](../ml/classical/README.md)). La première fois, créer `data/models/lightgbm` avant de démarrer `forecaster`, sinon Docker crée le dossier au nom de root. La copie passe par un nom provisoire, pour que le service ne lise jamais un paquet incomplet :
 
 ```powershell
 scp -i "$HOME\.ssh\fluxivance_oracle" -r data/models/lightgbm/<version> ubuntu@<IP>:paquet

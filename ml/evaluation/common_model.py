@@ -191,26 +191,31 @@ class Replayed:
         return recipes[self.name].predict([row], [window[-1]])[0], None
 
 
-def replayed_cases(cases, metric):
-    """Chaque recette contre le modèle de service et contre le dernier relevé connu, sur les mêmes échéances."""
+def share(errors, others):
+    """Erreur moyenne rapportée à une autre, ou None si cette autre est nulle."""
+    return mean(errors) / mean(others) if any(others) else None
+
+
+def replayed_cases(cases, metric, compared=COMPARED, against="lightgbm"):
+    """Chaque recette contre `against` et contre le dernier relevé connu, sur les mêmes échéances."""
     results = []
     for (site, measured, horizon), rows in sorted(cases.items()):
         if measured != metric:
             continue
-        for name in COMPARED:
-            kept = [(actual, a) for actual, a in rows if a["lightgbm"] and a[name] and a["persistence-v1"]]
+        for name in compared:
+            kept = [(actual, a) for actual, a in rows if a[against] and a[name] and a["persistence-v1"]]
             if not kept:
                 continue
             own, full, simple = ([abs(a[key][0] - actual) for actual, a in kept]
-                                 for key in (name, "lightgbm", "persistence-v1"))
+                                 for key in (name, against, "persistence-v1"))
             interval = block_bootstrap_ci([a - b for a, b in zip(own, full)], draws=DRAWS)
             results.append({
                 "site": site, "horizon": horizon, "variant": name, "n": len(kept), "mae": mean(own),
-                "full_mae": mean(full), "persistence_mae": mean(simple), "ratio": mean(own) / mean(full),
-                "persistence_ratio": mean(own) / mean(simple), "full_persistence_ratio": mean(full) / mean(simple),
+                "full_mae": mean(full), "persistence_mae": mean(simple), "ratio": share(own, full),
+                "persistence_ratio": share(own, simple), "full_persistence_ratio": share(full, simple),
                 "mae_diff_ci": interval, "verdict": verdict(interval),
                 "coverage": mean([a[name][1] <= actual <= a[name][2] for actual, a in kept]),
-                "full_coverage": mean([a["lightgbm"][1] <= actual <= a["lightgbm"][2] for actual, a in kept])})
+                "full_coverage": mean([a[against][1] <= actual <= a[against][2] for actual, a in kept])})
     return results
 
 
@@ -220,10 +225,10 @@ def tally(cases):
             "ratio": geometric(c["ratio"] for c in cases)}
 
 
-def summarize(archives, replays):
+def summarize(archives, replays, candidates=RECIPES, compared=COMPARED):
     """Applique la règle de l'en-tête. `archives` et `replays` : un rapport par mesure."""
     recipes = {}
-    for name in COMPARED:
+    for name in compared:
         checks = [c for r in archives for c in r["validation"] if c["variant"] == name]
         entry = {"validation_ratio": geometric(c["ratio"] for c in checks), "validation_cases": len(checks)}
         for mode in MODES:
@@ -243,7 +248,7 @@ def summarize(archives, replays):
                     "full_coverage": mean([c["full_coverage"] for c in group])}
                 for h in sorted({c["horizon"] for c in cases}) for group in [[c for c in cases if c["horizon"] == h]]}}
         recipes[name] = entry
-    chosen = min(RECIPES, key=lambda name: recipes[name]["validation_ratio"])
+    chosen = min(candidates, key=lambda name: recipes[name]["validation_ratio"])
     entry, test = recipes[chosen], recipes[chosen][MODES[0]]
     conditions = {
         "validation": entry["validation_ratio"] <= 1 - MIN_GAIN,
