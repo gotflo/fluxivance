@@ -4,6 +4,15 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 29 décembre 2026
 
+### Alléger les listes de prévisions
+
+Travaux du 29 décembre, de 18 h 20 à 18 h 31 UTC.
+
+- Le site demande des listes sans empreintes ni détails internes : 17 Ko au lieu de 45 pour 462 prévisions, et deux fois moins de calcul par réponse. La réponse complète de l'API ne change pas, la fiche de preuve non plus.
+- Correction : quand la source ne publie plus, la case « Montrer aussi les prévisions passées » n'affichait rien. Elle les montre à nouveau.
+- Pas encore en ligne : l'effet avec 50 lecteurs reste à mesurer sur la VM.
+- Tests : suite complète, 276 réussis, 1 sauté ; site 24 sur 24 ; parcours dans le navigateur réussi sur une copie de la nuit.
+
 ### Publier l'adaptation de Chronos-2
 
 Travaux du 29 décembre, de 18 h 00 à 18 h 25 UTC.

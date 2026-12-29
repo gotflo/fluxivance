@@ -122,40 +122,48 @@ class Gate(LedgerState):
     items: list = Field(default_factory=list)
 
 
-class ForecastItem(BaseModel):
+class ForecastBrief(BaseModel):
+    """Ce qu'une liste affiche. Le reste, empreinte comprise, est dans la fiche de preuve."""
     id: UUID
-    run_id: UUID
-    site_id: str
-    metric: ForecastMetric
     horizon_h: int
     model_version: str
-    origin_at: UTCInstant
-    cutoff_at: UTCInstant
     generated_at: UTCInstant
     target_at: UTCInstant
-    lead_min: float
     point: float | None
     q10: float | None
     q90: float | None
-    risk: float | None
     baseline: float | None
     status: Literal["experimental", "qualified", "abstained"]
     abstention_reason: str | None
-    sha256: str
     evaluation_status: EvaluationState
     role: Literal["reference", "shadow"]
     actual: float | None
     error: float | None
     abs_error: float | None
     covered: bool | None
+
+
+class ForecastItem(ForecastBrief):
+    run_id: UUID
+    site_id: str
+    metric: ForecastMetric
+    origin_at: UTCInstant
+    cutoff_at: UTCInstant
+    lead_min: float
+    risk: float | None
+    sha256: str
     matched_at: UTCInstant | None
     evaluation_revision: int | None
 
 
-class ForecastList(LedgerState):
-    items: list[ForecastItem] = Field(default_factory=list)
+class ForecastBriefList(LedgerState):
+    items: list[ForecastBrief] = Field(default_factory=list)
     site_id: str
     unit: str | None = None
+
+
+class ForecastList(ForecastBriefList):
+    items: list[ForecastItem] = Field(default_factory=list)
 
 
 class MetricRow(BaseModel):

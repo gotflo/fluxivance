@@ -9,7 +9,7 @@ import {
   siteLabel,
   METRICS,
   type Coverage,
-  type ForecastItem,
+  type ForecastBrief,
   type ForecastList,
   type Latest,
   type Metric,
@@ -50,7 +50,7 @@ export function Anticiper({ route, territory, sites, zone }: ViewProps) {
       request<ForecastList>(
         "/sites/" + encodeURIComponent(site!.id) + "/forecasts",
         // La page montre les échéances des 48 dernières heures et celles à venir.
-        { metric, from: recentRange(2, Date.now()).from, limit: "600" },
+        { metric, from: recentRange(2, Date.now()).from, limit: "600", brief: "true" },
         { signal },
       ),
     { refreshMs: 2 * 60_000 },
@@ -85,7 +85,8 @@ export function Anticiper({ route, territory, sites, zone }: ViewProps) {
     (f) => f.evaluation_status !== "awaiting_target" && Date.parse(f.target_at) >= pastWindow && f.actual !== null,
   );
   // La persistance d'abord : c'est la référence du service tant qu'aucun champion n'est désigné.
-  const models = [...new Set(sealed.map((f) => f.model_version))].sort(
+  // Sans prévision en cours (source muette), les prévisions passées disent quels modèles montrer.
+  const models = [...new Set((sealed.length ? sealed : opened).map((f) => f.model_version))].sort(
     (a, b) => Number(b === "persistence-v1") - Number(a === "persistence-v1") || a.localeCompare(b),
   );
   const model = route.query.get("modele") && models.includes(route.query.get("modele")!) ? route.query.get("modele")! : models[0];
@@ -269,7 +270,7 @@ function SealedCard({
   metric,
   typical,
 }: {
-  forecasts: ForecastItem[];
+  forecasts: ForecastBrief[];
   zone: string;
   now: number;
   metric: Metric;

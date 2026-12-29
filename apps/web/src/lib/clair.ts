@@ -1,5 +1,5 @@
 // Phrases simples tirées des mesures. Chaque phrase reprend une valeur publiée ou un calcul sur l'archive.
-import type { ForecastItem, Metric, MetricRow, Point } from "../data";
+import type { ForecastBrief, Metric, MetricRow, Point } from "../data";
 import { DEFAULT_ZONE, localHour, num } from "./format";
 import { hourlyProfile, middleHalf, type ProfileHour } from "./stats";
 
@@ -115,7 +115,7 @@ export function gapSentence(gap: number, metric: Metric): string {
 export const REFERENCE = "persistence-v1";
 
 /** La prévision montrée en premier : celle de la référence à trois heures, sinon la plus proche à venir. */
-export function nextForecast(items: ForecastItem[], now: number): ForecastItem | null {
+export function nextForecast(items: ForecastBrief[], now: number): ForecastBrief | null {
   const open = items
     .filter((f) => f.model_version === REFERENCE && f.point !== null && Date.parse(f.target_at) > now)
     .sort((a, b) => Date.parse(a.target_at) - Date.parse(b.target_at));

@@ -79,7 +79,7 @@ Lecture seule, sous `/api/v1`. La documentation interactive est sur `/api/docs`.
 | --- | --- |
 | `territories`, `sites` | Le territoire et ses hôpitaux |
 | `sites/{id}/latest`, `sites/{id}/history` | Le dernier relevé et l'historique |
-| `sites/{id}/forecasts`, `forecasts/{id}/proof` | Les prévisions et la fiche de preuve |
+| `sites/{id}/forecasts`, `forecasts/{id}/proof` | Les prévisions et la fiche de preuve. `brief=true` donne la liste sans les empreintes, celle que le site affiche |
 | `validation/metrics` | Les scores par modèle, mesure et horizon |
 | `archive/coverage`, `sources`, `context` | La couverture, les sources et le calendrier |
 | `health`, `health/collections`, `engine` | L'état de la chaîne |

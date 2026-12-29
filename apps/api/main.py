@@ -27,8 +27,8 @@ from .engine import router as engine_router
 from .cache import ResponseCache
 from .archive import get_health, get_history, get_latest, get_sites, require_site
 from .db import SOURCE, connection, reader_lifespan, source_registry
-from .models import (UNITS, Collections, Coverage, ForecastList, Health, History, Items, Latest, MetricList, Metric,
-                     Proof, Site, Source, Territory)
+from .models import (UNITS, Collections, Coverage, ForecastBriefList, ForecastList, Health, History, Items, Latest,
+                     MetricList, Metric, Proof, Site, Source, Territory)
 
 log = logging.getLogger("fluxivance.api")
 
@@ -245,14 +245,19 @@ def sources():
 @router.get("/sites/{site_id}/forecasts", response_model=ForecastList)
 def forecasts(site_id: str, db: Db, metric: ForecastMetric | None = None, horizon: Horizon = None,
               model: Annotated[str | None, Query(max_length=64)] = None, start: DateFrom = None,
-              end: DateTo = None, limit: Annotated[int, Query(ge=1, le=2000)] = 200, due: bool = False):
+              end: DateTo = None, limit: Annotated[int, Query(ge=1, le=2000)] = 200, due: bool = False,
+              brief: Annotated[bool, Query(description="Champs affichés seulement, sans empreinte ni détail")] = False):
     require_site(db, site_id)
     unit = UNITS[metric] if metric else None
     if not ledger.ledger_ready(db):
         return {**ledger.gate(), "site_id": site_id, "unit": unit}
     items = ledger.list_forecasts(db, site_id, metric=metric, horizon=horizon, model=model, start=start, end=end,
                                   limit=limit, due_only=due)
-    return {**ledger.opened(items), "site_id": site_id, "unit": unit}
+    found = {**ledger.opened(items), "site_id": site_id, "unit": unit}
+    if brief:
+        # Une empreinte ne se compresse pas : sans elle, la liste pèse 60 % de moins sur le réseau.
+        return Response(ForecastBriefList.model_validate(found).model_dump_json(), media_type="application/json")
+    return found
 
 
 @router.get("/validation/metrics", response_model=MetricList)

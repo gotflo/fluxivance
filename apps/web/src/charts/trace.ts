@@ -5,7 +5,7 @@ import type {
   CustomSeriesRenderItemReturn,
   EChartsOption,
 } from "echarts";
-import { abstentionText, chartPoints, latestRevisions, metrics, type ForecastItem, type Metric, type Point } from "../data";
+import { abstentionText, chartPoints, latestRevisions, metrics, type ForecastBrief, type Metric, type Point } from "../data";
 import { FONT_MONO, FONT_SANS, type ChartTokens } from "../design/chartTokens";
 import { ABSENT, clock, dayLabel, duration, hourLabel, num, pct, utcClock, zoneAbbr } from "../lib/format";
 import { hatch } from "./patterns";
@@ -25,7 +25,7 @@ export interface TraceInput {
   yMax: number;
   /** Premier relevé archivé pour ce site : avant, la fenêtre est « avant l'archive », pas un trou. */
   archiveStart?: number | null;
-  forecasts?: ForecastItem[];
+  forecasts?: ForecastBrief[];
   compact?: boolean;
   synthetic?: boolean;
   motion: boolean;

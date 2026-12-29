@@ -70,7 +70,7 @@ export default function TerritoirePistes({
     async (signal) => {
       const lists = await Promise.all(
         sites.map((s) =>
-          request<ForecastList>("/sites/" + encodeURIComponent(s.id) + "/forecasts", { metric, limit: "60" }, { signal }),
+          request<ForecastList>("/sites/" + encodeURIComponent(s.id) + "/forecasts", { metric, limit: "60", brief: "true" }, { signal }),
         ),
       );
       return Object.fromEntries(sites.map((s, i) => [s.id, lists[i]])) as Record<string, ForecastList>;

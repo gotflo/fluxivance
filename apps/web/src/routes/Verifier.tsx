@@ -269,7 +269,7 @@ function Registre({ route, sites, zone }: ViewProps) {
   const filter = route.query.get("filtre") ?? "comparees";
   const model = route.query.get("modele") ?? REFERENCE;
   const data = useResource(siteId ? `registre|${siteId}|${metric}` : null, (signal) =>
-    request<ForecastList>("/sites/" + encodeURIComponent(siteId!) + "/forecasts", { metric, limit: "500" }, { signal }),
+    request<ForecastList>("/sites/" + encodeURIComponent(siteId!) + "/forecasts", { metric, limit: "500", brief: "true" }, { signal }),
   );
   const listed = data.data?.items ?? [];
   const models = [...new Set(listed.map((f) => f.model_version))].sort(

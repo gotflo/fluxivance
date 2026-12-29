@@ -97,32 +97,35 @@ export type EvaluationStatus =
   | "invalid"
   | "conflict"
   | "abstained";
-export interface ForecastItem {
+/** Ce que les listes affichent. Le reste d'une prévision se lit dans sa fiche de preuve. */
+export interface ForecastBrief {
   id: string;
-  run_id: string;
-  site_id: string;
-  metric: Metric;
   horizon_h: number;
   model_version: string;
-  origin_at: string;
-  cutoff_at: string;
   generated_at: string;
   target_at: string;
-  lead_min: number;
   point: number | null;
   q10: number | null;
   q90: number | null;
-  risk: number | null;
   baseline: number | null;
   status: string;
   abstention_reason: string | null;
-  sha256: string;
   evaluation_status: EvaluationStatus;
   role?: "reference" | "shadow";
   actual: number | null;
   error: number | null;
   abs_error: number | null;
   covered: boolean | null;
+}
+export interface ForecastItem extends ForecastBrief {
+  run_id: string;
+  site_id: string;
+  metric: Metric;
+  origin_at: string;
+  cutoff_at: string;
+  lead_min: number;
+  risk: number | null;
+  sha256: string;
   matched_at: string | null;
   evaluation_revision: number | null;
 }
@@ -141,7 +144,7 @@ export interface ForecastList {
   status: "ok" | "awaiting_g1" | string;
   gate: string | null;
   message: string;
-  items: ForecastItem[];
+  items: ForecastBrief[];
   site_id?: string;
   unit?: string;
 }

@@ -128,6 +128,12 @@ class LedgerApiTests(unittest.TestCase):
         self.assertEqual(states, {1: "verified", 3: "pending"})
         due = self.client.get(PREFIX + "/sites/100/forecasts", params={"horizon": 1, "due": "true"}).json()["items"]
         self.assertEqual([(i["actual"], i["error"]) for i in due], [(35, -3)])
+        path = PREFIX + "/sites/100/forecasts?metric=patients_waiting"
+        full, brief = self.client.get(path).json(), self.client.get(path + "&brief=true").json()
+        self.assertEqual({k: v for k, v in brief.items() if k != "items"}, {k: v for k, v in full.items() if k != "items"})
+        kept = set(brief["items"][0])
+        self.assertFalse(kept & {"sha256", "run_id", "cutoff_at", "lead_min"})
+        self.assertEqual(brief["items"], [{k: v for k, v in item.items() if k in kept} for item in full["items"]])
 
         proof = self.client.get(PREFIX + f"/forecasts/{verified}/proof").json()
         self.assertEqual(proof["forecast"]["point"], 32)
