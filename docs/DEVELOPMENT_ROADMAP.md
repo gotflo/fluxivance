@@ -37,7 +37,7 @@ Où en est le projet au 29 décembre 2026 et ce qui vient ensuite. Le contenu ex
 2. Trancher G5 : accepter 90 % ou continuer à travailler l'assistant.
 3. Confirmer ou refuser l'[ADR 0014](decisions/0014-suivi-des-modeles-sans-mlflow.md).
 4. Réapprendre LightGBM chaque semaine : une seule commande, `scripts/reapprendre.ps1`.
-5. Tenir la cible de charge : 1 seconde pour 50 lecteurs simultanés, encore manquée sur la petite VM.
+5. Surveiller la charge : la cible d'une seconde pour 50 lecteurs est tenue dans 11 séries sur 12 depuis le 29 décembre.
 6. Publier les trois bilans à leurs dates.
 7. Refaire l'étude de la météo après l'hiver.
 

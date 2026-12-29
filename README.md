@@ -159,7 +159,7 @@ Ce que disent les mesures jusqu'ici :
 
 - **Peu de recul.** Quelques jours de prévisions réelles ne prouvent rien. La règle des bilans est [fixée d'avance](docs/decisions/0011-regle-des-bilans.md).
 - **Trous de la source.** Le fournisseur ne publie pas toujours les nombres de patients : 122 heures sur 168 pendant la semaine de référence.
-- **Charge.** L'objectif d'une seconde avec 50 lecteurs simultanés n'est pas atteint sur la petite machine : jusqu'à 2,1 secondes pour une adresse neuve, et une série à 6,2 secondes inexpliquée.
+- **Charge.** L'objectif d'une seconde avec 50 lecteurs simultanés est tenu dans 11 séries de mesures sur 12 sur la petite machine. La douzième a pris 1,26 seconde, sans explication.
 - **Assistant en ligne.** Il répond par règles, sans modèle de langage, et s'abstient donc souvent. Le modèle Qwen ne tourne que sur un poste.
 - **Petit territoire.** Trois hôpitaux d'une même région : rien ne permet d'étendre les résultats ailleurs.
 

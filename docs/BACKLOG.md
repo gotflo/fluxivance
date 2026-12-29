@@ -31,8 +31,8 @@
 | F23 Export et rejeu | T02, T06, T07 | Fait | 7 128 prévisions et 11 808 évaluations refaites à l'identique depuis les fichiers bruts |
 | F24 Déploiement et sauvegarde | T10, T12, T15 | Fait | Copie chaque nuit hors de la VM, reprise sur une VM neuve en 30 min 32 s |
 
-## Ce qui n'est pas tenu
+## Ce qui n'est pas entièrement tenu
 
-**T10, charge.** La cible est de 1 seconde pour 95 % des lectures avec 50 lecteurs simultanés. Mesuré sur la petite VM le 23 décembre : 0,9 à 1,2 seconde pour une adresse lue dans la minute, 1,1 à 2,1 secondes pour une adresse neuve, et une série à 6,2 secondes restée sans explication. Un lecteur seul attend moins de 0,25 seconde. Détail dans la [recette](../reports/observatoire/recette.md).
+**T10, charge.** La cible est de 1 seconde pour 95 % des lectures avec 50 lecteurs simultanés. Mesuré sur la petite VM le 29 décembre, avec des listes allégées : 11 séries sur 12 la tiennent, entre 0,56 et 0,81 seconde, et une la dépasse à 1,26 seconde. Un lecteur seul attend moins de 0,25 seconde. Détail dans la [recette](../reports/observatoire/recette.md).
 
 **T17, justesse de l'assistant.** 90 % au lieu de 95 %. Le site en ligne n'a pas le modèle et s'abstient souvent.

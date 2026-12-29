@@ -32,6 +32,7 @@ Sources : [Oracle, ressources Always Free](https://docs.oracle.com/en-us/iaas/Co
 - La réduction des quotas A1 en 2026 montre que l'offre peut encore changer. Le modèle Compose reste portable vers un VPS payant (§ budget du cahier).
 - La recette T10 (50 lecteurs, p95 < 1 s) est mesurée sur la VM Micro : cible atteinte le 20 décembre après le partage des lectures, manquée le 23 pour les prévisions sur un registre plus gros. Avec la compression, en service depuis le 23 décembre, une lecture continue tient la cible dans quatre séries sur cinq ; 50 lecteurs au même instant, sans réponse prête, la dépassent encore ([recette](../../reports/observatoire/recette.md)). Après un redémarrage forcé, tout revient seul en 119 s (23 décembre, VM identique).
 - Le 23 décembre, reprise complète sur une seconde VM Micro, supprimée ensuite : 30 min 32 s, registre identique, pannes provoquées sans perte. Une seconde correction y tient la cible T10 quand l'adresse a été lue dans la minute ; une adresse jamais lue demande de 0,7 à 1,3 s ([recette](../../reports/observatoire/recette.md)).
+- Le 29 décembre, avec des listes de prévisions allégées, la cible T10 est tenue dans 11 séries sur 12, adresses jamais lues comprises ([recette](../../reports/observatoire/recette.md)).
 
 ## Décision (7 décembre 2026)
 

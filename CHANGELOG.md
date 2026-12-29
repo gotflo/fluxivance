@@ -4,6 +4,14 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 29 décembre 2026
 
+### Noter la mise en ligne des listes allégées
+
+Travaux du 29 décembre, de 18 h 35 à 18 h 49 UTC.
+
+- La version `6b4a9f5` est en ligne depuis 18 h 43 UTC. Registre intact, contrôle de la plateforme et parcours du site réussis.
+- Avec 50 lecteurs au même instant, la cible d'une seconde est tenue dans 11 séries sur 12, contre 5 sur 12 avec l'ancienne liste.
+- Recette, suivi, jalons, décision 0003 et README mis à jour.
+
 ### Alléger les listes de prévisions
 
 Travaux du 29 décembre, de 18 h 20 à 18 h 31 UTC.

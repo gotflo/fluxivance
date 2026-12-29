@@ -368,3 +368,24 @@ Essais du 23 décembre 2026 sur le poste, API locale et copie des données réel
 | Assistant | Cinq questions : trois réponses exactes, dont « plus de monde que d'habitude », et deux refus attendus |
 
 **Fourchette d'habitude en service, 23 décembre 2026 à 23 h 52 UTC : PASS.** Version `a518121`, CI réussie, sauvegarde juste avant. Coupure d'une minute et demie environ. Contrôle de la pile réussi, registre identique pour 9 180 prévisions et 15 474 évaluations. Le site et l'assistant donnent la même fourchette aux deux hôpitaux comparés. Un premier parcours, lancé pendant le contrôle de la pile, a échoué ; relancé seul, il a réussi deux fois de suite.
+
+## Complément : listes de prévisions allégées
+
+**Mise en service, 29 décembre 2026 à 18 h 43 UTC : PASS.** Version `6b4a9f5`, CI réussie, sauvegarde juste avant.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Coupure des lectures | Environ 1 min 20 s, aucune collecte manquée |
+| Contrôle de la pile | **PASS** : santé, prévisions, modèle en ombre, copie hors de la VM, sauvegarde relue |
+| Registre | Intact : mêmes empreintes avant et après pour 24 192 prévisions et 44 796 évaluations |
+| Parcours sur le site en service | **PASS** : 15 contrôles, aucune erreur de page |
+
+**Charge T10 en service.** 50 lectures des prévisions au même instant, depuis le poste par un tunnel. Les deux listes sont mesurées en alternance, de 18 h 45 à 18 h 49 UTC. 95e centile, cible de 1 000 ms :
+
+| Liste | Poids compressé | Adresse jamais lue | Adresse lue quelques secondes plus tôt |
+| --- | ---: | --- | --- |
+| Complète, l'ancienne | 45 Ko | 1 780, 1 371, 791, 1 372, 948 et 1 128 ms | 1 122, 948, 905, 892, 1 066 et 1 047 ms |
+| Allégée, celle du site | 17 Ko | 601, 616, 1 262, 692, 755 et 694 ms | 810, 729, 566, 556, 754 et 589 ms |
+
+- **Cible tenue dans 11 séries sur 12** avec la liste allégée, contre 5 sur 12 avec l'ancienne. La série à 1 262 ms n'est pas expliquée.
+- Aucune lecture en erreur dans ces 24 séries. Huit autres séries, prises trop vite, ont été écartées : la limite de 600 lectures par minute a refusé une partie des demandes, comme prévu.
