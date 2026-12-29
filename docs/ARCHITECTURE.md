@@ -13,21 +13,9 @@ Comment Fluxivance est construit aujourd'hui. Les besoins de départ sont dans l
 
 ## 1. Vue d'ensemble
 
-```mermaid
-flowchart LR
-    S["Relevés publics du MSSS<br/>par patient.quebec"] --> C["Collecteur"]
-    S --> G["Collecte de secours<br/>GitHub Actions"]
-    G --> AR[("Branche archive")]
-    AR --> DB
-    C --> R[("Fichiers bruts<br/>gzip et SHA-256")]
-    C --> DB[("PostgreSQL 16")]
-    DB --> P["Service de prévision"]
-    P --> DB
-    DB --> API["API en lecture seule"]
-    API --> W["Site"]
-    API --> A["Assistant"]
-    A --> W
-```
+<img src="architecture.svg" alt="Architecture : les relevés publics passent par le collecteur, avec une collecte de secours sur GitHub Actions, puis par quatre étapes, brut, relevés, prévisions et preuves. L'API lit la base sans pouvoir écrire et sert le site et l'assistant" width="100%">
+
+La lumière suit le trajet d'un relevé, de la source au site. Les logos viennent de [Simple Icons](https://simpleicons.org) (CC0) et restent les marques de leurs propriétaires.
 
 Trois principes expliquent presque tous les choix :
 
@@ -57,6 +45,10 @@ Une seule règle de temps gouverne le tout : `known_at <= cutoff_at <= generated
 | `web` | Caddy : sert le site compilé et relaie l'API sur la même adresse | `apps/web`, `infra/Caddyfile` |
 
 `scheduler` et `forecaster` sont des profils Compose : on peut lancer le site sans eux. Le détail est dans [`infra/README.md`](../infra/README.md).
+
+Leur état se lit sur le site, à la page « Fonctionnement technique » :
+
+![Page Fonctionnement technique : la dernière collecte, les passages en échec, les modèles et le registre, lus dans la base](captures/moteur.png)
 
 Sur un poste Windows, les mêmes programmes tournent sans conteneur grâce à [`scripts/observatoire.ps1`](../scripts/observatoire.ps1) et [`scripts/local_archive.ps1`](../scripts/local_archive.ps1).
 

@@ -2,6 +2,17 @@
 
 Une entrée par commit, du plus récent au plus ancien. La date est celle du commit, en heure de l'Est (America/Toronto). Quand un commit regroupe des travaux menés sur plusieurs jours, la période est indiquée. Les décisions qui encadrent ces changements sont consignées dans [`docs/decisions`](docs/decisions).
 
+## 29 décembre 2026
+
+### Dessiner l'architecture dans un schéma animé
+
+Travaux du 29 décembre, de 17 h 25 à 18 h 00 UTC.
+
+- Le README et la page d'architecture montrent un même schéma, dessiné aux couleurs du projet. Une lumière y suit un relevé de la source jusqu'au site. Il remplace deux schémas générés.
+- Chaque mention a été comparée au code : cadences, format, comptes de la base, ajout seulement, copie de nuit.
+- La page d'architecture montre aussi l'écran « Fonctionnement technique ».
+- Contrôles : schéma regardé sur fond clair et sombre, à la largeur d'une page GitHub, et à six instants de l'animation.
+
 ## 23 décembre 2026
 
 ### Essayer d'apprendre de toutes les urgences du Québec

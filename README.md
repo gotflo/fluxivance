@@ -60,24 +60,7 @@ Chaque page commence par la réponse, en mots courants. Les détails techniques 
 
 ## 3. Architecture
 
-```mermaid
-flowchart TB
-    S["Flux public<br/>patient.quebec"] --> C["Collecteur<br/>services/collectors"]
-    C --> R[("Fichiers bruts<br/>gzip et SHA-256")]
-    C --> DB[("PostgreSQL 16<br/>relevés et révisions")]
-    DB --> F["Données connues au moment du calcul<br/>packages/features"]
-    F --> B["Modèles simples<br/>ml/baselines"]
-    F --> M["LightGBM, à l'essai<br/>ml/classical"]
-    B --> L[("Registre des prévisions<br/>ajout seulement")]
-    M --> L
-    L --> V["Comparaison au relevé<br/>services/validation"]
-    DB --> API["API de lecture<br/>apps/api"]
-    L --> API
-    V --> API
-    API --> W["Site<br/>apps/web"]
-    API --> A["Assistant<br/>services/agent"]
-    A --> W
-```
+<img src="docs/architecture.svg" alt="Architecture : les relevés publics passent par le collecteur, avec une collecte de secours sur GitHub Actions, puis par quatre étapes, brut, relevés, prévisions et preuves. L'API lit la base sans pouvoir écrire et sert le site et l'assistant" width="100%">
 
 | Dossier | Contenu |
 | --- | --- |
