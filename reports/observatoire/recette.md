@@ -403,3 +403,40 @@ Essais du 23 décembre 2026 sur le poste, API locale et copie des données réel
 | Un visiteur trop gourmand | 700 lectures en 8 secondes avec 250 adresses inventées : arrêté après 502, le parcours juste avant ayant déjà utilisé une partie de sa minute |
 | Un autre visiteur au même moment | Servi normalement |
 | Journaux | Aucune adresse annoncée n'y figure |
+
+## Complément : préparation de l'ouverture au public
+
+**Mise en service, 30 décembre 2026 à 15 h 23 UTC : PASS.** Version `33edcf6`, CI réussie, sauvegarde juste avant. Le site reste privé.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Profil public, en CI | **PASS** sur x86 et ARM64 : HTTPS avec un certificat local, en-têtes, administration et documentation de l'API refusées |
+| Coupure des lectures | Environ 1 min 40 s, aucune collecte manquée |
+| Contrôle de la pile | **PASS** à 15 h 27 UTC. Un premier passage s'était arrêté : à 15 h 11, la source avait signalé des chiffres en retard |
+| Registre | Intact : mêmes empreintes avant et après pour 26 352 prévisions et 49 062 évaluations |
+| Parcours sur le site en service | **PASS** : 15 contrôles, dont la page « À propos », aucune erreur de page |
+
+Reste à faire à l'ouverture : obtenir le vrai certificat et lancer `scripts/cloud/check_public.sh` depuis une autre machine.
+
+## Complément : sécurité avant l'ouverture au public
+
+Relecture du 30 décembre 2026, de 15 h 57 à 16 h 30 UTC. Le site était encore privé. Les durées viennent de la VM, sauf mention contraire.
+
+| Point vérifié | Avant | Après |
+| --- | --- | --- |
+| Adresse piégée (`hours=61#&hours=61&hours=3`) | Les autres visiteurs reçoivent la réponse du piège, à travers Caddy aussi | Sans effet (poste) |
+| 200 listes demandées puis abandonnées, un autre visiteur lit | 503, puis 9 s d'attente (poste, base simulée) | Toujours servi : 0,18 s en général, 2,3 s au pire (poste, base simulée) |
+| Bilan complet des prévisions | 3,0 s, registre entier en mémoire | 1,8 s, moyennes faites par la base |
+| Écart entre les deux calculs du bilan, vraies données | | 0,00000000000001 au plus |
+| Script de 555 Ko demandé en boucle | Compressé à chaque fois | 4 ms de processeur par demande |
+| Connexion qui envoie une ligne par seconde | | Coupée après 11 s |
+| Journaux des conteneurs | Sans limite de taille | 30 Mo par service |
+| SSH avec le compte `root` ou `opc` | Accepté avec une clé connue | Refusé |
+
+Tests du poste : 308 tests Python réussis et 1 ignoré, 24 tests du site réussis. `scripts/cloud/check_public.sh` a été lancé contre l'ancienne API et signale bien la faille.
+
+Déjà en service : le durcissement de la VM (`harden_vm.sh`). Pas encore en service : tout le reste, qui attend la CI.
+
+Alertes connues sans correctif publié : `orjson` 3.13.0, chargé par une dépendance de l'assistant mais jamais appelé sur une donnée de visiteur, et `lightgbm` 4.7.0, qui ne lit que des modèles entraînés ici et vérifiés par leur empreinte.
+
+Limite acceptée : une attaque venue de très nombreuses adresses pourrait encore ralentir ou couper le site.

@@ -275,11 +275,10 @@ Uniquement après une décision explicite (ADR 0003, point 4). Le service `web` 
 
 1. Choisir l'adresse. `<IP-avec-tirets>.sslip.io` est gratuit et sans inscription, mais montre l'adresse IP de la VM. Un nom de domaine se retient mieux : créer chez son vendeur un enregistrement `A` vers l'IP de la VM. Le choisir avant d'annoncer le site, car les liens déjà partagés ne suivent pas un changement d'adresse.
 2. Console Oracle : ajouter à la liste de sécurité du sous-réseau deux règles d'entrée TCP, 80 et 443.
-3. Sur la VM (les images Ubuntu d'Oracle filtrent aussi avec iptables) :
+3. Sur la VM. Docker publie lui-même les deux ports ; `scripts/cloud/firewall.sh`, posé par `harden_vm.sh`, limite ensuite les connexions de chaque adresse :
 
 ```sh
-sudo iptables -I INPUT 5 -p tcp -m state --state NEW -m multiport --dports 80,443 -j ACCEPT
-sudo netfilter-persistent save
+sudo bash scripts/cloud/harden_vm.sh
 echo 'FLUXIVANCE_PUBLIC_HOST=<adresse>' | sudo tee -a /etc/default/fluxivance
 set -a; . /etc/default/fluxivance; set +a
 docker compose -f infra/compose.yaml -f infra/compose.public.yaml up -d --build web
@@ -295,9 +294,20 @@ Une fois le site ouvert, ajouter `-f infra/compose.public.yaml` à la commande `
 
 Le site porte ses avertissements dans le pied de page et la page « À propos ». Il demande aux moteurs de recherche de ne pas l'indexer (`X-Robots-Tag` et la balise `robots`) ; les liens partagés gardent leur image. Pour apparaître dans les recherches, retirer ces deux mentions.
 
+### Ce que fait `harden_vm.sh`
+
+| Protection | Réglage |
+| --- | --- |
+| SSH | Clé seulement, pour le seul compte d'exploitation. Trois essais par connexion, vingt nouvelles connexions par minute et par adresse. |
+| Connexions au site | Cent ouvertes à la fois par adresse. Réserve de deux cents nouvelles, puis cent vingt par minute. |
+| Conteneurs | Ils ne peuvent pas interroger l'adresse où la machine se décrit (169.254.169.254, port 80). |
+| Services inutiles | Le partage de fichiers en réseau (`rpcbind`) est arrêté. |
+
+Le script se relance sans risque et le pare-feu revient à chaque démarrage. Avant de fermer la session, ouvrir une deuxième connexion SSH pour vérifier que l'accès tient.
+
 ## Limites connues
 
 - **Récupération des VM inactives.** Oracle peut récupérer une instance Always Free jugée inactive sur 7 jours (CPU au 95ᵉ centile sous 20 %, réseau sous 20 %, mémoire sous 20 % pour A1). La plateforme seule est légère : le risque est réel. Parades : la branche `archive`, copie publique indépendante des captures GitHub, à partir de laquelle le workflow `controle` reconstruit une base ; les sauvegardes quotidiennes ; la procédure de reprise ci-dessus. Les sauvegardes partent chaque nuit vers un espace de stockage privé et se copient aussi sur le poste (étape 5). Cet espace appartient au même compte Oracle : seule la copie du poste survivrait à la fermeture du compte. L'agent et les modèles, quand ils tourneront sur la VM, occuperont durablement de la mémoire.
 - **Deux collecteurs.** La VM et GitHub collectent chacun de leur côté ; la base de la VM réunit les deux par l'import horaire. Plus la collecte GitHub est régulière (déclenchement externe, [guide](COLLECTE_EN_LIGNE.md#déclenchement-fiable)), plus la copie publique est complète.
-- **Limite de lectures.** Chaque visiteur a droit à 600 lectures par minute ([détail](README.md#limite-de-lectures-par-visiteur)). Les personnes qui partagent une même connexion Internet partagent aussi ce compte. Aucun plafond ne couvre l'ensemble des visiteurs : une attaque menée depuis beaucoup d'adresses pourrait encore saturer la petite machine.
+- **Limite de lectures.** Chaque visiteur a droit à 600 lectures par minute ([détail](README.md#limite-de-lectures-par-visiteur)). Les personnes qui partagent une même connexion Internet partagent aussi ce compte. Les gros calculs passent un par un, quel que soit le nombre de visiteurs. Une attaque menée depuis beaucoup d'adresses pourrait quand même ralentir ou couper le site : la machine est petite et aucun service de protection n'est placé devant elle. La collecte de GitHub continuerait de son côté.
 - **Vérifié et non vérifié.** La CI construit et démarre la plateforme sur x86 et ARM64 à chaque poussée : migrations, rôles, API derrière le site, redémarrage, sauvegarde, import de la branche et contrôle G1 sur une base vide (`scripts/cloud/check_stack.sh`). `provision_vm.sh`, `restore_compose.sh` et les minuteries systemd ont servi le 11 décembre puis lors de la reprise chronométrée du 23 décembre, sur deux VM Micro. Le profil public est essayé par la CI avec un certificat local (`scripts/cloud/check_public.sh`) ; le vrai certificat reste à obtenir.

@@ -1,4 +1,5 @@
-"""Limite de lectures par visiteur : comptage, oubli, adresses inventées."""
+"""Limite de lectures par visiteur : comptage, oubli, adresses inventées, coût des calculs et file d'attente."""
+import asyncio
 import random
 import sys
 import unittest
@@ -15,7 +16,9 @@ from starlette.datastructures import Headers
 from starlette.responses import PlainTextResponse
 
 from apps.api import main
-from apps.api.limits import RateLimiter, networks, visitor
+from apps.api.cache import ResponseCache
+from apps.api.limits import Queue, RateLimiter, Together, cost, networks, visitor
+from services.agent import routes as assistant
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPOSE = yaml.safe_load((ROOT/"infra/compose.yaml").read_text(encoding="utf-8"))
@@ -96,6 +99,16 @@ class CountingTests(unittest.TestCase):
         self.clock.now += 3_600.5
         self.assertEqual([limiter.allow(ALICE)[0] for _ in range(3)], [True, True, False])
 
+    def test_heavy_readings_count_for_more(self):
+        limiter = self.limiter(100)
+        self.assertEqual([limiter.allow(ALICE, 30)[0] for _ in range(4)], [True]*3+[False])
+        self.assertEqual([limiter.allow(ALICE)[0] for _ in range(11)], [True]*10+[False])
+        allowed, wait = limiter.allow(ALICE, 30)
+        self.assertFalse(allowed)
+        self.clock.now += wait
+        self.assertTrue(limiter.allow(ALICE, 30)[0])
+        self.assertTrue(self.limiter(5).allow(BOB, 60)[0])
+
     def test_zero_disables_the_limit(self):
         limiter = self.limiter(0)
         self.assertTrue(all(limiter.allow(ALICE)[0] for _ in range(2_000)))
@@ -105,6 +118,50 @@ class CountingTests(unittest.TestCase):
         with ThreadPoolExecutor(16) as pool:
             accepted = sum(pool.map(lambda _: limiter.allow(ALICE)[0], range(4_000)))
         self.assertEqual(accepted, 500)
+
+
+class QueueTests(unittest.IsolatedAsyncioTestCase):
+    async def test_one_at_a_time_and_the_rest_is_refused(self):
+        queue, together, peak = Queue(waiting=3), 0, 0
+
+        async def compute():
+            nonlocal together, peak
+            together += 1
+            peak = max(peak, together)
+            await asyncio.sleep(0.01)
+            together -= 1
+            return "fait"
+
+        done = await asyncio.gather(*(queue.run(compute) for _ in range(10)))
+        self.assertEqual((peak, done.count("fait"), done.count(None)), (1, 4, 6))
+        self.assertEqual((await queue.run(compute), queue.present), ("fait", 0))
+
+    async def test_failure_and_long_wait_free_the_place(self):
+        queue = Queue(patience=0.02)
+
+        async def broken():
+            raise RuntimeError("panne")
+
+        async def slow():
+            await asyncio.sleep(0.1)
+            return "fait"
+
+        with self.assertRaises(RuntimeError):
+            await queue.run(broken)
+        self.assertEqual(await asyncio.gather(queue.run(slow), queue.run(slow)), ["fait", None])
+        self.assertEqual((queue.present, await queue.run(slow)), (0, "fait"))
+
+
+class CostTests(unittest.TestCase):
+    def test_cost_follows_the_work(self):
+        metrics = "/api/v1/validation/metrics"
+        self.assertEqual([cost(metrics, asked) for asked in ({}, {"metric": "a"}, {"metric": "a", "site": "b"}, {"site": ""})],
+                         [60, 20, 6, 60])
+        self.assertGreater(cost("/api/v1/reports/export", {}), cost("/api/v1/sites/1/history", {}))
+        self.assertGreater(cost("/api/v1/sites/1/history", {}), cost("/api/v1/sites", {}))
+        lists = [cost("/api/v1/sites/1/forecasts", {"limit": text}) for text in ("60", "600", "2000", "9"*40, "x", "²", "-5")]
+        self.assertEqual(lists, [3, 9, 23, 3, 3, 3, 3])
+        self.assertEqual([cost("/api/v1/context", asked) for asked in ({}, {"from": "2026-01-01"})], [1, 10])
 
 
 class AddressTests(unittest.TestCase):
@@ -180,10 +237,113 @@ class RouteTests(unittest.TestCase):
     def test_pages_of_the_site_are_not_counted(self):
         self.assertEqual({self.read(BOB, path="/assets/index.js").status_code for _ in range(10)}, {200})
 
+    def test_free_dates_do_not_buy_endless_calculations(self):
+        with patch.object(main, "limiter", RateLimiter(600)), patch.object(main, "cache", ResponseCache(10)):
+            varied = [self.read(PROXY, ALICE, f"/api/v1/validation/metrics?from=2026-01-01T00:00:{n:02}Z").status_code
+                      for n in range(20)]
+            same = [self.read(PROXY, BOB, "/api/v1/validation/metrics").status_code for _ in range(100)]
+        self.assertEqual(varied, [200]*10+[429]*10)
+        self.assertEqual(set(same), {200})
+
+    def test_visitor_who_hangs_up_still_occupies_its_place(self):
+        async def scenario():
+            started, release, codes = 0, asyncio.Event(), []
+
+            async def route(scope, receive, send):
+                nonlocal started
+                started += 1
+                await release.wait()
+                await PlainTextResponse("ok")(scope, receive, send)
+
+            async def read(peer):
+                async def receive():
+                    return {"type": "http.disconnect"}
+
+                async def send(message):
+                    if message["type"] == "http.response.start":
+                        codes.append(message["status"])
+
+                await api({"type": "http", "method": "GET", "path": "/api/v1/health", "query_string": b"", "headers": [],
+                           "scheme": "http", "client": (peer, 1), "server": ("api", 80)}, receive, send)
+
+            api = main.Observe(route)
+            waiting = [asyncio.create_task(read(BOB)) for _ in range(5)]
+            await asyncio.sleep(0.01)
+            self.assertEqual((started, codes), (3, [429, 429]))
+            other = asyncio.create_task(read(ALICE))
+            await asyncio.sleep(0.01)
+            self.assertEqual(started, 4)
+            release.set()
+            await asyncio.gather(*waiting, other)
+            self.assertEqual(sorted(codes), [200]*4+[429]*2)
+
+        with patch.object(main, "limiter", RateLimiter(600)), patch.object(main, "together", Together(3)):
+            asyncio.run(scenario())
+            self.assertEqual(dict(main.together.present), {})
+
+    def test_full_queue_answers_come_back_later(self):
+        with patch.object(main, "limiter", RateLimiter(600)), patch.object(main, "calculations", Queue(waiting=-1)):
+            for path in ("/api/v1/reports/export", "/api/v1/validation/metrics"):
+                answer = self.read(PROXY, ALICE, path)
+                self.assertEqual((answer.status_code, answer.json()["detail"]["status"]), (503, "busy"))
+                self.assertEqual(answer.headers["retry-after"], "5")
+            self.assertEqual(self.read(PROXY, ALICE, "/api/v1/sites").status_code, 200)
+
     def test_address_is_never_written_to_the_log(self):
         with self.assertLogs("fluxivance.api", "INFO") as journal:
             self.read(PROXY, ALICE)
         self.assertNotIn(ALICE, "".join(journal.output))
+
+
+class AssistantTests(unittest.TestCase):
+    PATH = "/api/v1/assistant/query"
+
+    def setUp(self):
+        change = patch.object(main, "limiter", RateLimiter(600))
+        change.start()
+        self.addCleanup(change.stop)
+
+    def test_huge_question_is_refused_before_being_read(self):
+        read = 0
+
+        def flood():
+            nonlocal read
+            for _ in range(1_000):
+                read += 1
+                yield b"x"*4_000
+
+        with TestClient(main.app) as client:
+            self.assertEqual(client.post(self.PATH, content=b"x"*16_001).status_code, 413)
+            self.assertEqual(client.post(self.PATH, json={"question": "x"*801}).status_code, 422)
+
+        async def announced_nowhere():
+            chunks, answer = flood(), []
+
+            async def receive():
+                return {"type": "http.request", "body": next(chunks), "more_body": True}
+
+            async def send(message):
+                answer.append(message)
+
+            scope = {"type": "http", "method": "POST", "path": self.PATH, "raw_path": self.PATH.encode(), "root_path": "",
+                     "query_string": b"", "headers": [(b"content-type", b"application/json")], "scheme": "http",
+                     "http_version": "1.1", "client": (BOB, 1), "server": ("api", 8000), "app": main.app}
+            await main.app(scope, receive, send)
+            return answer[0]["status"]
+
+        self.assertEqual(asyncio.run(announced_nowhere()), 413)
+        self.assertLess(read, 10)
+
+    def test_one_visitor_does_not_take_every_place(self):
+        with assistant.turn(ALICE), assistant.turn(ALICE):
+            with self.assertRaises(assistant.HTTPException) as refused, assistant.turn(ALICE):
+                self.fail("troisième question acceptée")
+            self.assertEqual(refused.exception.status_code, 429)
+            with assistant.turn(BOB):
+                pass
+        with self.assertRaises(RuntimeError), assistant.turn(ALICE):
+            raise RuntimeError("panne")
+        self.assertEqual(dict(assistant.asking), {})
 
 
 if __name__ == "__main__":

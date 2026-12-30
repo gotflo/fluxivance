@@ -15,6 +15,7 @@ from services.agent.qwen import configured_port, wake
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = "patient_quebec"
+PATIENCE_S = 8
 
 
 def configure_reader(db):
@@ -56,9 +57,17 @@ def read_transaction(pool):
 
 
 async def connection(request: Request):
-    async with request.app.state.reader_slots:
+    slots = request.app.state.reader_slots
+    try:
+        await asyncio.wait_for(slots.acquire(), PATIENCE_S)
+    except TimeoutError:
+        raise HTTPException(503, detail={"status": "busy", "message": "Beaucoup de lectures en cours."},
+                            headers={"Retry-After": "5"}) from None
+    try:
         async with contextmanager_in_threadpool(read_transaction(request.app.state.reader_pool)) as db:
             yield db
+    finally:
+        slots.release()
 
 
 def source_registry():

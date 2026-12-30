@@ -94,9 +94,12 @@ Guide complet : [`apps/api/README.md`](../apps/api/README.md).
 - L'API utilise un compte PostgreSQL qui ne peut que lire. L'écriture est réservée au collecteur et au service de prévision.
 - Les secrets sont des fichiers hors du dépôt, distribués conteneur par conteneur.
 - Le site ne charge rien d'un tiers : polices, scripts et styles viennent de la même adresse, ce que vérifie le parcours navigateur.
-- Les conteneurs de l'application ont un disque en lecture seule et aucun privilège système. Le réseau de la base n'a pas d'accès à Internet.
+- Les conteneurs de l'application ont un disque en lecture seule, aucun privilège système et une mémoire bornée. La base et l'API n'ont pas d'accès à Internet, et seul le serveur web a des ports publiés.
 - L'assistant n'écrit rien, ne compose aucune requête SQL et ne navigue pas sur le web.
-- Chaque visiteur a sa propre limite de lectures : un seul ne peut pas bloquer le site pour les autres.
+- Chaque visiteur a sa propre limite, et une lecture compte selon le travail qu'elle demande. Les gros calculs passent un par un : un seul visiteur ne peut pas bloquer le site pour les autres.
+- Le site public n'accepte que des lectures et de courtes questions à l'assistant. L'administration et la documentation de l'API n'y sont pas publiées.
+- La VM n'accepte SSH que par clé, pour un seul compte, et limite les connexions de chaque adresse ([réglages](../infra/DEPLOIEMENT_GRATUIT.md#ce-que-fait-harden_vmsh)).
+- Les actions de la CI, les images Docker et les paquets Python sont épinglés à une version exacte, vérifiée par son empreinte.
 
 ## 7. Pannes prévues
 

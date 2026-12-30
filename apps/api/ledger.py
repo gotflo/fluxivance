@@ -9,14 +9,12 @@ par un état explicite « awaiting_g1 » au lieu d'inventer des prévisions.
 import json
 import math
 import os
-from collections import defaultdict
 from datetime import UTC
 from pathlib import Path
 
 from fastapi import HTTPException
 from psycopg import sql
 
-from ml.evaluation.scores import summarize
 from packages.features.hospital import as_utc, digest
 
 from .db import ROOT, SOURCE
@@ -208,28 +206,49 @@ def validation_metrics(db, *, site=None, metric=None, horizon=None, model=None, 
         if stamp is not None:
             conditions.append(sql.SQL(clause))
             params.append(stamp)
+    # La base fait les moyennes : le registre entier n'est jamais chargé ici. Mêmes définitions que
+    # ml/evaluation/scores.py, ce que vérifie tests/test_ledger_api.py. Les sommes passent par `numeric`, exact : en
+    # virgule flottante, leur dernier chiffre changerait avec l'ordre de lecture.
     rows = db.execute(sql.SQL("""
-        SELECT f.site_id,f.metric,f.horizon_h,f.model_version,f.status AS forecast_status,e.status,
-               f.point,e.actual,f.q10,f.q90,f.baseline,m.family,{shadow} AS shadow
-        FROM forecast f JOIN model_registry m ON m.version=f.model_version {latest} WHERE {where}""").format(
-        shadow=sql.SQL(_SHADOW), latest=sql.SQL(_LATEST_EVALUATION), where=sql.SQL(" AND ").join(conditions)), params).fetchall()
-    groups = defaultdict(list)
-    for row in rows:
-        name = row["family"] if row["shadow"] and model != row["model_version"] else row["model_version"]
-        groups[(row["site_id"], row["metric"], row["horizon_h"], name)].append(row)
-    items = []
-    for (site_id, metric_name, horizon_h, version), group in sorted(groups.items()):
-        summary = summarize([(r["forecast_status"], r["status"], r["point"], r["actual"], r["q10"], r["q90"])
-                             for r in group])
-        paired = [r for r in group if r["status"] == "verified" and r["baseline"] is not None]
-        baseline_mae = math.fsum(abs(r["baseline"] - r["actual"]) for r in paired) / len(paired) if paired else None
-        model_mae = math.fsum(abs(r["point"] - r["actual"]) for r in paired) / len(paired) if paired else None
-        skill = (1 - model_mae / baseline_mae) if baseline_mae else None
-        items.append({"site_id": site_id, "metric": metric_name, "horizon_h": horizon_h, "model_version": version,
-                      "role": "shadow" if group[0]["shadow"] else "reference",
-                      "versions": len({r["model_version"] for r in group}), **summary,
-                      "baseline_n": len(paired), "baseline_mae": baseline_mae, "skill": skill})
-    return items
+        WITH due AS MATERIALIZED (
+            SELECT f.id,f.site_id,f.metric,f.horizon_h,f.model_version,f.status='abstained' AS abstained,f.point,f.q10,
+                   f.q90,f.baseline,{shadow} AS shadow,
+                   CASE WHEN {shadow} AND f.model_version IS DISTINCT FROM %s THEN m.family ELSE f.model_version END AS name
+            FROM forecast f JOIN model_registry m ON m.version=f.model_version WHERE {where}),
+        latest AS (
+            SELECT DISTINCT ON (e.forecast_id) e.forecast_id,e.status,e.actual
+            FROM due JOIN evaluation e ON e.forecast_id=due.id ORDER BY e.forecast_id,e.revision DESC),
+        scored AS (
+            SELECT due.*,coalesce(latest.status,'pending') AS state,actual,(point-actual)::numeric AS error,
+                   NOT abstained AND coalesce(latest.status='verified',false) AS verified
+            FROM due LEFT JOIN latest ON latest.forecast_id=due.id)
+        SELECT site_id,metric,horizon_h,name AS model_version,
+               CASE WHEN bool_or(shadow) THEN 'shadow' ELSE 'reference' END AS role,
+               count(DISTINCT model_version) AS versions,
+               count(*) FILTER (WHERE NOT abstained) AS eligible,
+               count(*) FILTER (WHERE verified) AS verified,
+               count(*) FILTER (WHERE NOT abstained AND state='pending') AS pending,
+               count(*) FILTER (WHERE NOT abstained AND state='missing') AS missing,
+               count(*) FILTER (WHERE NOT abstained AND state='invalid') AS invalid,
+               count(*) FILTER (WHERE NOT abstained AND state='conflict') AS conflict,
+               count(*) FILTER (WHERE abstained) AS abstained,
+               (avg(abs(error)) FILTER (WHERE verified))::float8 AS mae,
+               sqrt((avg(error*error) FILTER (WHERE verified))::float8) AS rmse,
+               (avg(error) FILTER (WHERE verified))::float8 AS bias,
+               count(*) FILTER (WHERE verified AND q10 IS NOT NULL AND q90 IS NOT NULL) AS interval_n,
+               (avg((actual BETWEEN q10 AND q90)::int)
+                   FILTER (WHERE verified AND q10 IS NOT NULL AND q90 IS NOT NULL))::float8 AS interval_coverage,
+               (avg((q90-q10)::numeric) FILTER (WHERE verified))::float8 AS interval_mean_width,
+               count(*) FILTER (WHERE verified AND baseline IS NOT NULL) AS baseline_n,
+               (avg(abs(baseline-actual)::numeric) FILTER (WHERE verified))::float8 AS baseline_mae,
+               (avg(abs(error)) FILTER (WHERE verified AND baseline IS NOT NULL))::float8 AS paired_mae
+        FROM scored GROUP BY site_id,metric,horizon_h,name
+        ORDER BY site_id COLLATE "C",metric COLLATE "C",horizon_h,name COLLATE "C"
+        """).format(
+        shadow=sql.SQL(_SHADOW), where=sql.SQL(" AND ").join(conditions)), [model, *params]).fetchall()
+    return [{**row, "n": row["verified"],
+             "match_rate": row["verified"] / row["eligible"] if row["eligible"] else None,
+             "skill": 1 - row["paired_mae"] / row["baseline_mae"] if row["baseline_mae"] else None} for row in rows]
 
 
 def evaluation_rows(db, site_id, *, metric=None, horizon=None, model=None, start=None, end=None, limit=10_000):

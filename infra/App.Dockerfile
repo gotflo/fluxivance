@@ -3,7 +3,7 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 PYTHONPATH=/app
 WORKDIR /app
 COPY apps/api/requirements.txt /tmp/api.txt
 COPY services/collectors/requirements.txt /tmp/collectors.txt
-RUN python -m pip install --no-cache-dir --disable-pip-version-check -r /tmp/api.txt -r /tmp/collectors.txt && python -m pip check
+RUN python -m pip install --no-cache-dir --disable-pip-version-check --require-hashes -r /tmp/api.txt -r /tmp/collectors.txt && python -m pip check
 COPY apps/api/ apps/api/
 COPY packages/ packages/
 COPY ml/ ml/
@@ -24,5 +24,5 @@ ENTRYPOINT ["python", "-m", "infra.entrypoint"]
 FROM app AS forecast
 USER 0
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
-RUN python -m pip install --no-cache-dir --disable-pip-version-check -r ml/classical/requirements.txt && python -m pip check
+RUN python -m pip install --no-cache-dir --disable-pip-version-check --require-hashes -r ml/classical/requirements.txt && python -m pip check
 USER 10001:10001

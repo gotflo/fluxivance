@@ -3,12 +3,15 @@ import json
 import queue
 import re
 import threading
+from collections import Counter
+from contextlib import contextmanager
 from threading import BoundedSemaphore
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 from apps.api.db import read_transaction
+from apps.api.limits import visitor
 from services.agent.assistant import DEADLINE_S, Question, answer
 
 router = APIRouter(tags=["assistant"])
@@ -16,12 +19,30 @@ router = APIRouter(tags=["assistant"])
 CONCURRENCY = 2
 WAITING = 8
 PATIENCE_S = 15
+# Un même visiteur n'occupe pas toutes les places.
+PER_VISITOR = 2
 slots = BoundedSemaphore(CONCURRENCY)
 places = BoundedSemaphore(CONCURRENCY + WAITING)
+asking, asking_lock = Counter(), threading.Lock()
 
 
 def busy():
     return HTTPException(429, "Assistant occupé. Réessayez dans quelques secondes.", headers={"Retry-After": "3"})
+
+
+@contextmanager
+def turn(client):
+    with asking_lock:
+        if asking[client] >= PER_VISITOR:
+            raise busy()
+        asking[client] += 1
+    try:
+        yield
+    finally:
+        with asking_lock:
+            asking[client] -= 1
+            if not asking[client]:
+                del asking[client]
 
 
 def query(payload, pool, emit=None):
@@ -52,9 +73,10 @@ def sentences(text):
 
 @router.post("/assistant/query")
 def assistant(payload: Question, request: Request):
-    pool = request.app.state.reader_pool
+    pool, client = request.app.state.reader_pool, visitor(request)
     if "text/event-stream" not in request.headers.get("accept", ""):
-        return query(payload, pool)
+        with turn(client):
+            return query(payload, pool)
 
     def stream():
         yield event("progress", {"step": "start", "message": "Consultation de l'archive locale"})
@@ -63,7 +85,8 @@ def assistant(payload: Question, request: Request):
 
         def work():
             try:
-                outcome["response"] = query(payload, pool, emit=lambda kind, data: events.put((kind, data)))
+                with turn(client):
+                    outcome["response"] = query(payload, pool, emit=lambda kind, data: events.put((kind, data)))
             except HTTPException as exc:
                 outcome["error"] = {"status": exc.status_code, "message": exc.detail}
             except Exception:  # noqa: BLE001 (l'erreur interne n'est jamais détaillée au client)

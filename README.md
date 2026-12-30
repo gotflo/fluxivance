@@ -121,7 +121,8 @@ La documentation de l'API est servie sur `/api/docs`. Pour une installation avec
 Les tests demandent deux listes de plus :
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r ml/classical/requirements.txt -r tests/browser/requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r ml/classical/requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r tests/browser/requirements.txt
 ```
 
 | Commande | Ce qu'elle fait |

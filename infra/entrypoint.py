@@ -94,7 +94,8 @@ def main():
         os.environ.update(FLUXIVANCE_DB_HOST=HOST, FLUXIVANCE_DB_PORT=PORT,
                           FLUXIVANCE_DB_NAME=DATABASE, FLUXIVANCE_DB_PASSFILE=credentials)
         os.execv(sys.executable, [sys.executable, "-m", "uvicorn", "apps.api.main:app", "--host",
-                                  "0.0.0.0", "--port", "8000", "--no-proxy-headers"])
+                                  "0.0.0.0", "--port", "8000", "--no-proxy-headers", "--no-server-header",
+                                  "--no-access-log", "--limit-concurrency", "400"])
     elif mode == "scheduler":
         os.execv(sys.executable, [sys.executable, "-m", "services.collectors.worker"])
     elif mode == "forecaster":

@@ -102,5 +102,6 @@ EOF
 systemctl daemon-reload
 systemctl enable --now fluxivance-backup.timer fluxivance-archive.timer
 bash "$repo/scripts/cloud/install_copy.sh"
+bash "$repo/scripts/cloud/harden_vm.sh"
 
-echo "VM prête. Se reconnecter (groupe docker), puis suivre infra/DEPLOIEMENT_GRATUIT.md à l'étape « Secrets »."
+echo "VM prête. Garder cette session, se reconnecter dans une autre (groupe docker), puis suivre infra/DEPLOIEMENT_GRATUIT.md à l'étape « Secrets »."

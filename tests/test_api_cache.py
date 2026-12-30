@@ -10,10 +10,11 @@ if sys.version_info < (3, 12):
     raise unittest.SkipTest("L'API utilise l'environnement Python 3.12.")
 
 from fastapi.testclient import TestClient
-from starlette.responses import StreamingResponse
+from starlette.requests import Request
+from starlette.responses import JSONResponse, StreamingResponse
 
 from apps.api import main
-from apps.api.cache import SHARED, ResponseCache
+from apps.api.cache import KNOWN, SHARED, ResponseCache, key_of
 
 
 class Source:
@@ -117,6 +118,14 @@ class ResponseCacheTests(unittest.IsolatedAsyncioTestCase):
                 await cache.serve("a", broken)
         self.assertEqual(cache.pending, {})
 
+    async def test_very_long_answer_is_given_but_not_kept(self):
+        async def compute():
+            return StreamingResponse(iter([b"x" * 1_000_001]), 200)
+
+        cache = ResponseCache(10)
+        self.assertEqual(len((await cache.serve("a", compute)).body), 1_000_001)
+        self.assertEqual(cache.saved, {})
+
     async def test_memory_is_bounded_and_the_oldest_answer_leaves_first(self):
         cache, source = ResponseCache(10, max_bytes=20), Source(delay=0)
         for second, key in enumerate("abcd"):
@@ -141,10 +150,60 @@ class SharedPathTests(unittest.TestCase):
             first = client.get("/api/v1/sources")
             with patch.object(main, "source_registry", side_effect=AssertionError("lecture inattendue")):
                 second = client.get("/api/v1/sources")
+                self.assertEqual(client.get("/api/v1/sources?x=1&_=99").json(), first.json())
             self.assertEqual((first.status_code, first.json()), (second.status_code, second.json()))
             self.assertEqual(second.headers["content-type"], "application/json")
-            client.get("/api/v1/sources?x=1")
+            self.assertEqual(len(main.cache.saved), 1)
+            client.get("/api/v1/sources?limit=1")
             self.assertEqual(len(main.cache.saved), 2)
+
+    def test_same_read_has_one_key_whatever_the_order(self):
+        def key(query):
+            return key_of(Request({"type": "http", "path": "/api/v1/sites", "query_string": query, "headers": []}))
+        self.assertEqual(key(b"metric=a&site=b"), key(b"x=1&site=b&metric=a"))
+        self.assertNotEqual(key(b"metric=a"), key(b"metric=b"))
+        self.assertNotEqual(key(b"metric=a&metric=b"), key(b"metric=b&metric=a"))
+        self.assertNotEqual(key(b"site="), key(b""))
+
+    def test_crafted_address_cannot_change_what_others_read(self):
+        """« metric=a#&metric=b » a déjà fait servir les chiffres de b à ceux qui demandaient a."""
+        async def route(scope, receive, send):
+            asked = Request(scope).query_params
+            await JSONResponse({"metric": asked.get("metric"), "path": scope["path"]})(scope, receive, send)
+
+        async def read(api, path, query):
+            answer = []
+
+            async def receive():
+                return {"type": "http.request", "body": b"", "more_body": False}
+
+            async def send(message):
+                answer.append(message)
+
+            await api({"type": "http", "method": "GET", "path": path, "query_string": query, "headers": [], "scheme": "http",
+                       "client": ("203.0.113.7", 1), "server": ("api", 80)}, receive, send)
+            return answer[0]["status"], json.loads(answer[1]["body"])
+
+        async def scenario():
+            api, page = main.Observe(route), "/api/v1/sites/1/forecasts"
+            for crafted in (b"metric=a#&metric=b", b"metric=a%23&metric=b", b"metric=a&metric=b", b"metric=a;metric=b"):
+                await read(api, page, crafted)
+                self.assertEqual(await read(api, page, b"metric=a"), (200, {"metric": "a", "path": page}), crafted)
+            for ending in ("\n", "\r", "\t", "\x00", "\x7f"):
+                self.assertEqual((await read(api, page + ending, b""))[0], 404)
+                self.assertEqual((await read(api, page[:15] + ending + page[15:], b""))[0], 404)
+            self.assertEqual((await read(api, page, b""))[1]["path"], page)
+
+        with patch.object(main, "cache", ResponseCache(10)):
+            asyncio.run(scenario())
+
+    def test_every_parameter_of_a_shared_read_is_known(self):
+        """Un paramètre oublié dans KNOWN ferait servir la réponse d'une autre question."""
+        paths = main.app.openapi()["paths"]
+        used = {p["name"] for path, item in paths.items() if SHARED.fullmatch(path.replace("{", "").replace("}", ""))
+                for p in item.get("get", {}).get("parameters", []) if p["in"] == "query"}
+        self.assertTrue(used)
+        self.assertEqual(used - KNOWN, set())
 
     def test_shared_reads_keep_their_errors_and_their_log_line(self):
         with patch.object(main, "cache", ResponseCache(10)), TestClient(main.app) as client:

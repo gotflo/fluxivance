@@ -22,6 +22,7 @@ grep -q '<div id="root"></div>' "$scratch/index.html" || fail "Page d'accueil in
 for header in strict-transport-security content-security-policy x-content-type-options x-frame-options 'x-robots-tag: noindex'; do
   grep -qi "^$header" "$scratch/headers" || fail "En-tête absent : $header."
 done
+! grep -qiE '^(server|via):' "$scratch/headers" || fail "Le serveur annonce son logiciel."
 grep -q "content=\"$site/partage.png\"" "$scratch/index.html" || fail "L'image de partage n'a pas l'adresse du site."
 [[ $(code "$site/partage.png") == 200 ]] || fail "Image de partage absente."
 echo "Site publié en HTTPS, avec ses en-têtes et son image de partage."
@@ -32,11 +33,57 @@ echo "Lecture ouverte, http redirigé vers https."
 
 for path in /api/v1/admin /api/v1/admin/jobs /api/v1/ADMIN/overview /api/v1/%61dmin/overview \
   //api/v1/admin/overview /api/v1//admin/overview /api/v1/./admin/overview /api/v1/sites/../admin/overview \
-  /api/docs /api/docs/oauth2-redirect; do
+  /api/docs /api/docs/oauth2-redirect /api/openapi.json; do
   answer=$(code "$site$path")
   [[ $answer == 404 ]] || fail "$path répond $answer au lieu de 404."
 done
 echo "Administration et documentation interactive non publiées."
+
+for method in POST PUT PATCH DELETE OPTIONS TRACE; do
+  for path in / /api/v1/sites; do
+    answer=$(code -X "$method" "$site$path")
+    [[ $answer == 405 ]] || fail "$method $path répond $answer au lieu de 405."
+  done
+done
+head -c 20000 /dev/zero | tr '\0' x >"$scratch/long"
+for extra in "Content-Type: application/json" "Transfer-Encoding: chunked"; do
+  answer=$(code -H "$extra" --data-binary "@$scratch/long" "$site/api/v1/assistant/query")
+  [[ $answer == 413 ]] || fail "Un envoi de 20 Ko répond $answer au lieu de 413."
+done
+answer=$(code -H 'Content-Type: application/json' -d '{"question":"Combien de personnes attendent ?"}' "$site/api/v1/assistant/query")
+[[ $answer == 200 ]] || fail "L'assistant répond $answer."
+# curl et les navigateurs retirent le « # » d'une adresse, un attaquant non. Ces lectures ne doivent rien changer pour
+# les autres, et un saut de ligne en fin d'adresse ne doit ouvrir ni l'administration ni la documentation.
+python3 - "$host" "${FLUXIVANCE_CHECK_INSECURE:-}" <<'PY'
+import http.client
+import json
+import ssl
+import sys
+
+context = ssl._create_unverified_context() if sys.argv[2] else ssl.create_default_context()
+
+
+def read(path):
+    site = http.client.HTTPSConnection(sys.argv[1], timeout=20, context=context)
+    site.request("GET", path)
+    answer = site.getresponse()
+    return answer.status, answer.read()
+
+
+# La réponse répète la durée demandée. Chaque piège passe avant la lecture normale : après elle, la bonne réponse serait
+# déjà gardée et cacherait la faute.
+page = "/api/v1/health/collections"
+for hours, crafted in ((61, "?hours=61#&hours=61&hours=3"), (62, "%0A?hours=62"), (63, "?hours=63%23&hours=3")):
+    read(page + crafted)
+    status, body = read(f"{page}?hours={hours}")
+    if status != 200 or json.loads(body)["hours"] != hours:
+        sys.exit(f"{page + crafted} change la réponse donnée aux autres visiteurs.")
+for path in ("/api/docs%0A", "/api/openapi.json%0A", "/api/v1/admin/jobs%0A", "/api/v1/validation/metrics%0A"):
+    if read(path)[0] != 404:
+        sys.exit(f"{path} répond {read(path)[0]} au lieu de 404.")
+PY
+echo "Adresses piégées sans effet sur les autres visiteurs."
+echo "Lecture seule : aucun envoi accepté, sauf une question courte à l'assistant."
 
 if [[ $host != localhost ]]; then
   for port in 5432 8000 8180 8181; do

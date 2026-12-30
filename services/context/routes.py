@@ -20,7 +20,10 @@ def calendar_days(timezone, day=None, start=None, end=None):
     if start is not None or end is not None:
         if day or not start or not end or start >= end:
             raise HTTPException(422, "Indiquer une date ou un intervalle UTC complet et ordonné.")
-        first, last = start.astimezone(zone).date(), (end - timedelta(microseconds=1)).astimezone(zone).date()
+        try:
+            first, last = start.astimezone(zone).date(), (end - timedelta(microseconds=1)).astimezone(zone).date()
+        except OverflowError:
+            raise HTTPException(422, "Date hors du calendrier grégorien.") from None
     if first.year < 1583 or last.year > 9998 or (last - first).days > 365:
         raise HTTPException(422, "La plage du calendrier grégorien est limitée à 366 jours par requête.")
     return [civil_day(first + timedelta(days=k), zone.key) for k in range((last - first).days + 1)]

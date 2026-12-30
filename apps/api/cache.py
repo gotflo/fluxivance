@@ -22,8 +22,23 @@ from starlette.responses import Response
 
 SHARED = re.compile(r"/api/v1/(territories|sites(/.+)?|archive/coverage|health/collections|sources|engine|context|"
                     r"validation/metrics|forecasts/.+)")
+# Les seuls paramètres que ces lectures connaissent. Les autres ne changent pas la réponse : ils ne créent pas de copie.
+KNOWN = {"territory", "site", "metric", "horizon", "model", "from", "to", "date", "limit", "cursor", "due", "brief", "hours"}
 PACK_FROM = 1_000
+# Une très longue liste chasserait à elle seule les réponses utiles : elle n'est pas gardée.
+KEEP_UP_TO = 1_000_000
 log = logging.getLogger("fluxivance.api")
+
+
+def key_of(request):
+    """Même lecture, même clé : l'ordre des paramètres ne compte pas, sauf entre deux valeurs du même nom.
+
+    Le chemin et les paramètres sont ceux que lit la route, jamais ceux de `request.url` : cette adresse reconstruite
+    s'arrête au premier « # ». Une demande « metric=a#&metric=b » y passait pour « metric=a », et sa réponse, qui porte
+    sur b, était ensuite servie à tous ceux qui demandaient a.
+    """
+    asked = request.query_params.multi_items()
+    return request.scope["path"], tuple(sorted((p for p in asked if p[0] in KNOWN), key=lambda p: p[0]))
 
 
 @dataclass(frozen=True)
@@ -64,11 +79,16 @@ class ResponseCache:
         self.reading = None
 
     def accepts(self, request):
-        return self.seconds > 0 and request.method == "GET" and SHARED.fullmatch(request.url.path) is not None
+        return self.seconds > 0 and request.method == "GET" and SHARED.fullmatch(request.scope["path"]) is not None
 
     def follow(self, reading):
         """Heure du dernier relevé, lue par l'état de santé : elle fait partie de la clé des réponses."""
         self.reading = reading
+
+    def ready(self, key):
+        """Réponse gardée, ou déjà en cours de calcul pour un autre lecteur : celui-ci ne demande aucun travail de plus."""
+        key = (key, self.reading)
+        return key in self.pending or (key in self.saved and self.saved[key][0] + self.grace > monotonic())
 
     def keep(self, key, copy):
         now = monotonic()
@@ -85,7 +105,7 @@ class ResponseCache:
     async def refresh(self, key, compute):
         try:
             copy = await Copy.read(await compute())
-            if copy.status == 200:
+            if copy.status == 200 and len(copy.body) <= KEEP_UP_TO:
                 self.keep(key, copy)
             return copy
         except Exception:

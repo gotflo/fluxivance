@@ -4,9 +4,22 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 30 décembre 2026
 
+### Renforcer la sécurité avant l'ouverture
+
+Travaux du 30 décembre, de 15 h 57 à 16 h 30 UTC, après une relecture de sécurité du projet entier.
+
+- Correction d'une faille grave : une adresse piégée pouvait faire afficher de faux chiffres à tous les visiteurs pendant une minute. Elle passait aussi par le serveur web. Le site n'était pas encore ouvert.
+- Un seul visiteur ne peut plus bloquer le site. Une lecture compte selon le travail qu'elle demande, les gros calculs passent un par un, et chaque visiteur a un nombre limité de demandes en cours.
+- Les bilans sont calculés par la base, avec les mêmes résultats, sans charger tout le registre en mémoire.
+- Le site public n'accepte que des lectures et de courtes questions à l'assistant. Il coupe les connexions qui traînent et n'annonce plus ses logiciels.
+- Les journaux, la mémoire et le nombre de processus de chaque service sont bornés. L'API n'a plus accès à Internet.
+- Nouveaux scripts `harden_vm.sh` et `firewall.sh` : SSH réservé à un compte, par clé, et connexions limitées par adresse.
+- Actions GitHub et paquets Python vérifiés par leur empreinte. Politique de sécurité ajoutée (`SECURITY.md`).
+- La CI rejoue les adresses piégées, les envois trop longs et les calculs répétés.
+
 ### Préparer l'ouverture du site au public
 
-Travaux du 30 décembre, de 15 h 04 à 15 h 13 UTC. Le site reste privé.
+En ligne depuis 15 h 23 UTC, le site reste privé. Travaux du 30 décembre, de 15 h 04 à 15 h 13 UTC.
 
 - Correction du profil public avant son premier usage : l'administration et la documentation de l'API auraient répondu sur Internet au lieu d'être refusées. Treize façons d'y accéder ont été essayées et refusées, la CI en rejoue dix.
 - Le site public garde l'accès de l'opérateur à la même adresse, laisse partir le flux de l'assistant sans attendre et ne note plus l'adresse des visiteurs en cas de panne.

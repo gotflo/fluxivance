@@ -4,8 +4,10 @@ import io
 import json
 import math
 import os
+import random
 import tempfile
 import unittest
+from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
@@ -19,10 +21,13 @@ from psycopg import sql
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from apps.api import ledger
 from apps.api.db import SOURCE, connection
+from apps.api.limits import RateLimiter
 from apps.api.main import app
 from packages.features.hospital import digest
 from ml.evaluation.backtest import Prediction
+from ml.evaluation.scores import summarize
 from services.agent.tools import ProofArgs, tool_get_proof
 from services.forecasting.ledger import issue, register_model
 from services.forecasting.worker import emit_cycle, reconcile_cycle
@@ -71,6 +76,10 @@ class LedgerApiTests(unittest.TestCase):
         self.reader.execute(sql.SQL("SET search_path TO {}").format(schema))
         app.dependency_overrides[connection] = lambda: self.reader
         self.addCleanup(app.dependency_overrides.pop, connection)
+        # Tous les tests lisent sous la même adresse : chacun a son propre compteur.
+        limiter = patch("apps.api.main.limiter", RateLimiter(600))
+        limiter.start()
+        self.addCleanup(limiter.stop)
         self.client = TestClient(app)
 
     def observe(self, observed_at, known_at, waiting, revision=1):
@@ -164,6 +173,52 @@ class LedgerApiTests(unittest.TestCase):
         evaluation = list(csv.DictReader(io.StringIO(self.client.get(PREFIX + "/reports/export", params={
             "site_id": "100", "type": "evaluation"}).text)))
         self.assertEqual([(r["status"], r["actual"], r["error"]) for r in evaluation], [("verified", "35.0", "-3.0")])
+
+    def test_metrics_computed_by_the_database_follow_the_reference_definition(self):
+        """Mille émissions tirées au sort, rejugées ligne à ligne par ml/evaluation/scores.py."""
+        draw, reader = random.Random(20261230), self.reader
+        reader.execute("""CREATE TEMP TABLE forecast (id int PRIMARY KEY, source_id text, site_id text, metric text,
+            horizon_h int, model_version text, status text, target_at timestamptz, point float8, q10 float8, q90 float8,
+            baseline float8)""")
+        reader.execute("""CREATE TEMP TABLE evaluation (forecast_id int, revision int, status text, actual float8,
+            PRIMARY KEY (forecast_id, revision))""")
+        reader.execute("CREATE TEMP TABLE model_registry (version text, family text, configuration jsonb)")
+        for name in ("evaluation", "forecast", "model_registry"):
+            self.addCleanup(reader.execute, f"DROP TABLE IF EXISTS pg_temp.{name}")
+        models = {"persistence-v1": ("persistence", "champion"), "lgb-1": ("lightgbm", "shadow"), "lgb-2": ("lightgbm", "shadow")}
+        for version, (family, role) in models.items():
+            reader.execute("INSERT INTO model_registry VALUES (%s,%s,%s)", (version, family, Jsonb({"role": role})))
+        groups = defaultdict(list)
+        for n in range(1_000):
+            site, metric, horizon = draw.choice("ab"), draw.choice(("patients_waiting", "occupancy_pct")), draw.choice((1, 6))
+            version = draw.choice(list(models))
+            abstained = draw.random() < 0.1
+            point = None if abstained else draw.uniform(0, 80)
+            low, high = (None, None) if abstained or draw.random() < 0.2 else (point - draw.random()*9, point + draw.random()*9)
+            baseline = None if draw.random() < 0.2 else draw.uniform(0, 80)
+            reader.execute("INSERT INTO forecast VALUES (%s,%s,%s,%s,%s,%s,%s,now()-interval '1 day',%s,%s,%s,%s)",
+                           (n, SOURCE, site, metric, horizon, version, "abstained" if abstained else "issued",
+                            point, low, high, baseline))
+            state = actual = None
+            for revision in range(1, 1 + (0 if abstained else draw.choice((0, 1, 1, 2)))):
+                state = draw.choice(("verified", "verified", "verified", "missing", "invalid", "conflict"))
+                actual = draw.uniform(0, 80) if state == "verified" else None
+                reader.execute("INSERT INTO evaluation VALUES (%s,%s,%s,%s)", (n, revision, state, actual))
+            family, role = models[version]
+            groups[site, metric, horizon, family if role == "shadow" else version].append(
+                ("abstained" if abstained else "issued", state, point, actual, low, high, baseline, version))
+        found = ledger.validation_metrics(reader)
+        self.assertEqual([(r["site_id"], r["metric"], r["horizon_h"], r["model_version"]) for r in found], sorted(groups))
+        for row, (key, rows) in zip(found, sorted(groups.items())):
+            expected = summarize([r[:6] for r in rows])
+            pairs = [(r[2], r[3], r[6]) for r in rows if r[1] == "verified" and r[6] is not None]
+            expected |= {"baseline_n": len(pairs), "versions": len({r[7] for r in rows}),
+                         "baseline_mae": math.fsum(abs(b - a) for _, a, b in pairs) / len(pairs)}
+            expected["skill"] = 1 - math.fsum(abs(p - a) for p, a, _ in pairs) / len(pairs) / expected["baseline_mae"]
+            for name, value in expected.items():
+                self.assertAlmostEqual(row[name], value, 9, (key, name))
+        self.assertEqual(ledger.validation_metrics(reader, site="a", metric="occupancy_pct"),
+                         [r for r in found if (r["site_id"], r["metric"]) == ("a", "occupancy_pct")])
 
     def test_shadow_forecasts_are_scored_but_never_listed(self):
         # Deux versions successives du modèle, chacune à son origine ; la référence n'émet qu'à la seconde.

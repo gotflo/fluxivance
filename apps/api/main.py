@@ -22,14 +22,19 @@ from services.context.routes import router as context_router
 from . import ledger
 from .admin import router as admin_router
 from .engine import router as engine_router
-from .cache import ResponseCache
+from .cache import ResponseCache, key_of
 from .archive import get_health, get_history, get_latest, get_sites, require_site
 from .db import SOURCE, connection, reader_lifespan, source_registry
-from .limits import RateLimiter, visitor
+from .limits import HEAVY, Queue, RateLimiter, Together, cost, visitor
 from .models import (UNITS, Collections, Coverage, ForecastBriefList, ForecastList, Health, History, Items, Latest,
                      MetricList, Metric, Proof, Site, Source, Territory)
 
 log = logging.getLogger("fluxivance.api")
+
+if os.getenv("FLUXIVANCE_REQUEST_LOG"):
+    # Le serveur n'écrit que ses propres messages : sans cette sortie, le journal des lectures se perdrait.
+    log.addHandler(logging.StreamHandler())
+    log.setLevel(logging.INFO)
 
 app = FastAPI(title="Fluxivance", version="1.1", docs_url="/api/docs", redoc_url=None,
               openapi_url="/api/openapi.json", lifespan=reader_lifespan)
@@ -45,6 +50,29 @@ Horizon = Annotated[int | None, Query(ge=1, le=24)]
 
 limiter = RateLimiter(int(os.getenv("FLUXIVANCE_RATE_LIMIT_PER_MIN", "600")))
 cache = ResponseCache(float(os.getenv("FLUXIVANCE_CACHE_SECONDS", "0")))
+calculations = Queue()
+# Une page du site fait 18 lectures au plus : plusieurs personnes derrière la même connexion passent sans attendre.
+together = Together(60)
+# Une question compte 800 caractères au plus. Sans cette borne, un envoi énorme serait lu en entier avant d'être refusé.
+MAX_BODY = 16_000
+
+
+def bounded(receive):
+    """Corps de la demande, interrompu dès qu'il dépasse MAX_BODY, même quand sa taille n'est pas annoncée."""
+    size = 0
+
+    async def read():
+        nonlocal size
+        message = await receive()
+        size += len(message.get("body", b""))
+        if size > MAX_BODY:
+            raise StarletteHTTPException(413, "Demande trop longue.")
+        return message
+    return read
+
+
+def refusal(status, name, message, wait):
+    return JSONResponse({"detail": {"status": name, "message": message}}, status, {"Retry-After": str(wait)})
 
 
 async def render(inner, scope):
@@ -67,7 +95,7 @@ async def render(inner, scope):
 
 
 class Observe:
-    """Limite par visiteur, mémoire courte et journal, autour de toutes les routes."""
+    """Limite par visiteur, file des gros calculs, mémoire courte et journal, autour de toutes les routes."""
 
     def __init__(self, inner):
         self.inner = inner
@@ -77,7 +105,20 @@ class Observe:
             return await self.inner(scope, receive, send)
         started = time.perf_counter()
         request = Request(scope)
-        path, status = request.url.path, 500
+        path, status = scope["path"], 500
+        if not path.isprintable():
+            # Un saut de ligne en fin d'adresse mène à la même route sans être reconnu par les règles ci-dessous.
+            return await JSONResponse({"detail": "Not Found"}, 404)(scope, receive, send)
+        client = visitor(request)
+        if not together.enter(client):
+            return await refusal(429, "rate_limited", "Trop de requêtes à la fois.", 2)(scope, receive, send)
+        try:
+            await self.answer(scope, receive, send, request, client, started)
+        finally:
+            together.leave(client)
+
+    async def answer(self, scope, receive, send, request, client, started):
+        path, status = scope["path"], 500
 
         async def watch(message):
             nonlocal status
@@ -85,21 +126,30 @@ class Observe:
                 status = message["status"]
             await send(message)
 
+        shared, key = cache.accepts(request), key_of(request)
         if path.startswith("/api/v1/"):
-            allowed, wait = limiter.allow(visitor(request))
+            units = 1 if shared and cache.ready(key) else cost(path, request.query_params)
+            allowed, wait = limiter.allow(client, units)
             if not allowed:
-                refusal = JSONResponse({"detail": {"status": "rate_limited", "message": "Trop de requêtes."}},
-                                       status_code=429, headers={"Retry-After": str(wait)})
-                return await refusal(scope, receive, send)
-        if cache.accepts(request):
-            response = await cache.serve((path, request.url.query), lambda: render(self.inner, scope),
-                                         gzipped="gzip" in request.headers.get("accept-encoding", ""))
+                return await refusal(429, "rate_limited", "Trop de requêtes.", wait)(scope, receive, send)
+
+        async def compute():
+            # Réponse entière avant l'envoi : un lecteur lent ne garde ni la connexion à la base, ni sa place.
+            if path not in HEAVY:
+                return await render(self.inner, scope)
+            return await calculations.run(lambda: render(self.inner, scope)) or await render(
+                refusal(503, "busy", "Beaucoup de calculs en cours. Réessayez dans quelques secondes.", 5), scope)
+
+        if shared:
+            response = await cache.serve(key, compute, gzipped="gzip" in request.headers.get("accept-encoding", ""))
             await response(scope, receive, watch)
+        elif request.method == "GET" and path.startswith("/api/v1/"):
+            await (await compute())(scope, receive, watch)
         else:
-            await self.inner(scope, receive, watch)
+            await self.inner(scope, bounded(receive), watch)
         if path.startswith("/api/"):
             # Journal structuré sans paramètres de requête ni en-têtes.
-            log.info(json.dumps({"method": request.method, "path": path, "status": status,
+            log.info(json.dumps({"method": request.method, "path": path[:200], "status": status,
                                  "ms": round((time.perf_counter() - started) * 1000, 1)}))
 
 

@@ -1,5 +1,10 @@
 name: fluxivance-observatoire
 
+# Sans borne, un visiteur qui insiste pourrait remplir le disque de journaux et arrêter la base.
+x-journal: &journal
+  driver: local
+  options: {max-size: 10m, max-file: "3"}
+
 x-application: &application
   build:
     context: ..
@@ -13,6 +18,10 @@ x-application: &application
     - no-new-privileges:true
   cap_drop:
     - ALL
+  # Sans ces bornes, un service en difficulté prendrait la mémoire des autres : la machine n'a que 1 Go.
+  mem_limit: 300m
+  pids_limit: 100
+  logging: *journal
 
 services:
   db:
@@ -24,6 +33,10 @@ services:
       POSTGRES_PASSWORD_FILE: /run/secrets/db_admin
       POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
       TZ: UTC
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    pids_limit: 100
+    logging: *journal
     volumes:
       - postgres:/var/lib/postgresql/data
     networks: [database]
@@ -49,12 +62,13 @@ services:
     restart: unless-stopped
     depends_on:
       init: {condition: service_completed_successfully}
-    ports: ["127.0.0.1:8181:8000"]
-    networks: [database, ui]
+    # Aucun port publié ni sortie vers Internet : l'API n'est joignable que par le serveur web.
+    networks: [database, facade]
     secrets: [db_reader, operator_token]
     environment:
       FLUXIVANCE_ADMIN_TOKEN_FILE: /run/secrets/operator_token
       FLUXIVANCE_CACHE_SECONDS: "10"
+      FLUXIVANCE_REQUEST_LOG: "1"
       # Réseaux que Docker donne aux conteneurs : le site y annonce l'adresse de chaque visiteur (apps/api/limits.py).
       FLUXIVANCE_TRUSTED_PROXIES: 172.16.0.0/12,192.168.0.0/16
     healthcheck:
@@ -72,11 +86,14 @@ services:
     read_only: true
     tmpfs: [/tmp]
     ports: ["127.0.0.1:8180:8080"]
-    networks: [ui]
+    networks: [ui, facade]
     depends_on:
       api: {condition: service_healthy}
     security_opt: [no-new-privileges:true]
     cap_drop: [ALL]
+    mem_limit: 160m
+    pids_limit: 100
+    logging: *journal
 
   scheduler:
     <<: *application
@@ -115,6 +132,7 @@ services:
 
 networks:
   database: {internal: true}
+  facade: {internal: true}
   ui: {}
   collecte: {}
 

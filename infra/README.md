@@ -1,6 +1,6 @@
 # Observatoire Fluxivance avec Docker Compose
 
-Cette configuration lance une base PostgreSQL 16 indépendante, l'API de lecture et le site statique. Depuis l'hôte, le site répond sur `http://127.0.0.1:8180` et l'API sur `http://127.0.0.1:8181/api/v1/health`. Caddy transmet les requêtes du navigateur à l'API sur la même origine. PostgreSQL écoute uniquement dans le réseau Compose privé. Les services ne montent aucun répertoire de la base Windows.
+Cette configuration lance une base PostgreSQL 16 indépendante, l'API de lecture et le site statique. Depuis l'hôte, le site répond sur `http://127.0.0.1:8180` et l'API sur `http://127.0.0.1:8180/api/v1/health`. Caddy transmet les requêtes du navigateur à l'API sur la même origine. L'API n'a ni port publié ni accès à Internet. PostgreSQL écoute uniquement dans le réseau Compose privé. Les services ne montent aucun répertoire de la base Windows.
 
 Collecte sans serveur : le workflow GitHub Actions `collecte` archive le flux hospitalier toutes les 15 minutes dans la branche `archive` du dépôt, sans base de données. Voir [Collecte en ligne](COLLECTE_EN_LIGNE.md) pour le format, l'import local et l'arrêt.
 
@@ -79,6 +79,10 @@ Un visiteur peut faire 600 lectures d'un coup, puis garder ce rythme par minute 
 Caddy transmet l'adresse de chaque visiteur et remplace celle que le visiteur aurait inventée. L'API ne croit cette adresse que si la connexion vient d'un réseau de `FLUXIVANCE_TRUSTED_PROXIES`, soit les réseaux Docker dans `compose.yaml`. Avec un autre serveur web, indiquer son réseau, sinon tous les visiteurs partagent un seul compte. Un bloc IPv6 /64 compte pour un visiteur.
 
 L'adresse reste en mémoire deux minutes environ, le temps de compter. L'API ne l'écrit pas dans ses journaux.
+
+Toutes les lectures ne pèsent pas pareil. Une réponse déjà calculée compte pour une, une liste courte pour trois, un export pour vingt, une question à l'assistant pour vingt-cinq et le bilan de toutes les prévisions pour soixante (`cost` dans `apps/api/limits.py`). Les bilans et les exports passent aussi un par un, avec six places d'attente : au-delà, l'API répond 503 et invite à revenir. Une question à l'assistant est limitée à 16 Ko, et un visiteur en pose deux à la fois au plus. Un visiteur a au plus soixante demandes en cours, même s'il raccroche avant la réponse.
+
+Chaque service garde 30 Mo de journaux au plus. Celui de l'API note le chemin, le résultat et la durée de chaque lecture, sans paramètre ni adresse.
 
 ## Accès et conservation
 

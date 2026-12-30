@@ -6,6 +6,7 @@ COPY apps/web/ ./
 # Adresse complète du site, seulement pour l'installation publique (compose.public.yaml).
 ARG FLUXIVANCE_SITE_URL=
 RUN npm run build
+RUN find dist/assets -type f \( -name '*.js' -o -name '*.css' -o -name '*.svg' \) -exec gzip -9 --keep --no-name {} +
 
 FROM caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 COPY --from=build /src/dist/ /srv/
