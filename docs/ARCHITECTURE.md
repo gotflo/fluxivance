@@ -96,6 +96,7 @@ Guide complet : [`apps/api/README.md`](../apps/api/README.md).
 - Le site ne charge rien d'un tiers : polices, scripts et styles viennent de la même adresse, ce que vérifie le parcours navigateur.
 - Les conteneurs de l'application ont un disque en lecture seule et aucun privilège système. Le réseau de la base n'a pas d'accès à Internet.
 - L'assistant n'écrit rien, ne compose aucune requête SQL et ne navigue pas sur le web.
+- Chaque visiteur a sa propre limite de lectures : un seul ne peut pas bloquer le site pour les autres.
 
 ## 7. Pannes prévues
 

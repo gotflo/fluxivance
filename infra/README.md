@@ -72,6 +72,14 @@ Arrêt : `docker compose -f infra/compose.yaml --profile prevision stop forecast
 
 Les lectures publiques de l'API sont gardées 10 secondes en mémoire (`FLUXIVANCE_CACHE_SECONDS` dans `compose.yaml`, 0 pour désactiver). Des lecteurs simultanés de la même adresse attendent un seul calcul et reçoivent la même réponse. Passé ce délai, la réponse précédente reste servie pendant une minute au plus, le temps qu'une seule tâche la recalcule : une panne passagère de la base ne se voit donc pas. L'administration, l'assistant, les exports et l'état de santé n'y passent jamais ; une erreur n'est pas gardée. Dès qu'un nouveau relevé est connu, les réponses calculées avant lui ne servent plus. La mémoire est limitée à 16 Mo : quand elle est pleine, la réponse la plus ancienne laisse sa place.
 
+## Limite de lectures par visiteur
+
+Un visiteur peut faire 600 lectures d'un coup, puis garder ce rythme par minute (`FLUXIVANCE_RATE_LIMIT_PER_MIN`, 0 pour désactiver). Au-delà, l'API répond 429 avec le délai à attendre dans `Retry-After`. Les pages, scripts et polices ne comptent pas.
+
+Caddy transmet l'adresse de chaque visiteur et remplace celle que le visiteur aurait inventée. L'API ne croit cette adresse que si la connexion vient d'un réseau de `FLUXIVANCE_TRUSTED_PROXIES`, soit les réseaux Docker dans `compose.yaml`. Avec un autre serveur web, indiquer son réseau, sinon tous les visiteurs partagent un seul compte. Un bloc IPv6 /64 compte pour un visiteur.
+
+L'adresse reste en mémoire deux minutes environ, le temps de compter. L'API ne l'écrit pas dans ses journaux.
+
 ## Accès et conservation
 
 Sur un serveur distant, le tunnel `ssh -L 8180:127.0.0.1:8180 utilisateur@serveur` donne accès au site depuis la machine de travail, sans ouvrir de port web sur Internet. Le jeton opérateur de cette installation est conservé dans `data/compose-secrets/operator_token`.

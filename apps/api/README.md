@@ -15,6 +15,8 @@ Le schéma est accessible à `/api/openapi.json` et sa documentation interactive
 | FLUXIVANCE_DB_NAME | fluxivance |
 | FLUXIVANCE_DB_PASSFILE | data/local/pgpass-reader, depuis la racine du dépôt |
 | FLUXIVANCE_REGISTRY | config/sources.yaml, depuis la racine du dépôt |
+| FLUXIVANCE_RATE_LIMIT_PER_MIN | 600 lectures par minute et par visiteur, 0 pour désactiver |
+| FLUXIVANCE_TRUSTED_PROXIES | vide ; réseaux du serveur web placé devant l'API ([guide](../../infra/README.md#limite-de-lectures-par-visiteur)) |
 
 Le fichier de mot de passe suit le format libpq et correspond à l'hôte, au port, à la base et au rôle utilisés. Dans un conteneur, indiquer le nom du service PostgreSQL, son port interne et le chemin du fichier de mot de passe monté en lecture seule. L'API des sources lit le registre qualifié sur disque.
 

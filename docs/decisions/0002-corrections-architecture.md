@@ -32,6 +32,6 @@ Décision du 6 décembre 2026, après une revue complète de l'architecture. Auc
 
 - La recette du modèle Qwen (fidélité de 95 % au moins, latence) et les inférences Chronos-2/TimesFM réelles restent à exécuter sur le matériel cible (G5, G6). Aucun poids n'a été téléchargé.
 - La construction des images et la reprise Compose ne sont vérifiées qu'en CI ; le poste n'a pas de moteur Docker.
-- Derrière Caddy, la limite de débit s'applique à l'adresse du proxy (globale).
+- Derrière Caddy, la limite de débit s'applique à l'adresse du proxy (globale). Corrigé le 29 décembre 2026 : chaque visiteur a son compte ([guide](../../infra/README.md#limite-de-lectures-par-visiteur)).
 
 [ADR 0001](0001-developpement-pendant-g1.md), [ADR 0003](0003-hebergement-prototype.md), [Recette](../../reports/observatoire/recette.md)

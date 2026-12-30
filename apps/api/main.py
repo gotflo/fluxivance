@@ -5,10 +5,8 @@ import json
 import logging
 import os
 import time
-from collections import defaultdict, deque
 from datetime import UTC
 from pathlib import Path
-from threading import Lock
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -27,6 +25,7 @@ from .engine import router as engine_router
 from .cache import ResponseCache
 from .archive import get_health, get_history, get_latest, get_sites, require_site
 from .db import SOURCE, connection, reader_lifespan, source_registry
+from .limits import RateLimiter, visitor
 from .models import (UNITS, Collections, Coverage, ForecastBriefList, ForecastList, Health, History, Items, Latest,
                      MetricList, Metric, Proof, Site, Source, Territory)
 
@@ -42,31 +41,6 @@ Limit = Annotated[int, Query(ge=1, le=10_000)]
 PageToken = Annotated[str | None, Query(min_length=1, max_length=1200)]
 ForecastMetric = Literal["patients_waiting", "patients_present", "occupancy_pct"]
 Horizon = Annotated[int | None, Query(ge=1, le=24)]
-
-
-class RateLimiter:
-    """Fenêtre glissante par client pour les lectures publiques (HTTP 429 au-delà)."""
-
-    def __init__(self, per_minute):
-        self.per_minute = per_minute
-        self.hits = defaultdict(deque)
-        self.lock = Lock()
-
-    def allow(self, client):
-        if self.per_minute <= 0:
-            return True, 0
-        now = time.monotonic()
-        with self.lock:
-            window = self.hits[client]
-            while window and now - window[0] >= 60:
-                window.popleft()
-            if len(window) >= self.per_minute:
-                return False, max(1, int(60 - (now - window[0])) + 1)
-            window.append(now)
-            if len(self.hits) > 10_000:
-                for key in [k for k, v in self.hits.items() if not v]:
-                    del self.hits[key]
-            return True, 0
 
 
 limiter = RateLimiter(int(os.getenv("FLUXIVANCE_RATE_LIMIT_PER_MIN", "600")))
@@ -93,7 +67,7 @@ async def render(inner, scope):
 
 
 class Observe:
-    """Limite de débit, mémoire courte et journal, autour de toutes les routes."""
+    """Limite par visiteur, mémoire courte et journal, autour de toutes les routes."""
 
     def __init__(self, inner):
         self.inner = inner
@@ -112,7 +86,7 @@ class Observe:
             await send(message)
 
         if path.startswith("/api/v1/"):
-            allowed, wait = limiter.allow(request.client.host if request.client else "unknown")
+            allowed, wait = limiter.allow(visitor(request))
             if not allowed:
                 refusal = JSONResponse({"detail": {"status": "rate_limited", "message": "Trop de requêtes."}},
                                        status_code=429, headers={"Retry-After": str(wait)})
