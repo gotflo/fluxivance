@@ -73,7 +73,7 @@ Les heures sont en UTC dans la base et en heure de l'Est à l'écran. Une valeur
 
 ## 5. API
 
-Lecture seule, sous `/api/v1`. La documentation interactive est sur `/api/docs`.
+Lecture seule, sous `/api/v1`. La documentation interactive est sur `/api/docs`, sauf sur le site public.
 
 | Adresse | Ce qu'elle donne |
 | --- | --- |

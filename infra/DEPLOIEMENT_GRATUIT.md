@@ -271,22 +271,33 @@ Au passage suivant, `docker compose -f infra/compose.yaml --profile prevision lo
 
 ## 7. Exposer le site sur Internet (décision distincte)
 
-Uniquement après une décision explicite (ADR 0003, point 4). Le service `web` passe en HTTPS automatique ; l'API d'administration et PostgreSQL ne sont jamais publiés.
+Uniquement après une décision explicite (ADR 0003, point 4). Le service `web` passe en HTTPS automatique. L'administration, la documentation interactive de l'API et PostgreSQL ne sont jamais publiés. L'opérateur garde son accès par le tunnel SSH, à la même adresse.
 
-1. Console Oracle : ajouter à la liste de sécurité du sous-réseau deux règles d'entrée TCP 80 et 443.
-2. Sur la VM (les images Ubuntu d'Oracle filtrent aussi avec iptables) :
+1. Choisir l'adresse. `<IP-avec-tirets>.sslip.io` est gratuit et sans inscription, mais montre l'adresse IP de la VM. Un nom de domaine se retient mieux : créer chez son vendeur un enregistrement `A` vers l'IP de la VM. Le choisir avant d'annoncer le site, car les liens déjà partagés ne suivent pas un changement d'adresse.
+2. Console Oracle : ajouter à la liste de sécurité du sous-réseau deux règles d'entrée TCP, 80 et 443.
+3. Sur la VM (les images Ubuntu d'Oracle filtrent aussi avec iptables) :
 
 ```sh
 sudo iptables -I INPUT 5 -p tcp -m state --state NEW -m multiport --dports 80,443 -j ACCEPT
 sudo netfilter-persistent save
-FLUXIVANCE_PUBLIC_HOST=<IP-avec-tirets>.sslip.io docker compose -f infra/compose.yaml -f infra/compose.public.yaml up -d web
+echo 'FLUXIVANCE_PUBLIC_HOST=<adresse>' | sudo tee -a /etc/default/fluxivance
+set -a; . /etc/default/fluxivance; set +a
+docker compose -f infra/compose.yaml -f infra/compose.public.yaml up -d --build web
 ```
 
-`sslip.io` fournit un nom DNS gratuit dérivé de l'adresse IP, sans inscription ; un domaine personnel peut le remplacer. Le site porte la mention « prototype expérimental », n'est pas indexé (`X-Robots-Tag`) et ne revendique aucune affiliation.
+4. Depuis une autre machine, contrôler ce qui est ouvert et ce qui ne l'est pas :
+
+```sh
+bash scripts/cloud/check_public.sh https://<adresse>
+```
+
+Une fois le site ouvert, ajouter `-f infra/compose.public.yaml` à la commande `up` de l'étape 6, sinon la mise à jour referme le site. Pour le refermer exprès : `docker compose -f infra/compose.yaml up -d --build web`, puis retirer les deux règles d'entrée.
+
+Le site porte ses avertissements dans le pied de page et la page « À propos ». Il demande aux moteurs de recherche de ne pas l'indexer (`X-Robots-Tag` et la balise `robots`) ; les liens partagés gardent leur image. Pour apparaître dans les recherches, retirer ces deux mentions.
 
 ## Limites connues
 
 - **Récupération des VM inactives.** Oracle peut récupérer une instance Always Free jugée inactive sur 7 jours (CPU au 95ᵉ centile sous 20 %, réseau sous 20 %, mémoire sous 20 % pour A1). La plateforme seule est légère : le risque est réel. Parades : la branche `archive`, copie publique indépendante des captures GitHub, à partir de laquelle le workflow `controle` reconstruit une base ; les sauvegardes quotidiennes ; la procédure de reprise ci-dessus. Les sauvegardes partent chaque nuit vers un espace de stockage privé et se copient aussi sur le poste (étape 5). Cet espace appartient au même compte Oracle : seule la copie du poste survivrait à la fermeture du compte. L'agent et les modèles, quand ils tourneront sur la VM, occuperont durablement de la mémoire.
 - **Deux collecteurs.** La VM et GitHub collectent chacun de leur côté ; la base de la VM réunit les deux par l'import horaire. Plus la collecte GitHub est régulière (déclenchement externe, [guide](COLLECTE_EN_LIGNE.md#déclenchement-fiable)), plus la copie publique est complète.
 - **Limite de lectures.** Chaque visiteur a droit à 600 lectures par minute ([détail](README.md#limite-de-lectures-par-visiteur)). Les personnes qui partagent une même connexion Internet partagent aussi ce compte. Aucun plafond ne couvre l'ensemble des visiteurs : une attaque menée depuis beaucoup d'adresses pourrait encore saturer la petite machine.
-- **Vérifié et non vérifié.** La CI construit et démarre la plateforme sur x86 et ARM64 à chaque poussée : migrations, rôles, API derrière le site, redémarrage, sauvegarde, import de la branche et contrôle G1 sur une base vide (`scripts/cloud/check_stack.sh`). `provision_vm.sh`, `restore_compose.sh` et les minuteries systemd ont servi le 11 décembre puis lors de la reprise chronométrée du 23 décembre, sur deux VM Micro. Le HTTPS public reste à exécuter.
+- **Vérifié et non vérifié.** La CI construit et démarre la plateforme sur x86 et ARM64 à chaque poussée : migrations, rôles, API derrière le site, redémarrage, sauvegarde, import de la branche et contrôle G1 sur une base vide (`scripts/cloud/check_stack.sh`). `provision_vm.sh`, `restore_compose.sh` et les minuteries systemd ont servi le 11 décembre puis lors de la reprise chronométrée du 23 décembre, sur deux VM Micro. Le profil public est essayé par la CI avec un certificat local (`scripts/cloud/check_public.sh`) ; le vrai certificat reste à obtenir.

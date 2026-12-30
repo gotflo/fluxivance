@@ -194,12 +194,12 @@ def check(base, out):
             for width in (320, 390, 768, 1024, 1500):
                 page.set_viewport_size({"width": width, "height": 1024})
                 assert no_horizontal_scroll(page), (state, width)
-        for path in ("/", "/anticiper", "/verifier", "/verifier/preuves", "/verifier/sources", "/moteur", "/comprendre"):
+        for path in ("/", "/anticiper", "/verifier", "/verifier/preuves", "/verifier/sources", "/moteur", "/comprendre", "/a-propos"):
             page.goto(base + "/#" + path, wait_until="networkidle")
             for width in (320, 390, 768, 1024, 1500):
                 page.set_viewport_size({"width": width, "height": 1024})
                 assert no_horizontal_scroll(page), (path, width)
-        runs.append("Sept pages principales : aucun défilement horizontal de 320 à 1500 px.")
+        runs.append("Huit pages principales : aucun défilement horizontal de 320 à 1500 px.")
         if kinds:
             runs.append(f"Fiches réelles : {len(kinds)} fiches, états {', '.join(sorted({k[0] for k in kinds}))}, "
                         "chiffres identiques à l'API, de 320 à 1500 px sans défilement horizontal.")

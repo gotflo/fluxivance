@@ -1,10 +1,15 @@
 # Surcouche facultative : publie le site en HTTPS sur Internet.
-#   FLUXIVANCE_PUBLIC_HOST=<ip>.sslip.io docker compose -f infra/compose.yaml -f infra/compose.public.yaml up -d web
+#   FLUXIVANCE_PUBLIC_HOST=<ip>.sslip.io docker compose -f infra/compose.yaml -f infra/compose.public.yaml up -d --build web
 # À n'utiliser qu'après la décision d'exposition publique (ADR 0003). L'API et PostgreSQL restent internes.
+# Une fois le site ouvert, garder les deux fichiers dans chaque commande `up`, sinon le site redevient privé.
 services:
   web:
-    # Ajoutés au port loopback 127.0.0.1:8180 du modèle de base.
-    ports:
+    build:
+      args:
+        FLUXIVANCE_SITE_URL: https://${FLUXIVANCE_PUBLIC_HOST}
+    # Remplace le port du modèle de base : l'accès de l'opérateur garde son adresse, 127.0.0.1:8180.
+    ports: !override
+      - "127.0.0.1:8180:8081"
       - "80:8080"
       - "443:8443"
     environment:

@@ -135,7 +135,7 @@ L'intégration continue ([`ci.yml`](.github/workflows/ci.yml)) rejoue les tests 
 
 ## 7. Où en est le projet
 
-État au 23 décembre 2026. La plateforme tourne depuis le 11 décembre sur une petite machine virtuelle (VM) gratuite, et les prévisions réelles depuis le 20 décembre. Le site n'est pas encore ouvert au public.
+État au 30 décembre 2026. La plateforme tourne depuis le 11 décembre sur une petite machine virtuelle (VM) gratuite, et les prévisions réelles depuis le 20 décembre. Le site n'est pas encore ouvert au public.
 
 | Jalon | État |
 | --- | --- |

@@ -26,6 +26,7 @@ const Anticiper = lazy(() => import("./routes/Anticiper").then((m) => ({ default
 const Verifier = lazy(() => import("./routes/Verifier").then((m) => ({ default: m.Verifier })));
 const Moteur = lazy(() => import("./routes/Moteur").then((m) => ({ default: m.Moteur })));
 const Interroger = lazy(() => import("./routes/Interroger").then((m) => ({ default: m.Interroger })));
+const APropos = lazy(() => import("./routes/APropos").then((m) => ({ default: m.APropos })));
 const Administration = lazy(() => import("./routes/Administration").then((m) => ({ default: m.Administration })));
 
 /** Une vue en échec ne vide pas la page : la navigation reste, avec un moyen de repartir. */
@@ -75,6 +76,7 @@ const TITLES: Record<Verb, string> = {
   verifier: "Fiabilité",
   moteur: "Fonctionnement technique",
   interroger: "Poser une question",
+  "a-propos": "À propos",
   administration: "Administration",
 };
 
@@ -239,7 +241,13 @@ function Shell({ onZone }: { onZone: (zone: string) => void }) {
       <Fraicheur zone={zone} />
 
       <main id="contenu" ref={main} tabIndex={-1}>
-        {territories.error && !territories.data ? (
+        {route.verb === "a-propos" ? (
+          <ViewGuard key={route.verb}>
+            <Suspense fallback={null}>
+              <APropos />
+            </Suspense>
+          </ViewGuard>
+        ) : territories.error && !territories.data ? (
           <div className="page">
             <Empty title="Le site ne répond pas pour le moment.">
               <p>
@@ -310,6 +318,7 @@ function Shell({ onZone }: { onZone: (zone: string) => void }) {
           <p className="pied-liens">
             <a href={href("/verifier/sources")}>D'où viennent les chiffres</a>
             <a href={href("/moteur")}>Fonctionnement technique</a>
+            <a href={href("/a-propos")}>À propos et vie privée</a>
           </p>
         </div>
       </footer>

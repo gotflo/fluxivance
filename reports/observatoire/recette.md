@@ -389,3 +389,17 @@ Essais du 23 décembre 2026 sur le poste, API locale et copie des données réel
 
 - **Cible tenue dans 11 séries sur 12** avec la liste allégée, contre 5 sur 12 avec l'ancienne. La série à 1 262 ms n'est pas expliquée.
 - Aucune lecture en erreur dans ces 24 séries. Huit autres séries, prises trop vite, ont été écartées : la limite de 600 lectures par minute a refusé une partie des demandes, comme prévu.
+
+## Complément : une limite de lectures par visiteur
+
+**Mise en service, 30 décembre 2026 à 15 h 00 UTC : PASS.** Version `077ac91`, CI réussie, sauvegarde juste avant.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Coupure des lectures | Environ 1 min 10 s, aucune collecte manquée |
+| Contrôle de la pile | **PASS** : santé, prévisions, modèle en ombre, copie hors de la VM, sauvegarde relue |
+| Registre | Intact : mêmes empreintes avant et après pour 26 352 prévisions et 48 954 évaluations |
+| Parcours sur le site en service | **PASS** : 15 contrôles, aucune erreur de page |
+| Un visiteur trop gourmand | 700 lectures en 8 secondes avec 250 adresses inventées : arrêté après 502, le parcours juste avant ayant déjà utilisé une partie de sa minute |
+| Un autre visiteur au même moment | Servi normalement |
+| Journaux | Aucune adresse annoncée n'y figure |

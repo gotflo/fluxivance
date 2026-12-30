@@ -4,6 +4,17 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 30 décembre 2026
 
+### Préparer l'ouverture du site au public
+
+Travaux du 30 décembre, de 15 h 04 à 15 h 13 UTC. Le site reste privé.
+
+- Correction du profil public avant son premier usage : l'administration et la documentation de l'API auraient répondu sur Internet au lieu d'être refusées. Treize façons d'y accéder ont été essayées et refusées, la CI en rejoue dix.
+- Le site public garde l'accès de l'opérateur à la même adresse, laisse partir le flux de l'assistant sans attendre et ne note plus l'adresse des visiteurs en cas de panne.
+- Nouvelle page « À propos et vie privée » : à quoi sert le site, à quoi il ne sert pas, ce qu'il garde de ses visiteurs.
+- Un lien partagé montre une image avec le logo et le titre du site.
+- Nouveau contrôle `scripts/cloud/check_public.sh`, lancé aussi par la CI avec un certificat local. Guide d'ouverture réécrit.
+- La mise en ligne de la limite par visiteur est notée dans la recette.
+
 ### Compter les lectures par visiteur
 
 Travaux du 30 décembre, de 1 h 00 à 1 h 09 UTC.
@@ -11,7 +22,7 @@ Travaux du 30 décembre, de 1 h 00 à 1 h 09 UTC.
 - La limite de 600 lectures par minute était partagée entre tous les visiteurs du site. Chacun a maintenant la sienne : un visiteur trop gourmand ne bloque plus les autres.
 - L'adresse du visiteur est celle que le serveur web a vue. Une adresse inventée par le visiteur est ignorée.
 - Correction : le compteur n'oubliait jamais un visiteur et sa mémoire aurait grossi sans fin. Il oublie après deux minutes environ.
-- 18 tests ajoutés, et un contrôle sur la vraie plateforme à chaque passage de la CI. Pas encore en ligne.
+- 18 tests ajoutés, et un contrôle sur la vraie plateforme à chaque passage de la CI. En ligne depuis le 30 décembre à 15 h 00 UTC.
 
 ## 29 décembre 2026
 

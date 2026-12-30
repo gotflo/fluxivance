@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 
-export type Verb = "observer" | "comprendre" | "anticiper" | "verifier" | "moteur" | "interroger" | "administration";
+export type Verb =
+  | "observer"
+  | "comprendre"
+  | "anticiper"
+  | "verifier"
+  | "moteur"
+  | "interroger"
+  | "a-propos"
+  | "administration";
 
 export interface Route {
   verb: Verb;
@@ -21,7 +29,16 @@ const LEGACY: [RegExp, string][] = [
   [/^\/assistant\/?$/, "/interroger"],
 ];
 
-const VERBS: Verb[] = ["observer", "comprendre", "anticiper", "verifier", "moteur", "interroger", "administration"];
+const VERBS: Verb[] = [
+  "observer",
+  "comprendre",
+  "anticiper",
+  "verifier",
+  "moteur",
+  "interroger",
+  "a-propos",
+  "administration",
+];
 
 /** Lit une adresse « #/chemin?requête » ; retourne aussi la forme canonique après redirection. */
 export function resolve(hash: string): { route: Route; canonical: string; redirected: boolean } {

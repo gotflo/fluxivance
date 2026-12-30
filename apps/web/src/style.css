@@ -2444,6 +2444,36 @@ ul.pieces {
   box-shadow: inset 0 0 0 1px var(--stale-line);
 }
 
+/* À propos */
+.apropos-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(340px, 40%)), 1fr));
+  gap: var(--sp-4);
+}
+.apropos-grille .bloc {
+  margin: 0;
+}
+.apropos-grille p,
+.apropos-grille li {
+  max-width: 62ch;
+}
+.apropos-grille .section-titre + p,
+.apropos-grille p + p,
+.apropos-liste {
+  margin-top: var(--sp-3);
+}
+.apropos-liste {
+  display: grid;
+  gap: var(--sp-2);
+  padding: 0;
+  list-style: none;
+}
+.apropos-fin {
+  margin-top: var(--sp-6);
+  max-width: 75ch;
+  color: var(--text-muted);
+}
+
 /* Pied de page */
 .pied {
   border-top: var(--bw) solid var(--border);

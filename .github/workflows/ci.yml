@@ -101,6 +101,13 @@ jobs:
         run: docker compose -f infra/compose.yaml up -d web
       - name: Recette de la plateforme
         run: FLUXIVANCE_EXPECT_HEALTH=no_data bash scripts/cloud/check_stack.sh
+      # Profil public avec un certificat local, puis retour au site privé. L'opérateur garde son adresse pendant ce temps.
+      - name: Site publié en HTTPS
+        run: |
+          FLUXIVANCE_PUBLIC_HOST=localhost docker compose -f infra/compose.yaml -f infra/compose.public.yaml up -d --build web
+          FLUXIVANCE_CHECK_INSECURE=1 bash scripts/cloud/check_public.sh https://localhost
+          FLUXIVANCE_EXPECT_HEALTH=no_data bash scripts/cloud/check_stack.sh
+          docker compose -f infra/compose.yaml up -d --build web
       # L'hôte dépasse la limite en inventant une adresse à chaque lecture ; un autre visiteur du site doit rester servi.
       - name: Limite de lectures par visiteur
         run: |
