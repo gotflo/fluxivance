@@ -435,8 +435,27 @@ Relecture du 30 décembre 2026, de 15 h 57 à 16 h 30 UTC. Le site était encore
 
 Tests du poste : 308 tests Python réussis et 1 ignoré, 24 tests du site réussis. `scripts/cloud/check_public.sh` a été lancé contre l'ancienne API et signale bien la faille.
 
-Déjà en service : le durcissement de la VM (`harden_vm.sh`). Pas encore en service : tout le reste, qui attend la CI.
-
 Alertes connues sans correctif publié : `orjson` 3.13.0, chargé par une dépendance de l'assistant mais jamais appelé sur une donnée de visiteur, et `lightgbm` 4.7.0, qui ne lit que des modèles entraînés ici et vérifiés par leur empreinte.
 
 Limite acceptée : une attaque venue de très nombreuses adresses pourrait encore ralentir ou couper le site.
+
+## Complément : ouverture au public
+
+**Ouverture, 30 décembre 2026 à 17 h 10 UTC : PASS.** Version `3d4d412`, CI réussie sur x86 et ARM64, sauvegarde juste avant.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Bascule en privé, puis en public | Coupures d'environ 1 min 50 s, puis 26 s. Aucune collecte manquée |
+| Contrôle de la pile | **PASS** |
+| Registre | Mêmes empreintes avant et après la bascule : 26 568 prévisions et 49 494 évaluations |
+| Certificat | Let's Encrypt, obtenu au premier essai. TLS 1.2 et 1.3 seulement |
+| `check_public.sh` depuis une autre machine | **PASS** : administration, base, API directe et accès de l'opérateur fermés, adresses piégées sans effet |
+| Attaques simultanées pendant 40 s (bilans, exports, questions, envois de 5 Mo, 40 connexions qui traînent) | Un visiteur normal est toujours servi : 57 lectures, aucun refus, 0,1 s en général, 1,8 s au pire |
+| 900 lectures en 7 s avec des adresses inventées, depuis l'extérieur | 390 refusées, un autre visiteur servi normalement |
+| Pages publiques sur ordinateur et téléphone | Aucune demande en échec, aucun cookie, aucun appel à un autre site |
+| Parcours complet, par l'accès de l'opérateur | **PASS** |
+| Redémarrage complet de la machine | Site revenu seul en moins de 3 min, pare-feu et collecte aussi |
+
+Charge, 50 lecteurs au même instant à travers le tunnel, objectif d'une seconde pour 95 % des réponses : 5 séries sur 8 sous l'objectif juste après le redémarrage (1,19 s au pire), puis 11 sur 12 deux minutes plus tard (2,15 s au pire). Aucune lecture refusée. Depuis son redémarrage, l'hébergeur avait retenu 35 % du temps de processeur de la machine.
+
+Les attaques simultanées ont été menées depuis la VM, avant l'ouverture. Aucun essai n'a été fait avec un grand nombre d'adresses.

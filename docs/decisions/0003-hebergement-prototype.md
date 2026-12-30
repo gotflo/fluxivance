@@ -1,6 +1,6 @@
 # ADR 0003 : Hébergement gratuit du prototype et de la collecte
 
-Proposition du 6 décembre 2026 : un hébergement gratuit pour le premier prototype et une collecte en continu. **Statut : acceptée le 7 décembre 2026 pour les points 1 à 3.** Le point 4 (exposition publique) reste à décider. La création du compte, la carte de vérification et la VM se font à la main.
+Proposition du 6 décembre 2026 : un hébergement gratuit pour le premier prototype et une collecte en continu. **Statut : acceptée le 7 décembre 2026 pour les points 1 à 3.** Le point 4 (exposition publique) a été accepté et appliqué le 30 décembre 2026. La création du compte, la carte de vérification et la VM se font à la main.
 
 ## Contexte
 
@@ -44,6 +44,6 @@ Mise en œuvre préparée le 8 décembre 2026 (UTC) :
 - les minuteries de la VM restent inactives tant que le nom du projet Compose en service n'est pas inscrit dans `/etc/default/fluxivance` ;
 - la CI démarre la plateforme sur x86 et sur ARM64, l'architecture des VM A1, et lui applique la recette `scripts/cloud/check_stack.sh`.
 
-L'exposition publique (point 4) n'est pas incluse dans ce choix : elle demande un accord distinct. Le 30 décembre, le profil public a été essayé sans rien ouvrir : il laissait passer l'administration, ce qui est corrigé et contrôlé par la CI.
+L'exposition publique (point 4) n'était pas incluse dans ce choix : elle a été décidée à part, le 30 décembre 2026, avec l'adresse gratuite `sslip.io`. Le même jour, avant l'ouverture, le profil public a été essayé sans rien ouvrir : il laissait passer l'administration, ce qui est corrigé et contrôlé par la CI.
 
 [Guide de déploiement](../../infra/DEPLOIEMENT_GRATUIT.md), [ADR 0001](0001-developpement-pendant-g1.md)

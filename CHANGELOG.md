@@ -4,6 +4,15 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 30 décembre 2026
 
+### Ouvrir le site au public
+
+En ligne depuis 17 h 10 UTC, en version d'essai. Travaux du 30 décembre, de 17 h 03 à 17 h 30 UTC.
+
+- Le site est ouvert en HTTPS, à une adresse gratuite. Il demande toujours aux moteurs de recherche de ne pas l'indexer.
+- La version renforcée est en service : recette, attaques rejouées et contrôle depuis l'extérieur réussis, résultats dans la recette.
+- Un redémarrage complet de la machine a été essayé : le site, la collecte et le pare-feu reviennent seuls.
+- Un réglage inconnu des navigateurs est retiré d'un en-tête. Il partira avec la prochaine mise en ligne.
+
 ### Renforcer la sécurité avant l'ouverture
 
 Travaux du 30 décembre, de 15 h 57 à 16 h 30 UTC, après une relecture de sécurité du projet entier.

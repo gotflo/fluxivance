@@ -136,7 +136,7 @@ L'intégration continue ([`ci.yml`](.github/workflows/ci.yml)) rejoue les tests 
 
 ## 7. Où en est le projet
 
-État au 30 décembre 2026. La plateforme tourne depuis le 11 décembre sur une petite machine virtuelle (VM) gratuite, et les prévisions réelles depuis le 20 décembre. Le site n'est pas encore ouvert au public.
+État au 30 décembre 2026. La plateforme tourne depuis le 11 décembre sur une petite machine virtuelle (VM) gratuite, et les prévisions réelles depuis le 20 décembre. Le site est ouvert au public depuis le 30 décembre, en version d'essai.
 
 | Jalon | État |
 | --- | --- |
@@ -160,7 +160,7 @@ Ce que disent les mesures jusqu'ici :
 
 - **Peu de recul.** Quelques jours de prévisions réelles ne prouvent rien. La règle des bilans est [fixée d'avance](docs/decisions/0011-regle-des-bilans.md).
 - **Trous de la source.** Le fournisseur ne publie pas toujours les nombres de patients : 122 heures sur 168 pendant la semaine de référence.
-- **Charge.** L'objectif d'une seconde avec 50 lecteurs simultanés est tenu dans 11 séries de mesures sur 12 sur la petite machine. La douzième a pris 1,26 seconde, sans explication.
+- **Charge.** L'objectif d'une seconde avec 50 lecteurs simultanés est tenu dans 11 séries de mesures sur 12 sur la petite machine, le 29 puis le 30 décembre. La douzième a pris 1,26 seconde, puis 2,15 secondes. Une attaque venue de très nombreuses adresses pourrait encore couper le site.
 - **Assistant en ligne.** Il répond par règles, sans modèle de langage, et s'abstient donc souvent. Le modèle Qwen ne tourne que sur un poste.
 - **Petit territoire.** Trois hôpitaux d'une même région : rien ne permet d'étendre les résultats ailleurs.
 
