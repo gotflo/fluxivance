@@ -1,28 +1,28 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-30 11:52 UTC, exécution `52744222454.1`, code `2c26043`.
+Contrôle du 2026-12-30 12:52 UTC, exécution `52753839360.1`, code `2c26043`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
 | --- | --- |
 | Statut G1 | Accepté par décision (docs/decisions/0008-ouverture-g1.md) |
-| Résultat du calcul | À revoir |
-| Points à surveiller | heures sans lot ou sans valeur sur les 168 de la fenêtre |
-| Fenêtre examinée | du 2026-12-23 11:00 UTC au 2026-12-30 11:00 UTC |
+| Résultat du calcul | Prêt pour la revue |
+| Points à surveiller | aucun |
+| Fenêtre examinée | du 2026-12-23 12:00 UTC au 2026-12-30 12:00 UTC |
 | Échéances de 15 minutes manquées | 0 |
-| Exécutions en ligne importées | ok 1783, skipped 48, stale 45 |
-| Captures brutes | 1828 ; intégrité PASS (1828 gzip relus) |
-| Dernière capture reçue | 2026-12-30 11:49 UTC |
-| Dernier lot du fournisseur | 2026-12-30 10:50 UTC |
+| Exécutions en ligne importées | ok 1787, skipped 48, stale 45 |
+| Captures brutes | 1832 ; intégrité PASS (1832 gzip relus) |
+| Dernière capture reçue | 2026-12-30 12:49 UTC |
+| Dernier lot du fournisseur | 2026-12-30 11:50 UTC |
 | Import de la branche | complet |
 
 ## Heures couvertes par site, sur 168
 
 | Site | Établissement | Heures avec un lot | Occupation | Patients en attente | Patients présents |
 | --- | --- | --- | --- | --- | --- |
-| 51218394 | HÔPITAL DE CHICOUTIMI | 168 | 168 | 167 | 167 |
-| 51221364 | HÔPITAL DE LA BAIE | 168 | 168 | 167 | 167 |
-| 51224541 | HÔPITAL ET CENTRE DE RÉADAPTATION DE JONQUIÈRE | 168 | 168 | 167 | 167 |
+| 51218394 | HÔPITAL DE CHICOUTIMI | 168 | 168 | 168 | 168 |
+| 51221364 | HÔPITAL DE LA BAIE | 168 | 168 | 168 | 168 |
+| 51224541 | HÔPITAL ET CENTRE DE RÉADAPTATION DE JONQUIÈRE | 168 | 168 | 168 | 168 |
 
 Les trois dernières colonnes comptent les heures avec une valeur : un lot peut arriver sans nombre de patients.
 
