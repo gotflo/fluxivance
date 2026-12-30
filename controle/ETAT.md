@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-30 09:52 UTC, exécution `52725098015.1`, code `2c26043`.
+Contrôle du 2026-12-30 09:57 UTC, exécution `52725838183.1`, code `2c26043`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
