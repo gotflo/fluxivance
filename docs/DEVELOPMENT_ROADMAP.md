@@ -1,6 +1,6 @@
 # Jalons
 
-Où en est le projet au 29 décembre 2026 et ce qui vient ensuite. Le contenu exigé pour chaque jalon est dans le [cahier des charges](CAHIER_DES_CHARGES.md#contrôle-des-jalons-et-livraison), le détail par exigence dans le [suivi](BACKLOG.md).
+Où en est le projet au 31 décembre 2026 et ce qui vient ensuite. Le contenu exigé pour chaque jalon est dans le [cahier des charges](CAHIER_DES_CHARGES.md#contrôle-des-jalons-et-livraison), le détail par exigence dans le [suivi](BACKLOG.md).
 
 ## Vue d'ensemble
 
@@ -9,8 +9,8 @@ Où en est le projet au 29 décembre 2026 et ce qui vient ensuite. Le contenu ex
 | G1 | Sept jours de collecte continue | Accepté le 20 décembre |
 | G2 | Trois hôpitaux, historique, contexte | Fait, sauf l'import des archives dans la base |
 | G3 | Registre des prévisions | En service depuis le 20 décembre |
-| G4 | Produit utilisable : écrans, preuves, sauvegarde | Recetté, acceptation à prononcer |
-| G5 | Assistant | Essayé, un objectif manqué, décision à prendre |
+| G4 | Produit utilisable : écrans, preuves, sauvegarde | Accepté le 31 décembre, avec une réserve sur la charge |
+| G5 | Assistant | Accepté le 31 décembre, objectif de justesse manqué |
 | G6 | Comparatif des modèles | Fait sur archives, à confirmer sur le réel |
 | G7 | Livraison technique | En cours |
 | Bilans | 30, 60 et 90 jours de prévisions réelles | 20 janvier, 19 février et 21 mars 2027 |
@@ -23,7 +23,7 @@ Où en est le projet au 29 décembre 2026 et ce qui vient ensuite. Le contenu ex
 
 **G3, registre.** Prévisions à 1, 3 et 6 heures pour les trois hôpitaux depuis le 20 décembre à 10 h 33 UTC, scellées avant l'échéance puis vérifiées. Les 7 128 premières ont été refaites à l'identique depuis les fichiers bruts.
 
-**G4, produit utilisable.** Fiches de preuve réelles vérifiées à l'écran le 23 décembre. Reprise complète sur une VM neuve en 30 min 32 s ([recette](../reports/observatoire/recette.md)).
+**G4, produit utilisable.** Fiches de preuve réelles vérifiées à l'écran le 23 décembre. Reprise complète sur une VM neuve en 30 min 32 s ([recette](../reports/observatoire/recette.md)). Accepté avec une réserve sur la charge ([ADR 0015](decisions/0015-acceptation-g4-g5-et-droits.md)).
 
 **G5, assistant.** Aucune donnée livrée aux 228 questions à refuser, dix questions servies à la fois, 90 % de réponses justes sur des questions neuves pour un objectif de 95 % ([recette](../reports/agent/README.md)). En ligne, il répond par règles, sans le modèle.
 
@@ -33,13 +33,12 @@ Où en est le projet au 29 décembre 2026 et ce qui vient ensuite. Le contenu ex
 
 ## Ce qui reste, dans l'ordre
 
-1. Prononcer l'acceptation de G4.
-2. Trancher G5 : accepter 90 % ou continuer à travailler l'assistant.
-3. Confirmer ou refuser l'[ADR 0014](decisions/0014-suivi-des-modeles-sans-mlflow.md).
-4. Réapprendre LightGBM chaque semaine : une seule commande, `scripts/reapprendre.ps1`.
-5. Surveiller la charge : la cible d'une seconde pour 50 lecteurs est tenue dans 11 séries sur 12 depuis le 29 décembre.
-6. Publier les trois bilans à leurs dates.
-7. Refaire l'étude de la météo après l'hiver.
+1. Confirmer ou refuser l'[ADR 0014](decisions/0014-suivi-des-modeles-sans-mlflow.md).
+2. Réapprendre LightGBM chaque semaine : une seule commande, `scripts/reapprendre.ps1`.
+3. Surveiller la charge : la cible d'une seconde pour 50 lecteurs est tenue dans 11 séries sur 12 depuis le 29 décembre.
+4. Publier les trois bilans à leurs dates.
+5. Améliorer l'assistant à partir de vraies questions.
+6. Refaire l'étude de la météo après l'hiver.
 
 ## Dates à ne pas manquer
 

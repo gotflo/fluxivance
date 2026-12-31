@@ -248,7 +248,7 @@ Correction écrite, essayée sur la VM dans des conteneurs temporaires placés �
 - **Bloc ECharts de 555 kB.** Il est déjà chargé à la demande et importé module par module. Un découpage plus fin réduirait encore le premier affichage des vues à graphique.
 - **Relecture à une date passée (`as_of`).** Elle n'est pas proposée : l'API ne l'expose pas encore.
 - **Bande « plage habituelle » autour de la trace.** Reportée tant que l'archive ne couvre pas assez de semaines pour être représentative.
-- **Mentions 911 et Info-Santé 811 en pied de page.** Leur libellé reste à valider avant toute exposition publique.
+- **Mentions 911 et Info-Santé 811 en pied de page.** Libellé validé le 31 décembre, un jour après l'ouverture du site ([ADR 0015](../../docs/decisions/0015-acceptation-g4-g5-et-droits.md)).
 - **Captures.** Elles contiennent des relevés publics agrégés du MSSS (CC BY 4.0), avec attribution. Elles ne contiennent aucune donnée personnelle.
 
 ## Complément : mise en service des listes allégées

@@ -35,4 +35,4 @@
 
 **T10, charge.** La cible est de 1 seconde pour 95 % des lectures avec 50 lecteurs simultanés. Mesuré sur la petite VM le 29 décembre, avec des listes allégées : 11 séries sur 12 la tiennent, entre 0,56 et 0,81 seconde, et une la dépasse à 1,26 seconde. Un lecteur seul attend moins de 0,25 seconde. Détail dans la [recette](../reports/observatoire/recette.md).
 
-**T17, justesse de l'assistant.** 90 % au lieu de 95 %. Le site en ligne n'a pas le modèle et s'abstient souvent.
+**T17, justesse de l'assistant.** 90 % au lieu de 95 %. Jalon accepté ainsi, objectif conservé ([ADR 0015](decisions/0015-acceptation-g4-g5-et-droits.md)). Le site en ligne n'a pas le modèle et s'abstient souvent.

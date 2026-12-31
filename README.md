@@ -143,8 +143,8 @@ L'intégration continue ([`ci.yml`](.github/workflows/ci.yml)) rejoue les tests 
 | G1, sept jours de collecte | Accepté le 20 décembre |
 | G2, historique et contexte | Fait, sauf l'import des archives historiques dans la base |
 | G3, registre des prévisions | En service depuis le 20 décembre |
-| G4, écrans, preuves, reprise après panne | Vérifié point par point, reste à accepter. Reprise complète en 30 min 32 s |
-| G5, assistant | Essayé : 90 % de réponses justes pour un objectif de 95 % |
+| G4, écrans, preuves, reprise après panne | Accepté le 31 décembre, avec une réserve sur la charge. Reprise complète en 30 min 32 s |
+| G5, assistant | Accepté le 31 décembre : 90 % de réponses justes, objectif de 95 % manqué |
 | G6, comparaison des modèles | Faite sur archives, à confirmer sur les prévisions réelles |
 | G7, livraison technique | En cours |
 
@@ -166,9 +166,9 @@ Ce que disent les mesures jusqu'ici :
 
 ## 9. Ce qui reste à faire
 
-1. Prononcer l'acceptation de G4 et trancher G5.
-2. Réapprendre LightGBM chaque semaine.
-3. Publier les bilans à 30, 60 et 90 jours : 20 janvier, 19 février et 21 mars 2027.
+1. Réapprendre LightGBM chaque semaine.
+2. Publier les bilans à 30, 60 et 90 jours : 20 janvier, 19 février et 21 mars 2027.
+3. Améliorer l'assistant à partir de vraies questions.
 4. Refaire l'étude de la météo après l'hiver.
 
 Le détail est dans la [feuille de route](docs/DEVELOPMENT_ROADMAP.md) et le [suivi des exigences](docs/BACKLOG.md).
@@ -189,4 +189,4 @@ Le détail est dans la [feuille de route](docs/DEVELOPMENT_ROADMAP.md) et le [su
 
 Les relevés viennent du ministère de la Santé et des Services sociaux du Québec, diffusés par [Temps aux Urgences](https://patient.quebec/donnees) sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). L'attribution exacte de chaque source est dans le [registre](config/sources.yaml). Fluxivance est un projet indépendant, sans lien avec le ministère, les hôpitaux ou Temps aux Urgences.
 
-Aucune licence n'est encore accordée sur le code : tous droits réservés.
+Le code se lit ici, mais aucune licence n'est accordée : tous droits réservés. Le réutiliser demande l'accord de l'auteur ([décision 0015](docs/decisions/0015-acceptation-g4-g5-et-droits.md)).

@@ -4,6 +4,11 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 31 décembre 2026
 
+### Accepter G4 et G5
+
+- G4 accepté avec une réserve sur la charge, G5 avec son objectif de 95 % toujours manqué. Décision 0015.
+- Droits sur le code précisés : aucune licence accordée, tous droits réservés.
+
 ### Corriger une erreur de l'assistant et mettre à jour les outils d'étude
 
 Travaux du 30 décembre, de 18 h 30 à 20 h 30 UTC.
