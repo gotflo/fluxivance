@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-31 21:35 UTC, exécution `53042008266.1`, code `19a7ee4`.
+Contrôle du 2026-12-31 21:52 UTC, exécution `53044105569.1`, code `ceeab93`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
@@ -10,9 +10,9 @@ La base est reconstruite à partir de cette branche seulement : seules les captu
 | Points à surveiller | échéances de 15 minutes manquées |
 | Fenêtre examinée | du 2026-12-24 21:00 UTC au 2026-12-31 21:00 UTC |
 | Échéances de 15 minutes manquées | 1 |
-| Exécutions en ligne importées | ok 1918, skipped 51, stale 45 |
-| Captures brutes | 1963 ; intégrité PASS (1963 gzip relus) |
-| Dernière capture reçue | 2026-12-31 21:34 UTC |
+| Exécutions en ligne importées | ok 1919, skipped 51, stale 45 |
+| Captures brutes | 1964 ; intégrité PASS (1964 gzip relus) |
+| Dernière capture reçue | 2026-12-31 21:49 UTC |
 | Dernier lot du fournisseur | 2026-12-31 20:50 UTC |
 | Import de la branche | complet |
 
