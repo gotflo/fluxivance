@@ -15,7 +15,7 @@ import {
 } from "../data";
 import { axisMax, HOUR, SEALED_MS } from "../charts/time";
 import { currentRun, errorText, figure, habit, margin, nextForecast, REFERENCE, typicalError } from "../lib/clair";
-import { clock, num } from "../lib/format";
+import { ABSENT, clock, num } from "../lib/format";
 import { freshness, latestAll, lede, type LatestResult } from "../lib/latest";
 import { href, navigate } from "../lib/router";
 import { Habitude, ReadError, SiteMark, Skeleton, StatusTag } from "../components/ui";
@@ -101,6 +101,7 @@ export function Territoire({ territory, sites, zone }: ViewProps) {
               month={month.data?.[site.id] ?? null}
               recent={recent[site.id]}
               forecasts={currentRun(forecasts.data?.[site.id]?.items ?? [], REFERENCE, now)}
+              noForecast={forecasts.data ? "pas de prévision" : forecasts.error ? ABSENT : "..."}
               error={(hours) => typicalError(rows, REFERENCE, hours, site.id)?.error ?? null}
               zone={zone}
               now={now}
@@ -145,6 +146,7 @@ function Ligne({
   month,
   recent,
   forecasts,
+  noForecast,
   error,
   zone,
   now,
@@ -157,6 +159,8 @@ function Ligne({
   month: Point[] | null;
   recent: Point[];
   forecasts: ForecastBrief[];
+  /** Ce qui s'affiche sans prévision : lecture en cours, échec ou rien d'émis. */
+  noForecast: string;
   error: (hours: number) => number | null;
   zone: string;
   now: number;
@@ -204,7 +208,7 @@ function Ligne({
             </span>
           </>
         ) : (
-          <span className="case-detail">pas de prévision</span>
+          <span className="case-detail">{noForecast}</span>
         )}
       </p>
       <div className="piste-trace">

@@ -264,10 +264,12 @@ def check(base, out):
         broken = desktop.new_page()
         for code in (429, 503):
             broken.route("**/api/v1/sites/*/latest", refuse(code))
+            broken.route("**/api/v1/sites/*/forecasts?**", refuse(code))
             broken.goto("about:blank")
             broken.goto(base + "/#/", wait_until="networkidle")
             expect(broken.get_by_text("Les chiffres n'arrivent pas pour le moment.").first).to_be_visible()
             expect(broken.locator("li.piste .valeur").first).to_contain_text(ABSENT)
+            expect(broken.locator("li.piste .case-prevu").first).to_contain_text(ABSENT)
         broken.route("**/api/v1/assistant/query", refuse(429))
         broken.goto(base + "/#/interroger", wait_until="networkidle")
         broken.get_by_label("Votre question").fill("Combien à Jonquière ?")

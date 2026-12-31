@@ -4,6 +4,11 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 31 décembre 2026
 
+### Corriger deux détails de l'accueil
+
+- Tablette et fenêtre moyenne : l'heure de la prévision n'est plus écrite deux fois.
+- Pendant le chargement, l'accueil fait patienter au lieu d'afficher « pas de prévision ». Si la lecture échoue, il affiche « n. d. ». Le parcours dans le navigateur le vérifie.
+
 ### Mettre en ligne le site plus léger
 
 En ligne depuis 22 h 00 UTC. Travaux du 31 décembre, de 21 h 44 à 22 h 15 UTC.

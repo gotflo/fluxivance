@@ -1393,7 +1393,8 @@ tbody th {
 
 /* Tablette : la ligne d'un hôpital tient en deux rangées */
 @media (max-width: 1000px) {
-  .tableau-tete {
+  .tableau-tete,
+  .case-prevu .ordi {
     display: none;
   }
   .piste {
