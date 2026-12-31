@@ -480,3 +480,20 @@ Essais du 31 décembre 2026, sur le poste, avec les données du site en ligne ([
 Pendant les essais, deux chargements ont dépassé 30 secondes. Le serveur n'y est pour rien : il répond vite, et le pare-feu n'a rien rejeté. Quand un même poste ouvre des dizaines de connexions à la suite, environ une sur dix attend 3 secondes ou plus avant de s'établir. Cause probable, d'après une capture sur la VM : le routeur du poste réutilise trop vite les mêmes ports. Un visiteur ordinaire garde une seule connexion.
 
 Non essayé : un vrai lecteur d'écran, un vrai téléphone et d'autres navigateurs que Chrome.
+
+### Mise en ligne
+
+Version `ceeab93` en service depuis le 31 décembre 2026, 22 h 00 UTC.
+
+| Contrôle sur le site en ligne | Résultat |
+| --- | --- |
+| Tests GitHub, sur x86 et ARM64 | **PASS** au troisième essai. Aux deux premiers, l'étape HTTPS a échoué sur la machine ARM64 : port 443 déjà pris. Même code à chaque essai, cause exacte non établie |
+| Sauvegarde juste avant la bascule | Faite à 21 h 55 UTC |
+| Coupure pendant la bascule | Un peu moins de trois minutes |
+| Prévisions et évaluations déjà enregistrées | Identiques avant et après |
+| `check_public.sh` et `check_stack.sh` | **PASS** |
+| Parcours complet, par l'accès de l'opérateur | **PASS** : 18 contrôles, aucune erreur de page |
+| Pages publiques sur ordinateur et téléphone | Aucune demande en échec, aucun cookie |
+| 18 questions courantes à l'assistant, avec les chiffres du jour | Relues une à une, aucune réponse fausse |
+| Services après la bascule | Aucun redémarrage, aucune erreur 5xx |
+| Première collecte avec la nouvelle version | Réussie à 22 h 11 UTC, relevé de 21 h 50 UTC affiché |

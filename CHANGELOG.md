@@ -4,6 +4,13 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 31 décembre 2026
 
+### Mettre en ligne le site plus léger
+
+En ligne depuis 22 h 00 UTC. Travaux du 31 décembre, de 21 h 44 à 22 h 15 UTC.
+
+- La nouvelle version est en service. Les contrôles faits sur le vrai site sont dans la recette.
+- Captures du README refaites sur le site en ligne, avec les chiffres du jour.
+
 ### Alléger le site
 
 Travaux du 31 décembre, de 19 h 26 à 21 h 05 UTC. Décision 0016.
