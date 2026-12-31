@@ -10,7 +10,7 @@ export function freshness(result: LatestResult | undefined, now: number) {
   if (!result.latest) return { kind: "nodata" as const, detail: undefined, age: null };
   const minutes = (now - Date.parse(result.latest.observed_at)) / MINUTE;
   return isStale(minutes)
-    ? { kind: "stale" as const, detail: "aucun relevé depuis " + duration(minutes), age: minutes }
+    ? { kind: "stale" as const, detail: "rien depuis " + duration(minutes), age: minutes }
     : { kind: "fresh" as const, detail: age(minutes), age: minutes };
 }
 
@@ -29,14 +29,11 @@ export async function latestAll(sites: Site[], signal: AbortSignal): Promise<Lat
   );
 }
 
-/** Variation observée sur 3 h : uniquement entre deux relevés publiés, jamais estimée. */
-export function change3h(points: Point[]): number | null {
-  const rows = latestRevisions(points).filter((p) => p.value !== null);
-  const last = rows[rows.length - 1];
-  if (!last) return null;
-  const target = Date.parse(last.observed_at) - 3 * HOUR;
-  const prior = rows.find((p) => Math.abs(Date.parse(p.observed_at) - target) <= 20 * MINUTE);
-  return prior ? (last.value as number) - (prior.value as number) : null;
+/** Le chiffre publié tant d'heures avant celui-ci, à 20 minutes près. Jamais estimé : `null` s'il manque. */
+export function valueBefore(points: Point[], latestAt: string | undefined, hours: number): number | null {
+  if (!latestAt) return null;
+  const target = Date.parse(latestAt) - hours * HOUR;
+  return latestRevisions(points).find((p) => Math.abs(Date.parse(p.observed_at) - target) <= 20 * MINUTE)?.value ?? null;
 }
 
 const COUNTS = ["aucune", "une", "deux", "trois", "quatre", "cinq", "six"];
@@ -66,7 +63,9 @@ export function lede(results: LatestResult[], territoryName: string, zone: strin
   const valid = results.filter((r) => r.latest && typeof r.latest.values.patients_waiting === "number");
   const total = results.length;
   if (!valid.length) {
-    return { opening: "Les urgences de " + territoryName + ",", figure: null, rest: "en attente du premier relevé publié.", latestAt: null, counted: 0 };
+    // Une panne de lecture n'est pas une absence de publication : le message d'erreur, juste dessous, le dit.
+    const opening = results.some((r) => r.error) ? "Le site reste ouvert, les chiffres reviendront." : "Aucun chiffre publié pour le moment.";
+    return { opening, figure: null, rest: "", latestAt: null, counted: 0 };
   }
   const latestAt = Math.max(...valid.map((r) => Date.parse(r.latest!.observed_at)));
   const stale = isStale((now - latestAt) / MINUTE);
@@ -77,10 +76,10 @@ export function lede(results: LatestResult[], territoryName: string, zone: strin
     valid.length === total
       ? total === 1
         ? `à l'urgence de ${territoryName}`
-        : `dans les ${COUNTS[total] ?? total} urgences de ${territoryName}`
-      : `dans ${COUNTS[valid.length] ?? valid.length} des ${COUNTS[total] ?? total} urgences de ${territoryName}`;
+        : `dans les ${COUNTS[total] ?? total} urgences`
+      : `dans ${COUNTS[valid.length] ?? valid.length} des ${COUNTS[total] ?? total} urgences`;
   return {
-    opening: stale ? "Au dernier relevé publié," : partOfDay(latestAt, zone) + ",",
+    opening: stale ? "Au dernier chiffre publié," : partOfDay(latestAt, zone) + ",",
     figure: people,
     rest: `${verb} un médecin ${where}.`,
     latestAt,

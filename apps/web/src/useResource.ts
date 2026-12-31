@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { useLive } from "./live";
+import { ApiError, UNREACHABLE } from "./data";
+import { useBeat } from "./live";
 
 export interface Resource<T> {
   data: T | null;
@@ -8,10 +9,8 @@ export interface Resource<T> {
   /** Relecture périodique en cours : la donnée précédente reste affichée (stale-while-revalidate). */
   refreshing: boolean;
   error?: string;
-  /** Instant de la dernière lecture réussie (ms). */
-  readAt?: number;
-  /** Instant de la dernière tentative échouée (ms). */
-  failedAt?: number;
+  /** Code HTTP de l'échec, s'il y en a un : 404 veut dire « n'existe pas », pas « en panne ». */
+  status?: number;
 }
 
 interface State<T> extends Resource<T> {
@@ -22,6 +21,9 @@ interface Options {
   /** Relecture périodique, en millisecondes ; suspendue quand l'onglet est caché. */
   refreshMs?: number;
 }
+
+/** Après un échec, nouvel essai une minute plus tard : c'est ce que promet le message affiché. */
+const RETRY_MS = 60_000;
 
 /**
  * Lecture d'une ressource identifiée par une clé qui décrit toutes les entrées de la requête.
@@ -38,7 +40,7 @@ export function useResource<T>(
   const loader = useRef(load);
   loader.current = load;
   const [tick, setTick] = useState(0);
-  const { beat } = useLive();
+  const beat = useBeat();
 
   useEffect(() => {
     if (key === null || beat === null) return;
@@ -50,7 +52,7 @@ export function useResource<T>(
       .current(controller.signal)
       .then((data) => {
         if (!controller.signal.aborted)
-          setState({ key, data, loading: false, refreshing: false, readAt: Date.now() });
+          setState({ key, data, loading: false, refreshing: false });
       })
       .catch((e: unknown) => {
         if (controller.signal.aborted) return;
@@ -58,20 +60,22 @@ export function useResource<T>(
           ...(prior.key === key ? prior : { key, data: null }),
           loading: false,
           refreshing: false,
-          error: e instanceof Error ? e.message : "Le service est indisponible.",
-          failedAt: Date.now(),
+          error: e instanceof ApiError ? e.message : UNREACHABLE,
+          status: e instanceof ApiError ? e.status : undefined,
         }));
       });
     return () => controller.abort();
   }, [key, tick, beat]);
 
+  const failed = state.key === key && state.error !== undefined && state.status !== 404;
+  const every = failed ? RETRY_MS : options.refreshMs;
   useEffect(() => {
-    if (!options.refreshMs || key === null) return;
+    if (!every || key === null) return;
     const id = window.setInterval(() => {
       if (document.visibilityState === "visible") setTick((n) => n + 1);
-    }, options.refreshMs);
+    }, every);
     return () => window.clearInterval(id);
-  }, [options.refreshMs, key]);
+  }, [every, key]);
 
   if (key === null) return { data: null, loading: false, refreshing: false };
   if (state.key !== key) return { data: null, loading: true, refreshing: false };

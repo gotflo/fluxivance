@@ -89,11 +89,11 @@ La couleur suit l'ordre géographique, jamais la valeur. Ces trois teintes reste
 
 ### 5.4 Formes
 
-Angles nets, 2 à 10 px de rayon, sauf les sélecteurs, en pilule. Une bordure de 1 px, une ombre légère en thème clair, aucune en thème sombre. Cibles tactiles de 44 px au moins.
+Un bandeau bleu nuit porte le titre, une grande carte claire vient dessus avec l'essentiel. Boutons et sélecteurs en pilule. Une bordure de 1 px, une ombre légère en thème clair, aucune en thème sombre. Cibles tactiles de 44 px au moins.
 
 ### 5.5 Typographie
 
-Poppins pour le texte. Geist Mono pour les mesures et les empreintes, car Poppins n'a pas de chiffres à largeur fixe ([ADR 0006](../decisions/0006-typographie-poppins-et-retour-a-la-revue.md)). Aucun texte sous 12 px.
+Poppins pour le texte et les chiffres, alignés à droite dans les tableaux. Geist Mono pour les empreintes et les identifiants ([ADR 0006](../decisions/0006-typographie-poppins-et-retour-a-la-revue.md)). Aucun texte sous 12 px.
 
 ### 5.6 Espacements
 
@@ -109,35 +109,32 @@ De 80 à 600 ms selon le geste. Une nouvelle valeur s'affiche d'un coup, sans co
 
 ## 6. Navigation
 
-Quatre pages nommées par ce qu'on y trouve : Accueil, Prévisions, Fiabilité, Habitudes ([ADR 0013](../decisions/0013-un-site-pour-tout-le-monde.md)). Sur ordinateur, dans l'en-tête, avec « Poser une question ». Sur téléphone, dans une barre d'onglets en bas. Le fonctionnement technique, les sources et l'administration sont en pied de page. La devise reste dans les adresses.
+Quatre pages nommées par ce qu'on y trouve : Accueil, Habitudes, Fiabilité, Poser une question ([ADR 0016](../decisions/0016-un-site-plus-leger.md)). Sur ordinateur, dans l'en-tête. Sur téléphone, dans une barre d'onglets en bas. L'origine des chiffres, le fonctionnement technique et la page « À propos » sont en pied de page.
 
-Tout l'état d'une vue (hôpital, mesure, horizon, période) est dans l'adresse : un lien rouvre la même vue. Les anciennes adresses redirigent vers les nouvelles.
-
-`Ctrl+K` ou `/` ouvre la recherche.
+Tout l'état d'une vue (hôpital, mesure, horizon, période) est dans l'adresse : un lien rouvre la même vue. La mesure choisie suit d'une page à l'autre. Retour ramène à la même hauteur de lecture. Les anciennes adresses redirigent vers les nouvelles.
 
 ## 7. Écrans
 
 | Écran | Ce qu'il doit montrer en premier |
 | --- | --- |
 | Accueil | Combien de personnes attendent, hôpital par hôpital, et si c'est plus que d'habitude |
-| Hôpital | Les trois chiffres du moment, puis leur évolution, les habitudes et l'origine |
-| Prévisions | Le nombre prévu à chaque échéance et l'écart moyen, ou la raison du vide |
+| Hôpital | Les trois chiffres du moment, puis leur courbe et les prévisions côte à côte, puis quelques comparaisons |
 | Fiabilité | De combien on se trompe, en une phrase, puis par hôpital |
 | Preuve | Ce qui était prévu, ce qui est arrivé, l'écart. La vérification complète est repliée |
 | Habitudes | L'heure la plus chargée de chaque hôpital, puis le calendrier |
 | Question | Le champ de saisie, puis la réponse. Les chiffres lus sont repliés |
-| Fonctionnement technique | Où en est chaque étape de la chaîne |
+| Fonctionnement technique | Où en sont la collecte et les modèles |
 
 ## 8. Composants
 
 | Composant | Rôle | Fichier |
 | --- | --- | --- |
-| Piste | Les chiffres d'un hôpital, son tracé et ses prévisions | `routes/TerritoirePistes.tsx`, `charts/trace.ts` |
+| Piste | Les chiffres d'un hôpital, son tracé et ses prévisions, sur une ligne | `routes/Territoire.tsx`, `components/MiniCourbe.tsx` |
+| Courbe | L'évolution d'une mesure sur 24 heures, 7 ou 30 jours | `charts/trace.ts` |
 | Chronologie de preuve | Les heures d'une prévision, dans l'ordre | `components/ChronologiePreuve.tsx` |
 | Phrases | « Plus que d'habitude », écart moyen, verdict d'une prévision | `lib/clair.ts` |
 | Sceau | Un dessin tiré de l'empreinte SHA-256 : deux empreintes différentes, deux dessins différents. Sans valeur cryptographique | `components/ui.tsx` |
 | Battement | Les 96 passages de collecte des dernières 24 heures | `components/Battement.tsx` |
-| Jauge | L'occupation, qui déborde du cadre au-delà de 100 % | `components/ui.tsx` |
 | Matrice de couverture | Les heures reçues, jour par jour | `lib/stats.ts` |
 | Dix pastilles | L'intervalle en fréquence, avec la couverture mesurée | `components/ui.tsx` |
 | Étiquette d'état | Un seul composant pour tous les états du 5.3 | `components/ui.tsx` |
@@ -146,7 +143,7 @@ Tout l'état d'une vue (hôpital, mesure, horizon, période) est dans l'adresse 
 ## 9. Règles des graphiques
 
 1. La frontière du dernier relevé est obligatoire, avec son heure.
-2. Observé en trait plein, annoncé en tirets, intervalle hachuré.
+2. Publié en trait plein, prévu en losanges, intervalle en trait vertical.
 3. Un horizon, une lame : pas de bande continue inventée entre 1, 3 et 6 heures.
 4. Un trou commence après 90 minutes sans relevé. Il est hachuré.
 5. L'axe des comptes part de zéro. L'occupation a un repère à 100 % et aucun plafond.
@@ -159,13 +156,13 @@ Tout l'état d'une vue (hôpital, mesure, horizon, période) est dans l'adresse 
 
 | Pour dire | Écrire | Éviter |
 | --- | --- | --- |
-| Donnée publiée | « Relevé de 13 h 52 » | « Temps réel » |
+| Donnée publiée | « Chiffres de 13 h 52 » | « Temps réel », « Relevé » |
 | Valeur absente | « n. d. », « Aucun chiffre publié » | « 0 » |
-| Prévision | « Prévu vers 18 h 50 : 16 personnes si rien ne change (on se trompe de 4 en moyenne) » | « Prévision scellée », « L'IA prévoit » |
+| Prévision | « Prévu vers 18 h 50 : 16, à 4 près » | « Prévision scellée », « L'IA prévoit » |
 | Intervalle | « Entre 12 et 20, 8 fois sur 10 » | « q10 », « Fourchette garantie » |
 | Écart | « La prévision était trop haute de 3 personnes » | « MAE », « Raté », « réussi » |
-| Habitude | « Plus que d'habitude (entre 8 et 14 à cette heure) » | « P25 à P75 », « anormal » |
-| Occupation élevée | « 12 points au-delà de 100 % » | « Saturé », « débordé » |
+| Habitude | « Plus que d'habitude (entre 8 et 14) » | « P25 à P75 », « anormal » |
+| Occupation élevée | « 112 % des civières occupées » | « Saturé », « débordé » |
 | Comparaison | « Côte à côte » | « Meilleure urgence » |
 
 Des faits datés, sans adjectif. Le vouvoiement. Formats du Québec : 14 h 05, 1 234, 98 %.
@@ -189,8 +186,9 @@ Une partie de ces points est vérifiée par le [parcours navigateur](../../tests
 | Mode « rejeu » : revoir l'écran tel qu'il était à une date | Pas construit. Les prévisions passées se consultent par leur fiche |
 | Bande « habituel à cette heure » sur les pistes | Une phrase à côté du chiffre, et les profils horaires sur la page Habitudes |
 | La devise comme menu | Des noms de pages courants ([ADR 0013](../decisions/0013-un-site-pour-tout-le-monde.md)) |
-| Interroger en panneau latéral | Une page « Poser une question », ouverte aussi depuis la recherche |
-| Rien sur les modèles | Une page « Fonctionnement technique », qui montre la chaîne et les modèles |
+| Interroger en panneau latéral | Une page « Poser une question », ouverte aussi depuis l'accueil |
+| Une page à part pour les prévisions | Les prévisions sont sur la page de chaque hôpital ([ADR 0016](../decisions/0016-un-site-plus-leger.md)) |
+| Rien sur les modèles | Une page « Fonctionnement technique », qui montre la collecte et les modèles |
 
 ## 13. Sources
 

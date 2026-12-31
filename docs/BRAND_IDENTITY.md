@@ -20,7 +20,7 @@ Les variantes pour le texte et le thème sombre sont dans [`tokens.css`](../apps
 
 ## Typographie
 
-Poppins pour le texte, Geist Mono pour les mesures, les heures des tableaux et les empreintes. Les deux sont servies par le site ([ADR 0006](decisions/0006-typographie-poppins-et-retour-a-la-revue.md)).
+Poppins pour le texte et les chiffres, Geist Mono pour les empreintes et les identifiants. Les deux sont servies par le site ([ADR 0006](decisions/0006-typographie-poppins-et-retour-a-la-revue.md)).
 
 ## Logo
 
@@ -32,7 +32,7 @@ Un seul fichier, [`fluxivance-mark.svg`](../apps/web/public/fluxivance-mark.svg)
 
 ## Ton
 
-Des faits datés, une unité, une heure. Pas de superlatif, pas de classement entre hôpitaux, jamais de conseil sur l'endroit où se faire soigner.
+Des phrases courtes et des mots courants. Des faits datés, une unité, une heure. Pas de superlatif, pas de classement entre hôpitaux, jamais de conseil sur l'endroit où se faire soigner.
 
 ## Précautions
 

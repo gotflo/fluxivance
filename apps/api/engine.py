@@ -35,13 +35,13 @@ router = APIRouter(tags=["moteur"])
 Db = Annotated[object, Depends(connection)]
 
 BASELINE_TEXT = {
-    "persistence-v1": ("Persistance", "Dernier relevé connu au cutoff, prolongé sur l'horizon."),
-    "daily-naive-v2": ("Naïf journalier", "Même heure, la veille."),
-    "weekly-naive-v2": ("Naïf hebdomadaire", "Même heure, la semaine précédente."),
+    "persistence-v1": ("Dernier chiffre répété", "Reprend le dernier chiffre connu."),
+    "daily-naive-v2": ("Même heure, la veille", "Reprend le chiffre d'il y a 24 heures."),
+    "weekly-naive-v2": ("Même heure, une semaine avant", "Reprend le chiffre d'il y a sept jours."),
 }
 DEEP_TEXT = {
-    "chronos2": ("Chronos-2", "Modèle de fondation pour séries temporelles, utilisé sans entraînement local."),
-    "timesfm25": ("TimesFM 2.5", "Modèle de fondation challenger, 200 M de paramètres, quantiles 10 à 90."),
+    "chronos2": ("Chronos-2", "Réseau de neurones d'Amazon pour les séries dans le temps, utilisé tel quel."),
+    "timesfm25": ("TimesFM 2.5", "Réseau de neurones de Google pour les séries dans le temps, utilisé tel quel."),
 }
 
 
@@ -90,7 +90,7 @@ class EngineModel(BaseModel):
     family: Literal["baseline", "classical", "deep"]
     method: str
     role: str
-    state: Literal["ready", "awaiting_g1", "weights_absent", "weights_present", "awaiting_corpus"]
+    state: Literal["ready", "awaiting_g1", "weights_absent", "weights_present", "set_aside"]
     repository: str | None = None
     revision: str | None = None
     license: str | None = None
@@ -132,7 +132,7 @@ def _lightgbm(gate_open, registered):
     except OSError:
         pinned = None
     return {"id": "lightgbm", "name": "LightGBM", "family": "classical",
-            "method": "Arbres de régression sur les dernières heures et le calendrier, quantiles 10 à 90.",
+            "method": "Arbres de décision entraînés sur les dernières heures et le calendrier.",
             "role": "en ombre : mesuré, non affiché", "license": "MIT",
             "state": "awaiting_g1" if not gate_open else "ready" if "lightgbm" in registered else "weights_absent",
             "package": f"lightgbm {pinned[1]}" if pinned else None}
@@ -157,9 +157,10 @@ def _models(gate_open, registered=()):
                       "revision": spec.get("revision"), "license": spec.get("license"),
                       "package": f"{spec.get('package')} {spec.get('package_version')}",
                       "weights_bytes": spec.get("weights_bytes")})
-    items.append({"id": "chronos2-lora", "name": "Chronos-2 LoRA", "family": "deep",
-                  "method": "Adaptation fine du challenger sur l'archive du territoire.",
-                  "role": "conditionnel", "state": "awaiting_corpus"})
+    # Essayé le 29 décembre 2026 (reports/backtest) : trop peu de gain sur LightGBM pour le garder.
+    items.append({"id": "chronos2-lora", "name": "Chronos-2 adapté", "family": "deep",
+                  "method": "Le même, adapté aux chiffres du Québec (méthode LoRA).",
+                  "role": "conditionnel", "state": "set_aside"})
     return items
 
 

@@ -1,7 +1,7 @@
-/* Fluxivance, direction « Pli cacheté » (docs/design/DESIGN_RESEARCH.md, § 5).
+/* Fluxivance (docs/design/DESIGN_RESEARCH.md).
    Bleu nuit et turquoise de la charte (docs/BRAND_IDENTITY.md). Encre pour l'observé, fjord pour
-   l'anticipé. Aucune couleur ne juge une valeur. Typographie : Poppins pour le texte, Geist Mono
-   pour les mesures (Poppins n'a pas de chiffres tabulaires). */
+   l'anticipé. Aucune couleur ne juge une valeur. Typographie : Poppins pour le texte
+   et les chiffres, Geist Mono pour les empreintes. */
 :root {
   color-scheme: light;
 
@@ -117,21 +117,20 @@
   --sp-16: 64px;
   --r-xs: 2px;
   --r-sm: 4px;
-  --r-md: 6px;
-  --r-lg: 10px;
+  --r-md: 12px;
+  --r-lg: 18px;
   --r-pill: 999px;
   --bw: 1px;
   --bw-strong: 2px;
   --sh-1: 0 1px 0 rgb(16 44 60 / 0.06);
   --sh-2: 0 1px 2px rgb(16 44 60 / 0.08), 0 6px 16px -8px rgb(16 44 60 / 0.18);
   --sh-overlay: 0 16px 40px -12px rgb(8 22 30 / 0.35);
-  --header-h: 56px;
-  --battement-h: 32px;
+  --header-h: 60px;
   --bottombar-h: 64px;
-  --content-max: 1360px;
+  --content-max: 1160px;
   --gutter: clamp(16px, 2vw, 32px);
 
-  /* Mouvement : seuls l'arrivée d'un relevé et le décachetage s'animent. */
+  /* Mouvement : à peine perceptible. */
   --dur-1: 80ms;
   --dur-2: 140ms;
   --dur-3: 220ms;

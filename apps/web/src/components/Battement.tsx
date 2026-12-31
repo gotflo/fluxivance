@@ -1,9 +1,9 @@
 import { useState, type KeyboardEvent } from "react";
-import { request, type Collections, type Health } from "../data";
-import { age, clock, duration, zoneAbbr } from "../lib/format";
+import { request, type Collections } from "../data";
+import { age, clock } from "../lib/format";
 import { battementSlots, battementSummary, type Slot } from "../lib/stats";
 import { isStale, MINUTE } from "../charts/time";
-import { useLive } from "../live";
+import { useBeat } from "../live";
 import { useNow, useResource } from "../useResource";
 
 const STATES: Record<Slot["state"], string> = {
@@ -16,20 +16,24 @@ const STATES: Record<Slot["state"], string> = {
 /** Sous l'en-tête : l'heure des chiffres affichés, en une phrase. */
 export function Fraicheur({ zone }: { zone: string }) {
   const now = useNow(30_000);
-  const { beat } = useLive();
+  const beat = useBeat();
   const observed = beat || null;
   const minutes = observed ? (now - Date.parse(observed)) / MINUTE : null;
   const stale = isStale(minutes);
   return (
     <div className={"fraicheur" + (stale ? " is-stale" : "")}>
-      <p>
+      <p role="status">
         {observed ? (
           <>
             Chiffres de <time dateTime={observed}>{clock(observed, zone)}</time>, {age(minutes)}.{" "}
-            {stale ? "Le ministère n'a rien publié depuis." : "Les prochains arrivent dans l'heure."}
+            {stale ? (
+              "Le ministère n'a rien publié depuis."
+            ) : (
+              <span className="ordi">Le ministère en publie à peu près chaque heure.</span>
+            )}
           </>
         ) : (
-          beat === null ? "Lecture des derniers chiffres..." : "Heure des derniers chiffres inconnue."
+          beat === null ? "Un instant..." : "Heure des derniers chiffres inconnue."
         )}
       </p>
     </div>
@@ -41,22 +45,14 @@ export function Fraicheur({ zone }: { zone: string }) {
  * aucune pulsation, aucun point « en direct ».
  */
 export function Battement({ zone }: { zone: string }) {
-  const now = useNow(30_000);
   const collections = useResource<Collections>(
     "collections",
     (signal) => request("/health/collections", { hours: "24" }, { signal }),
     { refreshMs: 60_000 },
   );
-  const health = useResource<Health>("health", (signal) => request("/health", {}, { signal }), {
-    refreshMs: 60_000,
-  });
   const [focus, setFocus] = useState<number | null>(null);
   const slots = collections.data ? battementSlots(collections.data.items, collections.data.as_of) : null;
   const summary = slots ? battementSummary(slots) : null;
-  const observed = health.data?.latest_observed_at ?? null;
-  const collected = health.data?.latest_collection_at ?? null;
-  const observedAge = observed ? (now - Date.parse(observed)) / MINUTE : null;
-  const stale = isStale(observedAge);
   const active = focus !== null && slots ? slots[focus] : null;
 
   const keys = (event: KeyboardEvent) => {
@@ -70,8 +66,7 @@ export function Battement({ zone }: { zone: string }) {
   };
 
   return (
-    <div className={"battement-bar" + (stale ? " is-stale" : "")}>
-      <div className="battement-inner">
+    <div>
         {slots ? (
           <div
             className="battement"
@@ -107,33 +102,11 @@ export function Battement({ zone }: { zone: string }) {
             </>
           ) : (
             <>
-              <span className={stale ? "battement-perime" : undefined}>
-                Relevé MSSS{" "}
-                {observed ? (
-                  <>
-                    <time dateTime={observed}>{clock(observed, zone)}</time>, {age(observedAge)}
-                    {stale ? ` (seuil : ${duration(120)})` : ""}
-                  </>
-                ) : (
-                  "non disponible"
-                )}
-              </span>
-              <span className="battement-sep" aria-hidden />
-              <span className="battement-collecte">
-                Collecte{" "}
-                {collected ? (
-                  <>
-                    <time dateTime={collected}>{clock(collected, zone)}</time> {zoneAbbr(collected, zone)}, prochaine
-                    vers {clock(Date.parse(collected) + 15 * MINUTE, zone)}
-                  </>
-                ) : (
-                  "non disponible"
-                )}
-              </span>
+              Une barre par quart d'heure, depuis 24 heures. Les hautes : un nouveau relevé reçu.
+              {summary?.failed ? ` ${summary.failed} lecture${summary.failed > 1 ? "s" : ""} en échec.` : ""}
             </>
           )}
         </p>
-      </div>
     </div>
   );
 }

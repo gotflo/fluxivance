@@ -20,9 +20,4 @@ export const chartTokens = {
 
 export type ChartTokens = (typeof chartTokens)[Mode];
 
-/** Forme obligatoire de chaque site, dans l'ordre géographique (d'ouest en est). */
-export const siteSymbols = ["circle", "rect", "triangle", "diamond", "pin"] as const;
-export const siteGlyphs = ["●", "■", "▲", "◆", "⬟"] as const;
-
 export const FONT_SANS = "'Poppins', 'Segoe UI', system-ui, sans-serif";
-export const FONT_MONO = "'Geist Mono Variable', 'Cascadia Mono', ui-monospace, Consolas, monospace";

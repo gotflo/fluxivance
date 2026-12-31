@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { describeTrace } from "../src/charts/trace.ts";
+import { figure } from "../src/lib/clair.ts";
 import { unverified } from "../src/lib/proof.ts";
 import {
   apiPath,
   chartPoints,
-  display,
   latestRevisions,
   historyFor,
   siteFullName,
@@ -28,9 +28,9 @@ test("une lacune de plus de 90 min interrompt le tracé, zéro et null restent d
     [0, null, null, 126],
   );
   assert.equal(series[2][0], Date.UTC(2020, 0, 1, 3));
-  assert.equal(display(null), "n.\u00a0d.");
-  assert.equal(display(0), "0");
-  assert.equal(display(126), "126");
+  assert.equal(figure(null, "patients_waiting"), "n.\u00a0d.");
+  assert.equal(figure(0, "patients_waiting"), "0");
+  assert.equal(figure(126, "patients_waiting"), "126");
 });
 test("la révision la plus récente prévaut même si la pagination inverse l'ordre", () => {
   const rows = [point(2, 4), point(1, 1, 2), point(1, 0, 1)];

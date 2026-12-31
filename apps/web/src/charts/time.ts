@@ -47,7 +47,7 @@ export function localTicks(min: number, max: number, stepHours: number, zone = D
 
 /** Pas de graduation adapté à la fenêtre affichée. */
 export function tickStep(spanMs: number): number {
-  if (spanMs <= 30 * HOUR) return 6;
+  if (spanMs <= 36 * HOUR) return 6;
   if (spanMs <= 3 * 24 * HOUR) return 12;
   return 24;
 }
@@ -64,8 +64,8 @@ export function axisMax(values: (number | null | undefined)[], occupancy: boolea
   return Math.ceil((top * 1.08) / step) * step;
 }
 
-/** Échelle de la jauge à débordement : 150 au moins, toujours au-delà de la valeur. */
-export function jaugeMax(value: number | null | undefined): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) return 150;
-  return Math.max(150, Math.ceil(value / 10) * 10 + 10);
+/** Graduations rondes : au plus `count` intervalles, et le haut de l'échelle tombe sur l'une d'elles. */
+export function axisSteps(top: number, count: number): { max: number; interval: number } {
+  const interval = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500].find((step) => step * count >= top) ?? Math.ceil(top / count);
+  return { max: Math.ceil(top / interval) * interval, interval };
 }

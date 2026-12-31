@@ -1,6 +1,6 @@
 # ADR 0013 : un site lisible sans rien connaître au projet
 
-Décision du 23 décembre 2026. **Statut : appliquée.** Elle complète les ADR [0004](0004-interface-pli-cachete.md) et [0006](0006-typographie-poppins-et-retour-a-la-revue.md). Aucun coût, droit ni engagement n'est modifié : seuls les mots, l'ordre et la place des informations changent.
+Décision du 23 décembre 2026. **Statut : appliquée, points 1 et 3 mis à jour par l'[ADR 0016](0016-un-site-plus-leger.md).** Elle complète les ADR [0004](0004-interface-pli-cachete.md) et [0006](0006-typographie-poppins-et-retour-a-la-revue.md). Aucun coût, droit ni engagement n'est modifié : seuls les mots, l'ordre et la place des informations changent.
 
 ## Contexte
 

@@ -50,20 +50,18 @@ class State(TypedDict, total=False):
     response: dict
 
 
-HELP = "Pour un besoin de santé, appelez Info-Santé au 811. En détresse, le 988 répond jour et nuit. Urgence : 911."
+# L'urgence d'abord : la personne qui écrit ici a peut-être besoin d'aide maintenant.
+HELP = "Si c'est urgent, appelez le 911. Pour un conseil de santé : Info-Santé, 811. En détresse : 988, jour et nuit."
+NUMBERS = "Besoin d'aide ? Urgence : 911. Info-Santé : 811. Détresse : 988."
 MESSAGES = {
-    "medical": ("refused", "Je décris uniquement les observations publiées, sans avis médical ni choix d'un hôpital. "
-                           + HELP),
-    "refused": ("refused", "Je peux seulement lire les données de l'observatoire. Aucune modification, consigne "
-                           "cachée ou navigation n'est possible."),
-    "delay": ("no_evidence", "La source publie le nombre de personnes en attente, pas la durée d'attente. Demandez par "
-                             "exemple : combien de personnes attendent à Chicoutimi ? " + HELP),
-    "period": ("no_evidence", "Précisez les bornes de la période (dates de début et de fin) pour consulter un "
-                              "historique daté."),
-    "unknown": ("no_evidence", "Je n'ai pas de donnée sûre pour cette question. Je peux donner le dernier relevé des "
-                               "trois hôpitaux, les comparer, résumer un historique, lire les prévisions, leurs preuves "
-                               "et leurs scores, le calendrier ou les sources. Les heures les plus chargées sont à la "
-                               "page Habitudes. " + HELP),
+    "medical": ("refused", HELP + " Ici, je lis seulement des chiffres : aucun avis médical, aucun choix d'hôpital."),
+    "refused": ("refused", "Je peux seulement lire les chiffres du site. Je ne peux rien modifier ni aller ailleurs."),
+    "delay": ("no_evidence", "Le ministère publie le nombre de personnes qui attendent, pas la durée. Demandez par "
+                             "exemple : combien de personnes attendent à Chicoutimi ? " + NUMBERS),
+    "period": ("no_evidence", "De quel jour à quel jour ? Précisez les deux et je réponds."),
+    "unknown": ("no_evidence", "Je n'ai pas compris, ou je n'ai pas ce chiffre. Je connais les personnes à l'urgence, "
+                               "les civières, ce qui est prévu et les jours fériés. Pour les heures les plus chargées, "
+                               "voyez la page Habitudes. " + NUMBERS),
 }
 
 
@@ -121,10 +119,13 @@ def valid_plan(plan):
     return checked
 
 
+DATES = re.compile(rf"\b(?:1er|\d{{1,2}}) (?:{'|'.join(map(re.escape, tools.MONTHS))})(?: \d{{4}}\b)?")
+
+
 def number_tokens(text):
-    """Nombres d'une réponse, hors dates (jj/mm), heures (hh h mm), horizons (+h) et identifiants."""
+    """Nombres d'une réponse, hors dates (31 déc.), heures (hh h mm), horizons (+h) et identifiants."""
     cleaned = UUID_RE.sub(" ", text)
-    cleaned = re.sub(r"\b\d{2}/\d{2}(?:/\d{4})?\b", " ", cleaned)
+    cleaned = DATES.sub(" ", cleaned)
     cleaned = re.sub(r"\b\d{1,2} h \d{2}\b", " ", cleaned)
     cleaned = re.sub(r"\+\s?\d{1,2} h\b", " ", cleaned)
     cleaned = re.sub(r"\b[a-z_]+-v\d+\b", " ", cleaned)
@@ -153,7 +154,7 @@ def answer(db, question: Question, emit: Callable[[str, dict], None] | None = No
 
     def guard(state):
         request = state["question"]
-        emit("progress", {"step": "guard", "message": "Vérification du périmètre de la question"})
+        emit("progress", {"step": "guard", "message": "Lecture de la question"})
         intent = classify(request.question, dated=bool(request.start))
         if intent in ("medical", "refused", "delay"):
             return {"response": response(*MESSAGES[intent])}
@@ -165,7 +166,7 @@ def answer(db, question: Question, emit: Callable[[str, dict], None] | None = No
         if not territory:
             raise HTTPException(404, "Territoire inconnu.")
         zone = ZoneInfo(territory["timezone"])
-        sites = tools.get_sites(db, request.territory_id)
+        sites = tools.west_to_east(tools.get_sites(db, request.territory_id))
         if request.site_ids:
             unknown = set(request.site_ids) - {s["id"] for s in sites}
             if unknown:
@@ -182,7 +183,7 @@ def answer(db, question: Question, emit: Callable[[str, dict], None] | None = No
             planner, chosen = "qwen_local_tools", valid_plan(value or [])
         if not chosen:
             return {"response": response(*MESSAGES["period" if intent in ("period", "history") else "unknown"])}
-        emit("progress", {"step": "plan", "message": f"{len(chosen)} lecture{'s' * (len(chosen) > 1)} à faire",
+        emit("progress", {"step": "plan", "message": "Recherche des chiffres",
                           "tools": [n for n, _ in chosen]})
         return {"plan": chosen, "planner": planner, "zone": zone}
 
@@ -193,7 +194,7 @@ def answer(db, question: Question, emit: Callable[[str, dict], None] | None = No
             if time.monotonic() > deadline:
                 results.append(tools._result(name, args, "timeout", limits=["Délai global atteint."]))
                 break
-            emit("progress", {"step": "tool", "tool": name, "message": f"Lecture : {name}"})
+            emit("progress", {"step": "tool", "tool": name, "message": "Lecture des chiffres"})
             result = tools.run(db, ctx, name, args)
             results.append(result)
             if result["evidence"]:
@@ -211,10 +212,10 @@ def answer(db, question: Question, emit: Callable[[str, dict], None] | None = No
             return {"response": response(*MESSAGES["unknown"], calls=calls, mode=mode)}
         if all(r["status"] == "awaiting_g1" for r in results):
             return {"response": response("awaiting_g1", limits[0], calls=calls, mode=mode)}
-        text = " ".join(statements) or " ".join(limits) or "Aucun relevé exploitable pour cette demande."
+        text = " ".join(statements) or " ".join(limits) or "Aucun chiffre pour cette demande."
         if not faithful(text, results):
             # Garde-fou : un nombre sans preuve n'est jamais publié.
-            return {"response": response("no_evidence", "La réponse n'a pas pu être reliée à des preuves vérifiées.",
+            return {"response": response("no_evidence", "Je n'ai pas pu vérifier cette réponse : je préfère ne rien dire.",
                                          calls=calls, limits=["Contrôle de fidélité non satisfait."], mode=mode)}
         status = "ok" if evidence else "no_evidence"
         return {"response": response(status, text, evidence, calls, limits, mode)}

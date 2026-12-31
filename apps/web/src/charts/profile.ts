@@ -1,9 +1,10 @@
 // Profil horaire descriptif : médiane et plage P25 à P75 par heure locale. Ce n'est pas une prévision.
 import type { EChartsOption } from "echarts";
 import type { Metric } from "../data";
-import { FONT_MONO, FONT_SANS, type ChartTokens } from "../design/chartTokens";
+import { FONT_SANS, type ChartTokens } from "../design/chartTokens";
 import { num, pct } from "../lib/format";
 import { middleHalf, type ProfileHour } from "../lib/stats";
+import { axisSteps } from "./time";
 
 export function profileOption(
   profile: ProfileHour[],
@@ -11,16 +12,15 @@ export function profileOption(
   t: ChartTokens,
   yMax: number,
   label: string,
-  compact = false,
 ): EChartsOption {
-  const hours = profile.map((p) => String(p.hour).padStart(2, "0") + " h");
+  const hours = profile.map((p) => `${p.hour} h`);
   const fmt = (v: number | null) => (metric === "occupancy_pct" ? pct(v, 0) : num(v, 0));
   return {
     animation: false,
     backgroundColor: "transparent",
     aria: { enabled: false },
     textStyle: { fontFamily: FONT_SANS, color: t.muted },
-    grid: compact ? { left: 36, right: 8, top: 10, bottom: 22 } : { left: 44, right: 12, top: 16, bottom: 40 },
+    grid: { left: 40, right: 10, top: 10, bottom: 24 },
     tooltip: {
       trigger: "axis",
       confine: true,
@@ -33,8 +33,8 @@ export function profileOption(
         const p = profile[index];
         const half = middleHalf(p);
         return half
-          ? `<strong>${label}, ${hours[index]}</strong><br/>Valeur du milieu : ${fmt(p.median)}<br/>Un jour sur deux entre ${fmt(half[0])} et ${fmt(half[1])}<br/>Sur ${p.n} jours`
-          : `<strong>${label}, ${hours[index]}</strong><br/>Aucun relevé`;
+          ? `<strong>${label}, ${hours[index]}</strong><br/>D'habitude ${fmt(p.median)}<br/>Un jour sur deux : entre ${fmt(half[0])} et ${fmt(half[1])}`
+          : `<strong>${label}, ${hours[index]}</strong><br/>Rien de publié`;
       },
     },
     xAxis: {
@@ -45,19 +45,17 @@ export function profileOption(
       axisTick: { show: false },
       axisLabel: {
         color: t.axis,
-        fontFamily: FONT_MONO,
-        fontSize: compact ? 11 : 12,
-        interval: compact ? 5 : 2,
+        fontFamily: FONT_SANS,
+        fontSize: 12,
+        interval: 5,
       },
     },
     yAxis: {
       type: "value",
       min: 0,
-      max: yMax,
-      splitNumber: compact ? 1 : 4,
-      interval: compact ? yMax : undefined,
-      splitLine: { show: !compact, lineStyle: { color: t.grid } },
-      axisLabel: { color: t.axis, fontFamily: FONT_MONO, fontSize: compact ? 11 : 12 },
+      ...axisSteps(yMax, 2),
+      splitLine: { show: true, lineStyle: { color: t.grid } },
+      axisLabel: { color: t.axis, fontFamily: FONT_SANS, fontSize: 12, formatter: (v: number) => fmt(v) },
     },
     series: [
       {
@@ -91,7 +89,7 @@ export function profileOption(
         itemStyle: { color: t.obs },
         symbol: "circle",
         symbolSize: 4,
-        showSymbol: !compact,
+        showSymbol: false,
         connectNulls: false,
       },
     ],

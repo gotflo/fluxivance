@@ -67,8 +67,8 @@ export function Administration({ zone }: ViewProps) {
 
   return (
     <div className="page administration">
-      <PageHead title="Consultation opérateur">
-        <p>Accès restreint, en lecture seule : journal du collecteur et état du registre. Aucune action d'écriture.</p>
+      <PageHead title="Administration">
+        <p>Réservé à l'exploitant. Lecture seule.</p>
       </PageHead>
       {!data ? (
         <form className="bloc jeton" onSubmit={consult}>
@@ -100,42 +100,26 @@ export function Administration({ zone }: ViewProps) {
               <LockKeyhole aria-hidden size={16} /> Verrouiller
             </button>
           </p>
-          <section className="tuiles">
-            <article className="tuile">
-              <h2 className="eyebrow">Archive</h2>
-              <p className="valeur">
-                <span className="num">{num(data.overview.archive.observations, 0)}</span>
-                <span className="unite"> relevés</span>
-              </p>
-              <p className="muted">
-                {num(data.overview.archive.snapshots, 0)} instantanés bruts, dernière lecture{" "}
-                {stamp(data.overview.archive.last_fetch, zone)}
-              </p>
-            </article>
-            <article className="tuile">
-              <h2 className="eyebrow">Collecteur (24 h)</h2>
-              <p className="valeur">
-                <span className="num">{data.overview.archive.jobs_24h}</span>
-                <span className="unite"> passages</span>
-              </p>
-              <p className="muted">{data.overview.archive.failures_24h} échec(s)</p>
-            </article>
-            <article className="tuile">
-              <h2 className="eyebrow">Registre prospectif</h2>
-              <p className="valeur">{data.overview.ledger.ready ? "Ouvert" : "Fermé (avant G1)"}</p>
-              {data.overview.ledger.ready ? (
-                <p className="muted">
-                  {data.overview.ledger.forecasts} prévisions, {data.overview.ledger.evaluations} évaluations
-                </p>
-              ) : null}
-            </article>
-            <article className="tuile">
-              <h2 className="eyebrow">Sources actives</h2>
-              <p>{data.overview.active_sources.join(", ") || "Aucune"}</p>
-            </article>
-          </section>
+          <dl className="faits">
+            <Fait name="Relevés" value={num(data.overview.archive.observations, 0)} />
+            <Fait name="Fichiers bruts" value={num(data.overview.archive.snapshots, 0)} />
+            <Fait name="Dernière lecture" value={stamp(data.overview.archive.last_fetch, zone)} />
+            <Fait
+              name="Lectures en 24 h"
+              value={`${data.overview.archive.jobs_24h}, dont ${data.overview.archive.failures_24h} en échec`}
+            />
+            <Fait
+              name="Registre"
+              value={
+                data.overview.ledger.ready
+                  ? `${num(data.overview.ledger.forecasts, 0)} prévisions, ${num(data.overview.ledger.evaluations, 0)} évaluations`
+                  : "Fermé"
+              }
+            />
+            <Fait name="Sources actives" value={data.overview.active_sources.join(", ") || "Aucune"} />
+          </dl>
           <section className="bloc">
-            <h2 className="h3">Chronologie des passages (du plus ancien au plus récent)</h2>
+            <h2 className="h3">Dernières lectures</h2>
             <div className="chronologie-taches" role="img" aria-label={`${data.jobs.length} passages affichés`}>
               {[...data.jobs].reverse().map((j, i) => (
                 <i
@@ -174,6 +158,15 @@ export function Administration({ zone }: ViewProps) {
           </section>
         </>
       )}
+    </div>
+  );
+}
+
+function Fait({ name, value }: { name: string; value: string }) {
+  return (
+    <div>
+      <dt>{name}</dt>
+      <dd>{value}</dd>
     </div>
   );
 }

@@ -31,30 +31,29 @@ Fluxivance suit trois urgences : Jonquière, Chicoutimi et La Baie. Il garde cha
 2. **Vérifier la source.** Une source ne sert qu'après une décision écrite sur ses droits, son format et sa couverture ([rapport](reports/data_audit/qualification.md)).
 3. **Prévoir.** Un modèle ne reçoit que ce qui était connu au moment du calcul. Trois modèles simples servent de références, et tout autre modèle doit faire mieux qu'eux sur les mêmes cas.
 4. **Sceller, puis comparer.** Une prévision enregistrée ne peut plus être modifiée. À l'échéance, elle est comparée au relevé publié, et chacun peut refaire le calcul de l'erreur.
-5. **Répondre.** Un assistant répond en français à partir de l'archive, cite ses pièces et s'abstient quand il n'a pas de preuve.
+5. **Répondre.** Un assistant répond en français à partir de l'archive, garde la trace des chiffres lus et s'abstient quand il n'a pas de preuve.
 
 ## 2. Le site en images
 
-Captures du 23 décembre 2026, avec les données réelles du jour.
+Captures du 31 décembre 2026, avec les données réelles du jour.
 
 | Un hôpital | Une prévision passée et sa preuve |
 | --- | --- |
 | ![Page d'un hôpital : personnes en attente, personnes présentes, civières occupées et courbe des 24 heures](docs/captures/etablissement.png) | ![Une prévision passée : ce qui était prévu, le chiffre publié ensuite et l'écart](docs/captures/preuve.png) |
 | **Une question et sa réponse** | **La fiabilité des prévisions** |
-| ![Page des questions : la question, la réponse et les chiffres utilisés](docs/captures/interroger.png) | ![Page Fiabilité : l'écart moyen de chaque hôpital à 1, 3 et 6 heures](docs/captures/verifier.png) |
+| ![Page des questions : la question posée, la réponse et un lien vers l'hôpital](docs/captures/interroger.png) | ![Page Fiabilité : l'écart moyen de chaque hôpital à 1, 3 et 6 heures](docs/captures/verifier.png) |
 
 | Vue | Ce qu'on y trouve |
 | --- | --- |
-| **Accueil** | Combien de personnes attendent dans chaque hôpital, d'ouest en est, si c'est plus que d'habitude, et ce qui est prévu. Les trous de la courbe sont hachurés, jamais comblés |
-| **Un hôpital** | Les trois chiffres du moment, leur évolution, les heures chargées, l'origine de chaque relevé et un export CSV |
-| **Prévisions** | Le nombre prévu dans 1, 3 et 6 heures, avec l'écart moyen mesuré jusqu'ici |
-| **Fiabilité** | De combien le site se trompe, les prévisions passées avec leur preuve, et les sources |
+| **Accueil** | Les trois hôpitaux d'ouest en est : combien de personnes attendent, si c'est plus que d'habitude, et ce qui est prévu |
+| **Un hôpital** | Les trois chiffres du moment, leur courbe, les prévisions à 1, 3 et 6 heures, quelques comparaisons et un export CSV |
 | **Habitudes** | Les heures où il y a le plus de monde, puis le calendrier et les jours fériés |
-| **Poser une question** | Des réponses en français, avec les chiffres utilisés |
-| **Fonctionnement technique** | L'état de la collecte, de l'archive, des modèles et du registre |
-| **Administration** | Les journaux de collecte, protégés par un jeton |
+| **Fiabilité** | De combien le site se trompe, et chaque prévision passée avec sa preuve |
+| **Poser une question** | Des réponses courtes en français, avec un lien vers l'hôpital |
+| **En bas de page** | À propos et vie privée, origine des chiffres, fonctionnement technique |
+| **Administration** | Les journaux de collecte, protégés par un jeton et fermés sur le site public |
 
-Chaque page commence par la réponse, en mots courants. Les détails techniques sont repliés ou regroupés sur une page à part ([décision 0013](docs/decisions/0013-un-site-pour-tout-le-monde.md)). Le site est en français, en thème clair ou sombre, utilisable au clavier (`Ctrl+K` ouvre la recherche) et sur téléphone. Aucune couleur ne juge une valeur.
+Chaque page commence par la réponse, en mots courants. Les détails techniques sont repliés ou regroupés sur une page à part (décisions [0013](docs/decisions/0013-un-site-pour-tout-le-monde.md) et [0016](docs/decisions/0016-un-site-plus-leger.md)). Le site est en français, en thème clair ou sombre, utilisable au clavier et sur téléphone. Aucune couleur ne juge une valeur.
 
 <img src="docs/captures/mobile.png" alt="L'accueil sur téléphone" width="280">
 

@@ -55,6 +55,8 @@ export function latestVerified(evaluations: ProofEvaluation[]): ProofEvaluation 
 
 export interface Outcome {
   stamp: string;
+  /** Le même état en deux mots, pour une case de tableau. */
+  short: string;
   tone: "scellee" | "manquante";
   /** Texte des étapes « Relevé publié » et « Évaluée ». */
   step: string;
@@ -73,6 +75,7 @@ export function unverified(status: EvaluationStatus, due: boolean, hour: string)
       return {
         ...closed,
         stamp: "Pas de prévision",
+        short: "sans objet",
         step: "sans objet",
         observed: "Il n'y a donc rien à comparer.",
       };
@@ -80,6 +83,7 @@ export function unverified(status: EvaluationStatus, due: boolean, hour: string)
       return {
         ...closed,
         stamp: "Sans chiffre",
+        short: "sans chiffre",
         step: "sans valeur",
         observed: `Le relevé de ${hour} a été publié sans chiffre : aucune comparaison possible.`,
       };
@@ -87,6 +91,7 @@ export function unverified(status: EvaluationStatus, due: boolean, hour: string)
       return {
         ...closed,
         stamp: "Jamais publié",
+        short: "jamais publié",
         step: "jamais publié",
         observed: `Aucun chiffre n'a été publié pour ${hour} : aucune comparaison possible.`,
       };
@@ -94,12 +99,14 @@ export function unverified(status: EvaluationStatus, due: boolean, hour: string)
       return {
         ...closed,
         stamp: "À examiner",
+        short: "à examiner",
         step: "ambigu",
         observed: `Aucun relevé ne se rattache sans ambiguïté à l'échéance de ${hour}.`,
       };
     default:
       return {
         stamp: due ? "Chiffre réel attendu" : "Enregistrée",
+        short: due ? "attendu" : "à venir",
         tone: "scellee",
         step: "après publication",
         observed: `La comparaison se fera dès que le chiffre de ${hour} sera publié.`,

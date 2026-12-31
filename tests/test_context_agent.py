@@ -49,9 +49,9 @@ class AgentTests(unittest.TestCase):
         with patch("services.agent.tools.get_sites", return_value=[{"id": "synthetic", "name": "Site synthétique"}]), \
                 patch("services.agent.tools.get_latest", return_value=example):
             response = answer(db, Question(question="Quel est le dernier relevé ?"))
-        self.assertIn("0 personnes en attente", response["answer"])
+        self.assertIn("0 personne en attente", response["answer"])
         self.assertIn("12 h 50", response["answer"])
-        self.assertIn("périmé", response["answer"])
+        self.assertIn("Rien de plus récent", response["answer"])
         self.assertEqual(response["evidence_ids"], ["synthetic:"+"a"*64+":r2"])
 
     def test_stream_and_operator_boundary(self):

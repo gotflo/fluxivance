@@ -1,4 +1,4 @@
-// Option ECharts d'une trace temporelle « Pli cacheté » : observé, pli, trous, péremption, zone scellée, lames.
+// Courbe d'un hôpital : chiffres publiés, trous, dernier chiffre, puis la suite prévue.
 import type {
   CustomSeriesRenderItemAPI,
   CustomSeriesRenderItemParams,
@@ -6,10 +6,10 @@ import type {
   EChartsOption,
 } from "echarts";
 import { abstentionText, chartPoints, latestRevisions, metrics, type ForecastBrief, type Metric, type Point } from "../data";
-import { FONT_MONO, FONT_SANS, type ChartTokens } from "../design/chartTokens";
-import { ABSENT, clock, dayLabel, duration, hourLabel, num, pct, utcClock, zoneAbbr } from "../lib/format";
+import { FONT_SANS, type ChartTokens } from "../design/chartTokens";
+import { ABSENT, clock, dayLabel, duration, hourLabel, num, pct } from "../lib/format";
 import { hatch } from "./patterns";
-import { HOUR, MINUTE, gapAreas, localTicks, tickStep } from "./time";
+import { axisSteps, HOUR, MINUTE, gapAreas, localTicks, tickStep } from "./time";
 
 export interface TraceInput {
   points: Point[];
@@ -26,8 +26,6 @@ export interface TraceInput {
   /** Premier relevé archivé pour ce site : avant, la fenêtre est « avant l'archive », pas un trou. */
   archiveStart?: number | null;
   forecasts?: ForecastBrief[];
-  compact?: boolean;
-  synthetic?: boolean;
   motion: boolean;
   label: string;
 }
@@ -39,36 +37,19 @@ export function valueText(metric: Metric, value: number | null | undefined): str
   return metric === "occupancy_pct" ? pct(value) : num(value, 0) + " " + metrics[metric].unit;
 }
 
-/** Instant local et UTC, pour les infobulles. */
-export function bothClocks(t: number, zone: string): string {
-  return `${dayLabel(t, zone)} ${clock(t, zone)} ${zoneAbbr(t, zone)} (${utcClock(t)})`;
-}
+/** « jeu. 31 déc. 14 h 50 », pour les infobulles. */
+const moment = (t: number, zone: string) => `${dayLabel(t, zone)} ${clock(t, zone)}`;
 
-function lameRender(t: ChartTokens, compact: boolean, crowded: boolean) {
+function lameRender(t: ChartTokens) {
   return (_params: CustomSeriesRenderItemParams, api: CustomSeriesRenderItemAPI): CustomSeriesRenderItemReturn => {
     const x = Number(api.value(0));
     const lo = api.value(1);
     const mid = api.value(2);
     const hi = api.value(3);
-    const h = api.value(4);
-    const abstained = api.value(6) === 1;
-    const unsealed = api.value(7) === 1;
-    const [cx, yBase] = api.coord([x, 0]);
+    const abstained = api.value(4) === 1;
+    const [cx] = api.coord([x, 0]);
     const hourPx = (api.size?.([HOUR, 0]) as number[])[0];
-    const w = Math.max(8, Math.min(compact ? 16 : 24, hourPx * 0.6));
-    const label = {
-      type: "text" as const,
-      style: {
-        // Étiquettes qui se chevaucheraient (deux jours de prévisions passées, écran étroit) : l'infobulle les donne.
-        text: (unsealed && crowded) || (hourPx < 18 && Number(h) < 6) ? "" : `+${h} h`,
-        x: cx,
-        y: yBase + 4,
-        align: "center" as const,
-        verticalAlign: "top" as const,
-        fill: t.muted,
-        font: `500 ${compact ? 11 : 12}px ${FONT_MONO}`,
-      },
-    };
+    const w = Math.max(8, Math.min(24, hourPx * 0.6));
     if (abstained || typeof mid !== "number" || !Number.isFinite(mid)) {
       const top = api.coord([x, 0])[1] - 26;
       return {
@@ -84,53 +65,38 @@ function lameRender(t: ChartTokens, compact: boolean, crowded: boolean) {
             shape: { x1: cx - w / 2, y1: top + 22, x2: cx + w / 2, y2: top },
             style: { stroke: t.abstain, lineWidth: 1 },
           },
-          ...(compact ? [] : [label]),
         ],
       };
     }
     const yMid = api.coord([x, mid])[1];
     const children: CustomSeriesRenderItemReturn[] = [];
+    let size = 5;
     if (typeof lo === "number" && typeof hi === "number" && Number.isFinite(lo) && Number.isFinite(hi)) {
       const yHi = api.coord([x, hi])[1];
       const yLo = api.coord([x, lo])[1];
       children.push({
         type: "rect",
         shape: { x: cx - w / 2, y: yHi, width: w, height: Math.max(2, yLo - yHi) },
-        style: { fill: hatch(t.fcHatch, 6, 1, t.fcBand), stroke: t.fc, lineWidth: 1, opacity: unsealed ? 0.35 : 1 },
+        style: { fill: hatch(t.fcHatch, 6, 1, t.fcBand), stroke: t.fc, lineWidth: 1 },
       });
+      children.push({
+        type: "line",
+        shape: { x1: cx - w / 2 - 3, y1: yMid, x2: cx + w / 2 + 3, y2: yMid },
+        style: { stroke: t.fc, lineWidth: 2, lineDash: [4, 3] },
+      });
+      size = 4;
     }
     children.push({
-      type: "line",
-      shape: { x1: cx - w / 2 - 3, y1: yMid, x2: cx + w / 2 + 3, y2: yMid },
-      style: { stroke: t.fc, lineWidth: 2, lineDash: [4, 3], opacity: unsealed ? 0.5 : 1 },
-    });
-    children.push({
       type: "polygon",
-      shape: { points: [[cx, yMid - 4], [cx + 4, yMid], [cx, yMid + 4], [cx - 4, yMid]] },
+      shape: { points: [[cx, yMid - size], [cx + size, yMid], [cx, yMid + size], [cx - size, yMid]] },
       style: { fill: t.surface, stroke: t.fc, lineWidth: 1.5 },
     });
-    if (!compact) children.push(label);
     return { type: "group", children } as CustomSeriesRenderItemReturn;
   };
 }
 
-function agrafeRender(t: ChartTokens) {
-  return (_params: CustomSeriesRenderItemParams, api: CustomSeriesRenderItemAPI): CustomSeriesRenderItemReturn => {
-    const x = Number(api.value(0));
-    const [cx, yPred] = api.coord([x, Number(api.value(1))]);
-    const yObs = api.coord([x, Number(api.value(2))])[1];
-    return {
-      type: "group",
-      children: [
-        { type: "line", shape: { x1: cx, y1: yPred, x2: cx, y2: yObs }, style: { stroke: t.muted, lineWidth: 1 } },
-        { type: "line", shape: { x1: cx - 3, y1: yPred, x2: cx + 3, y2: yPred }, style: { stroke: t.muted, lineWidth: 1 } },
-      ],
-    };
-  };
-}
-
 export function traceOption(input: TraceInput): EChartsOption {
-  const { t, metric, zone, start, end, now, fold, compact = false } = input;
+  const { t, metric, zone, start, end, now, fold } = input;
   const rows = latestRevisions(input.points).filter((p) => {
     const at = Date.parse(p.observed_at);
     return at >= start - HOUR && at <= end;
@@ -158,7 +124,7 @@ export function traceOption(input: TraceInput): EChartsOption {
       {
         xAxis: start,
         itemStyle: { color: t.typical, opacity: 0.6 },
-        label: { show: !compact, formatter: "Avant l'archive", color: t.subtle, fontSize: 12, position: "insideTop" },
+        label: { show: true, formatter: "Avant le début du suivi", color: t.subtle, fontSize: 12, position: "insideTop" },
       },
       { xAxis: before },
     ]);
@@ -167,19 +133,17 @@ export function traceOption(input: TraceInput): EChartsOption {
   const leading: [number, number][] =
     first !== null && first - (before ?? start) > 90 * MINUTE ? [[before ?? start, first]] : [];
   for (const [a, b] of [...leading, ...gapAreas(times)]) {
-    // Libellé seulement si le trou est assez large pour l'écrire sans chevauchement
-    // (en piste compacte, seulement s'il occupe au moins le tiers de la fenêtre).
-    const share = (b - a) / (end - start);
-    const showLabel = compact ? share >= 0.33 : share >= 0.1;
+    // Libellé seulement si le trou est assez large pour l'écrire sans chevauchement.
+    const showLabel = (b - a) / (end - start) >= 0.2;
     areas.push([
       {
         xAxis: a,
         itemStyle: { color: hatch(t.gapHatch, 6, 1), opacity: 0.55 },
         label: {
           show: showLabel,
-          formatter: "Aucun relevé",
+          formatter: "Rien de publié",
           color: t.subtle,
-          fontSize: compact ? 11 : 12,
+          fontSize: 12,
           position: "insideTop",
         },
       },
@@ -192,8 +156,8 @@ export function traceOption(input: TraceInput): EChartsOption {
         xAxis: fold,
         itemStyle: { color: hatch(t.staleLine, 6, 1), opacity: 0.7 },
         label: {
-          show: !compact,
-          formatter: "Sans nouveau relevé depuis " + duration((now - fold) / MINUTE),
+          show: true,
+          formatter: "Rien depuis " + duration((now - fold) / MINUTE),
           color: t.text,
           fontSize: 12,
           position: "insideTop",
@@ -209,8 +173,8 @@ export function traceOption(input: TraceInput): EChartsOption {
       xAxis: fold,
       lineStyle: { color: t.obs, width: 1, type: "solid" },
       label: {
-        show: !compact,
-        formatter: "Dernier relevé, " + clock(fold, zone),
+        show: true,
+        formatter: "Dernier chiffre, " + clock(fold, zone),
         position: "end",
         align: "right",
         padding: [0, 6, 0, 0],
@@ -225,7 +189,7 @@ export function traceOption(input: TraceInput): EChartsOption {
     lines.push({
       yAxis: 100,
       lineStyle: { color: t.muted, width: 1, type: [2, 3] },
-      label: { show: true, formatter: "100 %", position: "insideStartTop", color: t.muted, fontSize: 11 },
+      label: { show: false },
     });
   }
 
@@ -236,12 +200,8 @@ export function traceOption(input: TraceInput): EChartsOption {
     f.q10,
     f.point,
     f.q90,
-    f.horizon_h,
-    f.id,
     f.status === "abstained" ? 1 : 0,
-    f.actual !== null ? 1 : 0,
   ]);
-  const issues = forecasts.filter((f) => f.actual !== null && f.point !== null);
 
   const tooltipHtml = (axisValue: number): string => {
     const near = [...byTime.entries()].reduce<[number, Point] | null>(
@@ -252,17 +212,16 @@ export function traceOption(input: TraceInput): EChartsOption {
           : best,
       null,
     );
-    const head = input.synthetic ? "Synthétique, " : "";
-    const parts: string[] = [`<strong>${escape(head + input.label)}</strong>`];
+    const parts: string[] = [`<strong>${escape(input.label)}</strong>`];
     if (near) {
       const [at, p] = near;
-      parts.push(escape(bothClocks(at, zone)));
+      parts.push(escape(moment(at, zone)));
       parts.push(
         `<span class="tt-value">${escape(p.value === null ? "Publié sans chiffre" : valueText(metric, p.value))}</span>` +
           (p.revision > 1 ? ", corrigé depuis" : ""),
       );
     } else {
-      parts.push(escape(bothClocks(axisValue, zone)));
+      parts.push(escape(moment(axisValue, zone)));
       parts.push(axisValue > (fold ?? now) ? "Pas encore publié" : "Rien de publié à cette heure");
     }
     for (const f of forecasts) {
@@ -271,9 +230,8 @@ export function traceOption(input: TraceInput): EChartsOption {
       const interval = f.q10 !== null && f.q90 !== null ? ` (de ${num(f.q10, 0)} à ${num(f.q90, 0)})` : "";
       parts.push(
         f.status === "abstained"
-          ? `+${f.horizon_h} h, pas de prévision${f.abstention_reason ? " : " + escape(abstentionText(f.abstention_reason)!) : ""}`
-          : `+${f.horizon_h} h, prévu ${num(f.point, 0)}${interval}` +
-              (f.actual !== null ? `, réel ${num(f.actual, 0)}` : ""),
+          ? `Pas de prévision${f.abstention_reason ? " : " + escape(abstentionText(f.abstention_reason)!) : ""}`
+          : `Prévu vers ${clock(target, zone)} : ${num(f.point, 0)}${interval}`,
       );
     }
     return parts.join("<br/>");
@@ -287,9 +245,7 @@ export function traceOption(input: TraceInput): EChartsOption {
     backgroundColor: "transparent",
     aria: { enabled: false },
     textStyle: { fontFamily: FONT_SANS, color: t.muted },
-    grid: compact
-      ? { left: 36, right: 10, top: 10, bottom: 22 }
-      : { left: 48, right: 18, top: 28, bottom: 30 },
+    grid: { left: 44, right: 14, top: 28, bottom: 30 },
     tooltip: {
       trigger: "axis",
       confine: true,
@@ -314,8 +270,8 @@ export function traceOption(input: TraceInput): EChartsOption {
       axisLabel: {
         customValues: ticks,
         color: t.axis,
-        fontFamily: FONT_MONO,
-        fontSize: compact ? 11 : 12,
+        fontFamily: FONT_SANS,
+        fontSize: 12,
         hideOverlap: true,
         formatter: (value: number) => (step >= 24 ? dayLabel(value, zone) : hourLabel(value, zone)),
       },
@@ -323,29 +279,15 @@ export function traceOption(input: TraceInput): EChartsOption {
     yAxis: {
       type: "value",
       min: 0,
-      max: input.yMax,
-      interval: compact ? input.yMax : undefined,
-      splitNumber: compact ? 1 : 4,
-      splitLine: { show: !compact, lineStyle: { color: t.grid } },
+      ...axisSteps(input.yMax, 5),
+      splitLine: { show: true, lineStyle: { color: t.grid } },
       axisLabel: {
         color: t.axis,
-        fontFamily: FONT_MONO,
-        fontSize: compact ? 11 : 12,
+        fontFamily: FONT_SANS,
+        fontSize: 12,
         formatter: (v: number) => (occupancy ? num(v, 0) + " %" : num(v, 0)),
       },
     },
-    graphic: input.synthetic
-      ? [
-          {
-            type: "text",
-            left: "center",
-            top: "middle",
-            rotation: -0.25,
-            silent: true,
-            style: { text: "SYNTHÉTIQUE", fill: t.text, opacity: 0.08, font: `600 ${compact ? 28 : 48}px ${FONT_SANS}` },
-          },
-        ]
-      : [],
     series: [
       {
         id: "observe",
@@ -365,23 +307,11 @@ export function traceOption(input: TraceInput): EChartsOption {
       },
       {
         id: "dernier",
-        name: "Dernier relevé",
+        name: "Dernier chiffre",
         type: "scatter",
         data: last ? [[Date.parse(last.observed_at), last.value]] : [],
         symbolSize: 8,
         itemStyle: { color: t.obs, borderColor: t.surface, borderWidth: 2 },
-        label: {
-          show: !compact,
-          position: "left",
-          distance: 8,
-          // Au-dessus du tracé : à gauche du point, une série stable passerait sur le chiffre.
-          offset: [0, -11],
-          formatter: () => (last ? (occupancy ? pct(last.value, 0) : num(last.value, 0)) : ""),
-          color: t.text,
-          fontFamily: FONT_MONO,
-          fontSize: 13,
-          fontWeight: 500,
-        },
         z: 6,
         silent: true,
       },
@@ -401,33 +331,10 @@ export function traceOption(input: TraceInput): EChartsOption {
         name: "Prévision",
         type: "custom",
         data: lames,
-        renderItem: lameRender(t, compact, lames.length > 6),
+        renderItem: lameRender(t),
         encode: { x: 0, y: [1, 2, 3] },
         clip: false,
         z: 7,
-      },
-      {
-        id: "agrafes",
-        name: "Écart",
-        type: "custom",
-        data: issues.map((f) => [Date.parse(f.target_at), f.point, f.actual]),
-        renderItem: agrafeRender(t),
-        encode: { x: 0, y: [1, 2] },
-        silent: true,
-        z: 8,
-      },
-      {
-        id: "issues",
-        name: "Chiffre réel",
-        type: "scatter",
-        data: issues.map((f) => ({
-          value: [Date.parse(f.target_at), f.actual],
-          symbol: f.covered === false ? "emptyCircle" : "circle",
-          itemStyle: { color: f.covered === false ? t.outside : t.obs, borderColor: f.covered === false ? t.outside : t.surface, borderWidth: f.covered === false ? 2 : 1 },
-        })),
-        symbolSize: 9,
-        z: 9,
-        silent: true,
       },
     ],
   } as EChartsOption;

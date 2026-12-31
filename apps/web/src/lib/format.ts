@@ -1,4 +1,4 @@
-// Formats fr-CA : « 14 h 05 », « 6 déc. 2026 », « 1 234,5 », « 125,3 % », fuseau nommé (HNE ou HAE).
+// Formats fr-CA : « 14 h 05 », « 6 déc. 2026 », « 1 234,5 », « 125,3 % ».
 export const DEFAULT_ZONE = "America/Toronto";
 export const NBSP = " ";
 /** Valeur absente : « n. d. » (non disponible), jamais 0. */
@@ -31,55 +31,35 @@ function guard(value: string | number | null | undefined, render: (t: number) =>
 /** « 14 h 05 » à l'heure locale du territoire. */
 export function clock(value: string | number | null | undefined, zone = DEFAULT_ZONE): string {
   return guard(value, (t) =>
-    dtf(zone, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(t),
+    dtf(zone, { hour: "numeric", minute: "2-digit", hourCycle: "h23" }).format(t),
   );
 }
 
 /** « 14 h » : graduation horaire. */
 export function hourLabel(value: string | number, zone = DEFAULT_ZONE): string {
-  return guard(value, (t) => localHour(t, zone).toString().padStart(2, "0") + NBSP + "h");
+  return guard(value, (t) => localHour(t, zone) + NBSP + "h");
 }
+
+/** Espaces insécables d'un texte reçu du serveur : ni « : » ni « % » en début de ligne, ni heure coupée. */
+export const tied = (text: string) =>
+  text.replace(/ (?=[:;?!%»])/g, NBSP).replace(/« /g, "«" + NBSP).replace(/(\d) h(?: (?=\d))?/g, (m) => m.replace(/ /g, NBSP));
+
+/** Le premier du mois s'écrit « 1er janv. ». */
+const first = (text: string) => text.replace(/(^|\s)1 (?=\p{L})/u, "$11er ");
 
 /** « dim. 6 déc. » */
 export function dayLabel(value: string | number | null | undefined, zone = DEFAULT_ZONE): string {
-  return guard(value, (t) => dtf(zone, { weekday: "short", day: "numeric", month: "short" }).format(t));
+  return guard(value, (t) => first(dtf(zone, { weekday: "short", day: "numeric", month: "short" }).format(t)));
 }
 
 /** « 6 déc. 2026 » */
 export function shortDate(value: string | number | null | undefined, zone = DEFAULT_ZONE): string {
-  return guard(value, (t) => dtf(zone, { day: "numeric", month: "short", year: "numeric" }).format(t));
-}
-
-/** « samedi 6 décembre 2026 » */
-export function longDate(value: string | number | null | undefined, zone = DEFAULT_ZONE): string {
-  return guard(value, (t) =>
-    dtf(zone, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(t),
-  );
+  return guard(value, (t) => first(dtf(zone, { day: "numeric", month: "short", year: "numeric" }).format(t)));
 }
 
 /** « 6 déc. 14 h 05 » */
 export function stamp(value: string | number | null | undefined, zone = DEFAULT_ZONE): string {
-  return guard(value, (t) => dtf(zone, { day: "numeric", month: "short" }).format(t) + " " + clock(t, zone));
-}
-
-/** Abréviation du fuseau à cet instant : HNE ou HAE pour America/Toronto. */
-export function zoneAbbr(value: string | number | null | undefined, zone = DEFAULT_ZONE): string {
-  return guard(value, (t) => {
-    const part = dtf(zone, { timeZoneName: "short" })
-      .formatToParts(t)
-      .find((p) => p.type === "timeZoneName");
-    return part?.value ?? zone;
-  });
-}
-
-export const ZONE_NAMES: Record<string, string> = {
-  HNE: "Heure normale de l'Est (UTC-5)",
-  HAE: "Heure avancée de l'Est (UTC-4)",
-};
-
-/** « 19:05 UTC » : complément de l'heure locale dans les infobulles. */
-export function utcClock(value: string | number | null | undefined): string {
-  return guard(value, (t) => new Date(t).toISOString().slice(11, 16) + " UTC");
+  return guard(value, (t) => first(dtf(zone, { day: "numeric", month: "short" }).format(t)) + " " + clock(t, zone));
 }
 
 /** ISO 8601 en UTC, suffixe Z. */
@@ -151,8 +131,4 @@ export function signed(value: number | null | undefined, digits = 1): string {
 export function shortHash(sha: string | null | undefined, head = 4, tail = 4): string {
   if (!sha) return ABSENT;
   return sha.length <= head + tail + 1 ? sha : sha.slice(0, head) + "..." + sha.slice(-tail);
-}
-
-export function minutesBetween(a: number | null, b: number | null): number | null {
-  return a === null || b === null ? null : (b - a) / 60_000;
 }

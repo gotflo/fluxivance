@@ -40,7 +40,7 @@ class EngineOfflineTests(unittest.TestCase):
         self.assertEqual(loaded["lightgbm"], "ready")
         self.assertEqual(models["chronos2"]["state"], "weights_absent")
         self.assertEqual(models["timesfm25"]["state"], "weights_absent")
-        self.assertEqual(models["chronos2-lora"]["state"], "awaiting_corpus")
+        self.assertEqual(models["chronos2-lora"]["state"], "set_aside")
         self.assertEqual(models["chronos2"]["license"], "Apache-2.0")
         with tempfile.TemporaryDirectory() as folder:
             audit = Path(folder) / "environnement.json"

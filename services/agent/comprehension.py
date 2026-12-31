@@ -24,6 +24,7 @@ def normalize(text):
     # « de jeudi jusqu'à maintenant » se lit « depuis jeudi ».
     plain = re.sub(r"\bde (\w+) jusqu'a (?:maintenant|present|aujourd'hui)\b", r"depuis \1", plain)
     plain = re.sub(r"\b([dlns])(occupation|urgence|attente|attend|hopital|habitude|avance|ici)", r"\1'\2", plain)
+    plain = re.sub(r"\bcmb\b", "combien", plain)
     plain = re.sub(r"\bapr(?:e|es)?m\b", "apres-midi", plain).replace("apres midi", "apres-midi")
     return periods.in_french(re.sub(r"\bc(est|etait)\b", r"c'\1", plain))
 
@@ -64,14 +65,14 @@ TOPICS = (
     ("context", r"ferie|calendrier|saison|quel jour|jour de la semaine|heure d.ete|changement d.heure"),
     ("forecast", rf"previ|prevu|prevoi|prevoy|anticip|prochaines? heures?|\bdans {periods.COUNT} ?h|\+ ?\d+ ?h|a venir|futur|"
                  r"\bva (?:tu )?(?:y )?avoir|\bv(?:a|ont) (?:tu )?attendre|\by aura|\bsera\b|\bseront\b|attendront?\b|\bd'ici\b|\bs'attend|\bexpect"),
-    ("sources", r"source|licence|provenance|attribution|qualifi"),
+    ("sources", r"source|licence|provenance|attribution|qualifi|\bd'ou (?:viennent|vient)\b"),
     ("usual", r"\bd'(?:habitude|ordinaire)|\bhabituel|que la normale"),
     ("compare", r"compar|plus charge|moins charge|ecart|difference|entre les|\blequel|laquelle|\bclasse|"
                 r"\bqui a le (?:plus|moins)|que les (?:\w+ )?autres|cote a cote"),
     ("history", r"tendance|historique|evolu|variation|depuis|moyenne|maximum|minimum|\bpic\b|dernieres heures|"
                 r"dernieres \d+ h"),
     ("latest", r"etat|portrait|releve|observ|actuel|attente|attend|present|occupation|civiere|situa|dernier|maintenant|"
-               r"combien|chiffre|\bmonde\b|\bgens\b|\bpleine?\b"),
+               r"combien|chiffre|\bmonde\b|\bgens\b|\bpleine?s?\b"),
 )
 
 # Mots compris. Les autres font s'abstenir.
@@ -89,8 +90,8 @@ graphique gros grosse h habitude habituel habituelle habituellement haut heure h
 indiquez j je jour journee journees jours jusqu juste l la laquelle le lequel les lesquels leur leurs licence licences
 lit lits m ma mae maintenant matin max maximum me medecin meilleur meilleurs mesure mesures mieux min minimum minute
 mis modele modeles moi moins moment mon monde montre montrez moyen moyenne moyennes n ne niveau nombre nombreux normale nous
-nuit observation observations observe observee obtenir occupation occupations occupe occupee on ont ordinaire ou par pas passe
-patient patients pendant performance performances personne personnes petit petite peu peut pic pis plait plein pleine
+nuit observation observations observe observee obtenir occupation occupations occupe occupee occupees occupes on ont ordinaire ou par pas passe
+patient patients pendant performance performances personne personnes petit petite peu peut pic pis plait plein pleine pleines pleins
 plus portrait pour pourrais pourriez pouvez precision presence present presente presentement presentes presents preuve
 preuves prevision previsions prevu prevue prevues prevus prochain prochaine prochainement prochaines prochains
 provenance publie publiee publies qu qualifie qualifiee qualifiees quand que quel quelle quelles quelque quels qui

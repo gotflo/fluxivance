@@ -1,56 +1,45 @@
-import { useId, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import {
   Ban,
-  BadgeCheck,
   CircleDashed,
   CircleSlash,
   ClockExclamationPoint,
   FlaskConical,
   Hourglass,
   LockKeyhole,
-  Radio,
   Stamp,
   TriangleExclamationPoint,
   Unplug,
   type LucideIcon,
 } from "lucide-react";
-import type { Metric } from "../data";
-import { siteGlyphs } from "../design/chartTokens";
-import { jaugeMax } from "../charts/time";
+import { metrics, METRICS, siteLabel, type Metric, type Site } from "../data";
 import { habitText, type Habit } from "../lib/clair";
-import { clock, num, pct } from "../lib/format";
+import { num } from "../lib/format";
+import { replaceQuery, type Route } from "../lib/router";
 
 /* Étiquette d'état : icône et libellé toujours, couleur en renfort */
 
 export type TagKind =
-  | "fresh"
   | "stale"
   | "nodata"
   | "unavailable"
   | "sealed"
-  | "experimental"
-  | "qualified"
   | "abstained"
   | "synthetic"
   | "pending"
-  | "awaiting_target"
   | "verified"
   | "missing"
   | "invalid"
   | "conflict";
 
 const TAGS: Record<TagKind, { icon: LucideIcon; label: string; tone: string }> = {
-  fresh: { icon: Radio, label: "À jour", tone: "fresh" },
   stale: { icon: ClockExclamationPoint, label: "Chiffres anciens", tone: "stale" },
   nodata: { icon: CircleDashed, label: "Aucun chiffre publié", tone: "pending" },
   unavailable: { icon: Unplug, label: "Lecture impossible", tone: "pending" },
   sealed: { icon: LockKeyhole, label: "Enregistrée", tone: "sealed" },
-  experimental: { icon: FlaskConical, label: "À l'essai", tone: "experimental" },
-  qualified: { icon: BadgeCheck, label: "Validée", tone: "qualified" },
   abstained: { icon: CircleSlash, label: "Pas de prévision", tone: "abstain" },
   synthetic: { icon: FlaskConical, label: "Exemple fictif", tone: "synthetic" },
   pending: { icon: Hourglass, label: "Chiffre réel attendu", tone: "pending" },
-  awaiting_target: { icon: LockKeyhole, label: "Enregistrée", tone: "sealed" },
   verified: { icon: Stamp, label: "Comparée", tone: "verified" },
   missing: { icon: CircleDashed, label: "Jamais publié", tone: "missing" },
   invalid: { icon: Ban, label: "Publié sans chiffre", tone: "stale" },
@@ -85,54 +74,22 @@ export function evaluationTag(status: string): TagKind {
   )[status] ?? "pending";
 }
 
-/* Identité d'un site : forme obligatoire selon l'ordre géographique */
+/* Identité d'un hôpital : une forme et une couleur, dans l'ordre géographique, jamais selon ses chiffres */
 
-export function SiteMark({ index, title }: { index: number; title?: string }) {
-  const slot = Math.min(index, siteGlyphs.length - 1);
+const SHAPES = [
+  <circle cx="6" cy="6" r="5.5" />,
+  <rect x="1" y="1" width="10" height="10" />,
+  <path d="M6 0.5 11.5 11H0.5Z" />,
+  <path d="M6 0 12 6 6 12 0 6Z" />,
+  <path d="M6 0.3 12 4.7 9.7 11.7H2.3L0 4.7Z" />,
+];
+
+export function SiteMark({ index }: { index: number }) {
+  const slot = Math.min(index, SHAPES.length - 1);
   return (
-    <span
-      className="site-mark"
-      style={{ color: `var(--site-${slot + 1})` } as CSSProperties}
-      aria-hidden={title ? undefined : true}
-      title={title}
-    >
-      {siteGlyphs[slot]}
-    </span>
-  );
-}
-
-/* Jauge à débordement : occupation > 100 % possible, sans rouge */
-
-export function Jauge({ value, compact = false }: { value: number | null | undefined; compact?: boolean }) {
-  const max = jaugeMax(value);
-  const has = typeof value === "number" && Number.isFinite(value);
-  const over = has ? Math.max(0, (value as number) - 100) : 0;
-  const label = has
-    ? `Occupation des civières : ${pct(value)} des civières fonctionnelles` +
-      (over > 0 ? `, soit ${num(over)} points au-delà de 100 %` : "")
-    : "Occupation des civières : aucune valeur publiée";
-  return (
-    <div
-      className={"jauge" + (compact ? " jauge--compact" : "") + (has ? "" : " jauge--vide")}
-      style={{ "--v": has ? value : 0, "--max": max } as CSSProperties}
-      role="img"
-      aria-label={label}
-    >
-      <div className="jauge-piste">
-        <span className="jauge-dans" />
-        <span className="jauge-au-dela" />
-        <i className="jauge-100" />
-      </div>
-      {!compact && (
-        <div className="jauge-graduations" aria-hidden>
-          <span>0</span>
-          <span style={{ left: `calc(100 / ${max} * 100%)` }}>100 %</span>
-          <span className="jauge-capacite" style={{ left: `calc(100 / ${max} * 100%)` }}>
-            toutes les civières prévues
-          </span>
-        </div>
-      )}
-    </div>
+    <svg className="site-mark" viewBox="0 0 12 12" style={{ fill: `var(--site-${slot + 1})` }} aria-hidden>
+      {SHAPES[slot]}
+    </svg>
   );
 }
 
@@ -142,14 +99,14 @@ export function sealRays(sha256: string): number[] {
   return (sha256.match(/[0-9a-f]{2}/gi) ?? []).slice(0, 32).map((h) => parseInt(h, 16));
 }
 
-export function Sceau({ sha256, size = 72, verified = false }: { sha256: string; size?: number; verified?: boolean }) {
+export function Sceau({ sha256, size = 72 }: { sha256: string; size?: number }) {
   const bytes = sealRays(sha256);
   const c = size / 2;
   const r0 = size * 0.28;
   const r1 = size * 0.46;
   return (
     <svg
-      className={"sceau" + (verified ? " sceau--verifie" : "")}
+      className="sceau"
       viewBox={`0 0 ${size} ${size}`}
       width={size}
       height={size}
@@ -177,10 +134,6 @@ export function Sceau({ sha256, size = 72, verified = false }: { sha256: string;
   );
 }
 
-export function Tampon({ children, kind }: { children: ReactNode; kind: "scellee" | "verifiee" | "manquante" | "synthetique" }) {
-  return <span className={"tampon tampon--" + kind}>{children}</span>;
-}
-
 /* Bandeau synthétique : non masquable */
 
 export function BandeauSynthetique({ detail }: { detail?: string }) {
@@ -195,22 +148,11 @@ export function BandeauSynthetique({ detail }: { detail?: string }) {
 
 /* Dix pastilles : cadrage fréquentiel de l'intervalle 80 % */
 
-export function DixPastilles({
-  q10,
-  q90,
-  actual,
-}: {
-  q10: number | null;
-  q90: number | null;
-  actual?: number | null;
-}) {
-  if (q10 === null || q90 === null) {
-    return <p className="muted">Ce modèle donne un seul chiffre, sans fourchette.</p>;
-  }
+export function DixPastilles({ q10, q90, actual }: { q10: number; q90: number; actual?: number | null }) {
   const where =
     actual === null || actual === undefined ? null : actual < q10 ? 0 : actual > q90 ? 9 : 4.5;
   const sentence =
-    `Le chiffre réel devrait tomber entre ${num(q10, 0)} et ${num(q90, 0)} environ 8 fois sur 10` +
+    `Huit fois sur dix, le chiffre réel devrait tomber entre ${num(q10, 0)} et ${num(q90, 0)}` +
     (where === null
       ? "."
       : where === 4.5
@@ -229,7 +171,21 @@ export function DixPastilles({
   );
 }
 
-/* Contrôles : bascule segmentée et onglets accessibles */
+/* Réglages : un choix parmi quelques-uns */
+
+/** Les flèches du clavier passent d'un choix à l'autre, comme pour des boutons radio ordinaires. */
+export function useRadioKeys<T>(values: T[], onChange: (value: T) => void) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const onKeyDown = (event: KeyboardEvent, index: number) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const next = (index + step + values.length) % values.length;
+    onChange(values[next]);
+    refs.current[next]?.focus();
+  };
+  return { refs, onKeyDown };
+}
 
 export function Segmented<T extends string | number>({
   label,
@@ -239,97 +195,85 @@ export function Segmented<T extends string | number>({
 }: {
   label: string;
   value: T;
-  options: { value: T; label: ReactNode; disabled?: boolean; title?: string }[];
+  options: { value: T; label: ReactNode }[];
   onChange: (value: T) => void;
 }) {
   const id = useId();
+  const { refs, onKeyDown } = useRadioKeys(options.map((o) => o.value), onChange);
   return (
     <div className="segmented" role="radiogroup" aria-labelledby={id}>
-      <span id={id} className="segmented-label">
+      <span id={id} className="visually-hidden">
         {label}
       </span>
-      <div className="segmented-options">
-        {options.map((o) => (
-          <button
-            key={String(o.value)}
-            type="button"
-            role="radio"
-            aria-checked={o.value === value}
-            disabled={o.disabled}
-            title={o.title}
-            onClick={() => onChange(o.value)}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
+      {options.map((o, index) => (
+        <button
+          key={String(o.value)}
+          ref={(el) => {
+            refs.current[index] = el;
+          }}
+          type="button"
+          role="radio"
+          aria-checked={o.value === value}
+          tabIndex={o.value === value ? 0 : -1}
+          onClick={() => onChange(o.value)}
+          onKeyDown={(e) => onKeyDown(e, index)}
+        >
+          {o.label}
+        </button>
+      ))}
     </div>
   );
 }
 
-export function Tabs<T extends string>({
-  label,
-  value,
-  tabs,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  tabs: { value: T; label: ReactNode; href?: string }[];
-  onChange?: (value: T) => void;
-}) {
-  const refs = useRef<(HTMLElement | null)[]>([]);
-  const move = (event: KeyboardEvent, index: number) => {
-    const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-    if (!delta) return;
-    event.preventDefault();
-    const next = (index + delta + tabs.length) % tabs.length;
-    refs.current[next]?.focus();
-  };
+/** Le même choix de mesure sur toutes les pages ; il suit le visiteur d'une page à l'autre (« m » dans l'adresse). */
+export function ChoixMesure({ route, metric }: { route: Route; metric: Metric }) {
   return (
-    <div className="tabs" role="tablist" aria-label={label}>
-      {tabs.map((tab, index) =>
-        tab.href ? (
-          <a
-            key={tab.value}
-            ref={(el) => {
-              refs.current[index] = el;
-            }}
-            role="tab"
-            aria-selected={tab.value === value}
-            tabIndex={tab.value === value ? 0 : -1}
-            href={tab.href}
-            onKeyDown={(e) => move(e, index)}
-          >
-            {tab.label}
-          </a>
-        ) : (
-          <button
-            key={tab.value}
-            ref={(el) => {
-              refs.current[index] = el;
-            }}
-            type="button"
-            role="tab"
-            aria-selected={tab.value === value}
-            tabIndex={tab.value === value ? 0 : -1}
-            onClick={() => onChange?.(tab.value)}
-            onKeyDown={(e) => move(e, index)}
-          >
-            {tab.label}
-          </button>
-        ),
-      )}
-    </div>
+    <Segmented
+      label="Montrer"
+      value={metric}
+      options={METRICS.map((m) => ({ value: m, label: metrics[m].menu }))}
+      onChange={(m) => replaceQuery(route, { m: m === "patients_waiting" ? null : m })}
+    />
+  );
+}
+
+/** Passer d'un hôpital à l'autre sans repasser par l'accueil. */
+export function ChoixHopital({ sites, current, to }: { sites: Site[]; current: string; to: (id: string) => string }) {
+  return (
+    <nav className="segmented" aria-label="Choisir l'hôpital">
+      {sites.map((s, index) => (
+        <a key={s.id} href={to(s.id)} aria-current={s.id === current ? "true" : undefined}>
+          <SiteMark index={index} /> {siteLabel(s)}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+/** Les parties d'une même page, sous forme de liens. */
+export function Sections({ label, value, tabs }: { label: string; value: string; tabs: { value: string; label: string; href: string }[] }) {
+  return (
+    <nav className="segmented sections" aria-label={label}>
+      {tabs.map((t) => (
+        <a key={t.value} href={t.href} aria-current={t.value === value ? "page" : undefined}>
+          {t.label}
+        </a>
+      ))}
+    </nav>
   );
 }
 
 /* États de page */
 
-export function PageHead({ title, children }: { title: ReactNode; children?: ReactNode }) {
+/** « a-t-il » et « Peut-on » ne se coupent pas en fin de ligne. */
+const whole = (title: string) =>
+  title.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="insecable">{part}</span> : part));
+
+export function PageHead({ title, before, children }: { title: ReactNode; before?: ReactNode; children?: ReactNode }) {
   return (
     <header className="page-head">
-      <h1>{title}</h1>
+      {before}
+      <h1>{typeof title === "string" ? whole(title) : title}</h1>
       {children ? <div className="page-lede">{children}</div> : null}
     </header>
   );
@@ -347,12 +291,15 @@ export function Empty({ title, children, icon: Icon = CircleDashed }: { title: s
   );
 }
 
-export function ReadError({ message, at, zone }: { message?: string; at?: number; zone?: string }) {
+/** Une lecture a échoué. `kept` : des chiffres lus plus tôt restent à l'écran. */
+export function ReadError({ message, kept }: { message?: string; kept?: boolean }) {
   if (!message) return null;
   return (
     <p className="read-error" role="status">
-      <Unplug aria-hidden size={14} /> Lecture impossible{at ? ` à ${clock(at, zone)}` : ""} : {message} Les dernières
-      valeurs lues restent affichées et datées.
+      <Unplug aria-hidden size={16} />
+      <span>
+        {message} Nouvel essai dans une minute.{kept ? " En attendant, voici les derniers reçus." : ""}
+      </span>
     </p>
   );
 }
@@ -367,7 +314,7 @@ export function Habitude({ usual, metric }: { usual: Habit; metric: Metric }) {
   );
 }
 
-export function Skeleton({ height = 96, label = "Lecture des relevés..." }: { height?: number; label?: string }) {
+export function Skeleton({ height = 96, label = "Un instant..." }: { height?: number; label?: string }) {
   return (
     <div className="skeleton" style={{ height }} role="status">
       <span>{label}</span>

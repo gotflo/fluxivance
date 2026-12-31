@@ -27,7 +27,7 @@ asking, asking_lock = Counter(), threading.Lock()
 
 
 def busy():
-    return HTTPException(429, "Assistant occupé. Réessayez dans quelques secondes.", headers={"Retry-After": "3"})
+    return HTTPException(429, "Beaucoup de questions en ce moment. Réessayez dans une minute.", headers={"Retry-After": "3"})
 
 
 @contextmanager
@@ -79,7 +79,7 @@ def assistant(payload: Question, request: Request):
             return query(payload, pool)
 
     def stream():
-        yield event("progress", {"step": "start", "message": "Consultation de l'archive locale"})
+        yield event("progress", {"step": "start", "message": "Lecture des chiffres"})
         events = queue.Queue()
         outcome = {}
 
@@ -90,7 +90,7 @@ def assistant(payload: Question, request: Request):
             except HTTPException as exc:
                 outcome["error"] = {"status": exc.status_code, "message": exc.detail}
             except Exception:  # noqa: BLE001 (l'erreur interne n'est jamais détaillée au client)
-                outcome["error"] = {"status": 500, "message": "Erreur interne de l'assistant."}
+                outcome["error"] = {"status": 500, "message": "La réponse n'arrive pas pour le moment. Réessayez dans une minute."}
             finally:
                 events.put(None)
 
@@ -100,7 +100,7 @@ def assistant(payload: Question, request: Request):
             try:
                 item = events.get(timeout=DEADLINE_S + PATIENCE_S)
             except queue.Empty:
-                yield event("error", {"status": 504, "message": "Délai de réponse dépassé."})
+                yield event("error", {"status": 504, "message": "La réponse prend trop de temps. Réessayez dans une minute."})
                 return
             if item is None:
                 break

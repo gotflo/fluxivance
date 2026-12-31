@@ -4,6 +4,19 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 31 décembre 2026
 
+### Alléger le site
+
+Travaux du 31 décembre, de 19 h 26 à 21 h 05 UTC. Décision 0016.
+
+- Quatre pages au menu au lieu de cinq. Les prévisions sont maintenant sur la page de chaque hôpital, à côté de la courbe. Les anciennes adresses mènent au bon endroit.
+- Accueil sans réglage : une ligne par hôpital, avec l'attente, les présents, les civières, la suite prévue et la courbe des 24 heures. Deux fois et demie moins de texte.
+- Mots plus simples partout, y compris dans les réponses de l'assistant et les messages d'erreur. Un besoin de santé renvoie d'abord au 911 et au 811.
+- La mesure et l'hôpital choisis suivent d'une page à l'autre. Retour ramène à la même hauteur de lecture.
+- Nouvelle présentation : bandeau bleu nuit, une grande carte pour l'essentiel, boutons en pilule, liens plus faciles à toucher sur téléphone.
+- Exports CSV : nom de fichier clair, et accents corrects dans un tableur.
+- Retirés : la recherche `Ctrl+K`, les réglages d'affichage de l'accueil et cinq fichiers devenus inutiles.
+- Le parcours dans le navigateur est réécrit pour ces écrans. Il essaie aussi les pannes 429 et 503, le clavier et le retour en arrière.
+
 ### Accepter G4 et G5
 
 - G4 accepté avec une réserve sur la charge, G5 avec son objectif de 95 % toujours manqué. Décision 0015.

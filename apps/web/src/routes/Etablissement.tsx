@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { Download } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Download, Table2, TrendingUp } from "lucide-react";
 import {
   apiPath,
   historyFor,
@@ -11,476 +11,547 @@ import {
   siteLabel,
   METRICS,
   type Coverage,
+  type ForecastBrief,
+  type ForecastList,
   type Latest,
   type Metric,
+  type MetricList,
   type Period,
   type Point,
+  type Site,
   type Source,
 } from "../data";
 import { EChart } from "../charts/EChart";
-import { profileOption } from "../charts/profile";
-import { describeTrace, traceOption, valueText } from "../charts/trace";
-import { axisMax, HOUR, isStale, MINUTE } from "../charts/time";
+import { describeTrace, traceOption } from "../charts/trace";
+import { axisMax, HOUR, isStale, MINUTE, SEALED_MS } from "../charts/time";
 import { useChartTokens, useReducedMotion } from "../design/theme";
-import {
-  ABSENT,
-  age,
-  clock,
-  dayLabel,
-  duration,
-  isoUtc,
-  num,
-  pct,
-  shortDate,
-  stamp,
-} from "../lib/format";
-import { changeText, daysText, habit } from "../lib/clair";
+import { ABSENT, clock, dayLabel, duration, num, pct, shortDate, stamp } from "../lib/format";
+import { about, aroundHour, currentRun, extremes, figure, habit, margin, REFERENCE, typicalError } from "../lib/clair";
 import { href, replaceQuery } from "../lib/router";
-import { coverageMatrix, earlierDays, hourlyProfile, type DayKind } from "../lib/stats";
-import { Empty, Habitude, Jauge, PageHead, ReadError, Sceau, Segmented, SiteMark, Skeleton, StatusTag, Tabs } from "../components/ui";
+import { coverageMatrix, earlierDays, hourlyProfile } from "../lib/stats";
+import {
+  ChoixHopital,
+  Empty,
+  Habitude,
+  PageHead,
+  ReadError,
+  Sceau,
+  Segmented,
+  Skeleton,
+  StatusTag,
+  useRadioKeys,
+} from "../components/ui";
 import { useNow, useResource } from "../useResource";
-import { siteIndex, type ViewProps } from "./common";
-import { change3h } from "../lib/latest";
+import { valueBefore } from "../lib/latest";
+import { carried, metricOf, type ViewProps } from "./common";
 
-type Tab = "releves" | "profils" | "provenance";
+const PERIODS: Period[] = [1, 7, 30];
 
-const FLAG_LABELS: Record<string, string> = {
-  provider_stale: "La source signalait ses données comme anciennes au moment de la lecture",
-  stale_at_fetch: "Relevé déjà ancien au moment de la collecte",
-  synthetic: "Donnée synthétique",
-};
-
+/** Tout sur un hôpital : ses chiffres, sa courbe avec la suite prévue, et de quoi comparer. */
 export function Etablissement({ route, sites, zone }: ViewProps) {
-  const t = useChartTokens();
-  const reduced = useReducedMotion();
-  const now = useNow(30_000);
   const id = route.parts[0];
   const site = sites.find((s) => s.id === id);
-  const index = siteIndex(sites, id);
-  const tab = (["releves", "profils", "provenance"].includes(route.query.get("t") ?? "") ? route.query.get("t") : "releves") as Tab;
-  const metric = (METRICS as string[]).includes(route.query.get("m") ?? "") ? (route.query.get("m") as Metric) : "patients_waiting";
-  const period = (Number(route.query.get("p")) || 1) as Period;
-  const table = route.query.get("v") === "tableau";
-
-  const latest = useResource(
-    site ? "latest|" + site.id : null,
-    (signal) => request<Latest>("/sites/" + encodeURIComponent(site!.id) + "/latest", {}, { signal }),
-    { refreshMs: 60_000 },
-  );
-  const coverage = useResource(site ? "cov" : null, (signal) =>
-    request<{ items: Coverage[] }>("/archive/coverage", {}, { signal }),
-  );
-  const span = tab === "profils" ? 30 : period;
-  const history = useResource(
-    site ? `hist|${site.id}|${metric}|${span}` : null,
-    async (signal) => {
-      const end = Date.now();
-      const range = recentRange(span, end);
-      return { end, range, points: await historyFor(site!, metric, range, signal) };
-    },
-    { refreshMs: 5 * 60_000 },
-  );
-  const month = useResource(site ? `mois|${site.id}` : null, async (signal) => {
-    const range = recentRange(30, Date.now());
-    const lists = await Promise.all(METRICS.map((m) => historyFor(site!, m, range, signal)));
-    return Object.fromEntries(METRICS.map((m, i) => [m, lists[i]])) as Record<Metric, Point[]>;
-  });
-  const sources = useResource("sources", (signal) => request<{ items: Source[] }>("/sources", {}, { signal }));
-
   if (!site) {
     return (
       <div className="page">
-        <PageHead title="Hôpital inconnu">
-          <p>Aucun hôpital suivi ne correspond à cette adresse.</p>
-        </PageHead>
-        <a className="lien" href={href("/")}>
-          Revenir à l'accueil
+        <PageHead title="Cet hôpital n'est pas suivi." />
+        <a className="bouton bouton--plein" href={href("/")}>
+          Voir les hôpitaux suivis
         </a>
       </div>
     );
   }
+  return <Hopital route={route} sites={sites} site={site} zone={zone} />;
+}
+
+function Hopital({ route, sites, site, zone }: Pick<ViewProps, "route" | "sites" | "zone"> & { site: Site }) {
+  const now = useNow(30_000);
+  const metric = metricOf(route);
+  const asked = Number(route.query.get("p")) as Period;
+  const period = PERIODS.includes(asked) ? asked : 1;
+  const path = "/sites/" + encodeURIComponent(site.id);
+
+  const latest = useResource("latest|" + site.id, (signal) => request<Latest>(path + "/latest", {}, { signal }), {
+    refreshMs: 60_000,
+  });
+  // Un mois des trois mesures : la courbe, les comparaisons et « d'habitude » sortent des mêmes chiffres.
+  const month = useResource("mois|" + site.id, async (signal) => {
+    const range = recentRange(30, Date.now());
+    const lists = await Promise.all(METRICS.map((m) => historyFor(site, m, range, signal)));
+    return Object.fromEntries(METRICS.map((m, i) => [m, lists[i]])) as Record<Metric, Point[]>;
+  });
+  const forecasts = useResource(
+    `fc|${site.id}|${metric}`,
+    (signal) => request<ForecastList>(path + "/forecasts", { metric, limit: "60", brief: "true" }, { signal }),
+    { refreshMs: 2 * 60_000 },
+  );
+  const measures = useResource(`metrics|${metric}`, (signal) =>
+    request<MetricList>("/validation/metrics", { metric }, { signal }),
+  );
 
   const l = latest.data;
+  const points = month.data?.[metric] ?? [];
   const minutes = l ? (now - Date.parse(l.observed_at)) / MINUTE : null;
   const stale = isStale(minutes);
-  const cov = coverage.data?.items.find((c) => c.site_id === site.id);
-  const archiveDays = cov?.first_observed_at ? (now - Date.parse(cov.first_observed_at)) / (24 * HOUR) : 0;
-  const source = sources.data?.items.find((s) => s.id === l?.source_id);
+  const next = currentRun(forecasts.data?.items ?? [], REFERENCE, now);
 
   return (
     <div className="page etablissement">
-      <nav className="fil" aria-label="Fil d'Ariane">
-        <a href={href("/")}>Accueil</a> / <span>{siteLabel(site)}</span>
-      </nav>
       <PageHead
-        title={
-          <>
-            <SiteMark index={index} /> {siteFullName(site)}
-          </>
+        before={
+          <ChoixHopital
+            sites={sites}
+            current={site.id}
+            to={(other) => href("/observer/" + other, { m: carried(metric), p: period === 1 ? null : period })}
+          />
         }
+        title={siteFullName(site)}
       >
-        <p>
-          Service d'urgence.{" "}
-          {latest.error && !l ? (
-            <StatusTag kind="nodata" />
-          ) : l ? (
-            <StatusTag
-              kind={stale ? "stale" : "fresh"}
-              detail={
-                <>
-                  relevé <time dateTime={l.observed_at}>{clock(l.observed_at, zone)}</time>,{" "}
-                  {stale ? "aucun relevé depuis " + duration(minutes) : age(minutes)}
-                </>
-              }
-            />
-          ) : (
-            <span className="muted">Lecture...</span>
-          )}
-        </p>
+        {latest.status === 404 ? <p>Aucun chiffre publié pour cet hôpital.</p> : null}
+        {stale ? (
+          <p>
+            <StatusTag kind="stale" detail={"rien de publié depuis " + duration(minutes)} />
+          </p>
+        ) : null}
       </PageHead>
 
-      <section className="tuiles" aria-label="Dernier relevé">
-        {METRICS.map((m) => {
-          const v = l?.values[m];
-          const past = month.data?.[m] ?? [];
-          const usual = habit(past, l?.observed_at, v, zone);
-          const delta = change3h(past);
-          return (
-            <article key={m} className="tuile">
-              <h2 className="tuile-titre">{metrics[m].label}</h2>
-              <p className="valeur">
-                <span className="num">{latest.loading && !l ? "..." : m === "occupancy_pct" ? pct(v) : num(v, 0)}</span>
-                {m !== "occupancy_pct" && v !== null && v !== undefined ? <span className="unite"> personnes</span> : null}
-              </p>
-              {v === null ? <p className="muted">Aucun chiffre publié</p> : null}
-              {m === "occupancy_pct" ? <Jauge value={v} /> : null}
-              {usual ? (
-                <p className="variation">
-                  <Habitude usual={usual} metric={m} />
-                </p>
-              ) : null}
-              {delta !== null ? <p className="variation">{changeText(delta, m)}</p> : null}
-            </article>
-          );
-        })}
-      </section>
-      <ReadError message={latest.error ?? history.error} at={latest.failedAt ?? history.failedAt} zone={zone} />
-
-      <Tabs
-        label="Vues de l'hôpital"
-        value={tab}
-        onChange={(v) => replaceQuery(route, { t: v === "releves" ? null : v })}
-        tabs={[
-          { value: "releves", label: "Évolution" },
-          { value: "profils", label: "Habitudes" },
-          { value: "provenance", label: "Origine" },
-        ]}
-      />
-      <p className="onglets-liens">
-        <a href={href("/anticiper", { site: site.id })}>Ce qui est prévu</a>
-        <a href={href("/verifier/preuves", { site: site.id })}>Les prévisions passées</a>
-      </p>
-
-      {tab === "releves" && (
-        <Releves
-          site={site}
-          metric={metric}
-          period={period}
-          table={table}
-          points={history.data?.points ?? []}
-          range={history.data?.range}
-          end={history.data?.end ?? now}
-          loading={history.loading}
+      <section className="bloc hopital" aria-label="Chiffres et courbe">
+        <ReadError message={latest.status === 404 ? undefined : (latest.error ?? month.error)} kept={!!l || !!month.data} />
+        <Mesures
           latest={l}
-          stale={stale}
-          zone={zone}
-          now={now}
-          archiveDays={archiveDays}
-          archiveStart={cov?.first_observed_at ? Date.parse(cov.first_observed_at) : null}
-          tokens={t}
-          motion={!reduced}
-          onMetric={(m) => replaceQuery(route, { m: m === "patients_waiting" ? null : m })}
-          onPeriod={(p) => replaceQuery(route, { p: p === 1 ? null : p })}
-          onTable={(v) => replaceQuery(route, { v: v ? "tableau" : null })}
-        />
-      )}
-      {tab === "profils" && (
-        <Profils
-          site={site}
+          month={month.data}
           metric={metric}
-          points={history.data?.points ?? []}
-          loading={history.loading}
-          end={history.data?.end ?? now}
           zone={zone}
-          tokens={t}
-          kind={(route.query.get("j") as DayKind) || "all"}
-          onKind={(k) => replaceQuery(route, { j: k === "all" ? null : k })}
-          onMetric={(m) => replaceQuery(route, { m: m === "patients_waiting" ? null : m })}
+          onChange={(m) => replaceQuery(route, { m: carried(m) })}
         />
-      )}
-      {tab === "provenance" && <Provenance latest={l} zone={zone} source={source} />}
+        <div className="hopital-grille">
+          <Courbe
+            route={route}
+            site={site}
+            metric={metric}
+            period={period}
+            points={points}
+            loading={month.loading}
+            failed={!!month.error && !month.data}
+            latest={l}
+            stale={stale}
+            forecasts={next}
+            zone={zone}
+            now={now}
+          />
+          <Ensuite
+            site={site}
+            metric={metric}
+            forecasts={next}
+            loading={forecasts.loading}
+            failed={!!forecasts.error && !forecasts.data}
+            silence={stale ? minutes : null}
+            error={(hours) => typicalError(measures.data?.items ?? [], REFERENCE, hours, site.id)?.error ?? null}
+            zone={zone}
+          />
+        </div>
+      </section>
+
+      <Reperes points={points} latest={l} metric={metric} zone={zone} />
+      <Origine latest={l} points={month.data?.patients_waiting ?? []} now={now} zone={zone} open={route.query.get("t") === "provenance"} />
     </div>
   );
 }
 
-function Releves(props: {
-  site: { id: string; name: string; lat: number; lon: number };
+/** Les trois chiffres du moment. En toucher un change la courbe dessous. */
+function Mesures({
+  latest,
+  month,
+  metric,
+  zone,
+  onChange,
+}: {
+  latest: Latest | null;
+  month: Record<Metric, Point[]> | null;
+  metric: Metric;
+  zone: string;
+  onChange: (m: Metric) => void;
+}) {
+  const { refs, onKeyDown } = useRadioKeys(METRICS, onChange);
+  const beds = latest?.values.stretchers_functional;
+  const taken = latest?.values.occupied;
+  return (
+    <div className="mesures" role="radiogroup" aria-label="Montrer">
+      {METRICS.map((m, index) => {
+        const value = latest?.values[m];
+        const usual = habit(month?.[m] ?? [], latest?.observed_at, value, zone);
+        return (
+          <button
+            key={m}
+            ref={(el) => {
+              refs.current[index] = el;
+            }}
+            type="button"
+            role="radio"
+            className="mesure"
+            aria-checked={m === metric}
+            tabIndex={m === metric ? 0 : -1}
+            onClick={() => onChange(m)}
+            onKeyDown={(e) => onKeyDown(e, index)}
+          >
+            <span className="mesure-nom">{metrics[m].label}</span>
+            <span className="valeur">
+              {latest ? figure(value, m) : "..."}
+              {m === "occupancy_pct" && typeof beds === "number" && typeof taken === "number" ? (
+                <span className="unite">
+                  {" "}
+                  {num(taken, 0)} sur {num(beds, 0)}
+                </span>
+              ) : null}
+            </span>
+            {usual ? (
+              <span className="habitude">
+                <Habitude usual={usual} metric={m} />
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Courbe({
+  route,
+  site,
+  metric,
+  period,
+  points,
+  loading,
+  failed,
+  latest,
+  stale,
+  forecasts,
+  zone,
+  now,
+}: {
+  route: ViewProps["route"];
+  site: Site;
   metric: Metric;
   period: Period;
-  table: boolean;
   points: Point[];
-  range?: { from: string; to: string };
-  end: number;
   loading: boolean;
+  failed: boolean;
   latest: Latest | null;
   stale: boolean;
+  forecasts: ForecastBrief[];
   zone: string;
   now: number;
-  archiveDays: number;
-  archiveStart: number | null;
-  tokens: ReturnType<typeof useChartTokens>;
-  motion: boolean;
-  onMetric: (m: Metric) => void;
-  onPeriod: (p: Period) => void;
-  onTable: (v: boolean) => void;
 }) {
-  const { site, metric, period, points, zone, tokens, end, latest } = props;
+  const tokens = useChartTokens();
+  const reduced = useReducedMotion();
+  const coverage = useResource("cov", (signal) => request<{ items: Coverage[] }>("/archive/coverage", {}, { signal }));
+  const table = route.query.get("v") === "tableau";
   const label = siteLabel(site);
   const fold = latest ? Date.parse(latest.observed_at) : null;
-  const start = end - period * 24 * HOUR;
+  const minute = Math.floor(now / MINUTE) * MINUTE;
+  const start = minute - period * 24 * HOUR;
+  const visible = useMemo(() => points.filter((p) => Date.parse(p.observed_at) >= start), [points, start]);
+  const first = coverage.data?.items.find((c) => c.site_id === site.id)?.first_observed_at;
+  const archiveStart = first ? Date.parse(first) : null;
+  // Sur un mois, sept heures de prévision ne se verraient pas.
+  const drawn = period === 30 ? [] : forecasts;
+  const shownIds = drawn.map((f) => f.id).join();
   const option = useMemo(
     () =>
       traceOption({
-        points,
+        points: visible,
         metric,
         zone,
         t: tokens,
         start,
-        end: Math.max(end, fold ?? end) + HOUR / 2,
-        now: props.now,
+        end: minute + (drawn.length ? SEALED_MS : HOUR / 2),
+        now: minute,
         fold,
-        stale: props.stale,
-        yMax: axisMax(points.map((p) => p.value), metric === "occupancy_pct"),
-        motion: props.motion,
+        stale,
+        yMax: axisMax([...visible.map((p) => p.value), ...drawn.map((f) => f.point)], metric === "occupancy_pct"),
+        forecasts: drawn,
+        motion: !reduced,
         label,
-        archiveStart: props.archiveStart,
+        archiveStart,
       }),
-    [points, metric, zone, tokens, start, end, fold, props.stale, props.motion, label, props.archiveStart, Math.floor(props.now / MINUTE)],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [visible, metric, zone, tokens, start, minute, fold, stale, shownIds, reduced, label, archiveStart],
   );
-  const rows = latestRevisions(points);
-  const revised = rows.filter((p) => p.revision > 1).length;
-  const exportParams = props.range
-    ? { site_id: site.id, type: "observations", metric, from: props.range.from, to: props.range.to }
-    : null;
-  const caption = describeTrace(label, metric, points, zone, period === 1 ? "24 dernières heures" : `${period} derniers jours`, null);
+  const rows = latestRevisions(visible);
+  const span = period === 1 ? "24 dernières heures" : `${period} derniers jours`;
+  const range = recentRange(period, now);
   return (
-    <section className="bloc" aria-label="Relevés">
-      <div className="controls">
-        <Segmented
-          label="Montrer"
-          value={metric}
-          options={METRICS.map((m) => ({ value: m, label: metrics[m].menu }))}
-          onChange={props.onMetric}
-        />
+    <div className="courbe">
+      <div className="bloc-tete">
+        <h2 className="h3">{metrics[metric].label}</h2>
         <Segmented
           label="Période"
           value={period}
-          options={([1, 7, 30] as Period[]).map((p) => ({
-            value: p,
-            label: p === 1 ? "24 heures" : p + " jours",
-            disabled: p === 30 && props.archiveDays < 7,
-            title:
-              p === 30 && props.archiveDays < 7
-                ? `${p} jours : ${num(props.archiveDays, 1)} jours d'archive disponibles`
-                : undefined,
-          }))}
-          onChange={props.onPeriod}
+          options={PERIODS.map((p) => ({ value: p, label: p === 1 ? "24 h" : `${p} jours` }))}
+          onChange={(p) => replaceQuery(route, { p: p === 1 ? null : p })}
         />
-        <Segmented
-          label="Affichage"
-          value={props.table ? "tableau" : "graphique"}
-          options={[
-            { value: "graphique", label: "Courbe" },
-            { value: "tableau", label: "Tableau" },
-          ]}
-          onChange={(v) => props.onTable(v === "tableau")}
-        />
-        {exportParams ? (
-          <a className="bouton" href={apiPath("/reports/export", exportParams)} download>
+      </div>
+      {loading ? (
+        <Skeleton height={300} />
+      ) : failed ? (
+        <p className="courbe-vide">La courbe reviendra avec les chiffres.</p>
+      ) : !rows.length ? (
+        <p className="courbe-vide">Rien de publié sur cette période.</p>
+      ) : table ? (
+        <div className="table-scroll table-haute" tabIndex={0} role="region" aria-label="Chiffres publiés">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Heure</th>
+                <th scope="col">{metrics[metric].label}</th>
+                <th scope="col">Reçu à</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...rows].reverse().map((p) => (
+                <tr key={p.observed_at}>
+                  <td>
+                    <time dateTime={p.observed_at}>{stamp(p.observed_at, zone)}</time>
+                  </td>
+                  <td>
+                    {figure(p.value, metric)}
+                    {p.revision > 1 ? <span className="muted"> (corrigé par le ministère)</span> : null}
+                  </td>
+                  <td>{clock(p.known_at, zone)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <figure>
+          <EChart option={option} height={300} />
+          <figcaption className="visually-hidden">
+            {describeTrace(label, metric, visible, zone, span, drawn.length || null)}
+          </figcaption>
+        </figure>
+      )}
+      <div className="courbe-pied">
+        {!table && drawn.length ? (
+          <p className="legende">
+            <span className="leg leg-obs">Publié</span>
+            <span className="leg leg-fc">Prévu</span>
+          </p>
+        ) : null}
+        <p className="actions">
+          <button type="button" className="action" onClick={() => replaceQuery(route, { v: table ? null : "tableau" })}>
+            {table ? <TrendingUp aria-hidden size={16} /> : <Table2 aria-hidden size={16} />}
+            {table ? "Voir la courbe" : "Voir en tableau"}
+          </button>
+          <a
+            className="action"
+            href={apiPath("/reports/export", { site_id: site.id, type: "observations", metric, from: range.from, to: range.to })}
+            download
+          >
             <Download aria-hidden size={16} /> Télécharger (CSV)
           </a>
-        ) : null}
+        </p>
       </div>
-      <figure className="trace">
-        {props.loading && !points.length ? (
-          <Skeleton height={320} />
-        ) : props.table ? (
-          <div className="table-scroll">
-            <table>
-              <caption className="visually-hidden">{caption}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Observé (heure locale)</th>
-                  <th scope="col">UTC</th>
-                  <th scope="col">{metrics[metric].label}</th>
-                  <th scope="col">Connu à</th>
-                  <th scope="col">Révision</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[...rows].reverse().map((p) => (
-                  <tr key={p.observed_at}>
-                    <td>
-                      <time dateTime={p.observed_at}>{stamp(p.observed_at, zone)}</time>
-                    </td>
-                    <td className="num">{isoUtc(p.observed_at)}</td>
-                    <td className="num">{p.value === null ? "Aucune valeur publiée" : valueText(metric, p.value)}</td>
-                    <td className="num">{clock(p.known_at, zone)}</td>
-                    <td className="num">r{p.revision}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+    </div>
+  );
+}
+
+/** Ce qui est prévu à une, trois et six heures. Chaque ligne ouvre sa preuve. */
+function Ensuite({
+  site,
+  metric,
+  forecasts,
+  loading,
+  failed,
+  silence,
+  error,
+  zone,
+}: {
+  site: Site;
+  metric: Metric;
+  forecasts: ForecastBrief[];
+  loading: boolean;
+  failed: boolean;
+  /** Minutes sans aucun chiffre publié, quand la source se tait. */
+  silence: number | null;
+  error: (hours: number) => number | null;
+  zone: string;
+}) {
+  return (
+    <aside className="ensuite" aria-labelledby="ensuite-titre">
+      <h2 id="ensuite-titre" className="h3">
+        Et ensuite ?
+      </h2>
+      {loading ? (
+        <Skeleton height={150} />
+      ) : forecasts.length ? (
+        <>
+          <ol className="prevues">
+            {forecasts.map((f) => {
+              const gap = error(f.horizon_h);
+              return (
+                <li key={f.id}>
+                  <a href={href("/verifier/preuves/" + f.id)}>
+                    <span>Vers {clock(f.target_at, zone)}</span>
+                    <strong>{figure(f.point, metric)}</strong>
+                    <span className="muted">{gap === null ? "" : margin(gap, metric)}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="note">On suppose que rien ne change. Plus l'heure est loin, plus on se trompe.</p>
+        </>
+      ) : (
+        <p className="note">
+          {failed
+            ? "Les prévisions n'arrivent pas pour le moment."
+            : silence !== null
+              ? `Pas de prévision : le ministère n'a rien publié depuis ${duration(silence)}.`
+              : "Pas de prévision pour le moment."}
+        </p>
+      )}
+      <a href={href("/verifier/preuves", { site: site.id, m: carried(metric) })}>Avions-nous raison avant ?</a>
+    </aside>
+  );
+}
+
+/** Le même chiffre à d'autres moments, et les heures les plus et les moins chargées. */
+function Reperes({ points, latest, metric, zone }: { points: Point[]; latest: Latest | null; metric: Metric; zone: string }) {
+  const profile = useMemo(() => hourlyProfile(earlierDays(points, zone), zone), [points, zone]);
+  if (!latest || !points.length) return null;
+  const ends = extremes(profile);
+  const facts: [string, string, string?][] = [
+    ["Il y a 3 heures", figure(valueBefore(points, latest.observed_at, 3), metric)],
+    ["Hier, même heure", figure(valueBefore(points, latest.observed_at, 24), metric)],
+    ["Il y a une semaine", figure(valueBefore(points, latest.observed_at, 7 * 24), metric)],
+  ];
+  if (ends) {
+    facts.push(
+      ["Le plus chargé, d'habitude", aroundHour(ends.most.hour), about(ends.most.median, metric)],
+      ["Le plus calme, d'habitude", aroundHour(ends.least.hour), about(ends.least.median, metric)],
+    );
+  }
+  return (
+    <section className="reperes" aria-labelledby="reperes-titre">
+      <div className="bloc-tete">
+        <h2 id="reperes-titre" className="h3">
+          Pour comparer
+        </h2>
+        <a href={href("/comprendre", { m: carried(metric) })}>Voir les habitudes, heure par heure</a>
+      </div>
+      <dl>
+        {facts.map(([name, value, detail]) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>
+              {value}
+              {detail ? <span className="case-detail"> {detail}</span> : null}
+            </dd>
           </div>
-        ) : (
-          <EChart option={option} height={320} />
-        )}
-        <figcaption>
-          {rows.length ? (
-            <>
-              Du {stamp(rows[0].observed_at, zone)} au {stamp(rows[rows.length - 1].observed_at, zone)} :{" "}
-              <span className="num">{rows.length}</span> relevés
-              {revised ? (
-                <>
-                  , <span className="num">{revised}</span> {revised > 1 ? "corrigés" : "corrigé"} par le ministère
-                </>
-              ) : null}
-              . {latest?.attribution ?? "Source : MSSS via patient.quebec."}
-            </>
-          ) : (
-            props.loading ? "Lecture des chiffres..." : "Aucun relevé dans la période."
-          )}
-          {rows.length ? <span className="visually-hidden"> {caption}</span> : null}
-        </figcaption>
-      </figure>
+        ))}
+      </dl>
     </section>
   );
 }
 
-function Profils(props: {
-  site: { id: string; name: string; lat: number; lon: number };
-  metric: Metric;
+const FLAG_LABELS: Record<string, string> = {
+  provider_batch_time: "L'heure est celle de la publication, la même pour tous les hôpitaux.",
+};
+
+/** Origine du dernier chiffre et heures reçues : replié, pour qui veut vérifier. */
+function Origine({
+  latest,
+  points,
+  now,
+  zone,
+  open,
+}: {
+  latest: Latest | null;
   points: Point[];
-  loading: boolean;
-  end: number;
+  now: number;
   zone: string;
-  tokens: ReturnType<typeof useChartTokens>;
-  kind: DayKind;
-  onKind: (k: DayKind) => void;
-  onMetric: (m: Metric) => void;
+  open: boolean;
 }) {
-  const { points, zone, metric, tokens } = props;
-  const profile = useMemo(() => hourlyProfile(earlierDays(points, zone), zone, props.kind), [points, zone, props.kind]);
-  const matrix = useMemo(() => coverageMatrix(points, props.end, 7, zone), [points, props.end, zone]);
-  const yMax = axisMax(profile.map((p) => p.p75), metric === "occupancy_pct");
-  const option = useMemo(
-    () => profileOption(profile, metric, tokens, yMax, siteLabel(props.site)),
-    [profile, metric, tokens, yMax, props.site],
-  );
-  const covered = matrix.reduce((s, r) => s + r.covered, 0);
-  const expected = matrix.reduce((s, r) => s + r.expected, 0);
+  const [shown, setShown] = useState(open);
   return (
-    <section className="bloc" aria-label="Profils et couverture">
-      <div className="controls">
-        <Segmented
-          label="Montrer"
-          value={metric}
-          options={METRICS.map((m) => ({ value: m, label: metrics[m].menu }))}
-          onChange={props.onMetric}
-        />
-        <Segmented
-          label="Jours"
-          value={props.kind}
-          options={[
-            { value: "all", label: "Tous" },
-            { value: "weekday", label: "Semaine" },
-            { value: "weekend", label: "Fin de semaine" },
-          ]}
-          onChange={props.onKind}
-        />
-      </div>
-      <h2 className="h3">Une journée ordinaire, heure par heure</h2>
-      {props.loading && !points.length ? (
-        <Skeleton height={260} />
+    <details className="repli" open={shown} onToggle={(e) => setShown(e.currentTarget.open)}>
+      <summary>D'où viennent ces chiffres ?</summary>
+      {!shown ? null : !latest ? (
+        <Empty title="Aucun chiffre publié pour cet hôpital." />
       ) : (
-        <figure className="trace">
-          <EChart option={option} height={260} />
-          <figcaption>
-            {daysText(profile)} La ligne montre la valeur du milieu : la moitié des jours est au-dessus, l'autre au-dessous.
-            La zone pâle contient un jour sur deux. Ce n'est pas une prévision.
-          </figcaption>
-          <div className="table-scroll">
-            <table className="table-profil">
-              <caption className="visually-hidden">Profil horaire, tableau équivalent</caption>
-              <thead>
-                <tr>
-                  <th scope="row">Heure</th>
-                  {profile.map((p) => (
-                    <th key={p.hour} scope="col" className="num">
-                      {String(p.hour).padStart(2, "0")}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Milieu</th>
-                  {profile.map((p) => (
-                    <td key={p.hour} className="num">
-                      {num(p.median, 0)}
-                    </td>
-                  ))}
-                </tr>
-                <tr>
-                  <th scope="row">Jours</th>
-                  {profile.map((p) => (
-                    <td key={p.hour} className="num muted">
-                      {p.n}
-                    </td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </figure>
+        <Provenance latest={latest} points={points} now={now} zone={zone} />
       )}
-      <details className="options options--bloc">
-        <summary>Chiffres reçus, heure par heure (7 jours)</summary>
-      <p className="muted">
-        <span className="num">{covered}</span> heures reçues sur <span className="num">{expected}</span> écoulées (
-        {expected ? pct((covered / expected) * 100, 0) : ABSENT}). Les autres n'ont jamais été publiées.
+    </details>
+  );
+}
+
+function Provenance({ latest, points, now, zone }: { latest: Latest; points: Point[]; now: number; zone: string }) {
+  const sources = useResource("sources", (signal) => request<{ items: Source[] }>("/sources", {}, { signal }));
+  const source = sources.data?.items.find((s) => s.id === latest.source_id);
+  const matrix = useMemo(() => coverageMatrix(points, now, 7, zone), [points, Math.floor(now / HOUR), zone]);
+  const covered = matrix.reduce((sum, row) => sum + row.covered, 0);
+  const expected = matrix.reduce((sum, row) => sum + row.expected, 0);
+  return (
+    <section className="provenance" aria-label="Origine des chiffres">
+      <p>
+        Chiffres publiés à {clock(latest.observed_at, zone)}, reçus à {clock(latest.known_at, zone)}.{" "}
+        {latest.quality_flags.map((flag) => FLAG_LABELS[flag] ?? flag).join(" ")}
       </p>
+      <p className="muted">
+        {latest.attribution}{" "}
+        {source?.url ? (
+          <>
+            <a href={source.url} target="_blank" rel="noreferrer">
+              Voir la source
+            </a>
+            , vérifiée le {shortDate(source.checked_at, zone)}.
+          </>
+        ) : null}
+      </p>
+      <p>
+        Sur sept jours, {covered} heures reçues sur {expected} ({expected ? pct((covered / expected) * 100, 0) : ABSENT}). Les
+        autres n'ont jamais été publiées.
+      </p>
+      <Matrice rows={matrix} />
+      <div className="empreinte">
+        <Sceau sha256={latest.raw_sha256} size={64} />
+        <p className="muted">
+          Empreinte du fichier reçu (SHA-256), version {latest.revision} : <span className="hash">{latest.raw_sha256}</span>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+const CELL_TEXT: Record<string, string> = {
+  releve: "reçu",
+  revise: "reçu, puis corrigé",
+  vide: "publié sans chiffre",
+  absent: "rien reçu",
+  avenir: "à venir",
+  inexistante: "heure inexistante",
+};
+
+function Matrice({ rows }: { rows: ReturnType<typeof coverageMatrix> }) {
+  return (
+    <>
       <div className="matrice" role="table" aria-label="Chiffres reçus par heure et par jour">
         <div role="row" className="matrice-rangee matrice-entete">
           <span role="columnheader">Jour</span>
           {Array.from({ length: 24 }, (_, h) => (
-            <span key={h} role="columnheader" className="num">
-              {h % 3 === 0 ? String(h).padStart(2, "0") : ""}
-              <span className="visually-hidden">{h % 3 === 0 ? "" : String(h).padStart(2, "0")} h</span>
+            <span key={h} role="columnheader">
+              {h % 6 === 0 ? h : ""}
+              <span className="visually-hidden">{h % 6 === 0 ? "" : h} h</span>
             </span>
           ))}
         </div>
-        {matrix.map((row) => (
+        {rows.map((row) => (
           <div role="row" key={row.date} className="matrice-rangee">
             <span role="rowheader">{dayLabel(Date.parse(row.date + "T12:00:00Z"), "UTC")}</span>
             {row.cells.map((cell) => (
-              <span
-                key={cell.hour}
-                role="cell"
-                className="case"
-                data-s={cell.state}
-                title={`${row.date} ${String(cell.hour).padStart(2, "0")} h${cell.span > 1 ? " (deux fois)" : ""} : ${CELL_TEXT[cell.state]}`}
-              >
+              <span key={cell.hour} role="cell" className="case" data-s={cell.state} title={`${cell.hour} h : ${CELL_TEXT[cell.state]}`}>
                 <span className="visually-hidden">{CELL_TEXT[cell.state]}</span>
               </span>
             ))}
@@ -488,87 +559,11 @@ function Profils(props: {
         ))}
       </div>
       <p className="legende">
-        <span className="leg leg-case" data-s="releve">Relevé</span>
+        <span className="leg leg-case" data-s="releve">Reçu</span>
         <span className="leg leg-case" data-s="revise">Corrigé</span>
-        <span className="leg leg-case" data-s="vide">Case laissée vide</span>
-        <span className="leg leg-case" data-s="absent">Aucun relevé</span>
-        <span className="leg leg-case" data-s="avenir">À venir</span>
+        <span className="leg leg-case" data-s="vide">Sans chiffre</span>
+        <span className="leg leg-case" data-s="absent">Rien reçu</span>
       </p>
-      </details>
-    </section>
-  );
-}
-
-const CELL_TEXT: Record<string, string> = {
-  releve: "relevé",
-  revise: "relevé corrigé",
-  vide: "relevé publié sans chiffre",
-  absent: "aucun relevé",
-  avenir: "à venir",
-  inexistante: "heure inexistante",
-};
-
-function Provenance({ latest, zone, source }: { latest: Latest | null; zone: string; source?: Source }) {
-  if (!latest) return <Empty title="Aucun chiffre publié pour cet hôpital." />;
-  return (
-    <section className="bloc provenance" aria-label="Provenance du dernier relevé">
-      <div className="provenance-grille">
-        <dl className="dl">
-          <div>
-            <dt>Heure du relevé</dt>
-            <dd>
-              <time dateTime={latest.observed_at}>{stamp(latest.observed_at, zone)}</time>{" "}
-              <span className="muted num">{isoUtc(latest.observed_at)}</span>
-            </dd>
-          </div>
-          <div>
-            <dt>Reçu par Fluxivance</dt>
-            <dd>
-              <time dateTime={latest.known_at}>{stamp(latest.known_at, zone)}</time>{" "}
-              <span className="muted num">{isoUtc(latest.known_at)}</span>
-            </dd>
-          </div>
-          <div>
-            <dt>Révision</dt>
-            <dd className="num">r{latest.revision}</dd>
-          </div>
-          <div>
-            <dt>Empreinte du fichier d'origine (SHA-256)</dt>
-            <dd className="hash">{latest.raw_sha256}</dd>
-          </div>
-          <div>
-            <dt>Signalements</dt>
-            <dd>
-              {latest.quality_flags.length
-                ? latest.quality_flags.map((f) => FLAG_LABELS[f] ?? f).join(" ; ")
-                : "Aucun"}
-            </dd>
-          </div>
-          <div>
-            <dt>Attribution</dt>
-            <dd>{latest.attribution}</dd>
-          </div>
-          {source?.license_url ? (
-            <div>
-              <dt>Licence et source</dt>
-              <dd>
-                <a href={source.license_url} target="_blank" rel="noreferrer">
-                  Licence
-                </a>,{" "}
-                {source.url ? (
-                  <a href={source.url} target="_blank" rel="noreferrer">
-                    Voir la source
-                  </a>
-                ) : null}, vérifiée le {shortDate(source.checked_at, zone)}
-              </dd>
-            </div>
-          ) : null}
-        </dl>
-        <Sceau sha256={latest.raw_sha256} size={96} />
-      </div>
-      <p className="muted">
-        Le dessin rond est tiré de l'empreinte : même fichier, même dessin. C'est un repère pour l'œil, pas une preuve.
-      </p>
-    </section>
+    </>
   );
 }

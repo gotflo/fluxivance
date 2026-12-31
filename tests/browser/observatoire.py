@@ -42,6 +42,13 @@ def weeks_to_christmas(today: date) -> tuple[int, int]:
     return (christmas - timedelta(days=christmas.weekday()) - monday).days // 7, year
 
 
+WIDTHS = (320, 375, 430, 768, 1024, 1280, 1500)
+
+
+def refuse(status):
+    return lambda route: route.fulfill(status=status, body="{}")
+
+
 def no_horizontal_scroll(page):
     return page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
 
@@ -67,103 +74,120 @@ def check(base, out):
         page = desktop.new_page()
         watch(page)
 
-        # Observer : pistes du territoire dans l'ordre géographique, chiffres identiques à l'API.
+        # Accueil : une ligne par hôpital dans l'ordre géographique, chiffres identiques à l'API.
         page.goto(base + "/#/", wait_until="networkidle")
         expect(page.get_by_role("heading", level=1)).to_contain_text(re.compile(r"Les urgences de "))
-        expect(page.get_by_role("navigation", name="Navigation principale").get_by_role("link")).to_have_count(4)
+        menu = page.get_by_role("navigation", name="Navigation principale")
+        expect(menu.get_by_role("link")).to_have_text(["Accueil", "Habitudes", "Fiabilité", "Poser une question"])
         sites = page.request.get(api + "/sites").json()["items"]
         assert len(sites) == 3, sites
         pistes = page.locator("li.piste")
         expect(pistes).to_have_count(len(sites))
         ordered = [s["id"] for s in sorted(sites, key=lambda s: (s["lon"], s["id"]))]
-        expect(pistes.first.locator(".piste-identite h2 a")).to_be_visible()
-        hrefs = [pistes.nth(i).locator(".piste-identite h2 a").get_attribute("href") for i in range(len(sites))]
+        hrefs = [pistes.nth(i).locator("h2 a").get_attribute("href") for i in range(len(sites))]
         assert hrefs == ["#/observer/" + i for i in ordered], hrefs
         waiting = 0
         for site in sites:
-            latest = page.request.get(api + "/sites/" + site["id"] + "/latest").json()
-            value = latest["values"]["patients_waiting"]
-            waiting += value or 0
+            values = page.request.get(api + "/sites/" + site["id"] + "/latest").json()["values"]
+            waiting += values["patients_waiting"] or 0
             piste = pistes.filter(has=page.locator(f'h2 a[href="#/observer/{site["id"]}"]'))
-            expect(piste.locator(".valeur .num")).to_have_text(shown(value) if value is not None else ABSENT)
-        expect(page.locator(".resume strong")).to_contain_text(str(waiting))
-        expect(page.locator(".piste canvas").first).to_be_visible()
-        expect(page.locator(".fraicheur")).to_contain_text(re.compile(r"^Chiffres de \d\d h \d\d, "))
-        expect(page.get_by_role("heading", name="Peut-on se fier aux prévisions ?")).to_be_visible()
-        assert page.locator("[class*='carte-site'], .hero, .fab").count() == 0
+            expect(piste.locator(".valeur")).to_contain_text(re.compile(rf"^{re.escape(shown(values['patients_waiting']))}\s"))
+            expect(piste.locator(".case-fait strong").first).to_have_text(shown(values["patients_present"]))
+        expect(page.locator(".resume strong")).to_have_text(re.compile(rf"^{waiting}\s"))
+        expect(page.locator(".piste .mini").first).to_be_visible()
+        expect(page.locator(".fraicheur")).to_contain_text(re.compile(r"\d{1,2} h \d\d"))
+        expect(page.locator("footer")).to_contain_text("911")
         page.evaluate("document.fonts.ready")
         assert page.evaluate("document.fonts.check('600 16px Poppins')"), "Poppins non chargée"
         page.screenshot(path=out / "accueil.png", full_page=True)
-        runs.append("Observer : trois pistes ouest-est, chiffres confrontés à l'API, heure des chiffres, Poppins chargée.")
+        runs.append("Accueil : trois hôpitaux d'ouest en est, chiffres confrontés à l'API, heure des chiffres, Poppins chargée.")
 
         # Établissement : période, indicateur, tableau et export CSV sourcé.
         site = next(s for s in sites if "JONQUI" in s["name"].upper())
-        pistes.filter(has=page.locator(f'h2 a[href="#/observer/{site["id"]}"]')).locator(".piste-identite h2 a").click()
+        pistes.filter(has=page.locator(f'h2 a[href="#/observer/{site["id"]}"]')).locator("h2 a").click()
         expect(page.get_by_role("heading", level=1)).to_contain_text(re.compile("Jonquière", re.I))
         page.get_by_role("radiogroup", name="Période").get_by_role("radio", name="7 jours", exact=True).click()
-        page.get_by_role("radiogroup", name="Montrer").get_by_role("radio", name="Civières").click()
-        page.get_by_role("radiogroup", name="Affichage").get_by_role("radio", name="Tableau").click()
-        expect(page.locator("section[aria-label='Relevés'] tbody tr").first).to_be_visible()
+        page.get_by_role("radiogroup", name="Montrer").get_by_role("radio", name=re.compile("^Civières")).click()
+        expect(page.locator(".courbe canvas")).to_be_visible()
+        page.get_by_role("button", name="Voir en tableau").click()
+        expect(page.get_by_role("region", name="Chiffres publiés").locator("tbody tr").first).to_be_visible()
         with page.expect_download() as download_info:
             page.get_by_role("link", name="Télécharger (CSV)").click()
         rows = list(csv.DictReader(io.StringIO(Path(download_info.value.path()).read_text(encoding="utf-8-sig"))))
         assert rows and all(r["site_id"] == site["id"] and r["metric"] == "occupancy_pct" and r["raw_sha256"]
                             for r in rows), rows[:2]
-        page.get_by_role("tab", name="Origine").click()
+        page.get_by_text("D'où viennent ces chiffres ?").click()
         expect(page.locator("section.provenance")).to_be_visible()
         runs.append(f"Établissement Jonquière : 7 jours, civières, tableau, provenance et CSV de {len(rows)} relevés sourcés.")
 
-        # Moteur : modules, modèles et agent lus dans /engine.
+        # La mesure choisie suit dans le menu ; Retour ramène à la même page, à la même hauteur.
+        page.set_viewport_size({"width": 1280, "height": 600})
+        page.evaluate("scrollTo(0, 500)")
+        page.wait_for_timeout(100)
+        # Le clic de Playwright déplace la page avant d'appuyer : celui du navigateur la laisse en place.
+        menu.get_by_role("link", name="Habitudes").evaluate("a => a.click()")
+        expect(page.get_by_role("radio", name="Civières", exact=True)).to_be_checked()
+        assert page.evaluate("scrollY") == 0
+        page.go_back()
+        expect(page.get_by_role("heading", level=1)).to_contain_text(re.compile("Jonquière", re.I))
+        page.wait_for_function("Math.abs(scrollY - 500) < 3")
+        page.set_viewport_size({"width": 1500, "height": 1024})
+        runs.append("Navigation : la mesure choisie suit dans le menu, Retour ramène à la même hauteur.")
+
+        # Page technique : collecte et modèles lus dans /engine.
         engine = page.request.get(api + "/engine").json()
         page.goto(base + "/#/moteur", wait_until="networkidle")
-        expect(page.get_by_role("heading", level=1)).to_contain_text("Fonctionnement technique")
-        expect(page.locator(".boucle li")).to_have_count(5)
-        expect(page.locator(".battement-texte")).to_contain_text(re.compile(r"Relevé MSSS .*Collecte"))
-        expect(page.locator("a.module")).to_have_count(6)
-        expect(page.locator("li.modele")).to_have_count(len(engine["models"]))
-        expect(page.locator(".outils li")).to_have_count(len(engine["agent"]["tools"]))
-        if any(m["state"] == "weights_absent" for m in engine["models"]):
-            expect(page.get_by_text("Poids non installés").first).to_be_visible()
+        expect(page.get_by_role("heading", level=1)).to_have_text("Fonctionnement technique")
+        expect(page.locator(".battement").first).to_be_visible()
+        expect(page.locator(".modeles li")).to_have_count(len(engine["models"]))
         page.screenshot(path=out / "moteur.png", full_page=True)
-        runs.append(f"Moteur : 6 modules, {len(engine['models'])} modèles et {len(engine['agent']['tools'])} outils de l'agent, "
-                    "états lus dans /engine.")
+        runs.append(f"Page technique : collecte et {len(engine['models'])} modèles lus dans /engine.")
 
-        # Palette de commandes : Ctrl+K, recherche d'un établissement, ouverture.
-        page.keyboard.press("Control+k")
-        palette = page.get_by_role("dialog", name="Recherche")
-        expect(palette).to_be_visible()
-        # Le champ prend le curseur juste après l'ouverture : avant, les lettres se perdent.
-        expect(palette.get_by_role("combobox")).to_be_focused()
-        page.keyboard.type("La Baie")
-        page.keyboard.press("Enter")
-        baie = next(s for s in sites if "BAIE" in s["name"].upper())
-        expect(page).to_have_url(re.compile(r"#/observer/" + baie["id"] + "$"))
-        runs.append("Palette : Ctrl+K, recherche « La Baie », ouverture de l'établissement.")
-
-        # Anticiper et Vérifier : état du registre prospectif, sans chiffre inventé.
+        # Fiabilité : l'écart affiché vient des mesures de l'API, sans chiffre inventé.
         status = page.request.get(api + "/sites/" + site["id"] + "/forecasts", params={"metric": "patients_waiting"}).json()
         gated = status.get("status") == "awaiting_g1"
-        page.goto(base + "/#/anticiper", wait_until="networkidle")
-        expect(page.get_by_role("heading", level=1)).to_have_text("Et dans les prochaines heures ?")
-        if gated:
-            expect(page.get_by_text("Aucune prévision pour le moment.")).to_be_visible()
         page.goto(base + "/#/verifier", wait_until="networkidle")
-        expect(page.get_by_role("heading", level=1)).to_have_text("Nos prévisions sont-elles bonnes ?")
+        expect(page.get_by_role("heading", level=1)).to_have_text("Peut-on se fier aux prévisions ?")
         if gated:
-            expect(page.get_by_text("Aucun résultat pour le moment.")).to_be_visible()
-        runs.append("Anticiper et Vérifier : " + ("registre en attente de G1, aucun score affiché." if gated
-                                                  else "registre ouvert, prévisions et évaluations lues."))
+            expect(page.get_by_text("Aucune prévision comparée pour le moment.")).to_be_visible()
+        else:
+            measured = page.request.get(api + "/validation/metrics", params={"metric": "patients_waiting"}).json()["items"]
+            bilan = page.locator(".table-bilan tbody tr")
+            for index, place in enumerate(ordered):
+                row = [m for h in (1, 3, 6) for m in measured
+                       if m["site_id"] == place and m["horizon_h"] == h and m["model_version"] == "persistence-v1"]
+                texts = bilan.nth(index).locator("td").all_inner_texts()
+                assert texts == [str(max(1, int(m["mae"] + 0.5))) for m in row], (texts, row)
+            page.get_by_text("Tableau complet, pour les spécialistes").click()
+            expect(page.locator(".table-fiches tbody tr")).to_have_count(sum(m["site_id"] == ordered[0] for m in measured))
+            page.get_by_role("link", name="Prévisions passées").click()
+            expect(page.locator(".table-passees tbody a").first).to_be_visible()
+        runs.append("Fiabilité : " + ("registre en attente de G1, aucun score affiché." if gated
+                                      else "écarts identiques à l'API, tableau complet et prévisions passées."))
+
+        # Anciennes adresses et adresse inconnue.
+        for old, new in (("/previsions", "#/"), (f"/anticiper?site={site['id']}", "#/observer/" + site["id"]),
+                         ("/sources", "#/verifier/sources")):
+            page.goto(base + "/#" + old, wait_until="networkidle")
+            expect(page).to_have_url(base + "/" + new)
+        page.goto(base + "/#/nimporte-quoi", wait_until="networkidle")
+        expect(page.get_by_role("heading", level=1)).to_have_text("Cette page n'existe pas.")
+        page.get_by_role("link", name="Revenir à l'accueil").click()
+        expect(pistes).to_have_count(len(sites))
+        runs.append("Adresses : les anciennes mènent à la bonne page, une inconnue est annoncée comme telle.")
 
         # Fiche de preuve de démonstration : bandeau synthétique et recalcul identique au registre.
         page.goto(base + "/#/verifier/preuves/demo", wait_until="networkidle")
         expect(page.get_by_text(re.compile("^EXEMPLE FICTIF")).first).to_be_visible()
+        fold = page.get_by_text("Preuve complète, pour vérifier soi-même")
+        fold.click()
         page.get_by_role("button", name="Refaire le calcul").click()
         expect(page.get_by_text(re.compile(r"^Même résultat\s: écart"))).to_be_visible()
         expect(page.locator(".controles li[data-ok='false']")).to_have_count(0)
         page.screenshot(path=out / "preuve-demo.png", full_page=True)
-        runs.append("Fiche de preuve synthétique : sceau, tampon, recalcul identique au registre, contrôles verts.")
+        runs.append("Fiche de preuve synthétique : sceau, recalcul identique au registre, contrôles verts.")
 
-        # Fiches réelles, une par état du registre : chiffres de l'API, tampon exact, aucun reste de la fiche précédente.
+        # Fiches réelles, une par état du registre : chiffres de l'API, état exact, aucun reste de la fiche précédente.
         kinds = {}
         if not gated:
             for place in sites:
@@ -171,64 +195,87 @@ def check(base, out):
                     params = {"limit": 1000, **({"model": model} if model else {})}
                     for row in page.request.get(api + f"/sites/{place['id']}/forecasts", params=params).json()["items"]:
                         kinds.setdefault((row["evaluation_status"], row["q10"] is not None), row)
-        stamps = {"verified": "Comparée", "awaiting_target": "Enregistrée", "pending": "Chiffre réel attendu",
-                  "abstained": "Pas de prévision", "invalid": "Sans chiffre", "missing": "Jamais publié", "conflict": "À examiner"}
+        states = {"awaiting_target": "à venir", "pending": "attendu", "abstained": "sans objet", "invalid": "sans chiffre",
+                  "missing": "jamais publié", "conflict": "à examiner"}
         recomputed = page.get_by_text(re.compile(r"^Même résultat\s: écart"))
         # Les fiches vérifiées passent d'abord : leur recalcul ne doit pas rester sur les suivantes.
         for (state, _), row in sorted(kinds.items(), key=lambda k: k[0][0] != "verified"):
             page.goto(base + "/#/verifier/preuves/" + row["id"], wait_until="networkidle")
-            slip = page.get_by_role("complementary", name="Talon de la preuve")
-            expect(slip.locator(".tampon")).to_have_text(stamps[state])
-            expect(recomputed).to_have_count(0)
-            expect(page.locator(".controles li[data-ok='false']")).to_have_count(0)
             proof = page.request.get(api + f"/forecasts/{row['id']}/proof").json()["forecast"]
-            values = slip.locator("dd.num").all_inner_texts()
-            digits = [None if text in (ABSENT, "") else float(text.replace(",", "."))
-                      for text in (values[0], values[-2])]
-            for text, value in zip(digits, (proof["point"], proof["actual"] if state == "verified" else None)):
-                assert (text is None) == (value is None) and (value is None or abs(text - value) <= 0.051), (row, values)
+            unit = "\u00a0%" if proof["metric"] == "occupancy_pct" else ""
+            whole = lambda value: f"{int(value + 0.5)}{unit}"  # noqa: E731
+            expect(page.locator(".resultat dd")).to_have_count(2)
+            announced, arrived = page.locator(".resultat dd").all_inner_texts()
+            assert announced == ("Aucun chiffre" if proof["point"] is None else whole(proof["point"])), (row, announced)
+            assert arrived == (whole(proof["actual"]) if state == "verified" else states[state]), (row, arrived)
+            expect(recomputed).to_have_count(0)
+            fold.click()
+            expect(page.locator(".controles li[data-ok='false']")).to_have_count(0)
             if state == "verified":
-                page.locator(".talon-actions").evaluate("d => { d.open = true }")
                 page.get_by_role("button", name="Refaire le calcul").click()
                 expect(recomputed).to_be_visible()
-            for width in (320, 390, 768, 1024, 1500):
+            for width in WIDTHS:
                 page.set_viewport_size({"width": width, "height": 1024})
                 assert no_horizontal_scroll(page), (state, width)
-        for path in ("/", "/anticiper", "/verifier", "/verifier/preuves", "/verifier/sources", "/moteur", "/comprendre", "/a-propos"):
+        pages = ("/", "/observer/" + site["id"], "/observer/" + site["id"] + "?v=tableau&t=provenance", "/verifier",
+                 "/verifier/preuves", "/verifier/sources", "/moteur", "/comprendre", "/interroger", "/a-propos", "/administration")
+        for path in pages:
             page.goto(base + "/#" + path, wait_until="networkidle")
-            for width in (320, 390, 768, 1024, 1500):
+            for width in WIDTHS:
                 page.set_viewport_size({"width": width, "height": 1024})
                 assert no_horizontal_scroll(page), (path, width)
-        runs.append("Huit pages principales : aucun défilement horizontal de 320 à 1500 px.")
+        page.set_viewport_size({"width": 1500, "height": 1024})
+        runs.append(f"{len(pages)} écrans : aucun défilement horizontal de {WIDTHS[0]} à {WIDTHS[-1]} px.")
         if kinds:
             runs.append(f"Fiches réelles : {len(kinds)} fiches, états {', '.join(sorted({k[0] for k in kinds}))}, "
-                        "chiffres identiques à l'API, de 320 à 1500 px sans défilement horizontal.")
+                        "chiffres identiques à l'API, sans défilement horizontal.")
 
-        # Comprendre : calendrier civil parcouru jusqu'à Noël.
+        # Habitudes : calendrier civil parcouru jusqu'à Noël.
         weeks, year = weeks_to_christmas(datetime.now(ZONE).date())
         page.goto(base + f"/#/comprendre?s={weeks}", wait_until="networkidle")
-        expect(page.get_by_role("heading", level=1)).to_have_text("À quelles heures y a-t-il le plus de monde ?")
+        expect(page.get_by_role("heading", level=1)).to_have_text("Quand y a-t-il du monde ?")
         calendar = page.locator("details", has=page.locator(".semaine"))
         expect(calendar.locator("summary")).to_contain_text("jour férié (Noël)")
         calendar.evaluate("d => { d.open = true }")
-        expect(page.get_by_text("Férié : Noël")).to_be_visible()
-        runs.append(f"Comprendre : semaine du 25 décembre {year} ({weeks} semaine(s) en avant), férié affiché.")
+        expect(page.get_by_text(re.compile(r"^Férié\s: Noël"))).to_be_visible()
+        runs.append(f"Habitudes : semaine du 25 décembre {year} ({weeks} semaine(s) en avant), férié affiché.")
 
         # Sources : chaque source du registre apparaît une fois.
         sources = page.request.get(api + "/sources").json()["items"]
         page.goto(base + "/#/verifier/sources", wait_until="networkidle")
-        expect(page.locator("article.source")).to_have_count(len(sources))
-        runs.append(f"Sources : {len(sources)} sources classées par cycle de qualification.")
+        used = [s for s in sources if s["enabled"] and s["qualification_status"] == "qualified"]
+        expect(page.locator("section.bloc")).to_have_count(len(used))
+        expect(page.locator(".sources-autres li")).to_have_count(len(sources) - len(used))
+        runs.append(f"Sources : {len(used)} utilisée, {len(sources) - len(used)} autres étudiées.")
 
-        # Interroger : réponse composée de pièces du registre.
-        page.goto(base + "/#/interroger", wait_until="networkidle")
-        page.get_by_label("Question", exact=True).fill("Quel est le dernier relevé à Jonquière ?")
+        # Question posée depuis l'accueil : la réponse s'ouvre sur sa page, avec un lien vers l'hôpital.
+        page.goto(base + "/#/", wait_until="networkidle")
+        page.get_by_label("Votre question").fill("Combien à Jonquière ?")
         page.get_by_role("button", name="Demander", exact=True).click()
-        page.get_by_text("D'où vient cette réponse ?").click(timeout=20_000)
-        pieces = page.locator(".pieces li")
-        expect(pieces.first).to_be_visible()
-        expect(pieces.filter(has_text="Jonquière").first).to_be_visible()
-        runs.append(f"Interroger : réponse en lecture seule avec {pieces.count()} pièce(s) du registre.")
+        expect(page.locator(".reponse")).to_contain_text(re.compile(r"Jonquière\s: "), timeout=20_000)
+        expect(page.get_by_role("link", name="Voir Jonquière")).to_be_visible()
+        page.get_by_label("Votre question").fill("J'ai mal au ventre, où aller ?")
+        page.keyboard.press("Enter")
+        expect(page.locator(".reponse")).to_contain_text(re.compile("^Si c'est urgent, appelez le 911"), timeout=20_000)
+        expect(page.get_by_role("link", name="Voir Jonquière")).to_have_count(0)
+        runs.append("Question : réponse avec lien vers l'hôpital, besoin de santé renvoyé d'abord au 911.")
+
+        # Pannes : un message simple, et les chiffres déjà lus restent.
+        broken = desktop.new_page()
+        for code in (429, 503):
+            broken.route("**/api/v1/sites/*/latest", refuse(code))
+            broken.goto("about:blank")
+            broken.goto(base + "/#/", wait_until="networkidle")
+            expect(broken.get_by_text("Les chiffres n'arrivent pas pour le moment.").first).to_be_visible()
+            expect(broken.locator("li.piste .valeur").first).to_contain_text(ABSENT)
+        broken.route("**/api/v1/assistant/query", refuse(429))
+        broken.goto(base + "/#/interroger", wait_until="networkidle")
+        broken.get_by_label("Votre question").fill("Combien à Jonquière ?")
+        broken.keyboard.press("Enter")
+        expect(broken.get_by_role("alert")).to_contain_text("Réessayez dans une minute.")
+        expect(broken.get_by_label("Votre question")).to_have_value("Combien à Jonquière ?")
+        broken.close()
+        runs.append("Pannes 429 et 503 : message simple, aucun chiffre inventé, question gardée pour réessayer.")
 
         # Administration : jeton masqué, API fermée sans jeton.
         page.goto(base + "/#/administration", wait_until="networkidle")
@@ -241,7 +288,7 @@ def check(base, out):
         stale.goto(base + "/#/", wait_until="networkidle")
         stale.route("**/assets/Comprendre-*.js", lambda route: route.fulfill(status=404), times=1)
         stale.goto(base + "/#/comprendre")
-        expect(stale.get_by_role("heading", level=1)).to_have_text("À quelles heures y a-t-il le plus de monde ?")
+        expect(stale.get_by_role("heading", level=1)).to_have_text("Quand y a-t-il du monde ?")
         stale.route("**/assets/Moteur-*.js", lambda route: route.fulfill(status=404))
         stale.goto(base + "/#/moteur")
         expect(stale.get_by_text("Cette page n'a pas pu s'afficher.")).to_be_visible()
@@ -249,6 +296,17 @@ def check(base, out):
         expect(stale.locator("li.piste").first).to_be_visible()
         stale.close()
         runs.append("Mise à jour du site : un onglet ouvert se recharge seul et ne reste jamais vide.")
+
+        # Clavier : lien d'évitement en premier, flèches dans un choix.
+        page.goto(base + "/#/comprendre", wait_until="networkidle")
+        page.reload(wait_until="networkidle")
+        page.keyboard.press("Tab")
+        expect(page.get_by_role("link", name="Aller au contenu")).to_be_focused()
+        page.get_by_role("radio", name="En attente", exact=True).focus()
+        page.keyboard.press("ArrowRight")
+        expect(page.get_by_role("radio", name="Présents", exact=True)).to_be_checked()
+        expect(page.get_by_role("radio", name="Présents", exact=True)).to_be_focused()
+        runs.append("Clavier : lien d'évitement, choix de la mesure aux flèches.")
 
         # Thème : bascule clair/sombre sans erreur.
         before = page.evaluate("document.documentElement.dataset.theme")
@@ -271,12 +329,13 @@ def check(base, out):
         tabs = small.get_by_role("navigation", name="Navigation mobile")
         expect(tabs).to_be_visible()
         tabs.get_by_role("link", name="Habitudes").click()
-        expect(small.get_by_role("heading", level=1)).to_have_text("À quelles heures y a-t-il le plus de monde ?")
+        expect(small.get_by_role("heading", level=1)).to_have_text("Quand y a-t-il du monde ?")
         assert no_horizontal_scroll(small)
         small.goto(base + "/#/verifier/preuves/demo", wait_until="networkidle")
+        small.get_by_text("Preuve complète, pour vérifier soi-même").click()
         expect(small.get_by_role("button", name="Refaire le calcul")).to_be_visible()
         assert no_horizontal_scroll(small)
-        runs.append("Mobile 390 px : barre d'onglets, Comprendre et fiche de preuve sans défilement horizontal.")
+        runs.append("Mobile 390 px : barre d'onglets, Habitudes et fiche de preuve sans défilement horizontal.")
 
         assert not errors, errors
         assert not external, external

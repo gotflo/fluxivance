@@ -187,6 +187,8 @@ def history(site_id: str, db: Db, metric: Metric = "patients_waiting",
 
 def _csv(rows, header, filename, next_cursor=None):
     stream = io.StringIO(newline="")
+    # Marque d'encodage : sans elle, un tableur sous Windows abîme les accents.
+    stream.write("\ufeff")
     writer = csv.writer(stream)
     writer.writerow(header)
     writer.writerows(rows)
@@ -204,13 +206,14 @@ def _value(value):
 def export(site_id: str, db: Db, type: Literal["observations", "forecasts", "evaluation"],
            metric: Metric = "patients_waiting", start: DateFrom = None, end: DateTo = None,
            limit: Limit = 10_000, cursor: PageToken = None):
+    name = f"fluxivance-{type}-{site_id}-{metric}.csv"
     if type == "observations":
         result = get_history(db, site_id, metric, start, end, limit, cursor)
         rows = [[site_id, result["source_id"], metric, result["unit"], ledger.iso(p["observed_at"]),
                  ledger.iso(p["known_at"]), _value(p["value"]), p["revision"], p["raw_sha256"],
                  "|".join(p["quality_flags"]), p["attribution"]] for p in result["items"]]
         return _csv(rows, ["site_id", "source_id", "metric", "unit", "observed_at", "known_at", "value", "revision",
-                           "raw_sha256", "quality_flags", "attribution"], "observations.csv", result["next_cursor"])
+                           "raw_sha256", "quality_flags", "attribution"], name, result["next_cursor"])
     require_site(db, site_id)
     if metric not in ledger.FORECAST_METRICS:
         raise HTTPException(422, detail="Indicateur hors du registre prospectif.")
@@ -222,13 +225,13 @@ def export(site_id: str, db: Db, type: Literal["observations", "forecasts", "eva
                 "generated_at", "target_at", "lead_min", "point", "q10", "q90", "baseline", "status",
                 "abstention_reason", "sha256", "evaluation_status", "actual", "error", "covered"]
         rows = [[ledger.iso(r[k]) if k.endswith("_at") else _value(r[k]) for k in keys] for r in items]
-        return _csv(rows, keys, "forecasts.csv")
+        return _csv(rows, keys, name)
     items = ledger.evaluation_rows(db, site_id, metric=metric, start=start, end=end, limit=limit)
     keys = ["forecast_id", "metric", "horizon_h", "model_version", "generated_at", "target_at", "point", "q10", "q90",
             "baseline", "revision", "evaluator_version", "status", "matched_at", "actual", "error", "abs_error",
             "covered", "delta_seconds", "reason", "sha256", "role"]
     rows = [[ledger.iso(r[k]) if k.endswith("_at") else _value(r[k]) for k in keys] for r in items]
-    return _csv(rows, keys, "evaluation.csv")
+    return _csv(rows, keys, name)
 
 
 @router.get("/health", response_model=Health)

@@ -21,15 +21,15 @@ from apps.api.ledger import get_proof, ledger_ready, list_forecasts, validation_
 from services.context.calendar import civil_day, holiday_on
 
 Metric = Literal["patients_waiting", "patients_present", "occupancy_pct"]
-UNITS = {"patients_waiting": "personnes en attente", "patients_present": "personnes présentes",
-         "occupancy_pct": "% d'occupation des civières"}
-SHORT = {"patients_waiting": "en attente", "patients_present": "présents", "occupancy_pct": "% d'occupation"}
 SUBJECT = {"patients_waiting": "personnes en attente", "patients_present": "personnes présentes",
            "occupancy_pct": "occupation des civières"}
 # Modèle de référence du service tant qu'aucun champion n'est désigné : celui que le site affiche en premier.
 REFERENCE = "persistence-v1"
-MODEL_NAMES = {"persistence-v1": "persistance", "daily-naive-v2": "même heure la veille",
+MODEL_NAMES = {"persistence-v1": "dernier chiffre répété", "daily-naive-v2": "même heure la veille",
                "weekly-naive-v2": "même heure la semaine précédente", "lightgbm": "LightGBM"}
+
+
+SOURCE_NAMES = {"patient_quebec": "Temps aux Urgences (patient.quebec), qui reprend les données du ministère de la Santé"}
 
 
 class SitesArgs(BaseModel):
@@ -93,8 +93,29 @@ def number(value):
     return (f"{rounded:g}" if rounded != int(rounded) else str(int(rounded))).replace(".", ",")
 
 
+def amount(value, metric):
+    """« 1 personne en attente », « 22 personnes présentes », « 71 % des civières occupées »."""
+    if metric == "occupancy_pct":
+        return f"{number(value)} % des civières occupées"
+    s = "s" if abs(value) >= 2 else ""
+    return f"{number(value)} personne{s} " + ("en attente" if metric == "patients_waiting" else f"présente{s}")
+
+
+MONTHS = ("janv.", "févr.", "mars", "avril", "mai", "juin", "juill.", "août", "sept.", "oct.", "nov.", "déc.")
+
+
+def day_name(value):
+    return f"{'1er' if value.day == 1 else value.day} {MONTHS[value.month - 1]}"
+
+
+def clock(value, zone):
+    local = value.astimezone(zone)
+    return f"{local.hour} h {local.minute:02d}"
+
+
 def stamp(value, zone):
-    return value.astimezone(zone).strftime("%d/%m à %H h %M")
+    """« 31 déc. à 14 h 50 », à l'heure du territoire."""
+    return f"{day_name(value.astimezone(zone))} à {clock(value, zone)}"
 
 
 def evidence_id(site_id, raw_sha256, revision):
@@ -106,13 +127,18 @@ def site_name(site):
     return re.split(r"\b(?:DE|DU|de|du)\s+|\b[Dd]['\u2019]", site["name"])[-1].strip().title()
 
 
-def error_unit(metric):
-    return "points" if metric == "occupancy_pct" else "personnes"
+def error_unit(metric, value=2):
+    return ("point" if metric == "occupancy_pct" else "personne") + ("s" if abs(value) >= 2 else "")
 
 
 def _result(tool, args, status="ok", facts=(), evidence=(), limits=(), statements=()):
     return {"tool": tool, "args": args, "status": status, "facts": list(facts), "evidence": list(evidence),
             "limitations": list(limits), "statements": list(statements)}
+
+
+def west_to_east(sites):
+    """L'ordre du site : jamais selon la valeur."""
+    return sorted(sites, key=lambda s: s.get("lon") or 0)
 
 
 def _sites(db, territory, ids):
@@ -122,7 +148,7 @@ def _sites(db, territory, ids):
         if unknown:
             raise HTTPException(422, "Au moins un permis ne relève pas du territoire.")
         sites = [s for s in sites if s["id"] in ids]
-    return sites
+    return west_to_east(sites)
 
 
 def latest_values(db, ctx, args: SitesArgs):
@@ -133,11 +159,11 @@ def latest_values(db, ctx, args: SitesArgs):
         except HTTPException as exc:
             if exc.status_code != 404:
                 raise
-            limits.append(f"{site_name(site)} : aucun relevé archivé.")
+            limits.append(f"{site_name(site)} : aucun chiffre publié.")
             continue
         value = point["values"].get(args.metric)
         if value is None:
-            limits.append(f"{site_name(site)} : mesure absente au dernier relevé.")
+            limits.append(f"{site_name(site)} : ce chiffre manque dans la dernière publication.")
             continue
         ident = evidence_id(site["id"], point["raw_sha256"], point["revision"])
         facts.append({"site": site_name(site), "site_id": site["id"], "metric": args.metric, "value": value,
@@ -146,29 +172,32 @@ def latest_values(db, ctx, args: SitesArgs):
     return facts, evidence, limits
 
 
+def sentences(facts, zone):
+    """Une phrase par hôpital ; l'heure n'est dite qu'une fois si elle est la même pour tous."""
+    late = " Rien de plus récent n'a été publié."
+    if len(facts) > 1 and len({(f["at"], f["stale"]) for f in facts}) == 1:
+        return [f"{f['site']} : {amount(f['value'], f['metric'])}." for f in facts] + [
+            f"Chiffres du {stamp(facts[0]['at'], zone)}." + (late if facts[0]["stale"] else "")]
+    return [f"{f['site']} : {amount(f['value'], f['metric'])}, le {stamp(f['at'], zone)}." + (late if f["stale"] else "")
+            for f in facts]
+
+
 def tool_get_latest(db, ctx, args: SitesArgs):
     facts, evidence, limits = latest_values(db, ctx, args)
-    zone = ctx["zone"]
-    statements = [f"{f['site']} : {number(f['value'])} {UNITS[f['metric']]} au relevé du {stamp(f['at'], zone)}."
-                  + (" Ce relevé est périmé." if f["stale"] else "") for f in facts]
+    statements = sentences(facts, ctx["zone"])
     return _result("get_latest", args.model_dump(), "ok" if facts else "no_data", facts, evidence, limits, statements)
 
 
 def tool_compare_sites(db, ctx, args: SitesArgs):
     facts, evidence, limits = latest_values(db, ctx, args)
-    zone = ctx["zone"]
-    statements = [f"{f['site']} : {number(f['value'])} {SHORT[f['metric']]} ({stamp(f['at'], zone)})."
-                  for f in facts]
+    statements = sentences(facts, ctx["zone"])
     if len(facts) >= 2:
         high = max(facts, key=lambda f: f["value"])
         low = min(facts, key=lambda f: f["value"])
         gap = high["value"] - low["value"]
         facts.append({"derived": "difference", "value": gap})
-        statements.append(f"Écart observé entre {high['site']} et {low['site']} : {number(gap)} "
-                          f"{'points' if args.metric == 'occupancy_pct' else 'personnes'}. "
-                          "Cette comparaison décrit des stocks publiés, pas une recommandation.")
-    if any(f.get("stale") for f in facts):
-        limits.append("Au moins un relevé comparé est périmé.")
+        statements.append(f"Écart entre {high['site']} et {low['site']} : {number(gap)} {error_unit(args.metric, gap)}. "
+                          "Cela ne dit pas où consulter.")
     return _result("compare_sites", args.model_dump(), "ok" if facts else "no_data", facts, evidence, limits,
                    statements)
 
@@ -182,10 +211,10 @@ def tool_get_usual(db, ctx, args: SitesArgs):
         hour = fact["at"].astimezone(zone).hour
         same = [p["value"] for p in series["items"] if p["value"] is not None and p["observed_at"] < fact["at"]
                 and p["observed_at"].astimezone(zone).hour == hour]
-        now = f"{fact['site']} : {number(fact['value'])} {UNITS[args.metric]} au relevé du {stamp(fact['at'], zone)}"
+        now = f"{fact['site']} : {amount(fact['value'], args.metric)} le {stamp(fact['at'], zone)}"
         if len(same) < HABIT_MIN:
             statements.append(now + ".")
-            limits.append(f"{fact['site']} : pas assez de jours archivés pour parler d'habitude.")
+            limits.append(f"{fact['site']} : pas encore assez de jours pour parler d'habitude.")
             continue
         low, _, high = statistics.quantiles(same, n=4, method="inclusive")
         # Relevés entiers : l'entier intérieur garde le même verdict, et la fourchette ne contredit pas la phrase.
@@ -193,8 +222,8 @@ def tool_get_usual(db, ctx, args: SitesArgs):
         verdict = "plus que" if fact["value"] > high else "moins que" if fact["value"] < low else "comme"
         facts += [{"site": fact["site"], "value": v} for v in (low, high, len(same))]
         usual = f"à {number(low)}" if low == high else f"entre {number(low)} et {number(high)}"
-        statements.append(f"{now}, {verdict} d'habitude. À cette heure, la moitié des {len(same)} jours d'avant "
-                          f"était {usual}.")
+        statements.append(f"{now}, {verdict} d'habitude. À la même heure, un jour sur deux, c'était {usual} "
+                          f"({len(same)} jours comptés).")
     return _result("get_usual", args.model_dump(), "ok" if facts else "no_data", facts, evidence, limits, statements)
 
 
@@ -205,7 +234,7 @@ def tool_get_history(db, ctx, args: HistoryArgs):
     args_dump = args.model_dump(mode="json")
     if len(points) < 2 or series["next_cursor"]:
         return _result("get_history", args_dump, "no_data",
-                       limits=[f"{site_name(site)} : historique insuffisant ou période trop étendue."])
+                       limits=[f"{site_name(site)} : pas assez de chiffres sur cette période, ou période trop longue."])
     zone = ctx["zone"]
     values = [p["value"] for p in points]
     first, last = points[0], points[-1]
@@ -214,19 +243,19 @@ def tool_get_history(db, ctx, args: HistoryArgs):
     facts = [{"site": site_name(site), "value": v} for v in (first["value"], last["value"], min(values),
                                                              max(values), round(mean, 1), len(points))]
     ids = [evidence_id(site["id"], p["raw_sha256"], p["revision"]) for p in (first, last)]
-    statements = [f"{site_name(site)} : {number(first['value'])} {UNITS[args.metric]} le {stamp(first['observed_at'], zone)}, "
+    statements = [f"{site_name(site)} : {amount(first['value'], args.metric)} le {stamp(first['observed_at'], zone)}, "
                   f"puis {number(last['value'])} le {stamp(last['observed_at'], zone)}. "
-                  f"Sur {len(points)} relevés : minimum {number(min(values))}, maximum {number(max(values))}, "
-                  f"moyenne {number(round(mean, 1))}."]
+                  f"Sur {len(points)} chiffres publiés : entre {number(min(values))} et {number(max(values))}, "
+                  f"{number(round(mean, 1))} en moyenne."]
     limits = []
     if len(points) < 0.8 * expected:
-        limits.append(f"{site_name(site)} : {len(points)} relevés pour environ {expected} heures, des trous existent.")
+        limits.append(f"{site_name(site)} : {len(points)} chiffres publiés pour environ {expected} heures, il en manque.")
     return _result("get_history", args_dump, "ok", facts, ids, limits, statements)
 
 
 def _gated(tool, args):
     return _result(tool, args, "awaiting_g1", limits=[
-        "Le registre prospectif attend la revue G1 : aucune prévision ni mesure de performance n'est publiée."])
+        "Les prévisions n'ont pas encore commencé (revue G1 en attente)."])
 
 
 def tool_get_forecasts(db, ctx, args: ForecastArgs):
@@ -248,13 +277,13 @@ def tool_get_forecasts(db, ctx, args: ForecastArgs):
     facts, statements = [], []
     for r in rows:
         facts += [{"value": v} for v in (r["point"], r["q10"], r["q90"], r["horizon_h"]) if v is not None]
-        interval = (f", intervalle {number(r['q10'])} à {number(r['q90'])}" if r["q10"] is not None else "")
-        statements.append(f"{site_name(site)}, +{r['horizon_h']} h : {number(r['point'])} {UNITS[r['metric']]} selon la "
-                          f"prévision pour le {stamp(r['target_at'], zone)}{interval} "
-                          f"(modèle {MODEL_NAMES.get(r['model_version'], r['model_version'])}, émise le "
-                          f"{stamp(r['generated_at'], zone)}).")
+        interval = (f", entre {number(r['q10'])} et {number(r['q90'])} huit fois sur dix" if r["q10"] is not None else "")
+        steady = " si rien ne change" if r["model_version"] == REFERENCE else ""
+        statements.append(f"{site_name(site)}, vers {clock(r['target_at'], zone)} le "
+                          f"{day_name(r['target_at'].astimezone(zone))} : {amount(r['point'], r['metric'])}{steady}{interval}. "
+                          f"Prévision faite à {clock(r['generated_at'], zone)}.")
     return _result("get_forecasts", dump, "ok", facts, [f"forecast:{r['id']}" for r in rows],
-                   ["Prévision expérimentale : aucune qualification prédictive n'est encore prononcée."], statements)
+                   ["Les prévisions sont encore à l'essai."], statements)
 
 
 def tool_get_proof(db, ctx, args: ProofArgs):
@@ -267,12 +296,13 @@ def tool_get_proof(db, ctx, args: ProofArgs):
         return _result("get_proof", dump, "no_data", limits=[
             "Cette prévision vient d'un modèle en ombre, encore à l'essai : seuls ses scores sont présentés."])
     facts = [{"value": v} for v in (f["point"], f["actual"], f["error"], f["horizon_h"]) if v is not None]
-    text = (f"Prévision {f['id']} : {number(f['point'])} pour le {stamp(f['target_at'], zone)}, "
-            f"émise le {stamp(f['generated_at'], zone)} ({f['model_version']}).")
+    text = (f"Prévu : {number(f['point'])} pour le {stamp(f['target_at'], zone)}, "
+            f"prévision faite le {stamp(f['generated_at'], zone)}.")
     if f["actual"] is not None:
-        text += f" Observé : {number(f['actual'])}, erreur {number(f['error'])}."
+        text += f" Arrivé : {number(f['actual'])}, soit un écart de {number(f['error'])}."
     else:
-        text += f" État du rapprochement : {f['evaluation_status']}."
+        text += " Le vrai chiffre n'est pas encore publié." if f["evaluation_status"] in (
+            "awaiting_target", "pending") else " Aucun chiffre ne permet de la vérifier."
     failed = [k for k, v in proof["checks"].items() if v is False]
     limits = [f"Contrôle non satisfait : {k}." for k in failed]
     return _result("get_proof", dump, "ok", facts, [f"forecast:{f['id']}"], limits, [text])
@@ -291,12 +321,12 @@ def tool_get_metrics(db, ctx, args: MetricsArgs):
     facts, by_site = [], defaultdict(list)
     for r in rows:
         facts += [{"value": v} for v in (r["mae"], r["n"], r["eligible"], r["horizon_h"])]
-        by_site[r["site_id"]].append(f"{number(r['mae'])} {error_unit(metric)} à +{r['horizon_h']} h "
-                                     f"({r['n']} vérifiées sur {r['eligible']} éligibles)")
-    statements = [f"{names.get(site, 'Établissement')}, {SUBJECT[metric]}, erreur moyenne (MAE) des prévisions : "
+        by_site[r["site_id"]].append(f"{number(r['mae'])} {error_unit(metric, r['mae'])} à {r['horizon_h']} h "
+                                     f"({r['n']} comparées sur {r['eligible']})")
+    statements = [f"{names.get(site, 'Hôpital')}, {SUBJECT[metric]} : la prévision se trompe en moyenne de "
                   + ", ".join(parts) + "." for site, parts in by_site.items()]
     return _result("get_metrics", dump, "ok", facts, ["validation:metrics"],
-                   [f"Modèle de référence : {MODEL_NAMES[REFERENCE]}."], statements)
+                   [f"Méthode affichée sur le site : {MODEL_NAMES[REFERENCE]}."], statements)
 
 
 def tool_get_model_comparison(db, ctx, args: NoArgs):
@@ -321,25 +351,25 @@ def tool_get_model_comparison(db, ctx, args: NoArgs):
                 left_out.add(MODEL_NAMES.get(name, name))
                 continue
             scores.append((sum(r["mae"] * r["n"] for r in rows) / totals[name], totals[name], name,
-                           " en ombre" if rows[0]["role"] == "shadow" else ""))
-        facts += [{"value": v} for mae, n, *_ in scores for v in (mae, n)]
-        statements.append(f"À +{horizon} h, erreur moyenne (MAE) sur l'attente, trois hôpitaux réunis : " + ", ".join(
-            f"{MODEL_NAMES.get(name, name)}{shadow} {number(mae)} ({n} vérifiées)"
+                           " (à l'essai)" if rows[0]["role"] == "shadow" else ""))
+        facts += [{"value": horizon}] + [{"value": v} for mae, n, *_ in scores for v in (mae, n)]
+        statements.append(f"À {horizon} h, erreur moyenne sur l'attente, tous hôpitaux réunis : " + ", ".join(
+            f"{MODEL_NAMES.get(name, name)}{shadow} {number(mae)} sur {n} prévisions"
             for mae, n, name, shadow in sorted(scores)) + ".")
-    limits = ["Bilan en cours : aucun champion n'est désigné. Un modèle en ombre est à l'essai et n'est pas publié."]
+    limits = ["Le bilan est en cours : aucun modèle n'est encore choisi. Un modèle à l'essai n'est pas affiché."]
     if left_out:
-        limits.append("Trop peu de prévisions vérifiées pour comparer : " + ", ".join(sorted(left_out)) + ".")
+        limits.append("Trop peu de prévisions comparées pour juger : " + ", ".join(sorted(left_out)) + ".")
     return _result("get_model_comparison", {}, "ok", facts, ["validation:metrics"], limits, statements)
 
 
 def tool_get_context(db, ctx, args: ContextArgs):
     day = civil_day(args.day, ctx["zone"].key)
-    holiday = day["holiday"] or "aucun jour férié"
+    holiday = f"jour férié ({day['holiday']})" if day["holiday"] else "pas un jour férié"
     coming = next(d for d in (args.day + timedelta(days=n) for n in range(1, 366)) if holiday_on(d)[0])
-    statement = (f"Le {args.day.strftime('%d/%m/%Y')} est un {day['weekday']} ({day['season']}), {holiday}. "
-                 f"Prochain jour férié : {holiday_on(coming)[0]}, le {coming.strftime('%d/%m/%Y')}. "
-                 f"Journée de {day['hours_in_day']} heures, "
-                 f"{'sans' if day['hours_in_day'] == 24 else 'avec'} changement d'heure.")
+    statement = (f"Le {day_name(args.day)} {args.day.year} est un {day['weekday']}, {day['season']}, {holiday}. "
+                 f"Prochain jour férié : {holiday_on(coming)[0]}, le {day_name(coming)} {coming.year}.")
+    if day["hours_in_day"] != 24:
+        statement += f" Changement d'heure ce jour-là : {day['hours_in_day']} heures."
     return _result("get_context", args.model_dump(mode="json"), "ok", [{"value": day["hours_in_day"]}],
                    ["calendrier:" + args.day.isoformat()], [], [statement])
 
@@ -347,10 +377,11 @@ def tool_get_context(db, ctx, args: ContextArgs):
 def tool_get_source_status(db, ctx, args: NoArgs):
     sources = source_registry()
     active = [s["id"] for s in sources if s["enabled"] and s["qualification_status"] == "qualified"]
-    statement = ("Source de collecte active : " + ", ".join(active) + "." if active else "La collecte est désactivée.")
+    names = ", ".join(SOURCE_NAMES.get(s, s) for s in active)
+    statement = f"Les chiffres viennent de {names}." if active else "Aucune source n'est lue en ce moment."
     others = len(sources) - len(active)
     if others:
-        statement += f" {others} autres ressources sont documentées mais désactivées."
+        statement += f" {others} autres sources ont été étudiées, sans être utilisées."
     return _result("get_source_status", {}, "ok", [{"value": len(active)}, {"value": others}], ["registre:sources"],
                    [], [statement])
 

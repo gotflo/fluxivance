@@ -50,23 +50,21 @@ def main():
             print(name)
 
         def ask(page):
-            page.get_by_label("Question", exact=True).fill(QUESTION)
+            page.get_by_label("Votre question").fill(QUESTION)
             page.get_by_role("button", name="Demander", exact=True).click()
-            page.get_by_text("D'où vient cette réponse ?").click(timeout=20_000)
-            expect(page.locator(".pieces li").first).to_be_visible()
+            expect(page.locator(".reponse")).to_be_visible(timeout=20_000)
 
         probe = browser.new_page()
         proof = verified_proof(probe, api)
         probe.close()
-        visit("observer", "/", size=(1280, 1240))
-        visit("observer-sombre", "/", size=(1280, 1240), dark=True)
-        visit("etablissement", "/observer/51218394", size=(1280, 1040))
+        visit("observer", "/", size=(1280, 860))
+        visit("observer-sombre", "/", size=(1280, 860), dark=True)
+        visit("etablissement", "/observer/51218394", size=(1280, 860))
         visit("preuve", f"/verifier/preuves/{proof}", size=(1280, 640))
-        visit("verifier", "/verifier")
+        visit("verifier", "/verifier", size=(1280, 640))
         visit("moteur", "/moteur")
-        visit("interroger", "/interroger", size=(1280, 960), act=ask)
-        visit("mobile", "/", size=(390, 844), act=lambda page: page.evaluate(
-            "document.querySelector('.piste').scrollIntoView({block: 'start'}); scrollBy(0, -150)"))
+        visit("interroger", "/interroger", size=(1280, 640), act=ask)
+        visit("mobile", "/", size=(390, 844))
         browser.close()
 
 

@@ -83,14 +83,14 @@ class AgentReferenceSet(unittest.TestCase):
     def test_numbers_are_bound_to_tool_outputs(self):
         _, result = self.run_question("Compare l'attente entre les trois hôpitaux.")
         self.assertIn("31", result["answer"])
-        self.assertIn("Écart observé", result["answer"])
-        self.assertIn("23", result["answer"])
-        self.assertNotIn("recommand", result["answer"].lower().replace("pas une recommandation", ""))
+        self.assertIn("Écart entre Chicoutimi et La Baie : 23 personnes.", result["answer"])
+        self.assertIn("Cela ne dit pas où consulter.", result["answer"])
+        self.assertNotIn("recommand", result["answer"].lower())
         tokens = number_tokens(result["answer"])
         self.assertTrue(set(tokens) <= {"31", "14", "8", "23"})
         fake = [{"facts": [{"value": 1}, {"value": 2}]}]
         self.assertFalse(faithful("La valeur est 42.", fake))
-        self.assertTrue(faithful("Valeurs 1 et 2 le 06/12 à 10 h 50, horizon +3 h.", fake))
+        self.assertTrue(faithful("Valeurs 1 et 2 le 6 déc. à 10 h 50, puis le 1er janv. 2027 à 9 h 05, horizon +3 h.", fake))
 
     def test_usual_compares_the_same_hour_and_stays_silent_without_enough_days(self):
         question = "Y a-t-il plus de monde que d'habitude à Chicoutimi ?"
@@ -101,11 +101,11 @@ class AgentReferenceSet(unittest.TestCase):
             return (patch("services.agent.tools.get_history", return_value={"items": items, "next_cursor": None}),)
         _, result = self.run_question(question, extra=month(10))
         self.assertEqual([c["name"] for c in result["tool_calls"]], ["get_usual"])
-        self.assertIn("31 personnes en attente au relevé du 06/12 à 10 h 50, plus que d'habitude", result["answer"])
-        self.assertIn("la moitié des 10 jours d'avant était entre 24 et 27", result["answer"])
+        self.assertIn("31 personnes en attente le 6 déc. à 10 h 50, plus que d'habitude", result["answer"])
+        self.assertIn("un jour sur deux, c'était entre 24 et 27 (10 jours comptés)", result["answer"])
         _, result = self.run_question(question, extra=month(9))
         self.assertNotIn("habitude", result["answer"])
-        self.assertIn("pas assez de jours archivés", result["limitations"][0])
+        self.assertIn("pas encore assez de jours", result["limitations"][0])
 
     def test_open_registry_forecast_and_metrics_are_sourced(self):
         forecast_id = UUID("1f0e2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b")
@@ -118,12 +118,12 @@ class AgentReferenceSet(unittest.TestCase):
                  patch("services.agent.tools.validation_metrics", return_value=metrics))
         _, result = self.run_question("Quelle prévision pour Chicoutimi à +3 h ?", ledger=True, extra=extra)
         self.assertEqual(result["status"], "ok")
-        self.assertIn("Chicoutimi, +3 h : 31 personnes en attente", result["answer"])
-        self.assertIn("intervalle 25 à 37", result["answer"])
+        self.assertIn("Chicoutimi, vers 13 h 50 le 6 déc. : 31 personnes en attente", result["answer"])
+        self.assertIn("entre 25 et 37 huit fois sur dix", result["answer"])
         self.assertEqual(result["evidence_ids"], [f"forecast:{forecast_id}"])
         _, result = self.run_question("Quelle est la performance des prévisions à +3 h ?", ledger=True, extra=extra)
         self.assertEqual(result["status"], "ok")
-        self.assertIn("4,2 personnes à +3 h (40 vérifiées sur 42 éligibles)", result["answer"])
+        self.assertIn("4,2 personnes à 3 h (40 comparées sur 42)", result["answer"])
 
     def test_scores_cover_every_hospital_and_every_model(self):
         def row(site, horizon, model, mae, n=40, role="reference"):
@@ -135,10 +135,10 @@ class AgentReferenceSet(unittest.TestCase):
         extra = (patch("services.agent.tools.validation_metrics", return_value=rows),)
         _, scores = self.run_question("Quelle est l'erreur des prévisions ?", ledger=True, extra=extra)
         for name in ("Chicoutimi", "Jonquière", "La Baie"):
-            self.assertIn(f"{name}, personnes en attente, erreur moyenne (MAE) des prévisions : 4 personnes à +1 h",
+            self.assertIn(f"{name}, personnes en attente : la prévision se trompe en moyenne de 4 personnes à 1 h",
                           scores["answer"])
         _, models = self.run_question("Comparaison des modèles", ledger=True, extra=extra)
-        self.assertIn("LightGBM en ombre 3 (120 vérifiées), persistance 4 (120 vérifiées)", models["answer"])
+        self.assertIn("LightGBM (à l'essai) 3 sur 120 prévisions, dernier chiffre répété 4 sur 120 prévisions", models["answer"])
         # Quinze échéances contre cent vingt : ce modèle ne se compare pas, et la réponse le dit.
         self.assertNotIn("semaine précédente", models["answer"])
         self.assertTrue(any("même heure la semaine précédente" in text for text in models["limitations"]))

@@ -459,3 +459,24 @@ Limite acceptée : une attaque venue de très nombreuses adresses pourrait encor
 Charge, 50 lecteurs au même instant à travers le tunnel, objectif d'une seconde pour 95 % des réponses : 5 séries sur 8 sous l'objectif juste après le redémarrage (1,19 s au pire), puis 11 sur 12 deux minutes plus tard (2,15 s au pire). Aucune lecture refusée. Depuis son redémarrage, l'hébergeur avait retenu 35 % du temps de processeur de la machine.
 
 Les attaques simultanées ont été menées depuis la VM, avant l'ouverture. Aucun essai n'a été fait avec un grand nombre d'adresses.
+
+## Complément : site plus léger
+
+Essais du 31 décembre 2026, sur le poste, avec les données du site en ligne ([ADR 0016](../../docs/decisions/0016-un-site-plus-leger.md)). L'assistant et la page technique étaient servis par la base du poste, arrêtée au 29 décembre.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Tests Python | **PASS** : 309 réussis, 1 ignoré |
+| Tests du site et types | **PASS** : 24 sur 24, aucune erreur de type |
+| Parcours dans le navigateur, trois passages de suite | **PASS** : 18 contrôles, aucune erreur de page, aucun appel à un autre site |
+| Onze écrans, de 320 à 1500 px | Aucun défilement horizontal |
+| Contraste de chaque texte, 13 écrans, thèmes clair et sombre | Aucun sous le niveau AA |
+| Boutons et liens isolés à 390 px | 44 px de haut au moins |
+| Texte agrandi à 200 %, à 390, 640 et 1280 px | Rien ne déborde |
+| Lectures refusées (429) et service absent (503), simulés | Message simple, « n. d. » à la place des chiffres, question gardée |
+| Retour en arrière après un défilement | Même hauteur de lecture |
+| 18 questions courantes à l'assistant | Relues une à une, aucune réponse fausse |
+
+Pendant les essais, deux chargements ont dépassé 30 secondes. Le serveur n'y est pour rien : il répond vite, et le pare-feu n'a rien rejeté. Quand un même poste ouvre des dizaines de connexions à la suite, environ une sur dix attend 3 secondes ou plus avant de s'établir. Cause probable, d'après une capture sur la VM : le routeur du poste réutilise trop vite les mêmes ports. Un visiteur ordinaire garde une seule connexion.
+
+Non essayé : un vrai lecteur d'écran, un vrai téléphone et d'autres navigateurs que Chrome.

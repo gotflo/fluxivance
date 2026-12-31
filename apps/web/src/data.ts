@@ -1,11 +1,10 @@
 import { GAP_MS } from "./charts/time";
-import { num } from "./lib/format";
 
 export const API = "/api/v1";
 export const metrics = {
-  patients_waiting: { label: "En attente d'un médecin", menu: "En attente", phrase: "attendent un médecin", unit: "personnes" },
-  patients_present: { label: "Présents à l'urgence", menu: "Présents", phrase: "sont à l'urgence", unit: "personnes" },
-  occupancy_pct: { label: "Civières occupées", menu: "Civières", phrase: "des civières occupées", unit: "%" },
+  patients_waiting: { label: "En attente d'un médecin", menu: "En attente", unit: "personnes" },
+  patients_present: { label: "Présents à l'urgence", menu: "Présents", unit: "personnes" },
+  occupancy_pct: { label: "Civières occupées", menu: "Civières", unit: "%" },
 } as const;
 export type Metric = keyof typeof metrics;
 export const METRICS = Object.keys(metrics) as Metric[];
@@ -251,7 +250,7 @@ export interface Context extends CalendarDay {
   sources: Source[];
 }
 
-export type ModelState = "ready" | "awaiting_g1" | "weights_absent" | "weights_present" | "awaiting_corpus";
+export type ModelState = "ready" | "awaiting_g1" | "weights_absent" | "weights_present" | "set_aside";
 export interface EngineModel {
   id: string;
   name: string;
@@ -306,9 +305,6 @@ export interface Engine {
   hardware: { audited_at: string | null; gpu: string | null; vram_mib: number | null; cuda_test: string | null } | null;
 }
 
-/** Ancien nom conservé : nombre fr-CA, « n. d. » pour une valeur absente (jamais 0). */
-export const display = (value: number | null | undefined) => num(value);
-
 const hospitalPrefix =
   /^H[ôo]pital\s+(?:(?:et centre de r[ée]adaptation|du CSSS|de la r[ée]gion)\s+)?(?:de\s+|d['\u2019])?/i;
 
@@ -338,14 +334,6 @@ export function geoOrder<T extends Site>(sites: T[]): T[] {
   return [...sites].sort((a, b) => a.lon - b.lon || a.id.localeCompare(b.id));
 }
 
-export function dateLabel(
-  value: string | null | undefined,
-  zone: string,
-  opts: Intl.DateTimeFormatOptions,
-) {
-  if (!value || !Number.isFinite(Date.parse(value))) return "Non disponible";
-  return new Intl.DateTimeFormat("fr-CA", { timeZone: zone, ...opts }).format(new Date(value));
-}
 /** Période récente, arrondie à dix minutes : les lecteurs proches demandent la même adresse et partagent la réponse. */
 export function recentRange(days: number, now: number) {
   const slot = 600_000;
@@ -358,6 +346,9 @@ export function apiPath(path: string, params: Record<string, string> = {}): stri
   const q = new URLSearchParams(params).toString();
   return API + path + (q ? "?" + q : "");
 }
+
+/** Ce que lit un visiteur quand une lecture échoue, quelle qu'en soit la raison. Le code technique reste dans `status`. */
+export const UNREACHABLE = "Les chiffres n'arrivent pas pour le moment.";
 
 export class ApiError extends Error {
   constructor(
@@ -385,15 +376,11 @@ export async function request<T>(
     } catch {
       detail = undefined;
     }
-    const message =
-      response.status === 401 || response.status === 403
-        ? "Accès refusé."
-        : response.status === 429
-          ? "Trop de requêtes : nouvelle tentative au prochain rafraîchissement."
-          : response.status === 503
-            ? "Archive momentanément indisponible."
-            : "Réponse HTTP " + response.status + ".";
-    throw new ApiError(message, response.status, detail);
+    throw new ApiError(
+      response.status === 401 || response.status === 403 ? "Accès refusé." : UNREACHABLE,
+      response.status,
+      detail,
+    );
   }
   return (await response.json()) as T;
 }
