@@ -27,7 +27,7 @@ Où en est le projet au 29 décembre 2026 et ce qui vient ensuite. Le contenu ex
 
 **G5, assistant.** Aucune donnée livrée aux 228 questions à refuser, dix questions servies à la fois, 90 % de réponses justes sur des questions neuves pour un objectif de 95 % ([recette](../reports/agent/README.md)). En ligne, il répond par règles, sans le modèle.
 
-**G6, modèles.** Sur archives, LightGBM fait mieux que le meilleur modèle simple dans 37 cas sur 45, TimesFM 2.5 dans 34, Chronos-2 dans 31. Rejoué sur la semaine du 13 au 20 décembre, LightGBM ne gagne qu'à 6 heures. Les premiers jours réels sont meilleurs, mais trop courts pour conclure : il reste en ombre ([ADR 0009](decisions/0009-modeles-en-ombre.md)).
+**G6, modèles.** Sur archives, LightGBM fait mieux que le meilleur modèle simple dans 37 cas sur 45, TimesFM 2.5 dans 33, Chronos-2 dans 31. Rejoué sur la semaine du 13 au 20 décembre, LightGBM ne gagne qu'à 6 heures. Les premiers jours réels sont meilleurs, mais trop courts pour conclure : il reste en ombre ([ADR 0009](decisions/0009-modeles-en-ombre.md)).
 
 **G7, livraison.** Ablations, pannes provoquées et guide d'exploitation faits. Chronos-2 adapté aux urgences du Québec se trompe moins qu'avant (4,7 % au test), sans dépasser assez LightGBM pour le rejoindre en ombre ([étude](../reports/backtest/adaptation_20261229/README.md)). Reste à confirmer le suivi des modèles sans MLflow ([ADR 0014](decisions/0014-suivi-des-modeles-sans-mlflow.md)).
 

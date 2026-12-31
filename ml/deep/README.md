@@ -18,6 +18,8 @@ Les métadonnées publiques et les deux fichiers de configuration ont été lus 
 
 **12 décembre 2026, comparatif G6.** Les poids ont été téléchargés à ces révisions ; leur taille et leurs SHA-256 concordent avec le manifeste. Les deux modèles ont tourné avec les vrais clients sur la RTX 4060 du poste (PyTorch 2.11.0, CUDA 12.8), sur les archives historiques qualifiées et sur les mêmes origines que les baselines. Résultats, mémoire et temps de calcul : [rapport du comparatif rétrospectif](../../reports/backtest/retrospectif_20261212/README.md).
 
+**30 décembre 2026, mise à jour de sécurité.** PyTorch 2.13.0 (CUDA 13.0), filelock 4.3.0 et setuptools 84.1.0 remplacent des versions touchées par des failles publiées. Le comparatif des patients en attente, refait avec le code du 12 décembre, redonne les 1 233 nombres publiés à un millionième près. Avec le code actuel, les erreurs moyennes des trois mesures sont les mêmes. Les adaptateurs du 29 décembre, relus sur la même mesure, donnent aussi les mêmes résultats, et trois apprentissages courts de 200 étapes partent de la même perte et vont au bout.
+
 Les tests de contrat restent synthétiques : ils exercent les deux adaptateurs avec des doubles de bibliothèque, les arguments de chargement local, la détection de poids altérés, les masques, la chronologie, les formes, les quantiles, les lots et le téléchargement épinglé.
 
 ```powershell

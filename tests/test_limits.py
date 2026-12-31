@@ -334,6 +334,20 @@ class AssistantTests(unittest.TestCase):
         self.assertEqual(asyncio.run(announced_nowhere()), 413)
         self.assertLess(read, 10)
 
+    def test_nested_question_is_refused_cleanly(self):
+        with TestClient(main.app) as client:
+            for depth in (10, 1_000, 2_000, 4_000, 7_900):
+                for opening, closing in ("[", "]"), ('{"question":', "}"), ('{"question":[', "]}"):
+                    body = (opening*depth + "1" + closing*depth)
+                    if len(body) > main.MAX_BODY:
+                        continue
+                    with self.subTest(depth=depth, opening=opening):
+                        answer = client.post(self.PATH, content=body, headers={"content-type": "application/json"})
+                        self.assertIn(answer.status_code, (400, 422))
+            answer = client.post(self.PATH, json={"question": ["texte recopié"]})
+            self.assertEqual(answer.json()["detail"][0]["loc"], ["body", "question"])
+            self.assertNotIn("texte recopié", answer.text)
+
     def test_one_visitor_does_not_take_every_place(self):
         with assistant.turn(ALICE), assistant.turn(ALICE):
             with self.assertRaises(assistant.HTTPException) as refused, assistant.turn(ALICE):

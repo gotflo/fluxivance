@@ -11,6 +11,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import AwareDatetime
@@ -154,6 +155,12 @@ class Observe:
 
 
 app.add_middleware(Observe)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(request, exc):
+    # Sans recopier la valeur reçue : trop imbriquée, elle ferait échouer la réponse elle-même.
+    return JSONResponse({"detail": [{k: e[k] for k in ("type", "loc", "msg")} for e in exc.errors()]}, 422)
 
 
 @router.get("/territories", response_model=Items[Territory])

@@ -2,6 +2,16 @@
 
 Une entrée par commit, du plus récent au plus ancien. La date est celle du commit, en heure de l'Est (America/Toronto). Quand un commit regroupe des travaux menés sur plusieurs jours, la période est indiquée. Les décisions qui encadrent ces changements sont consignées dans [`docs/decisions`](docs/decisions).
 
+## 31 décembre 2026
+
+### Corriger une erreur de l'assistant et mettre à jour les outils d'étude
+
+Travaux du 30 décembre, de 18 h 30 à 20 h 30 UTC.
+
+- Une question très imbriquée est refusée proprement au lieu de provoquer une erreur 500. Les refus ne recopient plus le texte reçu.
+- Outils d'étude des modèles neuronaux : PyTorch 2.13.0, filelock 4.3.0 et setuptools 84.1.0, qui corrigent des failles publiées. Les résultats publiés sont retrouvés avec ces versions.
+- README : TimesFM 2.5 fait mieux dans 33 cas sur 45 et non 34, avec le même nombre de tirages que LightGBM. Le rapport du 12 décembre explique cet écart.
+
 ## 30 décembre 2026
 
 ### Ouvrir le site au public

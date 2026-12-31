@@ -1,6 +1,6 @@
-# Environnement des modèles neuronaux, installé et testé le 29 décembre 2026 sous Windows 11, Python 3.12.16.
+# Environnement des modèles neuronaux, installé et testé le 30 décembre 2026 sous Windows 11, Python 3.12.16.
 # Produit par : uv pip freeze --python data/tooling/ml-venv/Scripts/python.exe
---extra-index-url https://download.pytorch.org/whl/cu128
+--extra-index-url https://download.pytorch.org/whl/cu130
 accelerate==1.16.0
 annotated-doc==0.0.7
 annotated-types==0.8.0
@@ -9,7 +9,7 @@ chronos-forecasting==2.3.2
 click==8.5.1
 colorama==0.4.6
 einops==0.8.2
-filelock==4.2.4
+filelock==4.3.0
 fsspec==2026.9.0
 h11==0.16.0
 hf-xet==1.8.2
@@ -45,13 +45,13 @@ regex==2026.12.10
 rich==15.0.0
 safetensors==0.8.0
 scipy==1.18.1
-setuptools==78.1.0
+setuptools==84.1.0
 shellingham==1.5.4
 sympy==1.14.0
 timesfm==2.0.2
 tokenizers==0.23.3
 tomlkit==0.15.3
-torch==2.11.0+cu128
+torch==2.13.0+cu130
 tqdm==4.70.1
 transformers==5.27.1
 truststore==0.10.5
