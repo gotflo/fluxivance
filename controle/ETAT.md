@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2026-12-31 15:48 UTC, exécution `52993538780.1`, code `c758f8f`.
+Contrôle du 2026-12-31 15:52 UTC, exécution `52994228316.1`, code `c758f8f`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
@@ -10,9 +10,9 @@ La base est reconstruite à partir de cette branche seulement : seules les captu
 | Points à surveiller | aucun |
 | Fenêtre examinée | du 2026-12-24 15:00 UTC au 2026-12-31 15:00 UTC |
 | Échéances de 15 minutes manquées | 0 |
-| Exécutions en ligne importées | ok 1894, skipped 51, stale 45 |
-| Captures brutes | 1939 ; intégrité PASS (1939 gzip relus) |
-| Dernière capture reçue | 2026-12-31 15:34 UTC |
+| Exécutions en ligne importées | ok 1895, skipped 51, stale 45 |
+| Captures brutes | 1940 ; intégrité PASS (1940 gzip relus) |
+| Dernière capture reçue | 2026-12-31 15:49 UTC |
 | Dernier lot du fournisseur | 2026-12-31 14:50 UTC |
 | Import de la branche | complet |
 
