@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2027-01-01 19:52 UTC, exécution `53190767085.1`, code `e888a47`.
+Contrôle du 2027-01-01 20:52 UTC, exécution `53197977042.1`, code `e888a47`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
@@ -8,12 +8,12 @@ La base est reconstruite à partir de cette branche seulement : seules les captu
 | Statut G1 | Accepté par décision (docs/decisions/0008-ouverture-g1.md) |
 | Résultat du calcul | À revoir |
 | Points à surveiller | heures sans lot ou sans valeur sur les 168 de la fenêtre ; échéances de 15 minutes manquées |
-| Fenêtre examinée | du 2026-12-25 19:00 UTC au 2027-01-01 19:00 UTC |
+| Fenêtre examinée | du 2026-12-25 20:00 UTC au 2027-01-01 20:00 UTC |
 | Échéances de 15 minutes manquées | 1 |
-| Exécutions en ligne importées | ok 2007, skipped 54, stale 45 |
-| Captures brutes | 2052 ; intégrité PASS (2052 gzip relus) |
-| Dernière capture reçue | 2027-01-01 19:49 UTC |
-| Dernier lot du fournisseur | 2027-01-01 18:50 UTC |
+| Exécutions en ligne importées | ok 2011, skipped 54, stale 45 |
+| Captures brutes | 2056 ; intégrité PASS (2056 gzip relus) |
+| Dernière capture reçue | 2027-01-01 20:49 UTC |
+| Dernier lot du fournisseur | 2027-01-01 19:50 UTC |
 | Import de la branche | complet |
 
 ## Heures couvertes par site, sur 168
