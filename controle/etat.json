@@ -1,6 +1,6 @@
 {
   "as_of": {
-    "at": "2027-01-02T06:52:48.461892Z",
+    "at": "2027-01-02T07:15:55.649068Z",
     "database": "fluxivance",
     "db_role": "fluxivance_worker",
     "read_only": "on",
@@ -27,8 +27,8 @@
     "status": "PASS",
     "failures": {},
     "examples": [],
-    "verified_distinct_gzip": 2097,
-    "manifest_sha256": "a603dd6ead7c0ceaf32d2ea13ff6d6d6a25cead8d109af1c5db87ef6aed4ce93",
+    "verified_distinct_gzip": 2098,
+    "manifest_sha256": "f13eb733f601933d19d40ab329daddbbb7fc1192261d1c53d5b7581871c2605f",
     "snapshots_before_contract_link": [],
     "snapshots_using_original_site_selection": []
   },
@@ -118,18 +118,18 @@
     ],
     "unexpected": []
   },
-  "raw_snapshots": 2097,
-  "observation_revisions": 1572,
+  "raw_snapshots": 2098,
+  "observation_revisions": 1575,
   "latest_readable_snapshot": {
-    "raw_id": 2097,
-    "sha256": "3f9d6a1d5954e4a91e6d42fcd0b8570b55dbe53fdd7632c5cd4298df8bbbda5e",
-    "received_at": "2027-01-02T06:49:20.427460Z",
-    "provider_batch_at": "2027-01-02T05:50:00Z",
+    "raw_id": 2098,
+    "sha256": "1ec42cd2686b9f37d8625c9aa3bce3ef84b6fd3cb92ecd190e3bd6d2525c5295",
+    "received_at": "2027-01-02T07:04:18.525166Z",
+    "provider_batch_at": "2027-01-02T06:50:00Z",
     "provider_stale": false,
     "stale_at_fetch": false,
-    "provider_age_at_fetch_seconds": 3560.42746,
-    "seconds_since_receipt": 208.034432,
-    "provider_age_as_of_check_seconds": 3768.461892,
+    "provider_age_at_fetch_seconds": 858.525166,
+    "seconds_since_receipt": 697.123902,
+    "provider_age_as_of_check_seconds": 1555.649068,
     "stale_as_of_check": false
   },
   "job_counts": {},
@@ -137,13 +137,13 @@
     "journal_available": true,
     "counts": {
       "skipped": 55,
-      "ok": 2052,
+      "ok": 2053,
       "stale": 45
     },
-    "attempts": 2097
+    "attempts": 2098
   },
   "poll_intervals_seconds": {
-    "count": 2096,
+    "count": 2097,
     "min": 305.012556,
     "max": 61449.542037
   },
@@ -154,8 +154,8 @@
       "echeances_de_collecte_manquees"
     ],
     "polling": {
-      "start_utc": "2026-12-26T06:52:48.461892Z",
-      "end_utc": "2027-01-02T06:52:48.461892Z",
+      "start_utc": "2026-12-26T07:15:55.649068Z",
+      "end_utc": "2027-01-02T07:15:55.649068Z",
       "interval_minutes": 15,
       "missed_intervals": 1,
       "gaps": [
@@ -170,10 +170,10 @@
       ]
     },
     "first_job_started_at": "2026-12-07T10:16:20.998884Z",
-    "last_job_started_at": "2027-01-02T06:49:19.820992Z",
-    "elapsed_since_first_job_seconds": 2234187.463008,
-    "start_utc": "2026-12-26T06:00:00Z",
-    "end_exclusive_utc": "2027-01-02T06:00:00Z",
+    "last_job_started_at": "2027-01-02T07:04:18.052788Z",
+    "elapsed_since_first_job_seconds": 2235574.650184,
+    "start_utc": "2026-12-26T07:00:00Z",
+    "end_exclusive_utc": "2027-01-02T07:00:00Z",
     "partial_current_hour_excluded": true,
     "job_hours": {
       "expected_hours": 168,
