@@ -1,6 +1,6 @@
 # ADR 0014 : suivre les modèles sans MLflow
 
-Proposition du 29 décembre 2026. **Statut : proposée, à confirmer.** Le cahier des charges cite MLflow : cet écart doit être accepté explicitement. Aucun coût ni droit n'est modifié.
+Proposition du 29 décembre 2026, décision du 2 janvier 2027 prise par le responsable du projet. **Statut : acceptée.** Elle s'écarte du cahier des charges, qui cite MLflow. Aucun coût ni droit n'est modifié.
 
 ## Contexte
 
@@ -16,7 +16,7 @@ Le [cahier des charges](../CAHIER_DES_CHARGES.md#moteur-de-prévision) demande d
 | Version utilisée par chaque prévision | Table `model_registry`, en ajout seulement |
 | Retour en arrière | Les anciens paquets sont conservés, la copie d'un paquet est une commande |
 
-## Proposition
+## Décision
 
 1. Garder ces manifestes et la table `model_registry` comme seul suivi des modèles.
 2. Ne pas installer MLflow : il ajouterait un service à tenir à jour et une seconde version des mêmes faits. La machine en ligne n'a que 1 Go de mémoire.

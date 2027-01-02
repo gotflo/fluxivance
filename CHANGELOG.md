@@ -4,6 +4,10 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 2 janvier 2027
 
+### Suivre les modèles sans MLflow
+
+- Décision 0014 acceptée : les manifestes des modèles et la table `model_registry` gardent déjà ce qu'il faut pour refaire un modèle ou revenir en arrière.
+
 ### Corriger l'échec des tests sur le port 443
 
 - Cause trouvée : certaines machines de GitHub ont déjà un programme à elles, `outbound-proxy`, sur l'adresse 127.0.0.2 et le port 443. Le site d'essai, qui écoutait sur toutes les adresses, ne pouvait pas démarrer. Il se limite maintenant à 127.0.0.1.

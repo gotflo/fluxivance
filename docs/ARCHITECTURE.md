@@ -117,7 +117,7 @@ Guide complet : [`apps/api/README.md`](../apps/api/README.md).
 
 | Cahier | Ce qui est en place | Pourquoi |
 | --- | --- | --- |
-| Suivi des modèles par MLflow | Un manifeste par paquet et la table `model_registry` : empreintes, versions, données et commit | Un service de moins à tenir. Proposé, à confirmer ([ADR 0014](decisions/0014-suivi-des-modeles-sans-mlflow.md)) |
+| Suivi des modèles par MLflow | Un manifeste par paquet et la table `model_registry` : empreintes, versions, données et commit | Un service de moins à tenir ([ADR 0014](decisions/0014-suivi-des-modeles-sans-mlflow.md)) |
 | Table `weather_observation` | Absente | La météo a été étudiée puis écartée ([ADR 0010](decisions/0010-meteo-et-alerte.md)) |
 | Accueil en trois cartes | Trois pistes alignées | Trois cartes côte à côte se lisent comme un classement ([ADR 0004](decisions/0004-interface-pli-cachete.md)) |
 | Hébergement sur un VPS payant | VM Oracle gratuite | [ADR 0003](decisions/0003-hebergement-prototype.md) et [ADR 0007](decisions/0007-exploitation-sans-poste.md) |

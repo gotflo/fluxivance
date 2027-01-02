@@ -29,17 +29,16 @@ Où en est le projet au 2 janvier 2027 et ce qui vient ensuite. Le contenu exig�
 
 **G6, modèles.** Sur archives, LightGBM fait mieux que le meilleur modèle simple dans 37 cas sur 45, TimesFM 2.5 dans 33, Chronos-2 dans 31. Rejoué sur la semaine du 13 au 20 décembre, LightGBM ne gagne qu'à 6 heures. Les premiers jours réels sont meilleurs, mais trop courts pour conclure : il reste en ombre ([ADR 0009](decisions/0009-modeles-en-ombre.md)).
 
-**G7, livraison.** Ablations, pannes provoquées et guide d'exploitation faits. Chronos-2 adapté aux urgences du Québec se trompe moins qu'avant (4,7 % au test), sans dépasser assez LightGBM pour le rejoindre en ombre ([étude](../reports/backtest/adaptation_20261229/README.md)). Reste à confirmer le suivi des modèles sans MLflow ([ADR 0014](decisions/0014-suivi-des-modeles-sans-mlflow.md)).
+**G7, livraison.** Ablations, pannes provoquées et guide d'exploitation faits. Chronos-2 adapté aux urgences du Québec se trompe moins qu'avant (4,7 % au test), sans dépasser assez LightGBM pour le rejoindre en ombre ([étude](../reports/backtest/adaptation_20261229/README.md)). Les modèles sont suivis par leurs manifestes et le registre, sans MLflow ([ADR 0014](decisions/0014-suivi-des-modeles-sans-mlflow.md)).
 
 ## Ce qui reste, dans l'ordre
 
-1. Confirmer ou refuser l'[ADR 0014](decisions/0014-suivi-des-modeles-sans-mlflow.md) (modèles suivis sans MLflow).
-2. Réapprendre LightGBM chaque semaine : une seule commande, `scripts/reapprendre.ps1`.
-3. En février, mesurer « d'habitude » sur 60 jours de nos propres relevés.
-4. Surveiller la charge : la cible d'une seconde pour 50 lecteurs est tenue dans 11 séries sur 12 depuis le 29 décembre.
-5. Publier les trois bilans à leurs dates.
-6. Améliorer l'assistant à partir de vraies questions.
-7. Refaire l'étude de la météo après l'hiver.
+1. Réapprendre LightGBM chaque semaine : une seule commande, `scripts/reapprendre.ps1`.
+2. En février, mesurer « d'habitude » sur 60 jours de nos propres relevés.
+3. Surveiller la charge : la cible d'une seconde pour 50 lecteurs est tenue dans 11 séries sur 12 depuis le 29 décembre.
+4. Publier les trois bilans à leurs dates.
+5. Améliorer l'assistant à partir de vraies questions.
+6. Refaire l'étude de la météo après l'hiver.
 
 ## Dates à ne pas manquer
 
