@@ -2,6 +2,12 @@
 
 Une entrée par commit, du plus récent au plus ancien. La date est celle du commit, en heure de l'Est (America/Toronto). Quand un commit regroupe des travaux menés sur plusieurs jours, la période est indiquée. Les décisions qui encadrent ces changements sont consignées dans [`docs/decisions`](docs/decisions).
 
+## 2 janvier 2027
+
+### Chercher qui occupe le port 443 pendant les tests
+
+- L'étape HTTPS des tests échoue parfois depuis le 31 décembre, parce que le port 443 est déjà pris sur la machine de GitHub. Elle affiche maintenant le programme qui l'occupe.
+
 ## 31 décembre 2026
 
 ### Corriger deux détails de l'accueil

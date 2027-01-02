@@ -102,9 +102,13 @@ jobs:
       - name: Recette de la plateforme
         run: FLUXIVANCE_EXPECT_HEALTH=no_data bash scripts/cloud/check_stack.sh
       # Profil public avec un certificat local, puis retour au site privé. L'opérateur garde son adresse pendant ce temps.
+      # Le port 443 est parfois déjà pris sur la machine de test : la liste dit par quel programme.
       - name: Site publié en HTTPS
         run: |
-          FLUXIVANCE_PUBLIC_HOST=localhost docker compose -f infra/compose.yaml -f infra/compose.public.yaml up -d --build web
+          ports() { echo "Ports 80 et 443, $1 :"; sudo ss -tanp '( sport = :80 or sport = :443 )'; }
+          ports "avant le démarrage"
+          FLUXIVANCE_PUBLIC_HOST=localhost docker compose -f infra/compose.yaml -f infra/compose.public.yaml up -d --build web \
+            || { ports "après l'échec"; docker ps -a; exit 1; }
           FLUXIVANCE_CHECK_INSECURE=1 bash scripts/cloud/check_public.sh https://localhost
           FLUXIVANCE_EXPECT_HEALTH=no_data bash scripts/cloud/check_stack.sh
           docker compose -f infra/compose.yaml up -d --build web
