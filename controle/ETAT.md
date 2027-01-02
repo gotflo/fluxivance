@@ -1,6 +1,6 @@
 # État de l'archive en ligne
 
-Contrôle du 2027-01-02 07:15 UTC, exécution `53264942422.1`, code `e888a47`.
+Contrôle du 2027-01-02 07:53 UTC, exécution `53268617530.1`, code `e888a47`.
 La base est reconstruite à partir de cette branche seulement : seules les captures de la collecte en ligne y figurent.
 
 | Élément | Valeur |
@@ -10,9 +10,9 @@ La base est reconstruite à partir de cette branche seulement : seules les captu
 | Points à surveiller | heures sans lot ou sans valeur sur les 168 de la fenêtre ; échéances de 15 minutes manquées |
 | Fenêtre examinée | du 2026-12-26 07:00 UTC au 2027-01-02 07:00 UTC |
 | Échéances de 15 minutes manquées | 1 |
-| Exécutions en ligne importées | ok 2053, skipped 55, stale 45 |
-| Captures brutes | 2098 ; intégrité PASS (2098 gzip relus) |
-| Dernière capture reçue | 2027-01-02 07:04 UTC |
+| Exécutions en ligne importées | ok 2056, skipped 55, stale 45 |
+| Captures brutes | 2101 ; intégrité PASS (2101 gzip relus) |
+| Dernière capture reçue | 2027-01-02 07:49 UTC |
 | Dernier lot du fournisseur | 2027-01-02 06:50 UTC |
 | Import de la branche | complet |
 
