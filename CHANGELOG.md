@@ -4,6 +4,11 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 2 janvier 2027
 
+### Corriger l'échec des tests sur le port 443
+
+- Cause trouvée : certaines machines de GitHub ont déjà un programme à elles, `outbound-proxy`, sur l'adresse 127.0.0.2 et le port 443. Le site d'essai, qui écoutait sur toutes les adresses, ne pouvait pas démarrer. Il se limite maintenant à 127.0.0.1.
+- Les tests vérifient à part que le site public écoute toujours partout, aux ports 80 et 443. Rien ne change pour le site en ligne.
+
 ### Mesurer l'intérêt d'importer les archives historiques
 
 - Nouvelle étude `ml.evaluation.usual_range` : la fourchette « d'habitude » du site contient bien un relevé sur deux avec 30 jours. Deux mois font un peu mieux, cinq mois pas davantage.

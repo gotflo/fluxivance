@@ -94,7 +94,9 @@ jobs:
       - name: Modèles Compose
         run: |
           docker compose -f infra/compose.yaml config --quiet
-          FLUXIVANCE_PUBLIC_HOST=ci.invalid docker compose -f infra/compose.yaml -f infra/compose.public.yaml config --quiet
+          # Le site public écoute sur toutes les adresses, aux ports 80 et 443 : l'essai en HTTPS ne le vérifie plus.
+          FLUXIVANCE_PUBLIC_HOST=ci.invalid docker compose -f infra/compose.yaml -f infra/compose.public.yaml config --format json \
+            | jq -e '[.services.web.ports[] | select(has("host_ip") | not) | .published] | sort == ["443", "80"]'
       - name: Construction des images
         run: docker compose -f infra/compose.yaml --profile collecte --profile prevision build
       - name: Démarrage sur une base vide (migrations, rôles, API, site)
@@ -102,13 +104,17 @@ jobs:
       - name: Recette de la plateforme
         run: FLUXIVANCE_EXPECT_HEALTH=no_data bash scripts/cloud/check_stack.sh
       # Profil public avec un certificat local, puis retour au site privé. L'opérateur garde son adresse pendant ce temps.
-      # Le port 443 est parfois déjà pris sur la machine de test : la liste dit par quel programme.
+      # Certaines machines de GitHub ont déjà un programme à elles sur 127.0.0.2:443 : l'essai se limite à 127.0.0.1.
       - name: Site publié en HTTPS
         run: |
-          ports() { echo "Ports 80 et 443, $1 :"; sudo ss -tanp '( sport = :80 or sport = :443 )'; }
-          ports "avant le démarrage"
-          FLUXIVANCE_PUBLIC_HOST=localhost docker compose -f infra/compose.yaml -f infra/compose.public.yaml up -d --build web \
-            || { ports "après l'échec"; docker ps -a; exit 1; }
+          sudo ss -ltnp '( sport = :80 or sport = :443 )'
+          cat > "$RUNNER_TEMP/essai.yaml" <<'YAML'
+          services:
+            web:
+              ports: !override ["127.0.0.1:8180:8081", "127.0.0.1:80:8080", "127.0.0.1:443:8443"]
+          YAML
+          FLUXIVANCE_PUBLIC_HOST=localhost docker compose -f infra/compose.yaml -f infra/compose.public.yaml \
+            -f "$RUNNER_TEMP/essai.yaml" up -d --build web
           FLUXIVANCE_CHECK_INSECURE=1 bash scripts/cloud/check_public.sh https://localhost
           FLUXIVANCE_EXPECT_HEALTH=no_data bash scripts/cloud/check_stack.sh
           docker compose -f infra/compose.yaml up -d --build web
