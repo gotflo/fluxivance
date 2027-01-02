@@ -1,13 +1,13 @@
 # Jalons
 
-Où en est le projet au 31 décembre 2026 et ce qui vient ensuite. Le contenu exigé pour chaque jalon est dans le [cahier des charges](CAHIER_DES_CHARGES.md#contrôle-des-jalons-et-livraison), le détail par exigence dans le [suivi](BACKLOG.md).
+Où en est le projet au 2 janvier 2027 et ce qui vient ensuite. Le contenu exigé pour chaque jalon est dans le [cahier des charges](CAHIER_DES_CHARGES.md#contrôle-des-jalons-et-livraison), le détail par exigence dans le [suivi](BACKLOG.md).
 
 ## Vue d'ensemble
 
 | Jalon | Contenu | État |
 | --- | --- | --- |
 | G1 | Sept jours de collecte continue | Accepté le 20 décembre |
-| G2 | Trois hôpitaux, historique, contexte | Fait, sauf l'import des archives dans la base |
+| G2 | Trois hôpitaux, historique, contexte | Fait. Archives gardées hors de la base |
 | G3 | Registre des prévisions | En service depuis le 20 décembre |
 | G4 | Produit utilisable : écrans, preuves, sauvegarde | Accepté le 31 décembre, avec une réserve sur la charge |
 | G5 | Assistant | Accepté le 31 décembre, objectif de justesse manqué |
@@ -19,7 +19,7 @@ Où en est le projet au 31 décembre 2026 et ce qui vient ensuite. Le contenu ex
 
 **G1, données.** Aucun passage manqué en sept jours, un lot pour 165 heures sur 168, les nombres de patients pour 122. Les trous viennent du fournisseur et ne sont jamais comblés ([ADR 0008](decisions/0008-ouverture-g1.md)).
 
-**G2, socle.** Les trois hôpitaux et leurs relevés sont en base depuis le 3 décembre. La météo a été étudiée puis écartée, faute de gain ([ADR 0010](decisions/0010-meteo-et-alerte.md)).
+**G2, socle.** Les trois hôpitaux et leurs relevés sont en base depuis le 3 décembre. La météo a été étudiée puis écartée, faute de gain ([ADR 0010](decisions/0010-meteo-et-alerte.md)). Les archives d'août à décembre servent à l'apprentissage mais n'entrent pas dans la base ([ADR 0017](decisions/0017-archives-historiques-hors-de-la-base.md)).
 
 **G3, registre.** Prévisions à 1, 3 et 6 heures pour les trois hôpitaux depuis le 20 décembre à 10 h 33 UTC, scellées avant l'échéance puis vérifiées. Les 7 128 premières ont été refaites à l'identique depuis les fichiers bruts.
 
@@ -33,12 +33,13 @@ Où en est le projet au 31 décembre 2026 et ce qui vient ensuite. Le contenu ex
 
 ## Ce qui reste, dans l'ordre
 
-1. Confirmer ou refuser l'[ADR 0014](decisions/0014-suivi-des-modeles-sans-mlflow.md).
+1. Confirmer ou refuser l'[ADR 0014](decisions/0014-suivi-des-modeles-sans-mlflow.md) (modèles suivis sans MLflow).
 2. Réapprendre LightGBM chaque semaine : une seule commande, `scripts/reapprendre.ps1`.
-3. Surveiller la charge : la cible d'une seconde pour 50 lecteurs est tenue dans 11 séries sur 12 depuis le 29 décembre.
-4. Publier les trois bilans à leurs dates.
-5. Améliorer l'assistant à partir de vraies questions.
-6. Refaire l'étude de la météo après l'hiver.
+3. En février, mesurer « d'habitude » sur 60 jours de nos propres relevés.
+4. Surveiller la charge : la cible d'une seconde pour 50 lecteurs est tenue dans 11 séries sur 12 depuis le 29 décembre.
+5. Publier les trois bilans à leurs dates.
+6. Améliorer l'assistant à partir de vraies questions.
+7. Refaire l'étude de la météo après l'hiver.
 
 ## Dates à ne pas manquer
 

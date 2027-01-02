@@ -135,12 +135,12 @@ L'intégration continue ([`ci.yml`](.github/workflows/ci.yml)) rejoue les tests 
 
 ## 7. Où en est le projet
 
-État au 30 décembre 2026. La plateforme tourne depuis le 11 décembre sur une petite machine virtuelle (VM) gratuite, et les prévisions réelles depuis le 20 décembre. Le site est ouvert au public depuis le 30 décembre, en version d'essai.
+État au 2 janvier 2027. La plateforme tourne depuis le 11 décembre sur une petite machine virtuelle (VM) gratuite, et les prévisions réelles depuis le 20 décembre. Le site est ouvert au public depuis le 30 décembre, en version d'essai.
 
 | Jalon | État |
 | --- | --- |
 | G1, sept jours de collecte | Accepté le 20 décembre |
-| G2, historique et contexte | Fait, sauf l'import des archives historiques dans la base |
+| G2, historique et contexte | Fait. Les archives historiques restent des fichiers, hors de la base ([décision](docs/decisions/0017-archives-historiques-hors-de-la-base.md)) |
 | G3, registre des prévisions | En service depuis le 20 décembre |
 | G4, écrans, preuves, reprise après panne | Accepté le 31 décembre, avec une réserve sur la charge. Reprise complète en 30 min 32 s |
 | G5, assistant | Accepté le 31 décembre : 90 % de réponses justes, objectif de 95 % manqué |

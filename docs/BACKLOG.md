@@ -1,6 +1,6 @@
 # Suivi des exigences
 
-État au 29 décembre 2026 des 24 exigences du [cahier des charges](CAHIER_DES_CHARGES.md#exigences-fonctionnelles). Les tests T01 à T18 y sont [décrits](CAHIER_DES_CHARGES.md#tests-et-critères-de-recette). L'avancement par jalon est dans les [jalons](DEVELOPMENT_ROADMAP.md).
+État au 2 janvier 2027 des 24 exigences du [cahier des charges](CAHIER_DES_CHARGES.md#exigences-fonctionnelles). Les tests T01 à T18 y sont [décrits](CAHIER_DES_CHARGES.md#tests-et-critères-de-recette). L'avancement par jalon est dans les [jalons](DEVELOPMENT_ROADMAP.md).
 
 **Fait** : la recette est passée et la preuve est citée. **En partie** : utilisable, avec un reste nommé. **En attente** : dépend d'une date.
 
@@ -9,7 +9,7 @@
 | F01 Territoire et sites | T01, T03 | Fait | Un quatrième hôpital s'ajoute par configuration, vérifié sur données synthétiques |
 | F02 Collecte toutes les 15 minutes | T01, T02 | Fait | Sept jours sans passage manqué, trous du fournisseur expliqués ([ADR 0008](decisions/0008-ouverture-g1.md)) |
 | F03 Archive brute | T02, T06, T12 | Fait | Fichiers relus, empreintes contrôlées, aucun doublon au rejeu |
-| F04 Contrôle des champs | T02, T04 | En partie | Flux courant en service. Reste l'import des archives historiques dans la base |
+| F04 Contrôle des champs | T02, T04 | Fait | Flux courant en service. Les archives historiques restent des fichiers, hors de la base ([ADR 0017](decisions/0017-archives-historiques-hors-de-la-base.md)) |
 | F05 État et fraîcheur | T01, T10 | Fait | États « À jour » et « Chiffres anciens » après 120 minutes, trous hachurés, passages des dernières 24 heures |
 | F06 Historique et export | T03, T10 | Fait | Filtres par hôpital, mesure et date, CSV avec provenance |
 | F07 Calendrier | T03 | Fait | Fériés et changements d'heure testés |

@@ -4,6 +4,12 @@ Une entrée par commit, du plus récent au plus ancien. La date est celle du com
 
 ## 2 janvier 2027
 
+### Mesurer l'intérêt d'importer les archives historiques
+
+- Nouvelle étude `ml.evaluation.usual_range` : la fourchette « d'habitude » du site contient bien un relevé sur deux avec 30 jours. Deux mois font un peu mieux, cinq mois pas davantage.
+- Décision 0017 : les archives historiques restent hors de la base. L'exigence F04 et le contenu du jalon G2 sont faits.
+- Port 443 : six essais de suite réussis sur les deux machines de test, l'échec ne s'est pas reproduit. Les trois échecs du 31 décembre portaient sur neuf essais et non dix.
+
 ### Chercher qui occupe le port 443 pendant les tests
 
 - L'étape HTTPS des tests échoue parfois depuis le 31 décembre, parce que le port 443 est déjà pris sur la machine de GitHub. Elle affiche maintenant le programme qui l'occupe.
